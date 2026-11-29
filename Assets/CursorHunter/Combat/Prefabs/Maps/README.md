@@ -86,7 +86,7 @@ Main의 맵 부모 `IsometricMaps`와 하늘 배경 인스턴스는 기본 비�
 
 Main에는 별도의 `IsometricSkyBackdrop.prefab` 인스턴스를 배치했다. `GUI Pro-SimpleCasual`의 `ResourcesData/Sprites/Demo/Demo_Background/Background_01.png`를 어두운 청록색으로 표시하고, 같은 패키지 `Demo_Image/Image_Cloud_00.png`와 `Image_Cloud_01.png`로 움직이는 구름 4개를 구성한다. 원본 이미지·임포터는 변경하지 않는다.
 
-- `IsometricSkyBackdrop` Inspector의 **Sky Tint**는 `(0.13, 0.28, 0.32, 1)`, **Cloud Tint**는 `(0.4, 0.62, 0.66, 0.18)`이다. 색은 전투 맵·몬스터·HUD에 적용되지 않는다.
+- 기본 숲의 **Sky Tint**는 `(0.13, 0.28, 0.32, 1)`, **Cloud Tint**는 `(0.4, 0.62, 0.66, 0.18)`이다. Main의 다른 스테이지 색상은 `HuntManager`의 `World Maps` 행에서 조정하며, 일반·보스 전투 시작 시 해당 맵과 함께 적용한다. 색은 전투 맵·몬스터·HUD에 적용되지 않는다.
 - 카메라에 맞춰 종횡비를 유지하며 화면 전체를 덮고, `Overscan 1.03`으로 가장자리 여유를 둔다. 화면 비율·Orthographic Size·카메라 위치가 바뀌어도 배경을 다시 맞춘다.
 - 구름은 각기 화면 폭의 13~18% 크기이며 초당 화면 폭의 0.18~0.32%만큼 서로 다른 방향으로 이동한다. 21~29초 주기의 작은 상하 움직임도 더했다. 구름 전체가 화면 밖으로 나간 뒤 반대쪽에서 순환한다.
 - `Clouds`에서 구름별 **Viewport Center / Viewport Width / Drift Speed / Bob Height / Bob Period**를 조정한다. Main의 `worldCamera`와 `combat` 참조는 씬 인스턴스에 연결했다. 전투 일시정지·입장 대기에는 구름도 멈춘다.

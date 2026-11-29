@@ -70397,16 +70397,35 @@ MonoBehaviour:
   worldMaps:
   - stage: {fileID: 11400000, guid: 8079df76de6445c6b25cc26e8b64ab53, type: 2}
     area: {fileID: 2188999001}
+    useSkyTints: 1
+    skyTint: {r: 0.13, g: 0.28, b: 0.32, a: 1}
+    cloudTint: {r: 0.4, g: 0.62, b: 0.66, a: 0.18}
   - stage: {fileID: 11400000, guid: 6c297853310c4446ad0ac6168ece0bb4, type: 2}
     area: {fileID: 2188999302}
+    useSkyTints: 1
+    skyTint: {r: 0.34, g: 0.24, b: 0.17, a: 1}
+    cloudTint: {r: 0.7, g: 0.58, b: 0.43, a: 0.18}
   - stage: {fileID: 11400000, guid: 45e55a277e8a4554bb21912885b90408, type: 2}
     area: {fileID: 2188999402}
+    useSkyTints: 1
+    skyTint: {r: 0.19, g: 0.25, b: 0.32, a: 1}
+    cloudTint: {r: 0.58, g: 0.68, b: 0.78, a: 0.18}
   - stage: {fileID: 11400000, guid: d15dab6856814ad89dda7c9433c6bae0, type: 2}
     area: {fileID: 2188999502}
+    useSkyTints: 1
+    skyTint: {r: 0.08, g: 0.3, b: 0.31, a: 1}
+    cloudTint: {r: 0.43, g: 0.68, b: 0.67, a: 0.18}
   - stage: {fileID: 11400000, guid: 8955575cde94412fa6d2c25374d64529, type: 2}
     area: {fileID: 2188999602}
+    useSkyTints: 1
+    skyTint: {r: 0.15, g: 0.1, b: 0.28, a: 1}
+    cloudTint: {r: 0.5, g: 0.4, b: 0.68, a: 0.18}
   - stage: {fileID: 11400000, guid: d7d21aacee6048f5a7b1f9992ca95798, type: 2}
     area: {fileID: 2188999702}
+    useSkyTints: 1
+    skyTint: {r: 0.23, g: 0.18, b: 0.17, a: 1}
+    cloudTint: {r: 0.57, g: 0.53, b: 0.5, a: 0.18}
+  skyBackdrop: {fileID: 2188999102}
 --- !u!114 &2188000013
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -71279,6 +71298,17 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 100000, guid: 50c4ee16d2ba4660a23d310d73be0af1, type: 3}
   m_PrefabInstance: {fileID: 2188999100}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2188999102 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 100002, guid: 50c4ee16d2ba4660a23d310d73be0af1, type: 3}
+  m_PrefabInstance: {fileID: 2188999100}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2a6b08d8b3f4c91b7bfa7da37ef9567, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: CursorHunter.Combat::CursorHunter.Combat.IsometricSkyBackdrop
 --- !u!1 &2188999200
 GameObject:
   m_ObjectHideFlags: 0

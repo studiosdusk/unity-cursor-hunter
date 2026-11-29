@@ -28,6 +28,33 @@ namespace CursorHunter.Combat
         [SerializeField] private DriftingCloud[] clouds = Array.Empty<DriftingCloud>();
 
         private float _motionTime;
+        private bool _hasDefaultTints;
+        private Color _defaultSkyTint;
+        private Color _defaultCloudTint;
+
+        public void SetTints(Color skyColor, Color cloudColor)
+        {
+            RememberDefaultTints();
+            skyTint = skyColor;
+            cloudTint = cloudColor;
+            UpdateLayout();
+        }
+
+        public void ResetTints()
+        {
+            RememberDefaultTints();
+            skyTint = _defaultSkyTint;
+            cloudTint = _defaultCloudTint;
+            UpdateLayout();
+        }
+
+        private void RememberDefaultTints()
+        {
+            if (_hasDefaultTints) return;
+            _defaultSkyTint = skyTint;
+            _defaultCloudTint = cloudTint;
+            _hasDefaultTints = true;
+        }
 
         private void OnEnable()
         {
