@@ -61,6 +61,15 @@ MonoBehaviour:
     m_Localized: On kill, {chance}% chance to explode, dealing heavy damage nearby.
     m_Metadata:
       m_Items: []
+  - m_Id: 4673629387218944
+    m_Localized: Bomb Mark
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4673629399801856
+    m_Localized: Marks one monster every {interval}s. Defeating it triggers a wide
+      explosion.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

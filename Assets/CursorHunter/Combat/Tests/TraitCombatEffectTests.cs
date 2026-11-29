@@ -64,6 +64,25 @@ namespace CursorHunter.Combat.Tests
             new KillExplosionTraitSnapshot("trait.explosion", chance, 5, 4, 4, .1f, 1, 1, 210, 2);
 
         [Test]
+        public void BombMarkNeverRollsOnOrdinaryKillsAndRejectsInvalidValues()
+        {
+            Assert.That(TraitCombatEffects.TryCreate(new ITraitCombatEffectSnapshot[] {
+                Bomb(5f, .2f) }, 3, out var effects), Is.True);
+            Assert.That(effects.BombMarks.Count, Is.EqualTo(1));
+            Assert.That(effects.BombMarks[0].CardId, Is.EqualTo("trait.bomb"));
+            Assert.That(effects.KillExplosionCount, Is.Zero);
+            Assert.That(Bomb(0f, .2f).IsValid, Is.False);
+            Assert.That(Bomb(5f, 1f).IsValid, Is.False);
+            Assert.That(TraitCombatEffects.TryCreate(new ITraitCombatEffectSnapshot[] {
+                Bomb(5f, .2f), Bomb(5f, .2f) }, 3, out _), Is.False);
+        }
+
+        private static BombMarkTraitSnapshot Bomb(float interval, float pulse) =>
+            new BombMarkTraitSnapshot(interval,
+                new KillExplosionTraitSnapshot("trait.bomb", 100, 5, 8, 8, .1f, 1, 1, 210, 2),
+                .5f, .4f, pulse, 2, .15f, 1.2f, 260);
+
+        [Test]
         public void ChestAndExperienceEffectsValidateSnapshotsAndDoNotChangeUnownedDefaults()
         {
             var spawn = new SpawnSnapshot("monster.chest", "chest", 10, 1, 1, 1, 100);

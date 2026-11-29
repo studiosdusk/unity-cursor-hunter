@@ -17,7 +17,8 @@ namespace CursorHunter.Data
         TreasureChestAtBattleStart = 1,
         PeriodicCursorRangeBoost = 2,
         NormalMonsterExperienceBonus = 3,
-        NormalMonsterKillExplosion = 4
+        NormalMonsterKillExplosion = 4,
+        PeriodicMonsterBombMark = 5
     }
 
     [Serializable]
@@ -93,6 +94,50 @@ namespace CursorHunter.Data
     }
 
     [Serializable]
+    public sealed class TraitCardBombMarkEffect
+    {
+        [Header("밸런스")]
+        [Min(0.1f), Tooltip("전투 시작 또는 표식이 사라진 뒤, 다음 표식을 남기기까지의 시간 (초). 표식은 한 번에 하나입니다.")]
+        public float intervalSeconds = 5f;
+        [Min(0f), Tooltip("폭발 피해 = 커서 공격력 × 이 값.")]
+        public float attackDamageMultiplier = 5f;
+        [Tooltip("폭발 BoxCollider2D의 가로·세로 크기 (월드 단위). 전장 크기 배율이 함께 적용됩니다.")]
+        public Vector2 areaSize = new Vector2(8f, 8f);
+        [Min(0f), Tooltip("표식 몬스터를 처치한 뒤 폭발하기까지의 시간 (초).")]
+        public float delaySeconds = 0.1f;
+
+        [Header("폭발 이펙트")]
+        [Tooltip("루트에 BoxCollider2D와 KillExplosionEffect가 있는 폭발 프리팹. 자식 중 하나가 무작위로 재생됩니다.")]
+        public GameObject effectPrefab;
+        [Min(0.01f), Tooltip("폭발 이펙트의 크기 배율.")]
+        public float effectScale = 0.7f;
+        [Min(0.05f), Tooltip("폭발 이펙트를 풀로 되돌리기까지의 시간 (초).")]
+        public float effectDurationSeconds = 1f;
+        [Tooltip("폭발 이펙트의 정렬 순서. 몬스터는 0~199, 체력바는 250입니다.")]
+        public int sortingOrder = 210;
+        [Range(1, 64), Tooltip("동시에 재생할 수 있는 폭발 수. 가득 차면 빈자리가 날 때까지 기다립니다.")]
+        public int poolSize = 4;
+
+        [Header("표식")]
+        [Tooltip("표식 몬스터의 머리 위에 표시할 이미지.")]
+        public Sprite markSprite;
+        [Min(0.01f), Tooltip("표식의 크기 배율.")]
+        public float markScale = 0.5f;
+        [Tooltip("몬스터 외형의 윗부분에서 표식 중심까지의 높이.")]
+        public float markHeightOffset = 0.4f;
+        [Range(0f, 0.9f), Tooltip("크기가 커졌다 작아지는 정도. 0.2는 ±20%입니다.")]
+        public float markPulseAmount = 0.2f;
+        [Min(0f), Tooltip("초당 크기 변화 횟수.")]
+        public float markPulseSpeed = 2f;
+        [Min(0f), Tooltip("위아래로 움직이는 폭.")]
+        public float markBobHeight = 0.15f;
+        [Min(0f), Tooltip("초당 위아래 왕복 횟수.")]
+        public float markBobSpeed = 1.2f;
+        [Tooltip("표식의 정렬 순서. 체력바(250)보다 크면 앞에 보입니다.")]
+        public int markSortingOrder = 260;
+    }
+
+    [Serializable]
     public sealed class TraitCardGameplayDefinition
     {
         public TraitCardEffectKind effectKind;
@@ -101,6 +146,7 @@ namespace CursorHunter.Data
         public TraitCardCursorRangeEffect cursorRange = new TraitCardCursorRangeEffect();
         public TraitCardExperienceEffect normalMonsterExperience = new TraitCardExperienceEffect();
         public TraitCardKillExplosionEffect killExplosion = new TraitCardKillExplosionEffect();
+        public TraitCardBombMarkEffect bombMark = new TraitCardBombMarkEffect();
     }
 
     /// <summary>One independently authored card; visible text belongs to TraitCardText.xlsx.</summary>
@@ -164,6 +210,21 @@ namespace CursorHunter.Data
                         explosion.poolSize < 1 || explosion.poolSize > 64 ||
                         explosion.effectPrefab == null || explosion.effectPrefab.GetComponent<BoxCollider2D>() == null)
                     { error = "Kill explosion values or effect prefab (with BoxCollider2D) are invalid."; return false; }
+                    break;
+                case TraitCardEffectKind.PeriodicMonsterBombMark:
+                    var bomb = gameplay.bombMark;
+                    if (bomb == null || !IsPositive(bomb.intervalSeconds) ||
+                        !IsPositive(bomb.attackDamageMultiplier) || !IsPositive(bomb.areaSize.x) ||
+                        !IsPositive(bomb.areaSize.y) || !IsNonNegative(bomb.delaySeconds) ||
+                        !IsPositive(bomb.effectScale) || !IsPositive(bomb.effectDurationSeconds) ||
+                        bomb.poolSize < 1 || bomb.poolSize > 64 ||
+                        bomb.effectPrefab == null || bomb.effectPrefab.GetComponent<BoxCollider2D>() == null)
+                    { error = "Bomb mark explosion values or effect prefab (with BoxCollider2D) are invalid."; return false; }
+                    if (bomb.markSprite == null || !IsPositive(bomb.markScale) || !Finite(bomb.markHeightOffset) ||
+                        !IsNonNegative(bomb.markPulseAmount) || bomb.markPulseAmount >= 1f ||
+                        !IsNonNegative(bomb.markPulseSpeed) || !IsNonNegative(bomb.markBobHeight) ||
+                        !IsNonNegative(bomb.markBobSpeed))
+                    { error = "Bomb mark sprite or its presentation values are invalid."; return false; }
                     break;
             }
             error = null;

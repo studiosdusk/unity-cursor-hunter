@@ -12,7 +12,9 @@ namespace CursorHunter.Combat
         private readonly List<NormalExperienceTraitEffect> experience = new List<NormalExperienceTraitEffect>();
         private readonly List<TreasureChestTraitSnapshot> chests = new List<TreasureChestTraitSnapshot>();
         private readonly List<KillExplosionTraitEffect> explosions = new List<KillExplosionTraitEffect>();
+        private readonly List<BombMarkTraitSnapshot> bombMarks = new List<BombMarkTraitSnapshot>();
         public IReadOnlyList<TreasureChestTraitSnapshot> Chests => chests;
+        public IReadOnlyList<BombMarkTraitSnapshot> BombMarks => bombMarks;
         public int KillExplosionCount => explosions.Count;
         public KillExplosionTraitSnapshot KillExplosionAt(int index) => explosions[index].Snapshot;
         /// <summary>Rolls one explosion card once for one normal monster kill.</summary>
@@ -44,6 +46,9 @@ namespace CursorHunter.Combat
                         break;
                     case KillExplosionTraitSnapshot explosion:
                         effects.explosions.Add(new KillExplosionTraitEffect(explosion, effectSeed));
+                        break;
+                    case BombMarkTraitSnapshot bomb:
+                        effects.bombMarks.Add(bomb);
                         break;
                     default:
                         return false;

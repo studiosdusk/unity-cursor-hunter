@@ -63,6 +63,15 @@ MonoBehaviour:
       \uC8FC\uBCC0\uC5D0 \uAC15\uB825\uD55C \uD53C\uD574"
     m_Metadata:
       m_Items: []
+  - m_Id: 4673629387218944
+    m_Localized: "\uD3ED\uD0C4 \uD45C\uC2DD"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4673629399801856
+    m_Localized: "{interval}\uCD08\uB9C8\uB2E4 \uD55C \uB9C8\uB9AC\uC5D0 \uD45C\uC2DD,
+      \uCC98\uCE58 \uC2DC \uB113\uAC8C \uD3ED\uBC1C"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

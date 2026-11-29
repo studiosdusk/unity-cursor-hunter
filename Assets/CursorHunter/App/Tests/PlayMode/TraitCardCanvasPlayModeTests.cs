@@ -226,12 +226,12 @@ namespace CursorHunter.App.Tests
 
                 var request = new RunRequest("trait-card-test-" + Guid.NewGuid(), 20);
                 var result = new RunResult(request, RunEndReason.TimeExpired, RunSettlementPolicy.Eligible,
-                    20, 10, 0, 0, null, null, ProgressionLevelCurve.TotalExperienceForLevel(16));
+                    20, 10, 0, 0, null, null, ProgressionLevelCurve.TotalExperienceForLevel(22));
                 Assert.That(progression.GrantSettledRun(result), Is.True);
-                Assert.That(progression.TraitCards.Points, Is.EqualTo(15));
+                Assert.That(progression.TraitCards.Points, Is.EqualTo(21));
                 Assert.That(progression.GrantSettledRun(result), Is.True);
-                Assert.That(progression.TraitCards.Points, Is.EqualTo(15), "Duplicate settlement must not grant levels again.");
-                Assert.That(pointsText.text, Is.EqualTo("15"));
+                Assert.That(progression.TraitCards.Points, Is.EqualTo(21), "Duplicate settlement must not grant levels again.");
+                Assert.That(pointsText.text, Is.EqualTo("21"));
                 Assert.That(revealButton.interactable, Is.True);
                 Assert.That((Color32)costHeading.color, Is.EqualTo(new Color32(184, 245, 138, 255)));
                 Assert.That((Color32)costValue.color, Is.EqualTo(new Color32(184, 245, 138, 255)));
@@ -250,8 +250,8 @@ namespace CursorHunter.App.Tests
                 Assert.That(costView.activeSelf, Is.False);
                 Assert.That(buttonText.gameObject.activeSelf, Is.True);
                 Assert.That(buttonText.text, Is.EqualTo("공개 중…"));
-                Assert.That(progression.TraitCards.Points, Is.EqualTo(14));
-                Assert.That(pointsText.text, Is.EqualTo("14"));
+                Assert.That(progression.TraitCards.Points, Is.EqualTo(20));
+                Assert.That(pointsText.text, Is.EqualTo("20"));
                 Assert.That(revealButton.interactable, Is.False);
                 Assert.That(progression.TraitCards.Level, Is.Zero);
                 Assert.That(slots.All(slot => !slot.IsSelectable), Is.True);
@@ -281,7 +281,7 @@ namespace CursorHunter.App.Tests
                 Assert.That(Vector3.Distance(hovered.transform.localScale, originalScale), Is.LessThan(.001f));
 
                 var pointer = new PointerEventData(eventSystem) { button = PointerEventData.InputButton.Left };
-                for (int i = 0; i < 5; i++)
+                for (int i = 0; i < 6; i++)
                 {
                     if (i > 0)
                     {
@@ -317,7 +317,7 @@ namespace CursorHunter.App.Tests
                         Assert.That(canvas.transform.Find("TraitIconFlight").gameObject.activeSelf, Is.False);
                     }
                     else yield return new WaitForSecondsRealtime(.7f);
-                    Assert.That(slots.Count(slot => slot.CardId != null), Is.EqualTo(Math.Min(3, 4 - i)));
+                    Assert.That(slots.Count(slot => slot.CardId != null), Is.EqualTo(Math.Min(3, 5 - i)));
                 }
                 Assert.That(progression.TraitCards.Complete, Is.True);
                 Assert.That(progression.TraitCards.Points, Is.Zero);
@@ -326,7 +326,7 @@ namespace CursorHunter.App.Tests
                 Assert.That(costView.activeSelf, Is.False);
                 canvas.RevealCards(); Assert.That(canvas.IsAnimating, Is.False);
                 Assert.That(TraitProgressionStore.TryLoad(out var saved), Is.True);
-                Assert.That(saved.newTraitCards.ownedIds.Count, Is.EqualTo(5));
+                Assert.That(saved.newTraitCards.ownedIds.Count, Is.EqualTo(6));
                 Assert.That(saved.newTraitCards.candidateIds, Is.Empty);
                 Assert.That(saved.newTraitCards.points, Is.Zero);
                 Assert.That(saved.settledBossRunIds, Does.Contain(result.RunId.Value), "Run receipt must survive a restart.");

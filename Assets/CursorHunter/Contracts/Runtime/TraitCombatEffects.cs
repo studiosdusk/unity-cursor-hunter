@@ -86,6 +86,35 @@ namespace CursorHunter.Contracts
                                PoolSize > 0 && PoolSize <= MaximumPoolSize;
     }
 
+    /// <summary>Periodically marks one normal monster; defeating it sets off the explosion.</summary>
+    public readonly struct BombMarkTraitSnapshot : ITraitCombatEffectSnapshot
+    {
+        public BombMarkTraitSnapshot(float intervalSeconds, KillExplosionTraitSnapshot explosion,
+            float markScale, float markHeightOffset, float markPulseAmount, float markPulseSpeed,
+            float markBobHeight, float markBobSpeed, int markSortingOrder)
+        { IntervalSeconds = intervalSeconds; Explosion = explosion; MarkScale = markScale;
+          MarkHeightOffset = markHeightOffset; MarkPulseAmount = markPulseAmount; MarkPulseSpeed = markPulseSpeed;
+          MarkBobHeight = markBobHeight; MarkBobSpeed = markBobSpeed; MarkSortingOrder = markSortingOrder; }
+        public string CardId => Explosion.CardId;
+        public float IntervalSeconds { get; }
+        /// <summary>Damage, area and effect of the bomb. Its chance is not rolled: a marked kill always explodes.</summary>
+        public KillExplosionTraitSnapshot Explosion { get; }
+        public float MarkScale { get; }
+        public float MarkHeightOffset { get; }
+        public float MarkPulseAmount { get; }
+        public float MarkPulseSpeed { get; }
+        public float MarkBobHeight { get; }
+        public float MarkBobSpeed { get; }
+        public int MarkSortingOrder { get; }
+        public bool IsValid => Explosion.IsValid && TraitSnapshotValidation.Positive(IntervalSeconds) &&
+                               TraitSnapshotValidation.Positive(MarkScale) &&
+                               !float.IsNaN(MarkHeightOffset) && !float.IsInfinity(MarkHeightOffset) &&
+                               TraitSnapshotValidation.NonNegative(MarkPulseAmount) && MarkPulseAmount < 1f &&
+                               TraitSnapshotValidation.NonNegative(MarkPulseSpeed) &&
+                               TraitSnapshotValidation.NonNegative(MarkBobHeight) &&
+                               TraitSnapshotValidation.NonNegative(MarkBobSpeed);
+    }
+
     internal static class TraitSnapshotValidation
     {
         internal static bool HasId(string id) => !string.IsNullOrWhiteSpace(id);

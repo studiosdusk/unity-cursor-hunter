@@ -280,12 +280,13 @@ namespace CursorHunter.App
                     return FailStart(session, "CombatRunController rejected trait card effects.",
                         true, false, false, out failureReason);
 
-                var explosions = _combatRunController.TraitKillExplosions;
-                for (int i = 0; i < explosions.Count; i++)
+                foreach (string cardId in _combatRunController.TraitExplosionCardIds)
                 {
-                    string cardId = explosions[i].CardId;
+                    // Only bomb mark cards have a mark sprite.
+                    UnityEngine.Sprite markSprite = null;
+                    traitLoadout?.TryGetMarkSprite(cardId, out markSprite);
                     if (traitLoadout == null || !traitLoadout.TryGetExplosionVisual(cardId, out var visual) ||
-                        !_combatRunController.ConfigureTraitExplosionVisual(cardId, visual))
+                        !_combatRunController.ConfigureTraitExplosionVisual(cardId, visual, markSprite))
                         return FailStart(session, "Trait explosion effect could not be prepared.",
                             true, false, false, out failureReason);
                 }

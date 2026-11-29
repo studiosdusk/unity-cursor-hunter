@@ -236,6 +236,7 @@ namespace CursorHunter.Combat
 
             // Outside any damage call, so an explosion kill cannot re-enter the hit that caused it.
             TickTraitExplosions();
+            TickBombMarks();
         }
 
         public bool StartRun(
@@ -998,8 +999,7 @@ namespace CursorHunter.Combat
                     hasRewardPosition = true;
                 }
             }
-            Vector3 explosionPosition = canTriggerKillExplosion
-                ? ResolveTraitExplosionPosition(target) : default;
+            Vector3 explosionPosition = ResolveTraitExplosionPosition(target);
             bool applied;
             long effectiveDamage;
             long displayDamage = hitDamage;
@@ -1057,6 +1057,10 @@ namespace CursorHunter.Combat
             {
                 return true;
             }
+
+            // Before reward settlement: a marked monster explodes even if it was revived and pays nothing.
+            if (target is MonsterCombatTarget defeatedMonster)
+                TriggerBombMarks(defeatedMonster, explosionPosition);
 
             if (target is MonsterCombatTarget monsterTarget &&
                 !monsterTarget.TryClaimKillSettlement())

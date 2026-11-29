@@ -6,8 +6,8 @@ using UnityEngine;
 namespace CursorHunter.Combat
 {
     /// <summary>
-    /// Pooled "defeated normal monsters may explode" trait effects. Explosions are queued by a
-    /// kill and resolved on the combat clock, and their own kills never queue another one.
+    /// Pooled trait explosions set off by a kill, either by chance or by a marked monster. They are
+    /// resolved on the combat clock, and their own kills never roll another chance explosion.
     /// </summary>
     public sealed partial class CombatRunController
     {
@@ -22,6 +22,8 @@ namespace CursorHunter.Combat
             public int EffectIndex;
             public KillExplosionTraitSnapshot Snapshot;
             public GameObject Prefab;
+            /// <summary>Set for bomb mark cards; null for cards that explode by chance.</summary>
+            public BombMarkState Mark;
             public readonly Stack<KillExplosionEffect> Free = new Stack<KillExplosionEffect>();
             public readonly List<KillExplosionEffect> Active = new List<KillExplosionEffect>();
             public readonly Queue<PendingExplosion> Pending = new Queue<PendingExplosion>();
@@ -38,14 +40,16 @@ namespace CursorHunter.Combat
         private int _explosionGeneration;
         private bool _explosionsPaused;
 
-        public IReadOnlyList<KillExplosionTraitSnapshot> TraitKillExplosions
+        /// <summary>Captured cards that need an explosion prefab bound before the run starts.</summary>
+        public IReadOnlyList<string> TraitExplosionCardIds
         {
             get
             {
-                if (_traitEffects == null || _traitEffects.KillExplosionCount == 0)
-                    return Array.Empty<KillExplosionTraitSnapshot>();
-                var result = new KillExplosionTraitSnapshot[_traitEffects.KillExplosionCount];
-                for (int i = 0; i < result.Length; i++) result[i] = _traitEffects.KillExplosionAt(i);
+                var result = new List<string>();
+                if (_traitEffects == null) return result;
+                for (int i = 0; i < _traitEffects.KillExplosionCount; i++)
+                    result.Add(_traitEffects.KillExplosionAt(i).CardId);
+                foreach (BombMarkTraitSnapshot bomb in _traitEffects.BombMarks) result.Add(bomb.CardId);
                 return result;
             }
         }
@@ -70,8 +74,11 @@ namespace CursorHunter.Combat
             }
         }
 
-        /// <summary>Binds the pooled prefab of one captured explosion card before the run starts.</summary>
-        public bool ConfigureTraitExplosionVisual(string cardId, GameObject prefab)
+        /// <summary>
+        /// Binds the pooled prefab of one captured explosion card before the run starts.
+        /// Bomb mark cards also need the sprite shown above the marked monster.
+        /// </summary>
+        public bool ConfigureTraitExplosionVisual(string cardId, GameObject prefab, Sprite markSprite = null)
         {
             if (!_isPrepared || _isRunning || _traitEffects == null || prefab == null) return false;
             KillExplosionEffect template = prefab.GetComponent<KillExplosionEffect>();
@@ -84,23 +91,36 @@ namespace CursorHunter.Combat
             {
                 KillExplosionTraitSnapshot snapshot = _traitEffects.KillExplosionAt(index);
                 if (snapshot.CardId != cardId) continue;
-                var lane = new ExplosionLane { EffectIndex = index, Snapshot = snapshot, Prefab = prefab };
-                if (!_idleExplosionEffects.TryGetValue(prefab, out Stack<KillExplosionEffect> idle))
-                    _idleExplosionEffects.Add(prefab, idle = new Stack<KillExplosionEffect>());
-                while (lane.Free.Count < snapshot.PoolSize)
-                {
-                    KillExplosionEffect effect = null;
-                    while (effect == null && idle.Count > 0) effect = idle.Pop();
-                    if (effect == null) effect = Instantiate(template, transform);
-                    effect.ReturnToPool();
-                    lane.Free.Push(effect);
-                }
-                _explosionLanes.Add(lane);
-                if (_explosionVisualRandom == null)
-                    _explosionVisualRandom = new SeededRandom(_runRequest.Seed ^ 0x4558504C4F4445UL);
+                AddExplosionLane(index, snapshot, prefab, template);
+                return true;
+            }
+            foreach (BombMarkTraitSnapshot bomb in _traitEffects.BombMarks)
+            {
+                if (bomb.CardId != cardId || markSprite == null) continue;
+                AddExplosionLane(-1, bomb.Explosion, prefab, template).Mark = CreateBombMark(bomb, markSprite);
                 return true;
             }
             return false;
+        }
+
+        private ExplosionLane AddExplosionLane(int effectIndex, KillExplosionTraitSnapshot snapshot,
+            GameObject prefab, KillExplosionEffect template)
+        {
+            var lane = new ExplosionLane { EffectIndex = effectIndex, Snapshot = snapshot, Prefab = prefab };
+            if (!_idleExplosionEffects.TryGetValue(prefab, out Stack<KillExplosionEffect> idle))
+                _idleExplosionEffects.Add(prefab, idle = new Stack<KillExplosionEffect>());
+            while (lane.Free.Count < snapshot.PoolSize)
+            {
+                KillExplosionEffect effect = null;
+                while (effect == null && idle.Count > 0) effect = idle.Pop();
+                if (effect == null) effect = Instantiate(template, transform);
+                effect.ReturnToPool();
+                lane.Free.Push(effect);
+            }
+            _explosionLanes.Add(lane);
+            if (_explosionVisualRandom == null)
+                _explosionVisualRandom = new SeededRandom(_runRequest.Seed ^ 0x4558504C4F4445UL);
+            return lane;
         }
 
         private Vector3 ResolveTraitExplosionPosition(ICombatTarget target)
@@ -117,14 +137,17 @@ namespace CursorHunter.Combat
             for (int i = 0; i < _explosionLanes.Count; i++)
             {
                 ExplosionLane lane = _explosionLanes[i];
-                if (!_traitEffects.TryRollKillExplosion(lane.EffectIndex)) continue;
-                lane.Pending.Enqueue(new PendingExplosion
-                {
-                    Position = position,
-                    DueAt = _elapsedSeconds + lane.Snapshot.DelaySeconds
-                });
+                if (lane.Mark != null || !_traitEffects.TryRollKillExplosion(lane.EffectIndex)) continue;
+                EnqueueExplosion(lane, position);
             }
         }
+
+        private void EnqueueExplosion(ExplosionLane lane, Vector3 position) =>
+            lane.Pending.Enqueue(new PendingExplosion
+            {
+                Position = position,
+                DueAt = _elapsedSeconds + lane.Snapshot.DelaySeconds
+            });
 
         private void TickTraitExplosions()
         {
@@ -210,9 +233,11 @@ namespace CursorHunter.Combat
                 while (lane.Free.Count > 0) Release(lane.Free.Pop(), idle);
                 lane.Active.Clear();
                 lane.Pending.Clear();
+                if (lane.Mark != null) DestroyBombMark(lane.Mark);
             }
             _explosionLanes.Clear();
             _explosionVisualRandom = null;
+            _bombMarkRandom = null;
             _explosionsPaused = false;
         }
 

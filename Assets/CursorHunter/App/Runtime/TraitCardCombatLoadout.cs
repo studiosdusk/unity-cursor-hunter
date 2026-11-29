@@ -13,21 +13,25 @@ namespace CursorHunter.App
         private readonly IReadOnlyList<ITraitCombatEffectSnapshot> effects;
         private readonly Dictionary<string, GameObject> chestVisuals;
         private readonly Dictionary<string, GameObject> explosionVisuals;
+        private readonly Dictionary<string, Sprite> markSprites;
         private TraitCardCombatLoadout(List<ITraitCombatEffectSnapshot> effects, Dictionary<string, GameObject> visuals,
-            Dictionary<string, GameObject> explosions)
-        { this.effects = Array.AsReadOnly(effects.ToArray()); chestVisuals = visuals; explosionVisuals = explosions; }
+            Dictionary<string, GameObject> explosions, Dictionary<string, Sprite> marks)
+        { this.effects = Array.AsReadOnly(effects.ToArray()); chestVisuals = visuals; explosionVisuals = explosions;
+          markSprites = marks; }
         public IReadOnlyList<ITraitCombatEffectSnapshot> Effects => effects;
         public bool TryGetChestVisual(string cardId, out GameObject visual) => chestVisuals.TryGetValue(cardId, out visual);
         public bool TryGetExplosionVisual(string cardId, out GameObject visual) =>
             explosionVisuals.TryGetValue(cardId, out visual);
+        public bool TryGetMarkSprite(string cardId, out Sprite sprite) => markSprites.TryGetValue(cardId, out sprite);
 
         public static TraitCardCombatLoadout Capture(TraitScreenController progression)
         {
             var effects = new List<ITraitCombatEffectSnapshot>();
             var visuals = new Dictionary<string, GameObject>(StringComparer.Ordinal);
             var explosions = new Dictionary<string, GameObject>(StringComparer.Ordinal);
+            var marks = new Dictionary<string, Sprite>(StringComparer.Ordinal);
             if (progression == null || !progression.UsesNewTraitCardSystem)
-                return new TraitCardCombatLoadout(effects, visuals, explosions);
+                return new TraitCardCombatLoadout(effects, visuals, explosions, marks);
 
             foreach (string id in progression.TraitCards.OwnedIds)
             {
@@ -65,13 +69,24 @@ namespace CursorHunter.App
                             explosion.sortingOrder, explosion.poolSize);
                         explosions.Add(id, explosion.effectPrefab);
                         break;
+                    case TraitCardEffectKind.PeriodicMonsterBombMark:
+                        var bomb = gameplay.bombMark;
+                        effect = new BombMarkTraitSnapshot(bomb.intervalSeconds,
+                            new KillExplosionTraitSnapshot(id, 100f, bomb.attackDamageMultiplier,
+                                bomb.areaSize.x, bomb.areaSize.y, bomb.delaySeconds, bomb.effectScale,
+                                bomb.effectDurationSeconds, bomb.sortingOrder, bomb.poolSize),
+                            bomb.markScale, bomb.markHeightOffset, bomb.markPulseAmount, bomb.markPulseSpeed,
+                            bomb.markBobHeight, bomb.markBobSpeed, bomb.markSortingOrder);
+                        explosions.Add(id, bomb.effectPrefab);
+                        marks.Add(id, bomb.markSprite);
+                        break;
                     default:
                         throw new InvalidOperationException("Unsupported trait effect: " + gameplay.effectKind);
                 }
                 if (!effect.IsValid) throw new InvalidOperationException("Invalid trait combat snapshot: " + id);
                 effects.Add(effect);
             }
-            return new TraitCardCombatLoadout(effects, visuals, explosions);
+            return new TraitCardCombatLoadout(effects, visuals, explosions, marks);
         }
     }
 }

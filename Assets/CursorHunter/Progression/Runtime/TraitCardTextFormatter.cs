@@ -27,6 +27,8 @@ namespace CursorHunter.Progression
                     return template.Replace("{bonus}", Percent(gameplay.normalMonsterExperience.bonusPercent));
                 case TraitCardEffectKind.NormalMonsterKillExplosion when gameplay.killExplosion != null:
                     return template.Replace("{chance}", Percent(gameplay.killExplosion.chancePercent));
+                case TraitCardEffectKind.PeriodicMonsterBombMark when gameplay.bombMark != null:
+                    return template.Replace("{interval}", Number(gameplay.bombMark.intervalSeconds));
                 default:
                     return template;
             }
@@ -41,6 +43,7 @@ namespace CursorHunter.Progression
                 TraitCardEffectKind.PeriodicCursorRangeBoost => new[] { "{interval}", "{chance}", "{duration}", "{bonus}" },
                 TraitCardEffectKind.NormalMonsterExperienceBonus => new[] { "{bonus}" },
                 TraitCardEffectKind.NormalMonsterKillExplosion => new[] { "{chance}" },
+                TraitCardEffectKind.PeriodicMonsterBombMark => new[] { "{interval}" },
                 _ => null
             };
             if (required == null || string.IsNullOrWhiteSpace(template))

@@ -55,6 +55,14 @@ MonoBehaviour:
     m_Key: trait_card.chain_explosion.description
     m_Metadata:
       m_Items: []
+  - m_Id: 4673629387218944
+    m_Key: trait_card.bomb_mark.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4673629399801856
+    m_Key: trait_card.bomb_mark.description
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

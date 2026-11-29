@@ -19,10 +19,11 @@ namespace CursorHunter.App.Tests
         public void AuthoredDefinitionsExposeValidEffectsAndIcons()
         {
             Assert.That(TraitCardDefinitionResources.TryLoad(out var cards, out string error), Is.True, error);
-            Assert.That(cards.Length, Is.EqualTo(5));
+            Assert.That(cards.Length, Is.EqualTo(6));
             Assert.That(cards.Select(x => x.stableId), Is.EqualTo(new[] {
                 "trait_card.lucky_settlement", "trait_card.treasure_chest",
-                "trait_card.expanding_focus", "trait_card.hunting_wisdom", "trait_card.chain_explosion" }));
+                "trait_card.expanding_focus", "trait_card.hunting_wisdom", "trait_card.chain_explosion",
+                "trait_card.bomb_mark" }));
             foreach (var card in cards)
             {
                 Assert.That(card.TryValidate(out error), Is.True, error);
@@ -62,6 +63,21 @@ namespace CursorHunter.App.Tests
                 Assert.That(broken.TryValidate(out error), Is.False);
             }
             finally { Object.DestroyImmediate(broken); }
+
+            Assert.That(cards[5].gameplay.effectKind, Is.EqualTo(TraitCardEffectKind.PeriodicMonsterBombMark));
+            var bomb = cards[5].gameplay.bombMark;
+            Assert.That(bomb.effectPrefab.GetComponent<CursorHunter.Combat.KillExplosionEffect>(), Is.Not.Null);
+            Assert.That(bomb.markSprite, Is.Not.Null);
+            var brokenBomb = Object.Instantiate(cards[5]);
+            try
+            {
+                brokenBomb.gameplay.bombMark.markSprite = null;
+                Assert.That(brokenBomb.TryValidate(out error), Is.False);
+                brokenBomb.gameplay.bombMark.markSprite = bomb.markSprite;
+                brokenBomb.gameplay.bombMark.intervalSeconds = 0f;
+                Assert.That(brokenBomb.TryValidate(out error), Is.False);
+            }
+            finally { Object.DestroyImmediate(brokenBomb); }
         }
 
         [Test]
@@ -142,7 +158,7 @@ namespace CursorHunter.App.Tests
         {
             Assert.That(TraitCardDefinitionResources.TryLoad(out var cards, out string error), Is.True, error);
             var rows = TraitCardTextWorkbook.ReadRows(TraitCardTextWorkbook.Path).ToDictionary(x => x.Key);
-            Assert.That(rows.Count, Is.EqualTo(10));
+            Assert.That(rows.Count, Is.EqualTo(12));
             foreach (var card in cards)
             {
                 Assert.That(rows.ContainsKey(card.stableId + ".title"), Is.True);
