@@ -280,6 +280,16 @@ namespace CursorHunter.App
                     return FailStart(session, "CombatRunController rejected trait card effects.",
                         true, false, false, out failureReason);
 
+                var explosions = _combatRunController.TraitKillExplosions;
+                for (int i = 0; i < explosions.Count; i++)
+                {
+                    string cardId = explosions[i].CardId;
+                    if (traitLoadout == null || !traitLoadout.TryGetExplosionVisual(cardId, out var visual) ||
+                        !_combatRunController.ConfigureTraitExplosionVisual(cardId, visual))
+                        return FailStart(session, "Trait explosion effect could not be prepared.",
+                            true, false, false, out failureReason);
+                }
+
                 // Skill controllers capture the run's relic modifiers while
                 // preparing their runtime stats, so relics must be configured
                 // before they are enabled.

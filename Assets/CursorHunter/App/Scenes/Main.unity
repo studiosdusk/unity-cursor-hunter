@@ -12223,6 +12223,30 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1830402806}
     m_Modifications:
+    - target: {fileID: 900100003, guid: 8511f4d1cff4f4255909121ad340015b, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 900100006, guid: 8511f4d1cff4f4255909121ad340015b, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 900100006, guid: 8511f4d1cff4f4255909121ad340015b, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 7e49403b7ebc94043850b245f64a6e60, type: 3}
+    - target: {fileID: 900100006, guid: 8511f4d1cff4f4255909121ad340015b, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 900100006, guid: 8511f4d1cff4f4255909121ad340015b, type: 3}
+      propertyPath: m_Color.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 900100006, guid: 8511f4d1cff4f4255909121ad340015b, type: 3}
+      propertyPath: m_Color.r
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 8323139212674249582, guid: 8511f4d1cff4f4255909121ad340015b, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 121.13989
@@ -12254,6 +12278,10 @@ PrefabInstance:
     - target: {fileID: 8323139213276968244, guid: 8511f4d1cff4f4255909121ad340015b, type: 3}
       propertyPath: m_Name
       value: List
+      objectReference: {fileID: 0}
+    - target: {fileID: 8323139213276968244, guid: 8511f4d1cff4f4255909121ad340015b, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8323139213276968247, guid: 8511f4d1cff4f4255909121ad340015b, type: 3}
       propertyPath: m_Pivot.x
@@ -12346,6 +12374,22 @@ PrefabInstance:
     - target: {fileID: 8323139213276968247, guid: 8511f4d1cff4f4255909121ad340015b, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8323139213276968265, guid: 8511f4d1cff4f4255909121ad340015b, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 7e49403b7ebc94043850b245f64a6e60, type: 3}
+    - target: {fileID: 8323139213276968265, guid: 8511f4d1cff4f4255909121ad340015b, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8323139213276968265, guid: 8511f4d1cff4f4255909121ad340015b, type: 3}
+      propertyPath: m_Color.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8323139213276968265, guid: 8511f4d1cff4f4255909121ad340015b, type: 3}
+      propertyPath: m_Color.r
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8323139213670753605, guid: 8511f4d1cff4f4255909121ad340015b, type: 3}
       propertyPath: m_AnchorMax.y
@@ -59106,6 +59150,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1830402806}
   - component: {fileID: 1830402807}
+  - component: {fileID: 1830402808}
   m_Layer: 5
   m_Name: TraitListLayout
   m_TagString: Untagged
@@ -59161,6 +59206,19 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!114 &1830402808
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1830402805}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd6b5497223a4a9abcce4525470394a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CursorHunter.Progression::CursorHunter.Progression.TraitCardFlipGroup
+  cardRevealInterval: 0.12
 --- !u!1 &1836197412
 GameObject:
   m_ObjectHideFlags: 0

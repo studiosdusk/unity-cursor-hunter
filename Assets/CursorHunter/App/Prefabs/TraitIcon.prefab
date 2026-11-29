@@ -624,3 +624,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CursorHunter.Progression::CursorHunter.Progression.TraitCardOwnedIcon
   hoverScale: 1.08
   hoverDuration: 0.14
+  frames:
+  - {fileID: 6778373746710817110}
+  - {fileID: 1699586204261658495}
+  goldFrame: {fileID: 21300000, guid: 343cf9e90c7244d3e8de661604abb989, type: 3}

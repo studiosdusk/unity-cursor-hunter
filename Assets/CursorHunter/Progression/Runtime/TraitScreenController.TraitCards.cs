@@ -27,7 +27,8 @@ namespace CursorHunter.Progression
                     if (!TraitCardDefinitionResources.TryLoad(out _newTraitDefinitions, out string error))
                         throw new InvalidOperationException(error);
                     _newTraitCards = new TraitCardProgress(_newTraitDefinitions.Select(card => card.stableId),
-                        _newTraitCardData, count => UnityEngine.Random.Range(0, count), SaveProgressionState);
+                        _newTraitCardData, count => UnityEngine.Random.Range(0, count), SaveProgressionState,
+                        id => Array.Find(_newTraitDefinitions, card => card.stableId == id).DrawWeight);
                 }
                 return _newTraitCards;
             }

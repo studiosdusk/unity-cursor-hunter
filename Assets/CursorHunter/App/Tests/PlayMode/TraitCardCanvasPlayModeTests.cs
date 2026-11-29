@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using CursorHunter.Contracts;
 using CursorHunter.Progression;
+using DG.Tweening;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
@@ -59,6 +60,9 @@ namespace CursorHunter.App.Tests
                 Assert.That(slot.DisplayedTitle, Is.EqualTo(koTitle));
                 Assert.That(slot.DisplayedDescription, Does.Contain("27.50%"));
                 Assert.That(slot.DisplayedDescription, Does.Not.Contain("{chance}"));
+                Assert.That(slot.ShowsGold, Is.False);
+                Assert.That(ui.GetComponentInChildren<TraitCardCanvas>(true).GetComponentsInChildren<TraitCardSlot>(true)
+                    .Single(card => card.CardId == "trait_card.expanding_focus").ShowsGold, Is.True);
 
                 LocalizationSettings.SelectedLocale = LocalizationSettings.AvailableLocales.GetLocale("en");
                 var enTable = LocalizationSettings.StringDatabase.GetTable("TraitCard", LocalizationSettings.SelectedLocale);
@@ -123,7 +127,7 @@ namespace CursorHunter.App.Tests
                     Assert.That(slot.transform.localScale.x, Is.EqualTo(restingScale.x * 1.06f).Within(.001f));
                     Assert.That(slot.IsLocked, Is.True);
                     Assert.That(slot.IsSelectable, Is.False);
-                    Assert.That(slot.transform.Find("Text_ListTitle").gameObject.activeSelf, Is.False);
+                    Assert.That(slot.transform.Find("Visual/RevealedView").gameObject.activeSelf, Is.False);
                     Assert.That(slot.GetComponentInChildren<RawImage>(true).enabled, Is.False,
                         "Hover must not replay the card reveal effect.");
                     InputSystem.QueueStateEvent(mouse, new MouseState { position = new Vector2(0, 0) });
@@ -154,7 +158,7 @@ namespace CursorHunter.App.Tests
                 yield return new WaitForSecondsRealtime(.2f);
                 Assert.That(Vector3.Distance(hovered.transform.localScale, originalScale), Is.LessThan(.001f),
                     "Hover is disabled while the cards are being revealed.");
-                yield return new WaitForSecondsRealtime(.6f);
+                yield return WaitForReveal(canvas);
                 Assert.That(slots.All(slot => slot.IsSelectable), Is.True);
             }
             finally
@@ -222,12 +226,12 @@ namespace CursorHunter.App.Tests
 
                 var request = new RunRequest("trait-card-test-" + Guid.NewGuid(), 20);
                 var result = new RunResult(request, RunEndReason.TimeExpired, RunSettlementPolicy.Eligible,
-                    20, 10, 0, 0, null, null, ProgressionLevelCurve.TotalExperienceForLevel(11));
+                    20, 10, 0, 0, null, null, ProgressionLevelCurve.TotalExperienceForLevel(16));
                 Assert.That(progression.GrantSettledRun(result), Is.True);
-                Assert.That(progression.TraitCards.Points, Is.EqualTo(10));
+                Assert.That(progression.TraitCards.Points, Is.EqualTo(15));
                 Assert.That(progression.GrantSettledRun(result), Is.True);
-                Assert.That(progression.TraitCards.Points, Is.EqualTo(10), "Duplicate settlement must not grant levels again.");
-                Assert.That(pointsText.text, Is.EqualTo("10"));
+                Assert.That(progression.TraitCards.Points, Is.EqualTo(15), "Duplicate settlement must not grant levels again.");
+                Assert.That(pointsText.text, Is.EqualTo("15"));
                 Assert.That(revealButton.interactable, Is.True);
                 Assert.That((Color32)costHeading.color, Is.EqualTo(new Color32(184, 245, 138, 255)));
                 Assert.That((Color32)costValue.color, Is.EqualTo(new Color32(184, 245, 138, 255)));
@@ -246,18 +250,21 @@ namespace CursorHunter.App.Tests
                 Assert.That(costView.activeSelf, Is.False);
                 Assert.That(buttonText.gameObject.activeSelf, Is.True);
                 Assert.That(buttonText.text, Is.EqualTo("공개 중…"));
-                Assert.That(progression.TraitCards.Points, Is.EqualTo(9));
-                Assert.That(pointsText.text, Is.EqualTo("9"));
+                Assert.That(progression.TraitCards.Points, Is.EqualTo(14));
+                Assert.That(pointsText.text, Is.EqualTo("14"));
                 Assert.That(revealButton.interactable, Is.False);
                 Assert.That(progression.TraitCards.Level, Is.Zero);
                 Assert.That(slots.All(slot => !slot.IsSelectable), Is.True);
-                Assert.That(slots.All(slot => slot.GetComponentInChildren<RawImage>(true).enabled), Is.True,
-                    "All three cards flash together while revealing.");
+                Assert.That(slots.All(slot => slot.IsLocked), Is.True, "No front may show before its face swap.");
+                Assert.That(slots.All(slot => slot.transform.Find("RevealGlow").gameObject.activeSelf), Is.True);
+                Assert.That(slots.All(slot => !slot.GetComponentInChildren<RawImage>(true).enabled), Is.True,
+                    "The atlas flash belongs to selection; the reveal flips instead.");
                 string[] draft = progression.TraitCards.CandidateIds.ToArray();
                 menu.ShowResearch(); menu.ShowTalents(); yield return null;
                 Assert.That(canvas.IsAnimating, Is.False);
                 Assert.That(progression.TraitCards.CandidateIds, Is.EqualTo(draft));
                 Assert.That(slots.All(slot => !slot.IsLocked && slot.IsSelectable), Is.True);
+                foreach (var slot in slots) AssertFlipRestored(slot);
                 float deadline = Time.realtimeSinceStartup + 5;
                 while (slots.Any(slot => string.IsNullOrEmpty(slot.DisplayedTitle)) && Time.realtimeSinceStartup < deadline) yield return null;
                 Assert.That(slots.All(slot => !string.IsNullOrEmpty(slot.DisplayedTitle) && !slot.DisplayedDescription.Contains("{")), Is.True);
@@ -274,14 +281,14 @@ namespace CursorHunter.App.Tests
                 Assert.That(Vector3.Distance(hovered.transform.localScale, originalScale), Is.LessThan(.001f));
 
                 var pointer = new PointerEventData(eventSystem) { button = PointerEventData.InputButton.Left };
-                for (int i = 0; i < 4; i++)
+                for (int i = 0; i < 5; i++)
                 {
                     if (i > 0)
                     {
                         Assert.That(costView.activeSelf, Is.True);
                         Assert.That(costValue.text, Is.EqualTo((i + 1).ToString()));
                         revealButton.onClick.Invoke();
-                        yield return new WaitForSecondsRealtime(.8f);
+                        yield return WaitForReveal(canvas);
                     }
                     var selected = slots.First(slot => slot.IsSelectable);
                     string id = selected.CardId;
@@ -310,7 +317,7 @@ namespace CursorHunter.App.Tests
                         Assert.That(canvas.transform.Find("TraitIconFlight").gameObject.activeSelf, Is.False);
                     }
                     else yield return new WaitForSecondsRealtime(.7f);
-                    Assert.That(slots.Count(slot => slot.CardId != null), Is.EqualTo(Math.Min(3, 3 - i)));
+                    Assert.That(slots.Count(slot => slot.CardId != null), Is.EqualTo(Math.Min(3, 4 - i)));
                 }
                 Assert.That(progression.TraitCards.Complete, Is.True);
                 Assert.That(progression.TraitCards.Points, Is.Zero);
@@ -319,7 +326,7 @@ namespace CursorHunter.App.Tests
                 Assert.That(costView.activeSelf, Is.False);
                 canvas.RevealCards(); Assert.That(canvas.IsAnimating, Is.False);
                 Assert.That(TraitProgressionStore.TryLoad(out var saved), Is.True);
-                Assert.That(saved.newTraitCards.ownedIds.Count, Is.EqualTo(4));
+                Assert.That(saved.newTraitCards.ownedIds.Count, Is.EqualTo(5));
                 Assert.That(saved.newTraitCards.candidateIds, Is.Empty);
                 Assert.That(saved.newTraitCards.points, Is.Zero);
                 Assert.That(saved.settledBossRunIds, Does.Contain(result.RunId.Value), "Run receipt must survive a restart.");
@@ -339,6 +346,102 @@ namespace CursorHunter.App.Tests
 #else
             yield return null;
 #endif
+        }
+
+        [UnityTest]
+        public IEnumerator FlipSwapsFacesEdgeOnAndCardsStartInOrder()
+        {
+#if UNITY_EDITOR
+            string[] keys = { Key, Key + ".before-v6", Key + ".before-v12" };
+            var previous = keys.Select(key => PlayerPrefs.HasKey(key) ? PlayerPrefs.GetString(key) : null).ToArray();
+            Scene scene = default;
+            float oldTimeScale = Time.timeScale;
+            try
+            {
+                foreach (string key in keys) PlayerPrefs.DeleteKey(key);
+                Assert.That(TraitProgressionStore.Save(25, new long[] { 25 }, new string[0], null, null,
+                    newTraitCards: new TraitCardProgressData { points = 1 }), Is.True);
+                scene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
+                    "Assets/CursorHunter/App/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
+                yield return null; yield return null;
+                var ui = scene.GetRootGameObjects().Single(root => root.name == "UICanvas");
+                ui.GetComponent<ProgressionTopMenu>().ShowTalents(); yield return null;
+                var canvas = ui.GetComponentInChildren<TraitCardCanvas>(true);
+                var slots = canvas.GetComponentsInChildren<TraitCardSlot>(true);
+
+                // One card, driven by hand so the timeline is checked without frame timing.
+                var card = slots[0].GetComponent<TraitCardFlipView>();
+                var visual = card.transform.Find("Visual");
+                var front = card.transform.Find("Visual/RevealedView").gameObject;
+                var back = card.transform.Find("Visual/LockedView").gameObject;
+                var glow = card.transform.Find("RevealGlow").GetComponent<CanvasGroup>();
+                card.PrepareReveal();
+                card.Present(true);
+                Assert.That(front.activeSelf, Is.False, "New data must not uncover the front mid-flip.");
+                Sequence sequence = card.CreateRevealSequence();
+                Assert.That(sequence.Duration(false), Is.EqualTo(.66f).Within(.001f));
+                sequence.GotoWithCallbacks(.29f);
+                Assert.That(back.activeSelf, Is.True);
+                Assert.That(front.activeSelf, Is.False);
+                Assert.That(Quaternion.Angle(visual.localRotation, Quaternion.identity), Is.GreaterThan(70));
+                sequence.GotoWithCallbacks(.31f);
+                Assert.That(back.activeSelf, Is.False);
+                Assert.That(front.activeSelf, Is.True);
+                Assert.That(Quaternion.Angle(visual.localRotation, Quaternion.identity), Is.GreaterThan(60));
+                sequence.GotoWithCallbacks(.345f);
+                Assert.That(glow.alpha, Is.EqualTo(.18f).Within(.002f));
+                sequence.GotoWithCallbacks(.66f);
+                Assert.That(glow.alpha, Is.Zero.Within(.001f));
+                sequence.Kill();
+                card.CompleteReveal();
+                card.CompleteReveal();
+                AssertFlipRestored(slots[0]);
+                Assert.That(front.activeSelf, Is.True);
+
+                // The whole row: left to right, unaffected by a paused game.
+                canvas.Refresh();
+                Time.timeScale = 0;
+                canvas.RevealCards();
+                var firstSeen = new float[slots.Length];
+                float started = Time.realtimeSinceStartup;
+                while (canvas.IsAnimating && Time.realtimeSinceStartup - started < 5)
+                {
+                    for (int i = 0; i < slots.Length; i++)
+                        if (firstSeen[i] == 0 && !slots[i].IsLocked) firstSeen[i] = Time.realtimeSinceStartup;
+                    yield return null;
+                }
+                Assert.That(canvas.IsAnimating, Is.False);
+                Assert.That(firstSeen[0], Is.GreaterThan(0));
+                Assert.That(firstSeen[2] == 0 || firstSeen[0] < firstSeen[2], Is.True);
+                foreach (var slot in slots) AssertFlipRestored(slot);
+                Assert.That(slots.All(slot => !slot.IsLocked && slot.IsSelectable), Is.True);
+            }
+            finally
+            {
+                Time.timeScale = oldTimeScale;
+                if (scene.IsValid() && scene.isLoaded) SceneManager.UnloadSceneAsync(scene);
+                for (int i = 0; i < keys.Length; i++)
+                    if (previous[i] == null) PlayerPrefs.DeleteKey(keys[i]); else PlayerPrefs.SetString(keys[i], previous[i]);
+                PlayerPrefs.Save();
+            }
+#else
+            yield return null;
+#endif
+        }
+
+        private static IEnumerator WaitForReveal(TraitCardCanvas canvas)
+        {
+            float deadline = Time.realtimeSinceStartup + 5;
+            while (canvas.IsAnimating && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.That(canvas.IsAnimating, Is.False, "The reveal must finish.");
+        }
+
+        private static void AssertFlipRestored(TraitCardSlot slot)
+        {
+            var visual = slot.transform.Find("Visual");
+            Assert.That(Quaternion.Angle(visual.localRotation, Quaternion.identity), Is.LessThan(.01f));
+            Assert.That(Vector3.Distance(visual.localScale, Vector3.one), Is.LessThan(.001f));
+            Assert.That(slot.transform.Find("RevealGlow").gameObject.activeSelf, Is.False);
         }
 
         [UnityTest]
@@ -370,7 +473,7 @@ namespace CursorHunter.App.Tests
                 Assert.That((Color32)value.color, Is.EqualTo(new Color32(184, 245, 138, 255)));
 
                 button.onClick.Invoke();
-                yield return new WaitForSecondsRealtime(.8f);
+                yield return WaitForReveal(canvas);
                 Assert.That(costView.gameObject.activeSelf, Is.False);
                 Assert.That(button.transform.Find("Text").GetComponent<TMP_Text>().text, Is.EqualTo("카드를 선택하세요"));
                 var selected = canvas.GetComponentsInChildren<TraitCardSlot>(true).First(slot => slot.IsSelectable);

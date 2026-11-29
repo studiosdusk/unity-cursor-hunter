@@ -54,6 +54,15 @@ MonoBehaviour:
       \uACBD\uD5D8\uCE58\uAC00 {bonus}% \uC99D\uAC00\uD569\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
+  - m_Id: 4349660591284224
+    m_Localized: "\uC5F0\uC1C4 \uD3ED\uBC1C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4349660603867136
+    m_Localized: "\uCC98\uCE58 \uC2DC {chance}% \uD655\uB960\uB85C \uD3ED\uBC1C,
+      \uC8FC\uBCC0\uC5D0 \uAC15\uB825\uD55C \uD53C\uD574"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

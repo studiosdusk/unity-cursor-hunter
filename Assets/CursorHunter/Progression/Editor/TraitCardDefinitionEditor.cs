@@ -1,5 +1,6 @@
 using CursorHunter.Data;
 using UnityEditor;
+using UnityEngine;
 
 namespace CursorHunter.Progression.Editor
 {
@@ -10,6 +11,7 @@ namespace CursorHunter.Progression.Editor
         {
             serializedObject.Update();
             EditorGUILayout.PropertyField(serializedObject.FindProperty("stableId"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("rank"), new GUIContent("등급"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("presentation"), true);
             SerializedProperty gameplay = serializedObject.FindProperty("gameplay");
             SerializedProperty kind = gameplay.FindPropertyRelative("effectKind");
@@ -22,6 +24,7 @@ namespace CursorHunter.Progression.Editor
                 TraitCardEffectKind.TreasureChestAtBattleStart => "treasureChest",
                 TraitCardEffectKind.PeriodicCursorRangeBoost => "cursorRange",
                 TraitCardEffectKind.NormalMonsterExperienceBonus => "normalMonsterExperience",
+                TraitCardEffectKind.NormalMonsterKillExplosion => "killExplosion",
                 _ => null
             };
             if (valueName != null) EditorGUILayout.PropertyField(gameplay.FindPropertyRelative(valueName), true);

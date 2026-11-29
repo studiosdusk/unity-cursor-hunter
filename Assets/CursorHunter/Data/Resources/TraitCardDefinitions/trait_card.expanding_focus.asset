@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: trait_card.expanding_focus
   m_EditorClassIdentifier: 
   stableId: trait_card.expanding_focus
+  rank: 1
   presentation:
     textKey: trait_card.expanding_focus
     icon: {fileID: 21300000, guid: 023be852a92084d63ac323678f75bb44, type: 3}
@@ -29,7 +30,7 @@ MonoBehaviour:
     cursorRange:
       intervalSeconds: 10
       chancePercent: 100
-      durationSeconds: 3
-      rangeIncreasePercent: 50
+      durationSeconds: 5
+      rangeIncreasePercent: 100
     normalMonsterExperience:
       bonusPercent: 0

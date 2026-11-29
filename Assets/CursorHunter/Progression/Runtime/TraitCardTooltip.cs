@@ -15,6 +15,7 @@ namespace CursorHunter.Progression
         [SerializeField] private RectTransform tooltipPanel;
         [SerializeField] private TextMeshProUGUI title;
         [SerializeField] private TextMeshProUGUI description;
+        [SerializeField] private Color goldTitleColor = new Color32(255, 214, 90, 255);
 
         private RectTransform canvasRect;
         private Canvas parentCanvas;
@@ -22,6 +23,7 @@ namespace CursorHunter.Progression
         private LocalizedString localizedTitle, localizedDescription;
         private Tween tween;
         private Quaternion baseRotation;
+        private Color? normalTitleColor;
         private static readonly Regex Words = new Regex(@"\S+");
 
         private void Awake()
@@ -38,6 +40,8 @@ namespace CursorHunter.Progression
                 title == null || description == null) return;
             Hide();
             definition = card;
+            if (normalTitleColor == null) normalTitleColor = title.color;
+            title.color = card.rank == TraitCardRank.Gold ? goldTitleColor : normalTitleColor.Value;
             title.text = description.text = string.Empty;
             tooltipRoot.transform.SetAsLastSibling();
             tooltipRoot.SetActive(true);

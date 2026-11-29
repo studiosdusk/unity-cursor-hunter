@@ -4,12 +4,20 @@ using UnityEngine;
 
 namespace CursorHunter.Data
 {
+    /// <summary>Authored per card. A gold card is its own definition, not an upgrade of a normal card.</summary>
+    public enum TraitCardRank
+    {
+        [InspectorName("일반")] Normal = 0,
+        [InspectorName("골드")] Gold = 1
+    }
+
     public enum TraitCardEffectKind
     {
         BattleRewardMultiplier = 0,
         TreasureChestAtBattleStart = 1,
         PeriodicCursorRangeBoost = 2,
-        NormalMonsterExperienceBonus = 3
+        NormalMonsterExperienceBonus = 3,
+        NormalMonsterKillExplosion = 4
     }
 
     [Serializable]
@@ -57,6 +65,34 @@ namespace CursorHunter.Data
     }
 
     [Serializable]
+    public sealed class TraitCardKillExplosionEffect
+    {
+        [Header("밸런스")]
+        [Range(0f, 100f), Tooltip("일반 몬스터를 처치했을 때 폭발할 확률 (%).")]
+        public float chancePercent = 20f;
+        [Min(0f), Tooltip("폭발 피해 = 커서 공격력 × 이 값.")]
+        public float attackDamageMultiplier = 5f;
+        [Tooltip("폭발 BoxCollider2D의 가로·세로 크기 (월드 단위). 전장 크기 배율이 함께 적용됩니다.")]
+        public Vector2 areaSize = new Vector2(4f, 4f);
+        [Min(0f), Tooltip("처치 후 폭발하기까지의 시간 (초).")]
+        public float delaySeconds = 0.1f;
+
+        [Header("이펙트")]
+        [Tooltip("루트에 BoxCollider2D와 KillExplosionEffect가 있는 폭발 프리팹. 자식 중 하나가 무작위로 재생됩니다.")]
+        public GameObject effectPrefab;
+        [Min(0.01f), Tooltip("폭발 이펙트의 크기 배율.")]
+        public float effectScale = 0.35f;
+        [Min(0.05f), Tooltip("폭발 이펙트를 풀로 되돌리기까지의 시간 (초).")]
+        public float effectDurationSeconds = 1f;
+        [Tooltip("폭발 이펙트의 정렬 순서. 몬스터는 0~199, 체력바는 250입니다.")]
+        public int sortingOrder = 210;
+
+        [Header("오브젝트 풀")]
+        [Range(1, 64), Tooltip("동시에 재생할 수 있는 폭발 수. 가득 차면 빈자리가 날 때까지 기다립니다.")]
+        public int poolSize = 12;
+    }
+
+    [Serializable]
     public sealed class TraitCardGameplayDefinition
     {
         public TraitCardEffectKind effectKind;
@@ -64,6 +100,7 @@ namespace CursorHunter.Data
         public TraitCardTreasureChestEffect treasureChest = new TraitCardTreasureChestEffect();
         public TraitCardCursorRangeEffect cursorRange = new TraitCardCursorRangeEffect();
         public TraitCardExperienceEffect normalMonsterExperience = new TraitCardExperienceEffect();
+        public TraitCardKillExplosionEffect killExplosion = new TraitCardKillExplosionEffect();
     }
 
     /// <summary>One independently authored card; visible text belongs to TraitCardText.xlsx.</summary>
@@ -71,13 +108,22 @@ namespace CursorHunter.Data
     public sealed class TraitCardDefinition : ScriptableObject
     {
         public string stableId;
+        [Tooltip("카드 등급입니다. 골드 카드는 일반 카드의 승급이 아니라 별도의 카드로 만듭니다.")]
+        public TraitCardRank rank = TraitCardRank.Normal;
         public TraitCardPresentationDefinition presentation = new TraitCardPresentationDefinition();
         public TraitCardGameplayDefinition gameplay = new TraitCardGameplayDefinition();
+
+        public const int NormalDrawWeight = 4;
+        public const int GoldDrawWeight = 1;
+        /// <summary>Relative chance of being drawn as a candidate; gold cards appear less often.</summary>
+        public int DrawWeight => rank == TraitCardRank.Gold ? GoldDrawWeight : NormalDrawWeight;
 
         public bool TryValidate(out string error)
         {
             if (string.IsNullOrWhiteSpace(stableId) || !stableId.StartsWith("trait_card.", StringComparison.Ordinal))
             { error = "Trait card ID must start with trait_card."; return false; }
+            if (!Enum.IsDefined(typeof(TraitCardRank), rank))
+            { error = "Trait card rank is invalid."; return false; }
             if (presentation == null || !string.Equals(presentation.textKey, stableId, StringComparison.Ordinal) ||
                 presentation.icon == null || presentation.displayOrder < 0)
             { error = "Trait card presentation needs a matching text key, icon, and non-negative order."; return false; }
@@ -108,6 +154,16 @@ namespace CursorHunter.Data
                 case TraitCardEffectKind.NormalMonsterExperienceBonus:
                     if (gameplay.normalMonsterExperience == null || !IsNonNegative(gameplay.normalMonsterExperience.bonusPercent))
                     { error = "Normal monster experience bonus is invalid."; return false; }
+                    break;
+                case TraitCardEffectKind.NormalMonsterKillExplosion:
+                    var explosion = gameplay.killExplosion;
+                    if (explosion == null || !IsPercent(explosion.chancePercent) ||
+                        !IsPositive(explosion.attackDamageMultiplier) || !IsPositive(explosion.areaSize.x) ||
+                        !IsPositive(explosion.areaSize.y) || !IsNonNegative(explosion.delaySeconds) ||
+                        !IsPositive(explosion.effectScale) || !IsPositive(explosion.effectDurationSeconds) ||
+                        explosion.poolSize < 1 || explosion.poolSize > 64 ||
+                        explosion.effectPrefab == null || explosion.effectPrefab.GetComponent<BoxCollider2D>() == null)
+                    { error = "Kill explosion values or effect prefab (with BoxCollider2D) are invalid."; return false; }
                     break;
             }
             error = null;

@@ -47,6 +47,14 @@ MonoBehaviour:
     m_Key: trait_card.hunting_wisdom.description
     m_Metadata:
       m_Items: []
+  - m_Id: 4349660591284224
+    m_Key: trait_card.chain_explosion.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4349660603867136
+    m_Key: trait_card.chain_explosion.description
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

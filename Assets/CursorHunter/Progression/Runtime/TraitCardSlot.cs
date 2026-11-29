@@ -17,12 +17,31 @@ namespace CursorHunter.Progression
         [SerializeField] private TextMeshProUGUI description;
         [SerializeField] private ImageReferences visuals;
         [SerializeField] private CanvasGroup group;
-        [SerializeField] private CanvasGroup lockCover;
+        [SerializeField] private TraitCardFlipView flip;
+        [SerializeField] private UnityEngine.UI.Image revealGlow;
+        [Tooltip("카드를 선택하는 순간에 재생하는 섬광입니다.")]
         [SerializeField] private UnityEngine.UI.RawImage revealBurst;
         [SerializeField] private Vector2Int burstGrid = new Vector2Int(6, 4);
         [SerializeField, Min(1)] private int burstFrames = 24;
         [SerializeField, Min(1)] private float hoverScale = 1.06f;
         [SerializeField, Min(.01f)] private float hoverSeconds = .14f;
+        [Header("골드 등급 (일반 카드는 프리팹의 원래 모습을 그대로 사용)")]
+        [SerializeField] private UnityEngine.UI.Image cardFrame;
+        [SerializeField] private GoldStyle gold = new GoldStyle();
+
+        [Serializable]
+        public sealed class GoldStyle
+        {
+            public Sprite frame;
+            public Color titleColor = new Color32(86, 52, 12, 255);
+            public Color descriptionColor = new Color32(104, 66, 18, 255);
+            [Tooltip("뒤집혀 앞면이 보이는 순간의 빛 색상입니다.")]
+            public Color revealGlowColor = new Color32(255, 205, 80, 255);
+            [Tooltip("골드 카드를 선택하는 순간의 섬광입니다.")]
+            public Texture revealBurst;
+            [Tooltip("공개된 골드 카드에만 켜는 장식입니다.")]
+            public GameObject decoration;
+        }
 
         [Serializable]
         public sealed class ImageReferences
@@ -37,11 +56,17 @@ namespace CursorHunter.Progression
         private Vector3 restingScale;
         private bool hasRestingScale;
         private Coroutine hoverAnimation;
+        private bool hasNormalStyle;
+        private Sprite normalFrame;
+        private Color normalTitleColor, normalDescriptionColor, normalGlowColor;
+        private Texture normalBurst;
         private static readonly Regex Words = new Regex(@"\S+");
         public string CardId => definition == null ? null : definition.stableId;
         public UnityEngine.UI.Image Icon => visuals.icon;
         public bool IsSelectable => selectable;
-        public bool IsLocked => lockCover != null && lockCover.gameObject.activeSelf && lockCover.alpha > 0;
+        public bool IsLocked => definition != null && flip != null && flip.IsShowingBack;
+        /// <summary>False for a locked card. While flipping, the gold front stays hidden until the face swap.</summary>
+        public bool ShowsGold { get; private set; }
         public string DisplayedTitle => title.text;
         public string DisplayedDescription => description.text;
 
@@ -49,6 +74,8 @@ namespace CursorHunter.Progression
         {
             select = onSelect;
             RememberScale();
+            flip.RevealCompleted -= HandleRevealCompleted;
+            flip.RevealCompleted += HandleRevealCompleted;
         }
 
         public void Display(TraitCardDefinition card, bool revealed, bool allowSelection)
@@ -60,17 +87,14 @@ namespace CursorHunter.Progression
             group.alpha = card == null ? 0 : 1;
             group.blocksRaycasts = card != null;
             group.interactable = selectable;
-            title.gameObject.SetActive(card != null && revealed);
-            description.gameObject.SetActive(card != null && revealed);
-            visuals.icon.gameObject.SetActive(card != null && revealed);
             title.text = description.text = string.Empty;
             visuals.icon.sprite = card == null ? null : card.presentation.icon;
             visuals.icon.enabled = true;
             visuals.icon.preserveAspect = true;
             title.raycastTarget = description.raycastTarget = visuals.icon.raycastTarget = false;
-            lockCover.gameObject.SetActive(card != null && !revealed);
-            lockCover.alpha = 1;
+            flip.Present(card != null && revealed);
             ResetHover();
+            ApplyRank(card != null && revealed && card.rank == TraitCardRank.Gold);
             SetBurst(1);
             if (card == null || !revealed) return;
             titleString = new LocalizedString("TraitCard", card.presentation.textKey + ".title");
@@ -79,18 +103,20 @@ namespace CursorHunter.Progression
             descriptionString.StringChanged += SetDescription;
         }
 
+        /// <summary>Turns the card face down so a flip can bring the front back.</summary>
         public void BeginReveal()
         {
+            flip.PrepareReveal();
             Display(definition, true, false);
-            lockCover.gameObject.SetActive(true);
-            lockCover.alpha = 1;
         }
 
-        public void RevealFrame(float progress)
+        public void CompleteReveal() => flip.CompleteReveal();
+
+        private void HandleRevealCompleted(bool revealed)
         {
-            lockCover.alpha = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.10f, .27f, progress));
-            SetBurst(progress);
-            if (progress >= 1) lockCover.gameObject.SetActive(false);
+            if (!isActiveAndEnabled) return;
+            selectable = hoverable = revealed && definition != null;
+            group.interactable = selectable;
         }
 
         public void SelectionFrame(float progress, bool selected)
@@ -118,6 +144,28 @@ namespace CursorHunter.Progression
                 1f / columns - xInset * 2, 1f / rows - yInset * 2);
         }
 
+        // Slots are reused, so every Display writes the complete style for either rank.
+        private void ApplyRank(bool showGold)
+        {
+            if (!hasNormalStyle)
+            {
+                if (cardFrame != null) normalFrame = cardFrame.sprite;
+                normalTitleColor = title.color;
+                normalDescriptionColor = description.color;
+                if (revealBurst != null) normalBurst = revealBurst.texture;
+                if (revealGlow != null) normalGlowColor = revealGlow.color;
+                hasNormalStyle = true;
+            }
+            ShowsGold = showGold;
+            if (cardFrame != null) cardFrame.sprite = showGold && gold.frame != null ? gold.frame : normalFrame;
+            title.color = showGold ? gold.titleColor : normalTitleColor;
+            description.color = showGold ? gold.descriptionColor : normalDescriptionColor;
+            if (revealBurst != null)
+                revealBurst.texture = showGold && gold.revealBurst != null ? gold.revealBurst : normalBurst;
+            if (revealGlow != null) revealGlow.color = showGold ? gold.revealGlowColor : normalGlowColor;
+            if (gold.decoration != null) gold.decoration.SetActive(showGold);
+        }
+
         private void RememberScale()
         {
             if (hasRestingScale) return;
@@ -135,7 +183,7 @@ namespace CursorHunter.Progression
 
         private void Hover(bool entered)
         {
-            if (!hoverable) return;
+            if (!hoverable || flip.IsRevealPending) return;
             RememberScale();
             if (hoverAnimation != null) StopCoroutine(hoverAnimation);
             hoverAnimation = StartCoroutine(ScaleTo(restingScale * (entered ? hoverScale : 1)));
@@ -172,7 +220,7 @@ namespace CursorHunter.Progression
         private void OnDisable() { Unsubscribe(); selectable = hoverable = false; ResetHover(); SetBurst(1); }
         public void OnPointerClick(PointerEventData e)
         {
-            if (e.button == PointerEventData.InputButton.Left && selectable) select?.Invoke(this);
+            if (e.button == PointerEventData.InputButton.Left && selectable && !flip.IsRevealPending) select?.Invoke(this);
         }
         public void OnPointerEnter(PointerEventData e) => Hover(true);
         public void OnPointerExit(PointerEventData e) => Hover(false);

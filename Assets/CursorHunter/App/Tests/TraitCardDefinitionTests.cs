@@ -16,13 +16,13 @@ namespace CursorHunter.App.Tests
         private const string IconFolder = "Assets/DownLoadAssets/IconPack/2D Minimal-IconPack/Icons/512/";
 
         [Test]
-        public void FourAuthoredDefinitionsExposeValidEffectsAndIcons()
+        public void AuthoredDefinitionsExposeValidEffectsAndIcons()
         {
             Assert.That(TraitCardDefinitionResources.TryLoad(out var cards, out string error), Is.True, error);
-            Assert.That(cards.Length, Is.EqualTo(4));
+            Assert.That(cards.Length, Is.EqualTo(5));
             Assert.That(cards.Select(x => x.stableId), Is.EqualTo(new[] {
                 "trait_card.lucky_settlement", "trait_card.treasure_chest",
-                "trait_card.expanding_focus", "trait_card.hunting_wisdom" }));
+                "trait_card.expanding_focus", "trait_card.hunting_wisdom", "trait_card.chain_explosion" }));
             foreach (var card in cards)
             {
                 Assert.That(card.TryValidate(out error), Is.True, error);
@@ -43,6 +43,98 @@ namespace CursorHunter.App.Tests
             Assert.That(cards[2].gameplay.cursorRange.rangeIncreasePercent, Is.GreaterThanOrEqualTo(0f));
             Assert.That(cards[3].gameplay.effectKind, Is.EqualTo(TraitCardEffectKind.NormalMonsterExperienceBonus));
             Assert.That(cards[3].gameplay.normalMonsterExperience.bonusPercent, Is.GreaterThanOrEqualTo(0f));
+            Assert.That(cards[4].gameplay.effectKind, Is.EqualTo(TraitCardEffectKind.NormalMonsterKillExplosion));
+            var explosion = cards[4].gameplay.killExplosion;
+            var effect = explosion.effectPrefab.GetComponent<CursorHunter.Combat.KillExplosionEffect>();
+            Assert.That(effect, Is.Not.Null);
+            Assert.That(effect.VariantCount, Is.EqualTo(3));
+            foreach (Transform variant in explosion.effectPrefab.transform)
+                Assert.That(variant.GetComponentsInChildren<ParticleSystem>(true), Is.Not.Empty, variant.name);
+            var hitbox = explosion.effectPrefab.GetComponent<BoxCollider2D>();
+            Assert.That(hitbox.isTrigger, Is.True);
+            var broken = Object.Instantiate(cards[4]);
+            try
+            {
+                broken.gameplay.killExplosion.effectPrefab = null;
+                Assert.That(broken.TryValidate(out error), Is.False);
+                broken.gameplay.killExplosion.effectPrefab = explosion.effectPrefab;
+                broken.gameplay.killExplosion.areaSize = new Vector2(0f, 4f);
+                Assert.That(broken.TryValidate(out error), Is.False);
+            }
+            finally { Object.DestroyImmediate(broken); }
+        }
+
+        [Test]
+        public void EagleEyeIsTheGoldCardAndRankIsValidated()
+        {
+            Assert.That(TraitCardDefinitionResources.TryLoad(out var cards, out string error), Is.True, error);
+            foreach (var card in cards)
+                Assert.That(card.rank, Is.EqualTo(card.stableId == "trait_card.expanding_focus"
+                    ? TraitCardRank.Gold : TraitCardRank.Normal), card.stableId);
+
+            var modified = Object.Instantiate(cards[0]);
+            try
+            {
+                modified.rank = TraitCardRank.Gold;
+                Assert.That(modified.TryValidate(out error), Is.True, error);
+                Assert.That(modified.DrawWeight, Is.EqualTo(TraitCardDefinition.GoldDrawWeight));
+                modified.rank = TraitCardRank.Normal;
+                Assert.That(modified.DrawWeight, Is.EqualTo(TraitCardDefinition.NormalDrawWeight));
+                modified.rank = (TraitCardRank)(-1);
+                Assert.That(modified.TryValidate(out error), Is.False);
+            }
+            finally { Object.DestroyImmediate(modified); }
+        }
+
+        [Test]
+        public void CardPrefabsHaveGoldAssetsAssigned()
+        {
+            var list = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/CursorHunter/App/Prefabs/List.prefab");
+            var slot = new SerializedObject(list.GetComponent<TraitCardSlot>());
+            foreach (string path in new[] { "flip", "revealGlow", "cardFrame", "gold.frame", "gold.revealBurst", "gold.decoration" })
+                Assert.That(slot.FindProperty(path).objectReferenceValue, Is.Not.Null, path);
+            var sparkles = list.GetComponentInChildren<TraitCardSparkles>(true);
+            Assert.That(sparkles, Is.Not.Null);
+            Assert.That(sparkles.gameObject.activeSelf, Is.False, "Normal cards keep the decoration off.");
+            var authored = new SerializedObject(sparkles).FindProperty("sparkles");
+            Assert.That(authored.arraySize, Is.GreaterThan(0));
+            for (int i = 0; i < authored.arraySize; i++)
+                Assert.That(authored.GetArrayElementAtIndex(i).objectReferenceValue, Is.Not.Null);
+
+            var icon = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/CursorHunter/App/Prefabs/TraitIcon.prefab");
+            var owned = new SerializedObject(icon.GetComponent<TraitCardOwnedIcon>());
+            Assert.That(owned.FindProperty("goldFrame").objectReferenceValue, Is.Not.Null);
+            var frames = owned.FindProperty("frames");
+            Assert.That(frames.arraySize, Is.EqualTo(2));
+            for (int i = 0; i < frames.arraySize; i++)
+                Assert.That(frames.GetArrayElementAtIndex(i).objectReferenceValue, Is.Not.Null);
+        }
+
+        [Test]
+        public void CardPrefabHidesTheFrontAndItsRankBehindTheFlipHierarchy()
+        {
+            var list = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/CursorHunter/App/Prefabs/List.prefab");
+            var visual = list.transform.Find("Visual");
+            var back = list.transform.Find("Visual/LockedView");
+            var front = list.transform.Find("Visual/RevealedView");
+            var glow = list.transform.Find("RevealGlow");
+            var flip = new SerializedObject(list.GetComponent<TraitCardFlipView>());
+            Object Reference(string name) => flip.FindProperty(name).objectReferenceValue;
+            Assert.That(Reference("visual"), Is.EqualTo(visual));
+            Assert.That(Reference("lockedView"), Is.EqualTo(back.gameObject));
+            Assert.That(Reference("lockedImage"), Is.EqualTo(back.Find("LockedImage")));
+            Assert.That(Reference("revealedView"), Is.EqualTo(front.gameObject));
+            Assert.That(Reference("revealGlow"), Is.EqualTo(glow.GetComponent<CanvasGroup>()));
+            Assert.That(front.gameObject.activeSelf, Is.False);
+            Assert.That(glow.gameObject.activeSelf, Is.False);
+
+            var slot = new SerializedObject(list.GetComponent<TraitCardSlot>());
+            Assert.That(slot.FindProperty("cardFrame").objectReferenceValue,
+                Is.EqualTo(front.GetComponent<UnityEngine.UI.Image>()), "The gold frame belongs to the front only.");
+            Assert.That(list.GetComponentInChildren<TraitCardSparkles>(true).transform.parent, Is.EqualTo(front));
+            var hitArea = list.GetComponent<UnityEngine.UI.Image>();
+            Assert.That(hitArea.raycastTarget, Is.True, "The root keeps the click area while Visual turns.");
+            Assert.That(hitArea.color.a, Is.Zero);
         }
 
         [Test]
@@ -50,7 +142,7 @@ namespace CursorHunter.App.Tests
         {
             Assert.That(TraitCardDefinitionResources.TryLoad(out var cards, out string error), Is.True, error);
             var rows = TraitCardTextWorkbook.ReadRows(TraitCardTextWorkbook.Path).ToDictionary(x => x.Key);
-            Assert.That(rows.Count, Is.EqualTo(8));
+            Assert.That(rows.Count, Is.EqualTo(10));
             foreach (var card in cards)
             {
                 Assert.That(rows.ContainsKey(card.stableId + ".title"), Is.True);
@@ -67,6 +159,7 @@ namespace CursorHunter.App.Tests
             try
             {
                 modified.gameplay.cursorRange.chancePercent = 27.5f;
+                modified.gameplay.cursorRange.rangeIncreasePercent = 50f;
                 string output = TraitCardTextFormatter.Format(rows[modified.stableId + ".description"].Values["ko"], modified.gameplay);
                 Assert.That(output, Does.Contain("27.50%"));
                 Assert.That(output, Does.Contain("50.00%"));

@@ -53,6 +53,14 @@ MonoBehaviour:
     m_Localized: Gain {bonus}% more experience when defeating normal monsters.
     m_Metadata:
       m_Items: []
+  - m_Id: 4349660591284224
+    m_Localized: Chain Explosion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4349660603867136
+    m_Localized: On kill, {chance}% chance to explode, dealing heavy damage nearby.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

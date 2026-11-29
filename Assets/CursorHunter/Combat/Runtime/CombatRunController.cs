@@ -170,6 +170,7 @@ namespace CursorHunter.Combat
 
         private void Update()
         {
+            SyncTraitExplosionPause();
             AdvanceTime(Time.deltaTime);
         }
 
@@ -230,7 +231,11 @@ namespace CursorHunter.Combat
                 _elapsedSeconds = Mathf.Max(_elapsedSeconds - deltaSeconds, _durationSeconds);
                 _completionRequested = true;
                 CompletionRequested?.Invoke(RunEndReason.TimeExpired);
+                return;
             }
+
+            // Outside any damage call, so an explosion kill cannot re-enter the hit that caused it.
+            TickTraitExplosions();
         }
 
         public bool StartRun(
@@ -294,6 +299,7 @@ namespace CursorHunter.Combat
             _runRequest = request;
             _durationSeconds = request.DurationSeconds;
             StopAllSkills();
+            ClearTraitExplosions();
             _random = new SeededRandom(request.Seed ^ 0xC17C17UL);
             _relicRandom = new SeededRandom(request.Seed ^ 0xA71FAC73UL);
             _chestRewardRandom = new SeededRandom(request.Seed ^ 0x434845535452UL);
@@ -374,6 +380,7 @@ namespace CursorHunter.Combat
             _relicModifiers = default;
             playerCombatStatsRuntime.SetRunActive(false);
             StopAllSkills();
+            ClearTraitExplosions();
             PresentationReset?.Invoke();
             return true;
         }
@@ -771,6 +778,7 @@ namespace CursorHunter.Combat
         {
             if (!_isPrepared || _isRunning || !TraitCombatEffects.TryCreate(snapshots, _runRequest.Seed, out var effects))
                 return false;
+            ClearTraitExplosions();
             _traitEffects = effects;
             return true;
         }
@@ -866,6 +874,7 @@ namespace CursorHunter.Combat
             ResetAttackPath();
             playerCombatStatsRuntime.SetRunActive(false);
             StopAllSkills();
+            ClearTraitExplosions();
 
             PresentationReset?.Invoke();
             result = CreateResult(
@@ -894,6 +903,7 @@ namespace CursorHunter.Combat
             ResetAttackPath();
             playerCombatStatsRuntime.SetRunActive(false);
             StopAllSkills();
+            ClearTraitExplosions();
 
             PresentationReset?.Invoke();
             result = CreateResult(
@@ -947,7 +957,8 @@ namespace CursorHunter.Combat
 
         private bool ApplyBundle(ICombatTarget target, long skillDamage = 0L,
             CombatDamageSource source = CombatDamageSource.CursorAttack,
-            bool isPetDamage = false)
+            bool isPetDamage = false,
+            bool canTriggerKillExplosion = true)
         {
             bool wasCritical = RollCriticalHit();
             bool execute = TryRollLowHealthExecute(target);
@@ -987,6 +998,8 @@ namespace CursorHunter.Combat
                     hasRewardPosition = true;
                 }
             }
+            Vector3 explosionPosition = canTriggerKillExplosion
+                ? ResolveTraitExplosionPosition(target) : default;
             bool applied;
             long effectiveDamage;
             long displayDamage = hitDamage;
@@ -1136,6 +1149,8 @@ namespace CursorHunter.Combat
             }
             if (garnetReward > 0L || bonusAmount > 0L || !string.IsNullOrEmpty(relicAwardId) || experienceReward > 0L)
                 NotifyKillReward(rewardPosition, hasRewardPosition, garnetReward, bonusId, bonusAmount, relicAwardId, experienceReward);
+            if (normalMonsterKill && canTriggerKillExplosion)
+                QueueTraitExplosions(explosionPosition);
             RequestBossCompletion();
             return true;
         }

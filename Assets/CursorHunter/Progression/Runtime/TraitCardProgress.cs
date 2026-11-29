@@ -28,15 +28,20 @@ namespace CursorHunter.Progression
         private readonly List<string> catalog;
         private readonly Func<int, int> randomIndex;
         private readonly Func<TraitCardProgressData, bool> save;
+        private readonly Func<string, int> drawWeight;
         private TraitCardProgressData state;
 
         public TraitCardProgress(IEnumerable<string> ids, TraitCardProgressData initial,
-            Func<int, int> randomIndex, Func<TraitCardProgressData, bool> save)
+            Func<int, int> randomIndex, Func<TraitCardProgressData, bool> save,
+            Func<string, int> drawWeight = null)
         {
             catalog = new List<string>(ids ?? throw new ArgumentNullException(nameof(ids)));
             if (catalog.Count == 0 || !Unique(catalog)) throw new ArgumentException("Invalid trait card catalog.");
             this.randomIndex = randomIndex ?? throw new ArgumentNullException(nameof(randomIndex));
             this.save = save ?? throw new ArgumentNullException(nameof(save));
+            this.drawWeight = drawWeight ?? (_ => 1);
+            if (catalog.Exists(id => this.drawWeight(id) < 1))
+                throw new ArgumentException("Trait card draw weights must be positive.");
             Restore(initial ?? new TraitCardProgressData());
         }
 
@@ -143,8 +148,12 @@ namespace CursorHunter.Progression
             next.candidateIds.Clear();
             while (pool.Count > 0 && next.candidateIds.Count < 3)
             {
-                int index = randomIndex(pool.Count);
-                if (index < 0 || index >= pool.Count) throw new InvalidOperationException("Invalid random index.");
+                int total = 0;
+                foreach (string id in pool) total = checked(total + drawWeight(id));
+                int roll = randomIndex(total);
+                if (roll < 0 || roll >= total) throw new InvalidOperationException("Invalid random index.");
+                int index = 0;
+                while (roll >= drawWeight(pool[index])) roll -= drawWeight(pool[index++]);
                 next.candidateIds.Add(pool[index]);
                 pool.RemoveAt(index);
             }

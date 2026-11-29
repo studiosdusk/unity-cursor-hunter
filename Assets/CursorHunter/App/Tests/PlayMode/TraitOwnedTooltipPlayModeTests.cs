@@ -55,7 +55,7 @@ namespace CursorHunter.App.Tests
                 Assert.That(icons.All(x => x != null), Is.True);
                 var koTable = LocalizationSettings.StringDatabase.GetTable("TraitCard", LocalizationSettings.SelectedLocale);
                 string[] titles = Ids.Select(id => koTable.GetEntry(id + ".title").Value).ToArray();
-                string[] effects = { "10.00%", "5배", "1개", "50.00%" };
+                string[] effects = { "10.00%", "5배", "1개", "100.00%" };
                 Time.timeScale = 0;
                 for (int i = 0; i < icons.Length; i++)
                 {
@@ -257,7 +257,7 @@ namespace CursorHunter.App.Tests
                 var canvas = Find<TraitCardCanvas>(scene);
                 var events = Find<EventSystem>(scene);
                 var tooltip = canvas.transform.Find("TraitOwnedTooltip");
-                canvas.RevealCards(); yield return new WaitForSecondsRealtime(.8f);
+                canvas.RevealCards(); yield return new WaitForSecondsRealtime(1.3f);
                 var selected = canvas.GetComponentsInChildren<TraitCardSlot>(true).First(slot => slot.IsSelectable);
                 string id = selected.CardId;
                 selected.OnPointerClick(new PointerEventData(events) { button = PointerEventData.InputButton.Left });

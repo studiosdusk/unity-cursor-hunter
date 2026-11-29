@@ -40,6 +40,28 @@ namespace CursorHunter.App.Tests
         }
 
         [Test]
+        public void DrawUsesPositiveWeightsWithoutRepeatingCards()
+        {
+            Func<string, int> weight = id => id == "d" ? 1 : 4;
+            var totals = new List<int>();
+            var last = new TraitCardProgress(Ids, new TraitCardProgressData(),
+                total => { totals.Add(total); return total - 1; }, _ => true, weight);
+            Assert.That(last.Prepare(), Is.True);
+            Assert.That(last.CandidateIds, Is.EqualTo(new[] { "d", "c", "b" }));
+            Assert.That(totals, Is.EqualTo(new[] { 13, 12, 8 }));
+
+            // Rolls 0-3 belong to the first weighted card and roll 4 starts the next one.
+            var boundary = new TraitCardProgress(Ids, new TraitCardProgressData(),
+                total => Math.Min(4, total - 1), _ => true, weight);
+            Assert.That(boundary.Prepare(), Is.True);
+            Assert.That(boundary.CandidateIds[0], Is.EqualTo("b"));
+            Assert.That(boundary.CandidateIds.Distinct().Count(), Is.EqualTo(3));
+
+            Assert.Throws<ArgumentException>(() => new TraitCardProgress(Ids,
+                new TraitCardProgressData(), _ => 0, _ => true, _ => 0));
+        }
+
+        [Test]
         public void FailedSaveLeavesBothRevealAndSelectionUnchanged()
         {
             bool fail = true;

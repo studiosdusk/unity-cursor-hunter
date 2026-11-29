@@ -11,7 +11,12 @@ namespace CursorHunter.Combat
         private readonly List<CursorRangeTraitEffect> ranges = new List<CursorRangeTraitEffect>();
         private readonly List<NormalExperienceTraitEffect> experience = new List<NormalExperienceTraitEffect>();
         private readonly List<TreasureChestTraitSnapshot> chests = new List<TreasureChestTraitSnapshot>();
+        private readonly List<KillExplosionTraitEffect> explosions = new List<KillExplosionTraitEffect>();
         public IReadOnlyList<TreasureChestTraitSnapshot> Chests => chests;
+        public int KillExplosionCount => explosions.Count;
+        public KillExplosionTraitSnapshot KillExplosionAt(int index) => explosions[index].Snapshot;
+        /// <summary>Rolls one explosion card once for one normal monster kill.</summary>
+        public bool TryRollKillExplosion(int index) => explosions[index].Roll();
 
         public static bool TryCreate(IReadOnlyList<ITraitCombatEffectSnapshot> snapshots, ulong seed,
             out TraitCombatEffects effects)
@@ -36,6 +41,9 @@ namespace CursorHunter.Combat
                         break;
                     case NormalExperienceTraitSnapshot xp:
                         effects.experience.Add(new NormalExperienceTraitEffect(xp));
+                        break;
+                    case KillExplosionTraitSnapshot explosion:
+                        effects.explosions.Add(new KillExplosionTraitEffect(explosion, effectSeed));
                         break;
                     default:
                         return false;
@@ -163,6 +171,15 @@ namespace CursorHunter.Combat
             }
             IsActive = elapsed < activeUntil;
         }
+    }
+
+    internal sealed class KillExplosionTraitEffect
+    {
+        private readonly SeededRandom random;
+        public KillExplosionTraitEffect(KillExplosionTraitSnapshot snapshot, ulong seed)
+        { Snapshot = snapshot; random = new SeededRandom(seed); }
+        public KillExplosionTraitSnapshot Snapshot { get; }
+        public bool Roll() => TraitEffectRoll.Pass(random, Snapshot.ChancePercent);
     }
 
     internal sealed class NormalExperienceTraitEffect

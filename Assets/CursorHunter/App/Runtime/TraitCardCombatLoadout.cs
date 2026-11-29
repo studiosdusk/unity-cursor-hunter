@@ -12,17 +12,22 @@ namespace CursorHunter.App
     {
         private readonly IReadOnlyList<ITraitCombatEffectSnapshot> effects;
         private readonly Dictionary<string, GameObject> chestVisuals;
-        private TraitCardCombatLoadout(List<ITraitCombatEffectSnapshot> effects, Dictionary<string, GameObject> visuals)
-        { this.effects = Array.AsReadOnly(effects.ToArray()); chestVisuals = visuals; }
+        private readonly Dictionary<string, GameObject> explosionVisuals;
+        private TraitCardCombatLoadout(List<ITraitCombatEffectSnapshot> effects, Dictionary<string, GameObject> visuals,
+            Dictionary<string, GameObject> explosions)
+        { this.effects = Array.AsReadOnly(effects.ToArray()); chestVisuals = visuals; explosionVisuals = explosions; }
         public IReadOnlyList<ITraitCombatEffectSnapshot> Effects => effects;
         public bool TryGetChestVisual(string cardId, out GameObject visual) => chestVisuals.TryGetValue(cardId, out visual);
+        public bool TryGetExplosionVisual(string cardId, out GameObject visual) =>
+            explosionVisuals.TryGetValue(cardId, out visual);
 
         public static TraitCardCombatLoadout Capture(TraitScreenController progression)
         {
             var effects = new List<ITraitCombatEffectSnapshot>();
             var visuals = new Dictionary<string, GameObject>(StringComparer.Ordinal);
+            var explosions = new Dictionary<string, GameObject>(StringComparer.Ordinal);
             if (progression == null || !progression.UsesNewTraitCardSystem)
-                return new TraitCardCombatLoadout(effects, visuals);
+                return new TraitCardCombatLoadout(effects, visuals, explosions);
 
             foreach (string id in progression.TraitCards.OwnedIds)
             {
@@ -52,13 +57,21 @@ namespace CursorHunter.App
                     case TraitCardEffectKind.NormalMonsterExperienceBonus:
                         effect = new NormalExperienceTraitSnapshot(id, gameplay.normalMonsterExperience.bonusPercent);
                         break;
+                    case TraitCardEffectKind.NormalMonsterKillExplosion:
+                        var explosion = gameplay.killExplosion;
+                        effect = new KillExplosionTraitSnapshot(id, explosion.chancePercent,
+                            explosion.attackDamageMultiplier, explosion.areaSize.x, explosion.areaSize.y,
+                            explosion.delaySeconds, explosion.effectScale, explosion.effectDurationSeconds,
+                            explosion.sortingOrder, explosion.poolSize);
+                        explosions.Add(id, explosion.effectPrefab);
+                        break;
                     default:
                         throw new InvalidOperationException("Unsupported trait effect: " + gameplay.effectKind);
                 }
                 if (!effect.IsValid) throw new InvalidOperationException("Invalid trait combat snapshot: " + id);
                 effects.Add(effect);
             }
-            return new TraitCardCombatLoadout(effects, visuals);
+            return new TraitCardCombatLoadout(effects, visuals, explosions);
         }
     }
 }

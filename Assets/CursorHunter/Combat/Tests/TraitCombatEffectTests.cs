@@ -44,6 +44,26 @@ namespace CursorHunter.Combat.Tests
         }
 
         [Test]
+        public void KillExplosionRollsOnlyWhenOwnedAndRejectsInvalidValues()
+        {
+            Assert.That(TraitCombatEffects.TryCreate(null, 3, out var effects), Is.True);
+            Assert.That(effects.KillExplosionCount, Is.Zero);
+            foreach (float chance in new[] { 0f, 100f })
+            {
+                Assert.That(TraitCombatEffects.TryCreate(new ITraitCombatEffectSnapshot[] {
+                    Explosion(chance) }, 3, out effects), Is.True);
+                Assert.That(effects.KillExplosionCount, Is.EqualTo(1));
+                for (int i = 0; i < 20; i++) Assert.That(effects.TryRollKillExplosion(0), Is.EqualTo(chance > 0f));
+            }
+            Assert.That(Explosion(101f).IsValid, Is.False);
+            Assert.That(new KillExplosionTraitSnapshot("trait.explosion", 20, 0, 4, 4, 0, 1, 1, 210, 1).IsValid, Is.False);
+            Assert.That(new KillExplosionTraitSnapshot("trait.explosion", 20, 5, 4, 4, 0, 1, 1, 210, 0).IsValid, Is.False);
+        }
+
+        private static KillExplosionTraitSnapshot Explosion(float chance) =>
+            new KillExplosionTraitSnapshot("trait.explosion", chance, 5, 4, 4, .1f, 1, 1, 210, 2);
+
+        [Test]
         public void ChestAndExperienceEffectsValidateSnapshotsAndDoNotChangeUnownedDefaults()
         {
             var spawn = new SpawnSnapshot("monster.chest", "chest", 10, 1, 1, 1, 100);

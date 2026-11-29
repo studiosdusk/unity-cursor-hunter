@@ -57,6 +57,35 @@ namespace CursorHunter.Contracts
         public bool IsValid => TraitSnapshotValidation.HasId(CardId) && TraitSnapshotValidation.NonNegative(BonusPercent);
     }
 
+    /// <summary>Chance for a defeated normal monster to explode. Explosion kills never explode again.</summary>
+    public readonly struct KillExplosionTraitSnapshot : ITraitCombatEffectSnapshot
+    {
+        public const int MaximumPoolSize = 64;
+
+        public KillExplosionTraitSnapshot(string cardId, float chancePercent, float attackDamageMultiplier,
+            float areaWidth, float areaHeight, float delaySeconds, float effectScale,
+            float effectDurationSeconds, int sortingOrder, int poolSize)
+        { CardId = cardId ?? string.Empty; ChancePercent = chancePercent; AttackDamageMultiplier = attackDamageMultiplier;
+          AreaWidth = areaWidth; AreaHeight = areaHeight; DelaySeconds = delaySeconds; EffectScale = effectScale;
+          EffectDurationSeconds = effectDurationSeconds; SortingOrder = sortingOrder; PoolSize = poolSize; }
+        public string CardId { get; }
+        public float ChancePercent { get; }
+        public float AttackDamageMultiplier { get; }
+        public float AreaWidth { get; }
+        public float AreaHeight { get; }
+        public float DelaySeconds { get; }
+        public float EffectScale { get; }
+        public float EffectDurationSeconds { get; }
+        public int SortingOrder { get; }
+        public int PoolSize { get; }
+        public bool IsValid => TraitSnapshotValidation.HasId(CardId) && TraitSnapshotValidation.Percent(ChancePercent) &&
+                               TraitSnapshotValidation.Positive(AttackDamageMultiplier) &&
+                               TraitSnapshotValidation.Positive(AreaWidth) && TraitSnapshotValidation.Positive(AreaHeight) &&
+                               TraitSnapshotValidation.NonNegative(DelaySeconds) && TraitSnapshotValidation.Positive(EffectScale) &&
+                               TraitSnapshotValidation.Positive(EffectDurationSeconds) &&
+                               PoolSize > 0 && PoolSize <= MaximumPoolSize;
+    }
+
     internal static class TraitSnapshotValidation
     {
         internal static bool HasId(string id) => !string.IsNullOrWhiteSpace(id);
