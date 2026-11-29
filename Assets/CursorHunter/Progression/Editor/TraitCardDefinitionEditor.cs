@@ -26,6 +26,7 @@ namespace CursorHunter.Progression.Editor
                 TraitCardEffectKind.NormalMonsterExperienceBonus => "normalMonsterExperience",
                 TraitCardEffectKind.NormalMonsterKillExplosion => "killExplosion",
                 TraitCardEffectKind.PeriodicMonsterBombMark => "bombMark",
+                TraitCardEffectKind.CriticalHitDamageBurst => "criticalBurst",
                 _ => null
             };
             if (valueName != null) EditorGUILayout.PropertyField(gameplay.FindPropertyRelative(valueName), true);

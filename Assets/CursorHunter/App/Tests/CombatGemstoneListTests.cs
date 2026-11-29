@@ -194,7 +194,7 @@ namespace CursorHunter.App.Tests
         {
             var target = new RewardTarget(_combat.CurrentRunId, gem, amount, garnet);
             typeof(CombatRunController).GetMethod("ApplyBundle", BindingFlags.Instance | BindingFlags.NonPublic)
-                .Invoke(_combat, new object[] { target, 10L, CombatDamageSource.CursorAttack, false });
+                .Invoke(_combat, new object[] { target, 10L, CombatDamageSource.CursorAttack, false, true });
         }
 
         private string[] VisibleIds() => _list.GetComponentsInChildren<GemstoneIconView>()

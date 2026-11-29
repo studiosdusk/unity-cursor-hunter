@@ -1889,3 +1889,11 @@ Unity 컴파일, Edit Mode·Play Mode 테스트와 화면 확인은 실행하지
 일반 등급 카드 `trait_card.bomb_mark`를 추가했다. 일반 필드에서 5초마다 몬스터 한 마리에 표식을 남기고, 표식 몬스터를 처치하면 8×8 범위에 커서 공격력의 5배 피해를 준다. 주기·배수·범위·대기 시간·폭발 이펙트·표식 크기와 높이·움직임·정렬 순서·풀 크기는 카드 SO에서 조절한다. 효과 종류 `PeriodicMonsterBombMark`, 표식 컨트롤러(`CombatRunController.TraitBombMarks.cs`), `TraitBombMarkView`, 한·영 문구를 추가했다. 폭발은 연쇄 폭발의 풀링과 `ChainExplosion` 프리팹을 재사용하며 Main 씬은 바꾸지 않았다. 카드 수를 가정한 테스트를 6장으로 갱신하고 폭탄 표식 테스트를 추가했다.
 
 Contracts·Combat의 효과 코드와 카드 SO 정의는 Unity 타입을 대체한 .NET 컴파일 검사만 통과했다. App 연결 코드와 테스트 코드는 컴파일 검사를 하지 않았다. Unity 컴파일, Edit Mode·Play Mode 테스트, 화면의 표식·폭발 확인은 실행하지 않았다.
+
+### 2026-11-29 · 특성 카드 크리티컬! 크리티컬! 크리티컬!
+
+일반 등급 카드 `trait_card.triple_critical`을 추가했다. 치명타 타격마다 33% 확률로 치명타 피해를 3배로 만들고, 그 타격의 피해 숫자를 일반 치명타의 1.5배 크기로 표시한다. 확률·배수·글자 크기는 카드 SO에서 조절한다. 효과 종류 `CriticalHitDamageBurst`, 스냅샷 `CriticalBurstTraitSnapshot`, `CombatDamageApplied.DamageTextScale`, 한·영 문구를 추가했다. Main 씬과 피해 숫자 프리팹은 바꾸지 않았다.
+
+카드가 7종이 되어 레벨 상한의 포인트(24)로는 최대 6장까지 획득한다. 카드 화면 테스트는 6장 획득 후 마지막 카드가 잠긴 상태를 확인하도록 바꿨으며, 화면의 전체 획득 표시는 이 테스트에서 더 이상 확인하지 않는다. 연쇄 폭발에서 `ApplyBundle`에 인자를 추가한 뒤 갱신하지 않았던 테스트 호출 11곳(`DamageTextTests`, `CursorHitEffectTests`, `CombatGemstoneListTests`)을 함께 수정했다.
+
+Contracts·Combat의 효과 코드, `CombatDamageApplied`, 카드 SO 정의, 문구 포맷터는 Unity 타입을 대체한 .NET 컴파일 검사만 통과했다. `CombatRunController`, `DamageTextManager`, App 연결 코드, 에디터 코드, 테스트 코드는 컴파일 검사를 하지 않았다. Unity 컴파일과 엑셀 문구 import, Edit Mode·Play Mode 테스트, 화면의 피해 숫자·카드 제목 확인은 실행하지 않았다.

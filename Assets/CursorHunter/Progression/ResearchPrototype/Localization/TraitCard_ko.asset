@@ -72,6 +72,14 @@ MonoBehaviour:
       \uCC98\uCE58 \uC2DC \uB113\uAC8C \uD3ED\uBC1C"
     m_Metadata:
       m_Items: []
+  - m_Id: 4680084836311040
+    m_Localized: "\uD06C\uB9AC\uD2F0\uCEEC! \uD06C\uB9AC\uD2F0\uCEEC! \uD06C\uB9AC\uD2F0\uCEEC!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4680084840505344
+    m_Localized: "\uCE58\uBA85\uD0C0 \uC911 {chance}%\uB294 \uD53C\uD574 {multiplier}\uBC30"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

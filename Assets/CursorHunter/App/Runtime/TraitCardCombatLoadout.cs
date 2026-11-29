@@ -80,6 +80,11 @@ namespace CursorHunter.App
                         explosions.Add(id, bomb.effectPrefab);
                         marks.Add(id, bomb.markSprite);
                         break;
+                    case TraitCardEffectKind.CriticalHitDamageBurst:
+                        var burst = gameplay.criticalBurst;
+                        effect = new CriticalBurstTraitSnapshot(id, burst.chancePercent, burst.damageMultiplier,
+                            burst.damageTextScale);
+                        break;
                     default:
                         throw new InvalidOperationException("Unsupported trait effect: " + gameplay.effectKind);
                 }

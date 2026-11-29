@@ -63,6 +63,14 @@ MonoBehaviour:
     m_Key: trait_card.bomb_mark.description
     m_Metadata:
       m_Items: []
+  - m_Id: 4680084836311040
+    m_Key: trait_card.triple_critical.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4680084840505344
+    m_Key: trait_card.triple_critical.description
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

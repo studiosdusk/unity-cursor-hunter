@@ -13,12 +13,30 @@ namespace CursorHunter.Combat
         private readonly List<TreasureChestTraitSnapshot> chests = new List<TreasureChestTraitSnapshot>();
         private readonly List<KillExplosionTraitEffect> explosions = new List<KillExplosionTraitEffect>();
         private readonly List<BombMarkTraitSnapshot> bombMarks = new List<BombMarkTraitSnapshot>();
+        private readonly List<CriticalBurstTraitEffect> criticalBursts = new List<CriticalBurstTraitEffect>();
         public IReadOnlyList<TreasureChestTraitSnapshot> Chests => chests;
         public IReadOnlyList<BombMarkTraitSnapshot> BombMarks => bombMarks;
         public int KillExplosionCount => explosions.Count;
         public KillExplosionTraitSnapshot KillExplosionAt(int index) => explosions[index].Snapshot;
         /// <summary>Rolls one explosion card once for one normal monster kill.</summary>
         public bool TryRollKillExplosion(int index) => explosions[index].Roll();
+
+        /// <summary>
+        /// Rolls every critical burst card once for one critical hit. Returns the extra damage
+        /// multiplier, which is 1 when nothing triggers.
+        /// </summary>
+        public float RollCriticalBurst(out float damageTextScale)
+        {
+            float multiplier = 1f;
+            damageTextScale = 1f;
+            foreach (var effect in criticalBursts)
+            {
+                if (!effect.Roll()) continue;
+                multiplier *= effect.Snapshot.DamageMultiplier;
+                damageTextScale = Math.Max(damageTextScale, effect.Snapshot.DamageTextScale);
+            }
+            return multiplier;
+        }
 
         public static bool TryCreate(IReadOnlyList<ITraitCombatEffectSnapshot> snapshots, ulong seed,
             out TraitCombatEffects effects)
@@ -49,6 +67,9 @@ namespace CursorHunter.Combat
                         break;
                     case BombMarkTraitSnapshot bomb:
                         effects.bombMarks.Add(bomb);
+                        break;
+                    case CriticalBurstTraitSnapshot burst:
+                        effects.criticalBursts.Add(new CriticalBurstTraitEffect(burst, effectSeed));
                         break;
                     default:
                         return false;
@@ -184,6 +205,15 @@ namespace CursorHunter.Combat
         public KillExplosionTraitEffect(KillExplosionTraitSnapshot snapshot, ulong seed)
         { Snapshot = snapshot; random = new SeededRandom(seed); }
         public KillExplosionTraitSnapshot Snapshot { get; }
+        public bool Roll() => TraitEffectRoll.Pass(random, Snapshot.ChancePercent);
+    }
+
+    internal sealed class CriticalBurstTraitEffect
+    {
+        private readonly SeededRandom random;
+        public CriticalBurstTraitEffect(CriticalBurstTraitSnapshot snapshot, ulong seed)
+        { Snapshot = snapshot; random = new SeededRandom(seed); }
+        public CriticalBurstTraitSnapshot Snapshot { get; }
         public bool Roll() => TraitEffectRoll.Pass(random, Snapshot.ChancePercent);
     }
 

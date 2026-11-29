@@ -115,6 +115,22 @@ namespace CursorHunter.Contracts
                                TraitSnapshotValidation.NonNegative(MarkBobSpeed);
     }
 
+    /// <summary>A critical hit may deal extra damage and show a larger damage number.</summary>
+    public readonly struct CriticalBurstTraitSnapshot : ITraitCombatEffectSnapshot
+    {
+        public CriticalBurstTraitSnapshot(string cardId, float chancePercent, float damageMultiplier,
+            float damageTextScale)
+        { CardId = cardId ?? string.Empty; ChancePercent = chancePercent; DamageMultiplier = damageMultiplier;
+          DamageTextScale = damageTextScale; }
+        public string CardId { get; }
+        public float ChancePercent { get; }
+        public float DamageMultiplier { get; }
+        public float DamageTextScale { get; }
+        public bool IsValid => TraitSnapshotValidation.HasId(CardId) && TraitSnapshotValidation.Percent(ChancePercent) &&
+                               TraitSnapshotValidation.Positive(DamageMultiplier) && DamageMultiplier >= 1f &&
+                               TraitSnapshotValidation.Positive(DamageTextScale) && DamageTextScale >= 1f;
+    }
+
     internal static class TraitSnapshotValidation
     {
         internal static bool HasId(string id) => !string.IsNullOrWhiteSpace(id);

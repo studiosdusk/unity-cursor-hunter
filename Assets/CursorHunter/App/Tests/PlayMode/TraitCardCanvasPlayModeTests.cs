@@ -317,23 +317,28 @@ namespace CursorHunter.App.Tests
                         Assert.That(canvas.transform.Find("TraitIconFlight").gameObject.activeSelf, Is.False);
                     }
                     else yield return new WaitForSecondsRealtime(.7f);
-                    Assert.That(slots.Count(slot => slot.CardId != null), Is.EqualTo(Math.Min(3, 5 - i)));
+                    Assert.That(slots.Count(slot => slot.CardId != null), Is.EqualTo(Math.Min(3, 6 - i)));
                 }
-                Assert.That(progression.TraitCards.Complete, Is.True);
+                // The level cap pays for six cards, so the seventh stays locked.
+                Assert.That(progression.TraitCards.Complete, Is.False);
                 Assert.That(progression.TraitCards.Points, Is.Zero);
                 Assert.That(revealButton.interactable, Is.False);
-                Assert.That(buttonText.text, Is.EqualTo("모든 특성 획득"));
-                Assert.That(costView.activeSelf, Is.False);
+                Assert.That(costView.activeSelf, Is.True);
+                Assert.That(costValue.text, Is.EqualTo("7"));
+                Assert.That((Color32)costValue.color, Is.EqualTo(new Color32(255, 120, 100, 255)));
                 canvas.RevealCards(); Assert.That(canvas.IsAnimating, Is.False);
                 Assert.That(TraitProgressionStore.TryLoad(out var saved), Is.True);
                 Assert.That(saved.newTraitCards.ownedIds.Count, Is.EqualTo(6));
-                Assert.That(saved.newTraitCards.candidateIds, Is.Empty);
+                Assert.That(saved.newTraitCards.candidateIds.Count, Is.EqualTo(1));
                 Assert.That(saved.newTraitCards.points, Is.Zero);
                 Assert.That(saved.settledBossRunIds, Does.Contain(result.RunId.Value), "Run receipt must survive a restart.");
                 Assert.That(saved.ownedTraitCardIds, Is.Empty, "New cards must not overwrite legacy card IDs.");
                 // Recreate the new service from saved DTO, as on the next launch.
-                var reloaded = new TraitCardProgress(saved.newTraitCards.ownedIds, saved.newTraitCards, _ => 0, _ => true);
-                Assert.That(reloaded.Complete, Is.True);
+                var reloaded = new TraitCardProgress(
+                    saved.newTraitCards.ownedIds.Concat(saved.newTraitCards.candidateIds),
+                    saved.newTraitCards, _ => 0, _ => true);
+                Assert.That(reloaded.Level, Is.EqualTo(6));
+                Assert.That(reloaded.CandidateIds, Is.EqualTo(saved.newTraitCards.candidateIds));
             }
             finally
             {

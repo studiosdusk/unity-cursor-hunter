@@ -19,11 +19,11 @@ namespace CursorHunter.App.Tests
         public void AuthoredDefinitionsExposeValidEffectsAndIcons()
         {
             Assert.That(TraitCardDefinitionResources.TryLoad(out var cards, out string error), Is.True, error);
-            Assert.That(cards.Length, Is.EqualTo(6));
+            Assert.That(cards.Length, Is.EqualTo(7));
             Assert.That(cards.Select(x => x.stableId), Is.EqualTo(new[] {
                 "trait_card.lucky_settlement", "trait_card.treasure_chest",
                 "trait_card.expanding_focus", "trait_card.hunting_wisdom", "trait_card.chain_explosion",
-                "trait_card.bomb_mark" }));
+                "trait_card.bomb_mark", "trait_card.triple_critical" }));
             foreach (var card in cards)
             {
                 Assert.That(card.TryValidate(out error), Is.True, error);
@@ -78,6 +78,15 @@ namespace CursorHunter.App.Tests
                 Assert.That(brokenBomb.TryValidate(out error), Is.False);
             }
             finally { Object.DestroyImmediate(brokenBomb); }
+
+            Assert.That(cards[6].gameplay.effectKind, Is.EqualTo(TraitCardEffectKind.CriticalHitDamageBurst));
+            var brokenBurst = Object.Instantiate(cards[6]);
+            try
+            {
+                brokenBurst.gameplay.criticalBurst.damageMultiplier = .5f;
+                Assert.That(brokenBurst.TryValidate(out error), Is.False);
+            }
+            finally { Object.DestroyImmediate(brokenBurst); }
         }
 
         [Test]
@@ -158,7 +167,7 @@ namespace CursorHunter.App.Tests
         {
             Assert.That(TraitCardDefinitionResources.TryLoad(out var cards, out string error), Is.True, error);
             var rows = TraitCardTextWorkbook.ReadRows(TraitCardTextWorkbook.Path).ToDictionary(x => x.Key);
-            Assert.That(rows.Count, Is.EqualTo(12));
+            Assert.That(rows.Count, Is.EqualTo(14));
             foreach (var card in cards)
             {
                 Assert.That(rows.ContainsKey(card.stableId + ".title"), Is.True);

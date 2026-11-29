@@ -963,8 +963,12 @@ namespace CursorHunter.Combat
         {
             bool wasCritical = RollCriticalHit();
             bool execute = TryRollLowHealthExecute(target);
+            float burstMultiplier = 1f;
+            float damageTextScale = 1f;
+            if (wasCritical && _traitEffects != null)
+                burstMultiplier = _traitEffects.RollCriticalBurst(out damageTextScale);
             if (!TryGetHitDamage(wasCritical, target, source, isPetDamage,
-                    execute, out long hitDamage, skillDamage))
+                    execute, out long hitDamage, skillDamage, burstMultiplier))
             {
                 RequestAbort(RunEndReason.NumericOverflow);
                 return false;
@@ -1045,7 +1049,7 @@ namespace CursorHunter.Combat
                 DamageApplied?.Invoke(new CombatDamageApplied(
                     _runRequest.RunId, target, effectiveDamage, wasCritical,
                     hitPosition, anchor != null, source, hitBounds.center, hasHitBounds,
-                    Mathf.Max(hitBounds.size.x, hitBounds.size.y), displayDamage));
+                    Mathf.Max(hitBounds.size.x, hitBounds.size.y), displayDamage, damageTextScale));
             }
 
             if (wasCritical && effectiveDamage > 0L)
@@ -1343,7 +1347,8 @@ namespace CursorHunter.Combat
             bool isPetDamage,
             bool execute,
             out long damage,
-            long skillDamage = 0L)
+            long skillDamage = 0L,
+            float criticalBurstMultiplier = 1f)
         {
             double scaled = skillDamage > 0 ? skillDamage : playerCombatStatsRuntime.AttackPower;
 
@@ -1385,7 +1390,7 @@ namespace CursorHunter.Combat
 
             if (critical)
             {
-                scaled *= playerCombatStatsRuntime.CriticalDamageMultiplier;
+                scaled *= playerCombatStatsRuntime.CriticalDamageMultiplier * (double)criticalBurstMultiplier;
             }
 
             if (double.IsNaN(scaled) || double.IsInfinity(scaled) || scaled <= 0d)

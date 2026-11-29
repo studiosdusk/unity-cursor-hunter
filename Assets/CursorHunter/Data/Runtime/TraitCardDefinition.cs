@@ -18,7 +18,8 @@ namespace CursorHunter.Data
         PeriodicCursorRangeBoost = 2,
         NormalMonsterExperienceBonus = 3,
         NormalMonsterKillExplosion = 4,
-        PeriodicMonsterBombMark = 5
+        PeriodicMonsterBombMark = 5,
+        CriticalHitDamageBurst = 6
     }
 
     [Serializable]
@@ -138,6 +139,17 @@ namespace CursorHunter.Data
     }
 
     [Serializable]
+    public sealed class TraitCardCriticalBurstEffect
+    {
+        [Range(0f, 100f), Tooltip("치명타가 발생한 타격마다 추가 피해가 터질 확률 (%).")]
+        public float chancePercent = 33f;
+        [Min(1f), Tooltip("발동 시 치명타 피해에 곱하는 값. 치명타 2배에 3을 설정하면 총 6배입니다.")]
+        public float damageMultiplier = 3f;
+        [Min(1f), Tooltip("발동한 타격의 피해 숫자 크기. 일반 치명타 숫자에 곱합니다.")]
+        public float damageTextScale = 1.5f;
+    }
+
+    [Serializable]
     public sealed class TraitCardGameplayDefinition
     {
         public TraitCardEffectKind effectKind;
@@ -147,6 +159,7 @@ namespace CursorHunter.Data
         public TraitCardExperienceEffect normalMonsterExperience = new TraitCardExperienceEffect();
         public TraitCardKillExplosionEffect killExplosion = new TraitCardKillExplosionEffect();
         public TraitCardBombMarkEffect bombMark = new TraitCardBombMarkEffect();
+        public TraitCardCriticalBurstEffect criticalBurst = new TraitCardCriticalBurstEffect();
     }
 
     /// <summary>One independently authored card; visible text belongs to TraitCardText.xlsx.</summary>
@@ -225,6 +238,13 @@ namespace CursorHunter.Data
                         !IsNonNegative(bomb.markPulseSpeed) || !IsNonNegative(bomb.markBobHeight) ||
                         !IsNonNegative(bomb.markBobSpeed))
                     { error = "Bomb mark sprite or its presentation values are invalid."; return false; }
+                    break;
+                case TraitCardEffectKind.CriticalHitDamageBurst:
+                    var burst = gameplay.criticalBurst;
+                    if (burst == null || !IsPercent(burst.chancePercent) ||
+                        !Finite(burst.damageMultiplier) || burst.damageMultiplier < 1f ||
+                        !Finite(burst.damageTextScale) || burst.damageTextScale < 1f)
+                    { error = "Critical burst chance, multiplier or text scale is invalid."; return false; }
                     break;
             }
             error = null;

@@ -48,6 +48,7 @@ namespace CursorHunter.Combat
             public long Order;
             public float Age;
             public bool Critical;
+            public float Scale;
         }
 
         private Slot[] _slots;
@@ -137,7 +138,8 @@ namespace CursorHunter.Combat
             {
                 Slot existing = _slots[_active[i]];
                 if (mergeWindowSeconds > 0f && ReferenceEquals(existing.Target, hit.Target) &&
-                    existing.Critical == hit.IsCritical && existing.Age <= mergeWindowSeconds &&
+                    existing.Critical == hit.IsCritical && existing.Scale == hit.DamageTextScale &&
+                    existing.Age <= mergeWindowSeconds &&
                     long.MaxValue - existing.Damage >= hit.DisplayDamage)
                 {
                     existing.Damage += hit.DisplayDamage;
@@ -168,6 +170,7 @@ namespace CursorHunter.Combat
             slot.Origin = hit.WorldPosition + spawnOffset * (combatRunController.Battlefield != null
                 ? combatRunController.Battlefield.SkillScale : 1f);
             slot.Critical = hit.IsCritical;
+            slot.Scale = hit.DamageTextScale;
             slot.Damage = hit.DisplayDamage;
             slot.Age = 0f;
             slot.Order = _spawnSequence++;
@@ -237,7 +240,7 @@ namespace CursorHunter.Combat
             else scale = Mathf.Lerp(1f + slot.Motion.scaleOvershoot, 1f,
                 Mathf.SmoothStep(0f, 1f, (t - 0.1f) / 0.18f));
             float fade = Mathf.SmoothStep(0f, 1f, (t - fadeStart) / (1f - fadeStart));
-            scale *= Mathf.Lerp(1f, 0.94f, fade) * (slot.Critical ? criticalScale : normalScale);
+            scale *= Mathf.Lerp(1f, 0.94f, fade) * (slot.Critical ? criticalScale : normalScale) * slot.Scale;
             if (combatRunController.Battlefield != null)
             {
                 scale *= combatRunController.Battlefield.DamageTextScale;

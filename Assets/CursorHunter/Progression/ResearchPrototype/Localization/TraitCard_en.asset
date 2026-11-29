@@ -70,6 +70,14 @@ MonoBehaviour:
       explosion.
     m_Metadata:
       m_Items: []
+  - m_Id: 4680084836311040
+    m_Localized: Critical! Critical! Critical!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4680084840505344
+    m_Localized: '{chance}% of critical hits deal {multiplier}x damage.'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

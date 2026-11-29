@@ -77,6 +77,27 @@ namespace CursorHunter.Combat.Tests
                 Bomb(5f, .2f), Bomb(5f, .2f) }, 3, out _), Is.False);
         }
 
+        [Test]
+        public void CriticalBurstRollsOnlyWhenOwnedAndRejectsInvalidValues()
+        {
+            Assert.That(TraitCombatEffects.TryCreate(null, 3, out var effects), Is.True);
+            Assert.That(effects.RollCriticalBurst(out float scale), Is.EqualTo(1f));
+            Assert.That(scale, Is.EqualTo(1f));
+            foreach (float chance in new[] { 0f, 100f })
+            {
+                Assert.That(TraitCombatEffects.TryCreate(new ITraitCombatEffectSnapshot[] {
+                    new CriticalBurstTraitSnapshot("trait.burst", chance, 3, 1.5f) }, 3, out effects), Is.True);
+                for (int i = 0; i < 20; i++)
+                {
+                    Assert.That(effects.RollCriticalBurst(out scale), Is.EqualTo(chance > 0f ? 3f : 1f));
+                    Assert.That(scale, Is.EqualTo(chance > 0f ? 1.5f : 1f));
+                }
+            }
+            Assert.That(new CriticalBurstTraitSnapshot("trait.burst", 101, 3, 1.5f).IsValid, Is.False);
+            Assert.That(new CriticalBurstTraitSnapshot("trait.burst", 33, .5f, 1.5f).IsValid, Is.False);
+            Assert.That(new CriticalBurstTraitSnapshot("trait.burst", 33, 3, 0).IsValid, Is.False);
+        }
+
         private static BombMarkTraitSnapshot Bomb(float interval, float pulse) =>
             new BombMarkTraitSnapshot(interval,
                 new KillExplosionTraitSnapshot("trait.bomb", 100, 5, 8, 8, .1f, 1, 1, 210, 2),
