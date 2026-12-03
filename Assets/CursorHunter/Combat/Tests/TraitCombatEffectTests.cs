@@ -7,24 +7,24 @@ namespace CursorHunter.Combat.Tests
     public sealed class TraitCombatEffectTests
     {
         [Test]
-        public void RewardEffectOnlyMultipliesSixGemstonesAndRejectsOverflow()
+        public void DiceExperienceEffectRollsValidFacesAndRejectsOverflow()
         {
-            var values = new[] {
-                new ResourceRewardSnapshot("gem.garnet", 2), new ResourceRewardSnapshot("gem.topaz", 3),
-                new ResourceRewardSnapshot("gem.amethyst", 4), new ResourceRewardSnapshot("gem.sapphire", 5),
-                new ResourceRewardSnapshot("gem.diamond", 6), new ResourceRewardSnapshot("gem.dragon", 7),
-                new ResourceRewardSnapshot("other.currency", 8) };
             Assert.That(TraitCombatEffects.TryCreate(new ITraitCombatEffectSnapshot[] {
-                new BattleRewardTraitSnapshot("trait.reward", 100, 5) }, 42, out var effects), Is.True);
-            Assert.That(effects.TryApplySettlementRewards(values, out var result), Is.True);
-            for (int i = 0; i < 6; i++) Assert.That(result[i].Amount, Is.EqualTo(values[i].Amount * 5));
-            Assert.That(result[6].Amount, Is.EqualTo(8));
-            Assert.That(values[0].Amount, Is.EqualTo(2), "The original result remains unchanged.");
-            Assert.That(effects.TryApplySettlementRewards(new[] { new ResourceRewardSnapshot("gem.garnet", long.MaxValue) }, out _), Is.False);
-            Assert.That(TraitCombatEffects.TryCreate(new ITraitCombatEffectSnapshot[] {
-                new BattleRewardTraitSnapshot("trait.reward", 0, 5) }, 42, out effects), Is.True);
-            Assert.That(effects.TryApplySettlementRewards(values, out result), Is.True);
-            Assert.That(result[0].Amount, Is.EqualTo(2));
+                new BattleRewardTraitSnapshot("trait.reward", 1, 1, 6) }, 42, out var effects), Is.True);
+            Assert.That(effects.TryApplySettlementExperience(12, out var result, out int roll, out bool won, out float multiplier), Is.True);
+            Assert.That((result, roll, won, multiplier), Is.EqualTo((72L, 1, true, 6f)));
+            Assert.That(effects.TryApplySettlementExperience(long.MaxValue, out _, out _, out _, out _), Is.False);
+            int hits = 0;
+            for (ulong seed = 1; seed <= 1200; seed++)
+            {
+                Assert.That(TraitCombatEffects.TryCreate(new ITraitCombatEffectSnapshot[] {
+                    new BattleRewardTraitSnapshot("trait.reward", 6, 6, 6) }, seed, out effects), Is.True);
+                Assert.That(effects.TryApplySettlementExperience(12, out result, out roll, out won, out _), Is.True);
+                Assert.That(roll, Is.InRange(1, 6));
+                Assert.That(result, Is.EqualTo(won ? 72 : 12));
+                if (won) hits++;
+            }
+            Assert.That(hits, Is.InRange(140, 260));
         }
 
         [Test]
@@ -98,6 +98,58 @@ namespace CursorHunter.Combat.Tests
             Assert.That(new CriticalBurstTraitSnapshot("trait.burst", 33, 3, 0).IsValid, Is.False);
         }
 
+        [Test]
+        public void FeverTimeMultipliesOnlyInTheFinalSecondsAndRejectsInvalidValues()
+        {
+            Assert.That(TraitCombatEffects.TryCreate(null, 3, out var effects), Is.True);
+            Assert.That(effects.FeverRewardMultiplier(0f), Is.EqualTo(1f));
+            Assert.That(TraitCombatEffects.TryCreate(new ITraitCombatEffectSnapshot[] {
+                new FeverTimeTraitSnapshot("trait.fever", 5, 2) }, 3, out effects), Is.True);
+            Assert.That(effects.FeverRewardMultiplier(5.01f), Is.EqualTo(1f));
+            Assert.That(effects.FeverRewardMultiplier(5f), Is.EqualTo(2f));
+            Assert.That(effects.FeverRewardMultiplier(0f), Is.EqualTo(2f));
+            Assert.That(new FeverTimeTraitSnapshot("trait.fever", 0, 2).IsValid, Is.False);
+            Assert.That(new FeverTimeTraitSnapshot("trait.fever", 5, .5f).IsValid, Is.False);
+        }
+
+        [Test]
+        public void FlameZonesAreCapturedAndRejectInvalidValues()
+        {
+            Assert.That(TraitCombatEffects.TryCreate(new ITraitCombatEffectSnapshot[] {
+                new FlameZoneTraitSnapshot("trait.flame", 1, 3, 1, 1) }, 3, out var effects), Is.True);
+            Assert.That(effects.FlameZones.Count, Is.EqualTo(1));
+            Assert.That(new FlameZoneTraitSnapshot("trait.flame", 0, 3, 1, 1).IsValid, Is.False);
+            Assert.That(new FlameZoneTraitSnapshot("trait.flame", 1, 0, 1, 1).IsValid, Is.False);
+            Assert.That(new FlameZoneTraitSnapshot("trait.flame", 1, 3, 0, 1).IsValid, Is.False);
+            Assert.That(new FlameZoneTraitSnapshot("trait.flame", 1, 3, 1, 0).IsValid, Is.False);
+        }
+
+        [Test]
+        public void BombFieldRollsItsCountOncePerRunAndRejectsInvalidValues()
+        {
+            var bomb = new SpawnSnapshot("monster.trait_bomb", "trait/bomb", 1, 1, 1, 1, 0);
+            var explosion = new KillExplosionTraitSnapshot("trait.boom", 100, 10, 12, 12, .6f, .5f, 1.5f, 210, 3);
+            var counts = new System.Collections.Generic.HashSet<int>();
+            for (ulong seed = 1; seed <= 60; seed++)
+            {
+                Assert.That(TraitCombatEffects.TryCreate(new ITraitCombatEffectSnapshot[] {
+                    new BombFieldTraitSnapshot(1, 3, 7, 5, bomb, explosion) }, seed, out var effects), Is.True);
+                Assert.That(effects.BombFields.Count, Is.EqualTo(1));
+                int count = effects.BombFields[0].Count;
+                Assert.That(count, Is.InRange(1, 3));
+                counts.Add(count);
+                Assert.That(TraitCombatEffects.TryCreate(new ITraitCombatEffectSnapshot[] {
+                    new BombFieldTraitSnapshot(1, 3, 7, 5, bomb, explosion) }, seed, out var again), Is.True);
+                Assert.That(again.BombFields[0].Count, Is.EqualTo(count), "The same run seed repeats the roll.");
+            }
+            Assert.That(counts, Is.EquivalentTo(new[] { 1, 2, 3 }));
+            Assert.That(new BombFieldTraitSnapshot(0, 3, 7, 5, bomb, explosion).IsValid, Is.False);
+            Assert.That(new BombFieldTraitSnapshot(3, 2, 7, 5, bomb, explosion).IsValid, Is.False);
+            Assert.That(new BombFieldTraitSnapshot(1, 3, 7, 0, bomb, explosion).IsValid, Is.False);
+            Assert.That(new BombFieldTraitSnapshot(1, 4, 7, 5, bomb, explosion).IsValid, Is.False,
+                "Every bomb needs its own pooled explosion.");
+        }
+
         private static BombMarkTraitSnapshot Bomb(float interval, float pulse) =>
             new BombMarkTraitSnapshot(interval,
                 new KillExplosionTraitSnapshot("trait.bomb", 100, 5, 8, 8, .1f, 1, 1, 210, 2),
@@ -124,7 +176,47 @@ namespace CursorHunter.Combat.Tests
             Assert.That(TraitCombatEffects.TryCreate(new ITraitCombatEffectSnapshot[] {
                 new NormalExperienceTraitSnapshot("trait.xp", 10), new NormalExperienceTraitSnapshot("trait.xp", 10) }, 1, out _), Is.False);
             Assert.That(TraitCombatEffects.TryCreate(new ITraitCombatEffectSnapshot[] {
-                new BattleRewardTraitSnapshot("trait.bad", 101, 5) }, 1, out _), Is.False);
+                new BattleRewardTraitSnapshot("trait.bad", 6, 7, 6) }, 1, out _), Is.False);
+        }
+
+        [Test]
+        public void CriticalGuaranteeRollsOncePerRunAndOnlyRaisesTheBaseChance()
+        {
+            Assert.That(TraitCombatEffects.TryCreate(null, 1, out var none), Is.True);
+            Assert.That(none.ApplyCriticalGuarantee(5f), Is.EqualTo(5f));
+            Assert.That(TraitCombatEffects.TryCreate(new ITraitCombatEffectSnapshot[] {
+                new CriticalGuaranteeTraitSnapshot("trait.seven", 100f, 100f) }, 1, out var hit), Is.True);
+            Assert.That(hit.ApplyCriticalGuarantee(5f), Is.EqualTo(100f));
+            Assert.That(hit.ApplyCriticalGuarantee(100f), Is.EqualTo(100f));
+            Assert.That(TraitCombatEffects.TryCreate(new ITraitCombatEffectSnapshot[] {
+                new CriticalGuaranteeTraitSnapshot("trait.seven", 0f, 100f) }, 1, out var miss), Is.True);
+            Assert.That(miss.ApplyCriticalGuarantee(5f), Is.EqualTo(5f));
+            Assert.That(TraitCombatEffects.TryCreate(new ITraitCombatEffectSnapshot[] {
+                new CriticalGuaranteeTraitSnapshot("trait.seven", 100f, 50f) }, 1, out var weak), Is.True);
+            Assert.That(weak.ApplyCriticalGuarantee(80f), Is.EqualTo(80f));
+            Assert.That(TraitCombatEffects.TryCreate(new ITraitCombatEffectSnapshot[] {
+                new CriticalGuaranteeTraitSnapshot("trait.seven", 101f, 100f) }, 1, out _), Is.False);
+
+            int hits = 0;
+            for (ulong seed = 1; seed <= 1000; seed++)
+            {
+                TraitCombatEffects.TryCreate(new ITraitCombatEffectSnapshot[] {
+                    new CriticalGuaranteeTraitSnapshot("trait.seven", 7f, 100f) }, unchecked(seed * 11400714819323198485UL), out var roll);
+                if (roll.GuaranteedCriticalChancePercent >= 100f) hits++;
+            }
+            Assert.That(hits, Is.InRange(30, 120));
+        }
+
+        [Test]
+        public void BossCriticalBonusAddsUpAndRejectsNonPositiveValues()
+        {
+            Assert.That(TraitCombatEffects.TryCreate(null, 1, out var none), Is.True);
+            Assert.That(none.BossCriticalMultiplierBonus, Is.EqualTo(0f));
+            Assert.That(TraitCombatEffects.TryCreate(new ITraitCombatEffectSnapshot[] {
+                new BossCriticalBonusTraitSnapshot("trait.boss", .5f) }, 1, out var one), Is.True);
+            Assert.That(one.BossCriticalMultiplierBonus, Is.EqualTo(.5f));
+            Assert.That(TraitCombatEffects.TryCreate(new ITraitCombatEffectSnapshot[] {
+                new BossCriticalBonusTraitSnapshot("trait.boss", 0f) }, 1, out _), Is.False);
         }
     }
 }

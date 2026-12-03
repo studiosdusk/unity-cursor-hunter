@@ -23,8 +23,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6491725824
-    m_Localized: At the end of combat, a {chance}% chance multiplies battle rewards
-      by {multiplier}.
+    m_Localized: At the end of combat, roll a die. If it lands on {face}, earn {multiplier}x
+      experience.
     m_Metadata:
       m_Items: []
   - m_Id: 6495920128
@@ -76,6 +76,66 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4680084840505344
     m_Localized: '{chance}% of critical hits deal {multiplier}x damage.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5475564746956800
+    m_Localized: Fever Time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5475564776316928
+    m_Localized: Normal monsters give {multiplier}x rewards in the last {seconds}
+      seconds.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5479737580314624
+    m_Localized: Flame Zone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5479737584508928
+    m_Localized: Creates {count} flame zone at battle start that keeps burning monsters
+      touching it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5489259841576960
+    m_Localized: BOOOOOOM!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5489259845771264
+    m_Localized: Places up to {count} bombs at battle start. Break one for a huge
+      explosion.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5799458825560064
+    m_Localized: Circle Balls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5799458829754368
+    m_Localized: Creates {count} orbs that circle the cursor's attack range.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5834101121605632
+    m_Localized: 777
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5834101129994240
+    m_Localized: '{chance}% chance that your critical chance becomes 100% for this
+      battle.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6113779023601664
+    m_Localized: Boss Slayer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6113779031990272
+    m_Localized: Critical damage is +{bonus}% stronger in boss fights.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6124436003479552
+    m_Localized: Piggy Bank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6124436007673856
+    m_Localized: Earn a currency reward for every {count} normal monsters defeated.
     m_Metadata:
       m_Items: []
   references:

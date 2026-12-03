@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c1e6b4b8a0b4b4aa4a31a2d6c7e9f05, type: 3}
+  m_Name: TraitBombMonster
+  m_EditorClassIdentifier: CursorHunter.Data::CursorHunter.Data.MonsterDefinition
+  monsterId: monster.trait_bomb
+  displayName: "\uD3ED\uD0C4"
+  prefabKey: trait/bomb
+  visualPrefab: {fileID: 1495144199231011915, guid: 59d2387db0b94a13a695fe53c4f3c172, type: 3}
+  baseStats:
+    maxHealth: 10
+    spawnIntervalSeconds: 1
+    packSize: 1
+    moveSpeed: 0.45
+    visualScale: 1
+    hitAreaWidth: 1.85
+    hitAreaHeight: 2.1
+    garnetReward: 0
+    experienceReward: 0
+    bonusDropCurrencyId: 
+    bonusDropAmount: 0
+    bonusDropChancePercent: 0
+  baseStatsAreFinalValues: 1
+  behaviorProfiles:
+  - {fileID: 11400000, guid: 955d7b1c71ee49bdb9a8e9ec85636358, type: 2}

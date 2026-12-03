@@ -34,6 +34,7 @@ namespace CursorHunter.App
         [SerializeField] private GemstoneIconCatalog iconCatalog;
         [SerializeField] private HudBinding[] bindings = Array.Empty<HudBinding>();
         [SerializeField] private GemstoneCollectionSettings settings = new GemstoneCollectionSettings();
+        [SerializeField] private PiggyBankPresentationSettings piggyBank = new PiggyBankPresentationSettings();
         [SerializeField] private Transform previewOrigin;
         [SerializeField] private string previewCurrency = "gem.garnet";
         [SerializeField, Min(1)] private long previewAmount = 43;
@@ -59,10 +60,11 @@ namespace CursorHunter.App
         private readonly List<RelicFlight> _relicFlights = new List<RelicFlight>();
         private GemstoneFlyView[] _pool;
         private GemstoneCounterPresenter[] _counters;
+        private PiggyBankPresentation _piggyPresentation;
         private Sprite[] _sprites;
         private Vector2[] _destinations;
         private Image[] _glows;
-        private long[] _finalAmounts, _previewAmounts;
+        private long[] _finalAmounts, _previewAmounts, _piggyPending;
         private bool[] _previewVisibility;
         private AudioSource[] _voices;
         private Canvas _effectCanvas;
@@ -163,6 +165,7 @@ namespace CursorHunter.App
             _counters = new GemstoneCounterPresenter[bindings.Length];
             _sprites = new Sprite[bindings.Length]; _destinations = new Vector2[bindings.Length];
             _glows = new Image[bindings.Length]; _finalAmounts = new long[bindings.Length];
+            _piggyPending = new long[bindings.Length];
             _previewAmounts = new long[bindings.Length]; _previewVisibility = new bool[bindings.Length];
             _effectCanvas = effectRoot.GetComponent<Canvas>();
             _effectCanvas.overrideSorting = true;
@@ -200,7 +203,10 @@ namespace CursorHunter.App
             }
             _subscribed = combat;
             _subscribed.RewardResolved += HandleReward;
+            _subscribed.PiggyBankPaid += HandlePiggyBankPaid;
             _subscribed.PresentationReset += HandleCombatReset;
+            _piggyPresentation = new PiggyBankPresentation(effectRoot, hudCanvas, piggyBank, _sprites,
+                bindings.Length, OnPiggyGemArrived);
             _ready = true;
             if (combat.IsRunActive) BeginRun(combat);
             return true;
@@ -261,6 +267,29 @@ namespace CursorHunter.App
             AddReward("gem.garnet", reward.Garnet, origin);
             AddReward(reward.BonusCurrencyId, reward.BonusAmount, origin);
         }
+        private void HandlePiggyBankPaid(RunId runId, IReadOnlyList<ResourceRewardSnapshot> rewards)
+        {
+            if (!Owns(runId) || rewards == null) return;
+            var amounts = new long[bindings.Length];
+            foreach (var reward in rewards)
+            {
+                int row = IndexOf(reward.CurrencyId);
+                if (row < 0 || reward.Amount <= 0L) continue;
+                amounts[row] = reward.Amount;
+                _piggyPending[row] += reward.Amount;
+                _counters[row].Actual += reward.Amount;
+                bindings[row].row.SetActive(true);
+            }
+            _piggyPresentation.Enqueue(amounts);
+        }
+
+        private void OnPiggyGemArrived(int row, long amount)
+        {
+            _piggyPending[row] -= Math.Min(_piggyPending[row], amount);
+            _counters[row].Arrive(amount, _clock, bindings[row].currencyId == "gem.garnet", _live);
+            if (_soundRow < 0 || bindings[row].currencyId != "gem.garnet") _soundRow = row;
+        }
+
         private int IndexOf(string id)
         {
             for (int i = 0; i < bindings.Length; i++) if (bindings[i].currencyId == id) return i;
@@ -342,6 +371,7 @@ namespace CursorHunter.App
                 _counters[i].Advance(seconds, _destinations[i]); settling |= _counters[i].Settling;
             }
             AdvanceRelicFlights(seconds);
+            _piggyPresentation?.Advance(seconds, _destinations);
             PlayArrivalSound();
             if (_finishing)
             {
@@ -478,6 +508,11 @@ namespace CursorHunter.App
                 LaunchBossBurst();
                 return;
             }
+            if (result.SettlementPolicy != RunSettlementPolicy.Eligible)
+            {
+                _piggyPresentation?.Clear();
+                Array.Clear(_piggyPending, 0, _piggyPending.Length);
+            }
             _finishing = true; _finishLeft = _live.finishDuration;
             if (_active == 0 || _finishLeft <= 0f) FinishNow();
         }
@@ -499,19 +534,19 @@ namespace CursorHunter.App
                 Mathf.Clamp(_bossRewardOrigin.y, bounds.yMin + radius + 24f, bounds.yMax - radius - 100f));
             int rows = 0;
             for (int i = 0; i < bindings.Length; i++)
-                if (_finalAmounts[i] > 0 && _sprites[i] != null) rows++;
+                if (_finalAmounts[i] > _piggyPending[i] && _sprites[i] != null) rows++;
             int budget = Math.Min(_pool.Length, Math.Min(_live.budget.maxActive, _live.bossBurst.count));
             int slot = 0;
             for (int row = 0; row < bindings.Length; row++)
             {
-                long amount = _finalAmounts[row];
+                long amount = Math.Max(0L, _finalAmounts[row] - _piggyPending[row]);
                 if (amount <= 0 || _sprites[row] == null) continue;
                 int count = (int)Math.Min(amount, Math.Max(1, (budget - slot) / Math.Max(1, rows)));
                 count = Math.Min(count, budget - slot);
                 rows--;
                 if (count <= 0) continue;
                 _counters[row].Snap(0L);
-                _counters[row].Actual = amount;
+                _counters[row].Actual = _finalAmounts[row];
                 long each = amount / count, extra = amount % count;
                 for (int i = 0; i < count; i++)
                 {
@@ -542,7 +577,11 @@ namespace CursorHunter.App
         private void FinishNow()
         {
             ClearFlights();
-            for (int i = 0; i < bindings.Length; i++) _counters[i].Snap(_finalAmounts[i]);
+            for (int i = 0; i < bindings.Length; i++)
+            {
+                _counters[i].Snap(Math.Max(0L, _finalAmounts[i] - _piggyPending[i]));
+                _counters[i].Actual = _finalAmounts[i];
+            }
             _finishing = false; _finishLeft = 0f;
             PresentationFinished?.Invoke();
         }
@@ -551,7 +590,8 @@ namespace CursorHunter.App
             if (!_ready || _cancelling) return;
             _cancelling = true;
             bool restore = _preview;
-            ClearFlights(); _finishing = false; _preview = false; _runId = default; _lastSequence = 0;
+            ClearFlights(); _piggyPresentation?.Clear(); _finishing = false; _preview = false; _runId = default; _lastSequence = 0;
+            Array.Clear(_piggyPending, 0, _piggyPending.Length);
             for (int i = 0; i < bindings.Length; i++)
             {
                 _counters[i].Snap(restore ? _previewAmounts[i] : clearNumbers ? 0L : _counters[i].Actual);
@@ -617,11 +657,14 @@ namespace CursorHunter.App
         {
             if (_subscribed != null)
             {
-                _subscribed.RewardResolved -= HandleReward; _subscribed.PresentationReset -= HandleCombatReset;
+                _subscribed.RewardResolved -= HandleReward; _subscribed.PiggyBankPaid -= HandlePiggyBankPaid;
+                _subscribed.PresentationReset -= HandleCombatReset;
                 _subscribed = null;
             }
             if (!_ready) return;
             CancelPresentation(false);
+            _piggyPresentation?.Dispose();
+            _piggyPresentation = null;
             foreach (var counter in _counters) counter.Dispose();
             foreach (var view in _pool) if (view != null) DestroyOwned(view.gameObject);
             foreach (var glow in _glows) if (glow != null) DestroyOwned(glow.gameObject);
@@ -631,6 +674,216 @@ namespace CursorHunter.App
         private static void DestroyOwned(GameObject item)
         {
             if (Application.isPlaying) Destroy(item); else DestroyImmediate(item);
+        }
+    }
+
+    [Serializable]
+    internal sealed class PiggyBankPresentationSettings
+    {
+        [Min(1)] public int maxGemsPerCurrency = 60;
+        [Min(0.1f)] public float speed = 1f;
+        [Range(0f, 0.48f)] public float horizontalSpread = 0.42f;
+        [Range(0f, 0.48f)] public float verticalSpread = 0.35f;
+        [Min(0.01f)] public float popupSeconds = 0.18f;
+        [Min(0.01f)] public float shakeSeconds = 0.30f;
+        [Min(0.01f)] public float squeezeSeconds = 0.16f;
+        [Min(0.01f)] public float burstSeconds = 0.13f;
+        [Min(0.01f)] public float scatterSeconds = 0.48f;
+        [Min(0f)] public float holdSeconds = 0.2f;
+        [Min(0f)] public float staggerSeconds = 0.01f;
+        [Min(0.01f)] public float flightSeconds = 0.65f;
+        [Min(1f)] public float piggySize = 190f;
+        [Min(1f)] public float gemstoneSize = 38f;
+    }
+
+    /// <summary>Visual queue only: all amounts were committed to the run before enqueueing.</summary>
+    internal sealed class PiggyBankPresentation
+    {
+        private struct Gem
+        {
+            public Image Image;
+            public Vector2 Target;
+            public int Row, Index;
+            public long Value;
+            public bool Arrived;
+        }
+        private readonly RectTransform _root;
+        private readonly Image _pig, _rays;
+        private readonly Sprite[] _sprites;
+        private readonly PiggyBankPresentationSettings _settings;
+        private readonly Action<int, long> _arrived;
+        private readonly Queue<long[]> _queue = new Queue<long[]>();
+        private readonly List<Gem> _gems = new List<Gem>();
+        private readonly System.Random _random = new System.Random(49351);
+        private readonly Sprite _raySprite;
+        private readonly Texture2D _rayTexture;
+        private float _time, _lastScatterStart;
+        private bool _playing;
+        public bool Busy => _playing || _queue.Count > 0;
+
+        public PiggyBankPresentation(RectTransform parent, Canvas hud, PiggyBankPresentationSettings settings,
+            Sprite[] sprites, int rows, Action<int, long> arrived)
+        {
+            _settings = settings; _sprites = sprites; _arrived = arrived;
+            var layer = new GameObject("PiggyBankPresentation", typeof(RectTransform), typeof(Canvas));
+            _root = (RectTransform)layer.transform;
+            _root.SetParent(parent, false);
+            _root.anchorMin = Vector2.zero; _root.anchorMax = Vector2.one;
+            _root.offsetMin = _root.offsetMax = Vector2.zero;
+            var canvas = layer.GetComponent<Canvas>();
+            canvas.overrideSorting = true; canvas.sortingLayerID = hud.sortingLayerID;
+            canvas.sortingOrder = hud.sortingOrder - 1;
+            _rayTexture = CreateRays();
+            _raySprite = Sprite.Create(_rayTexture, new Rect(0, 0, _rayTexture.width, _rayTexture.height),
+                new Vector2(.5f, .5f), _rayTexture.width);
+            _rays = CreateImage("PiggyBankRays", _raySprite);
+            var card = Resources.Load<TraitCardDefinition>("TraitCardDefinitions/trait_card.piggy_bank");
+            _pig = CreateImage("PiggyBank", card != null ? card.presentation.icon : null);
+            layer.SetActive(false);
+        }
+
+        private Image CreateImage(string name, Sprite sprite)
+        {
+            var obj = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            obj.transform.SetParent(_root, false);
+            var image = obj.GetComponent<Image>(); image.sprite = sprite;
+            image.raycastTarget = false; image.preserveAspect = true;
+            image.rectTransform.anchorMin = image.rectTransform.anchorMax = new Vector2(.5f, .5f);
+            return image;
+        }
+
+        public void Enqueue(long[] amounts)
+        {
+            _queue.Enqueue(amounts);
+            if (!_playing) StartNext();
+        }
+
+        private void StartNext()
+        {
+            if (_queue.Count == 0) { _playing = false; _root.gameObject.SetActive(false); return; }
+            _playing = true; _time = 0f; _lastScatterStart = 0f; _gems.Clear();
+            _root.gameObject.SetActive(true);
+            _pig.gameObject.SetActive(true); _rays.gameObject.SetActive(true);
+            _pig.rectTransform.anchoredPosition = _rays.rectTransform.anchoredPosition = Vector2.zero;
+            _pig.rectTransform.sizeDelta = Vector2.one * _settings.piggySize;
+            _rays.rectTransform.sizeDelta = Vector2.one * (_settings.piggySize * 3f);
+            long[] amounts = _queue.Dequeue();
+            Rect bounds = _root.rect;
+            for (int row = 0; row < amounts.Length; row++)
+            {
+                long amount = amounts[row];
+                if (amount <= 0) continue;
+                if (_sprites[row] == null) { _arrived(row, amount); continue; }
+                int count = (int)Math.Min(amount, Mathf.Clamp(_settings.maxGemsPerCurrency, 1, 60));
+                long each = amount / count, extra = amount % count;
+                for (int i = 0; i < count; i++)
+                {
+                    float angle = (float)(_random.NextDouble() * Math.PI * 2);
+                    float radius = Mathf.Sqrt((float)_random.NextDouble());
+                    float x = Mathf.Cos(angle) * radius * bounds.width * Mathf.Clamp(_settings.horizontalSpread, 0f, .48f);
+                    float y = Mathf.Sin(angle) * radius * bounds.height * Mathf.Clamp(_settings.verticalSpread, 0f, .48f);
+                    float margin = _settings.gemstoneSize * .6f;
+                    Vector2 pos = new Vector2(Mathf.Clamp(x, bounds.xMin + margin, bounds.xMax - margin),
+                        Mathf.Clamp(y, bounds.yMin + margin, bounds.yMax - margin));
+                    var image = CreateImage("PiggyBankGem", _sprites[row]);
+                    image.rectTransform.sizeDelta = Vector2.one * _settings.gemstoneSize;
+                    image.gameObject.SetActive(false);
+                    _gems.Add(new Gem { Image = image, Row = row, Index = i, Value = each + (i < extra ? 1L : 0L), Target = pos });
+                    _lastScatterStart = Mathf.Max(_lastScatterStart, Mathf.Min(i, 10) * _settings.staggerSeconds);
+                }
+            }
+        }
+
+        public void Advance(float seconds, Vector2[] destinations)
+        {
+            if (!_playing) return;
+            _time += seconds * Mathf.Max(.1f, _settings.speed);
+            float popup = Mathf.Max(.01f, _settings.popupSeconds);
+            float shakeEnd = popup + Mathf.Max(.01f, _settings.shakeSeconds);
+            float burstAt = shakeEnd + Mathf.Max(.01f, _settings.squeezeSeconds);
+            float flyAt = burstAt + _lastScatterStart + Mathf.Max(.01f, _settings.scatterSeconds) + Mathf.Max(0f, _settings.holdSeconds);
+            float p = Mathf.Clamp01(_time / popup);
+            float overshoot = 1f + 1.7f * Mathf.Pow(p - 1f, 3f) + 1.7f * Mathf.Pow(p - 1f, 2f);
+            Vector3 scale = Vector3.one * Mathf.LerpUnclamped(.55f, 1f, overshoot);
+            float angle = 0f;
+            if (_time >= popup && _time < shakeEnd)
+                angle = Mathf.Sin((_time - popup) * 70f) * 7f;
+            if (_time >= shakeEnd && _time < burstAt)
+            {
+                float squeeze = Mathf.Clamp01((_time - shakeEnd) / Mathf.Max(.01f, _settings.squeezeSeconds));
+                scale = squeeze < .5f ? new Vector3(Mathf.Lerp(1f, 1.1f, squeeze * 2f), Mathf.Lerp(1f, .88f, squeeze * 2f), 1f)
+                    : Vector3.one * Mathf.Lerp(1f, 1.14f, (squeeze - .5f) * 2f);
+            }
+            float burst = Mathf.Clamp01((_time - burstAt) / Mathf.Max(.01f, _settings.burstSeconds));
+            if (_time >= burstAt) scale = Vector3.one * Mathf.Lerp(1.14f, 1.3f, burst);
+            _pig.rectTransform.localScale = scale;
+            _pig.rectTransform.localRotation = Quaternion.Euler(0, 0, angle);
+            _pig.color = new Color(1, 1, 1, _time < burstAt ? 1f : 1f - burst);
+            _rays.rectTransform.localScale = Vector3.one * Mathf.Lerp(.7f, _time < burstAt ? 1f : 1.45f, _time < burstAt ? p : burst);
+            _rays.rectTransform.localRotation = Quaternion.Euler(0, 0, _time * 35f);
+            _rays.color = new Color(1f, .83f, .3f, p * (_time < burstAt ? .7f : .7f * (1f - Mathf.Clamp01((_time - burstAt) / .55f))));
+            bool allDone = _time >= flyAt;
+            for (int i = 0; i < _gems.Count; i++)
+            {
+                Gem gem = _gems[i]; if (gem.Arrived) continue;
+                float start = burstAt + Mathf.Min(gem.Index, 10) * _settings.staggerSeconds;
+                float scatter = Mathf.Clamp01((_time - start) / Mathf.Max(.01f, _settings.scatterSeconds));
+                if (_time >= start) gem.Image.gameObject.SetActive(true);
+                float ease = 1f - Mathf.Pow(1f - scatter, 3f);
+                float flight = Mathf.Clamp01((_time - flyAt - gem.Index * _settings.staggerSeconds) / Mathf.Max(.01f, _settings.flightSeconds));
+                Vector2 position = _time < flyAt ? Vector2.LerpUnclamped(Vector2.zero, gem.Target, ease) :
+                    Vector2.LerpUnclamped(gem.Target, destinations[gem.Row], flight * flight);
+                gem.Image.rectTransform.anchoredPosition = position;
+                float birth = Mathf.Lerp(.35f, 1f, Mathf.Clamp01((_time - start) / .12f));
+                gem.Image.rectTransform.localScale = Vector3.one * birth * (flight < .7f ? 1f : (1f - flight) / .3f);
+                if (flight >= 1f)
+                {
+                    gem.Arrived = true; gem.Image.gameObject.SetActive(false);
+                    _arrived(gem.Row, gem.Value);
+                    _gems[i] = gem;
+                }
+                else allDone = false;
+            }
+            if (allDone)
+            {
+                foreach (var gem in _gems) DestroyObject(gem.Image.gameObject);
+                _gems.Clear(); StartNext();
+            }
+        }
+
+        private static Texture2D CreateRays()
+        {
+            const int size = 128;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++) for (int x = 0; x < size; x++)
+            {
+                float dx = (x + .5f - size * .5f) / (size * .5f), dy = (y + .5f - size * .5f) / (size * .5f);
+                float distance = Mathf.Sqrt(dx * dx + dy * dy);
+                float ray = Mathf.Pow(Mathf.Abs(Mathf.Cos(Mathf.Atan2(dy, dx) * 8f)), 7f);
+                byte alpha = (byte)Mathf.RoundToInt(Mathf.Clamp01((1f - distance) * ray) * 180f);
+                pixels[y * size + x] = new Color32(255, 255, 255, alpha);
+            }
+            texture.SetPixels32(pixels); texture.Apply(false, true); return texture;
+        }
+
+        public void Clear()
+        {
+            _queue.Clear(); _playing = false;
+            foreach (var gem in _gems) if (gem.Image != null) DestroyObject(gem.Image.gameObject);
+            _gems.Clear(); if (_root != null) _root.gameObject.SetActive(false);
+        }
+        public void Dispose()
+        {
+            Clear();
+            if (_root != null) DestroyObject(_root.gameObject);
+            if (_raySprite != null) DestroyObject(_raySprite);
+            if (_rayTexture != null) DestroyObject(_rayTexture);
+        }
+        private static void DestroyObject(UnityEngine.Object value)
+        {
+            if (Application.isPlaying) UnityEngine.Object.Destroy(value);
+            else UnityEngine.Object.DestroyImmediate(value);
         }
     }
 }

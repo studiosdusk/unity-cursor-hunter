@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Collections.Generic;
 using CursorHunter.Contracts;
 using CursorHunter.Data;
 using UnityEngine;
@@ -13,6 +14,27 @@ namespace CursorHunter.Progression
         private TraitCardProgressData _newTraitCardData = new TraitCardProgressData();
         private TraitCardProgress _newTraitCards;
         private TraitCardDefinition[] _newTraitDefinitions;
+        private PiggyBankProgressSnapshot _piggyBankProgress = new PiggyBankProgressSnapshot(0, null);
+        public PiggyBankProgressSnapshot PiggyBankProgress
+        {
+            get { EnsureProgressionState(); return _piggyBankProgress; }
+        }
+
+        private static PiggyBankProgressSnapshot ReadPiggyBank(TraitProgressionStore.PiggyBankSaveData data)
+        {
+            if (data == null) return new PiggyBankProgressSnapshot(0, null);
+            var rewards = new List<ResourceRewardSnapshot>();
+            foreach (var item in data.savings) rewards.Add(new ResourceRewardSnapshot(item.currencyId, item.amount));
+            return new PiggyBankProgressSnapshot(data.kills, rewards);
+        }
+
+        private TraitProgressionStore.PiggyBankSaveData CapturePiggyBank()
+        {
+            var data = new TraitProgressionStore.PiggyBankSaveData { kills = _piggyBankProgress.Kills };
+            foreach (var reward in _piggyBankProgress.Savings)
+                data.savings.Add(new TraitProgressionStore.PiggyBankSavedReward { currencyId = reward.CurrencyId, amount = reward.Amount });
+            return data;
+        }
         public event Action TraitCardStateChanged;
         public event Action TraitCardProgressReset;
         public bool UsesNewTraitCardSystem => useNewTraitCardSystem;
@@ -43,6 +65,18 @@ namespace CursorHunter.Progression
         public bool PrepareTraitCards() => NotifyTraitCardChange(TraitCards.Prepare());
         public bool RevealTraitCards() => NotifyTraitCardChange(TraitCards.Reveal());
         public bool SelectTraitCard(string id) => NotifyTraitCardChange(TraitCards.Select(id));
+
+        public bool TryGrantGoldTraitCardsForTesting()
+        {
+            EnsureProgressionState();
+            if (!CanPersistTestingChanges() || !useNewTraitCardSystem) return false;
+            var cards = TraitCards;
+            if (!cards.GrantCardsForTesting(_newTraitDefinitions
+                    .Where(card => card.rank == TraitCardRank.Gold).Select(card => card.stableId))) return false;
+            TraitCardProgressReset?.Invoke();
+            TraitCardStateChanged?.Invoke();
+            return true;
+        }
 
         /// <summary>Saves fresh cards, zero trait points, and level-one XP as one profile update.</summary>
         public bool TryResetTraitCardProgress()
@@ -78,10 +112,14 @@ namespace CursorHunter.Progression
             if (!result.RunId.IsValid || result.SettlementPolicy != RunSettlementPolicy.Eligible) return false;
             if (_settledBossRunIds.Contains(result.RunId.Value)) return true;
             if (result.BossDefeated) return GrantBossClear(result);
+            if (result.PiggyBankProgress != null && !result.PiggyBankProgress.IsValid) return false;
+            var previousPiggy = _piggyBankProgress;
+            if (result.PiggyBankProgress != null) _piggyBankProgress = result.PiggyBankProgress;
             _settledBossRunIds.Add(result.RunId.Value);
             if (GrantRunRewards(result.Rewards, result.RelicAwards, result.ExperienceEarned,
                     result.Mode == RunMode.Boss)) return true;
             _settledBossRunIds.Remove(result.RunId.Value);
+            _piggyBankProgress = previousPiggy;
             return false;
         }
     }

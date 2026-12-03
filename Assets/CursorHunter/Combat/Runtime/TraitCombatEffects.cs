@@ -14,8 +14,16 @@ namespace CursorHunter.Combat
         private readonly List<KillExplosionTraitEffect> explosions = new List<KillExplosionTraitEffect>();
         private readonly List<BombMarkTraitSnapshot> bombMarks = new List<BombMarkTraitSnapshot>();
         private readonly List<CriticalBurstTraitEffect> criticalBursts = new List<CriticalBurstTraitEffect>();
+        private readonly List<FeverTimeTraitSnapshot> fevers = new List<FeverTimeTraitSnapshot>();
         public IReadOnlyList<TreasureChestTraitSnapshot> Chests => chests;
+        private readonly List<FlameZoneTraitSnapshot> flameZones = new List<FlameZoneTraitSnapshot>();
         public IReadOnlyList<BombMarkTraitSnapshot> BombMarks => bombMarks;
+        public IReadOnlyList<FlameZoneTraitSnapshot> FlameZones => flameZones;
+        private readonly List<BombFieldTraitEffect> bombFields = new List<BombFieldTraitEffect>();
+        public IReadOnlyList<BombFieldTraitEffect> BombFields => bombFields;
+        private readonly List<CircleBallTraitSnapshot> circleBalls = new List<CircleBallTraitSnapshot>();
+        public IReadOnlyList<CircleBallTraitSnapshot> CircleBalls => circleBalls;
+        public PiggyBankTraitSnapshot? PiggyBank { get; private set; }
         public int KillExplosionCount => explosions.Count;
         public KillExplosionTraitSnapshot KillExplosionAt(int index) => explosions[index].Snapshot;
         /// <summary>Rolls one explosion card once for one normal monster kill.</summary>
@@ -25,6 +33,15 @@ namespace CursorHunter.Combat
         /// Rolls every critical burst card once for one critical hit. Returns the extra damage
         /// multiplier, which is 1 when nothing triggers.
         /// </summary>
+        public float GuaranteedCriticalChancePercent { get; private set; }
+
+        /// <summary>Total amount added to the critical damage multiplier in boss fights.</summary>
+        public float BossCriticalMultiplierBonus { get; private set; }
+
+        /// <summary>Raises a base critical chance to the strongest guarantee rolled for this run.</summary>
+        public float ApplyCriticalGuarantee(float baseChancePercent) =>
+            Math.Max(baseChancePercent, GuaranteedCriticalChancePercent);
+
         public float RollCriticalBurst(out float damageTextScale)
         {
             float multiplier = 1f;
@@ -35,6 +52,15 @@ namespace CursorHunter.Combat
                 multiplier *= effect.Snapshot.DamageMultiplier;
                 damageTextScale = Math.Max(damageTextScale, effect.Snapshot.DamageTextScale);
             }
+            return multiplier;
+        }
+
+        /// <summary>Reward multiplier with this much run time left; 1 outside every fever window.</summary>
+        public float FeverRewardMultiplier(float remainingSeconds)
+        {
+            float multiplier = 1f;
+            foreach (var fever in fevers)
+                if (remainingSeconds <= fever.DurationSeconds) multiplier *= fever.RewardMultiplier;
             return multiplier;
         }
 
@@ -50,7 +76,12 @@ namespace CursorHunter.Combat
                 ulong effectSeed = seed ^ StableHash(snapshot.CardId);
                 switch (snapshot)
                 {
+                    case PiggyBankTraitSnapshot piggy:
+                        if (effects.PiggyBank.HasValue) return false;
+                        effects.PiggyBank = piggy;
+                        break;
                     case BattleRewardTraitSnapshot reward:
+                        if (effects.rewards.Count > 0) return false;
                         effects.rewards.Add(new BattleRewardTraitEffect(reward, effectSeed));
                         break;
                     case TreasureChestTraitSnapshot chest:
@@ -70,6 +101,26 @@ namespace CursorHunter.Combat
                         break;
                     case CriticalBurstTraitSnapshot burst:
                         effects.criticalBursts.Add(new CriticalBurstTraitEffect(burst, effectSeed));
+                        break;
+                    case BossCriticalBonusTraitSnapshot bossBonus:
+                        effects.BossCriticalMultiplierBonus += bossBonus.CriticalMultiplierBonus;
+                        break;
+                    case CriticalGuaranteeTraitSnapshot guarantee:
+                        if (TraitEffectRoll.Pass(new SeededRandom(effectSeed), guarantee.ChancePercent))
+                            effects.GuaranteedCriticalChancePercent = Math.Max(
+                                effects.GuaranteedCriticalChancePercent, guarantee.CriticalChancePercent);
+                        break;
+                    case FeverTimeTraitSnapshot fever:
+                        effects.fevers.Add(fever);
+                        break;
+                    case FlameZoneTraitSnapshot flame:
+                        effects.flameZones.Add(flame);
+                        break;
+                    case BombFieldTraitSnapshot field:
+                        effects.bombFields.Add(new BombFieldTraitEffect(field, effectSeed));
+                        break;
+                    case CircleBallTraitSnapshot ball:
+                        effects.circleBalls.Add(ball);
                         break;
                     default:
                         return false;
@@ -112,11 +163,14 @@ namespace CursorHunter.Combat
             foreach (var effect in ranges) effect.Advance(elapsed, duration);
         }
 
-        public bool TryApplySettlementRewards(ResourceRewardSnapshot[] original, out ResourceRewardSnapshot[] result)
+        public bool TryApplySettlementExperience(long original, out long result, out int diceRoll, out bool success, out float multiplier)
         {
             result = original;
+            diceRoll = 0;
+            success = false;
+            multiplier = 1f;
             foreach (var effect in rewards)
-                if (!effect.TryApply(result, out result)) return false;
+                if (!effect.TryApply(result, out result, out diceRoll, out success, out multiplier)) return false;
             return true;
         }
 
@@ -144,28 +198,36 @@ namespace CursorHunter.Combat
         public BattleRewardTraitEffect(BattleRewardTraitSnapshot snapshot, ulong seed)
         { this.snapshot = snapshot; random = new SeededRandom(seed); }
 
-        public bool TryApply(ResourceRewardSnapshot[] original, out ResourceRewardSnapshot[] result)
+        public bool TryApply(long original, out long result, out int diceRoll, out bool success, out float multiplier)
         {
             result = original;
-            if (!TraitEffectRoll.Pass(random, snapshot.ChancePercent)) return true;
-            var copy = new List<ResourceRewardSnapshot>(original.Length);
-            for (int i = 0; i < original.Length; i++)
+            diceRoll = 1 + (int)(random.NextUInt64() % (ulong)snapshot.DiceSides);
+            success = diceRoll == snapshot.WinningFace;
+            multiplier = success ? snapshot.Multiplier : 1f;
+            if (!success) return true;
+            try
             {
-                if (!IsGemstone(original[i].CurrencyId)) { copy.Add(original[i]); continue; }
-                try
-                {
-                    decimal scaled = decimal.Floor(original[i].Amount * (decimal)snapshot.Multiplier);
-                    if (scaled < 0m || scaled > long.MaxValue) return false;
-                    if (scaled > 0m) copy.Add(new ResourceRewardSnapshot(original[i].CurrencyId, (long)scaled));
-                }
-                catch (OverflowException) { return false; }
+                decimal scaled = decimal.Floor(original * (decimal)multiplier);
+                if (scaled < 0m || scaled > long.MaxValue) return false;
+                result = (long)scaled;
+                return true;
             }
-            result = copy.ToArray();
-            return true;
+            catch (OverflowException) { return false; }
+        }
+    }
+
+    internal sealed class BombFieldTraitEffect
+    {
+        public BombFieldTraitEffect(BombFieldTraitSnapshot snapshot, ulong seed)
+        {
+            Snapshot = snapshot;
+            ulong choices = (ulong)(snapshot.MaxCount - snapshot.MinCount + 1);
+            Count = snapshot.MinCount + (int)(new SeededRandom(seed).NextUInt64() % choices);
         }
 
-        private static bool IsGemstone(string id) => id == "gem.garnet" || id == "gem.topaz" ||
-            id == "gem.amethyst" || id == "gem.sapphire" || id == "gem.diamond" || id == "gem.dragon";
+        public BombFieldTraitSnapshot Snapshot { get; }
+        /// <summary>How many bombs this run places, rolled once between the minimum and maximum.</summary>
+        public int Count { get; }
     }
 
     internal sealed class TreasureChestTraitEffect

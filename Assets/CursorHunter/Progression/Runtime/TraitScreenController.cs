@@ -1094,6 +1094,9 @@ namespace CursorHunter.Progression
                 !result.RunId.IsValid || result.BossStage < 1 || result.BossStage > 20 ||
                 result.BossStage > _highestBossStageCleared + 1) return false;
             if (_settledBossRunIds.Contains(result.RunId.Value)) return true;
+            if (result.PiggyBankProgress != null && !result.PiggyBankProgress.IsValid) return false;
+            var previousPiggy = _piggyBankProgress;
+            if (result.PiggyBankProgress != null) _piggyBankProgress = result.PiggyBankProgress;
             int previousStage = _highestBossStageCleared;
             int previousTier = unlockedBossTier;
             _highestBossStageCleared = Math.Max(previousStage, result.BossStage);
@@ -1109,6 +1112,7 @@ namespace CursorHunter.Progression
             }
             _highestBossStageCleared = previousStage;
             unlockedBossTier = previousTier;
+            _piggyBankProgress = previousPiggy;
             _settledBossRunIds.Remove(result.RunId.Value);
             RefreshAll();
             return false;
@@ -1436,6 +1440,7 @@ namespace CursorHunter.Progression
             _experiencePoints = 0L;
             _newTraitCardData = new TraitCardProgressData();
             _newTraitCards = null;
+            _piggyBankProgress = new PiggyBankProgressSnapshot(0, null);
             _selectedFieldTier = 1;
             _availableTraitCards = 0;
             _traitCardDrawCount = 0;
@@ -1469,6 +1474,7 @@ namespace CursorHunter.Progression
                 foreach (string id in data.unseenRelicIds)
                     if (!string.IsNullOrWhiteSpace(id)) _unseenRelicIds.Add(id);
             _garnetBalance = Math.Max(0L, data.garnetBalance);
+            _piggyBankProgress = ReadPiggyBank(data.piggyBank);
             _experiencePoints = Math.Max(0L, data.experiencePoints);
             // Preserve legacy cards separately. Already-earned user levels fund the new system once.
             _newTraitCardData = data.hasNewTraitCardProgress && data.newTraitCards != null
@@ -1652,6 +1658,7 @@ namespace CursorHunter.Progression
         private TraitProgressionStore.SaveData CaptureProgressionSnapshot(TraitCardProgressData cardStateOverride)
         {
             var snapshot = new TraitProgressionStore.SaveData();
+            snapshot.piggyBank = CapturePiggyBank();
             snapshot.CaptureWallet(_garnetBalance, _gemstoneBalances);
             snapshot.CaptureResearch(_researchRanks, _researchLayoutFingerprint);
             snapshot.CaptureLegacyPurchases(_purchased, _spentByNode, _spentCurrencyByNode, _spentNodeCosts);

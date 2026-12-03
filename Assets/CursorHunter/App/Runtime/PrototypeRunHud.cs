@@ -25,6 +25,8 @@ namespace CursorHunter.App
         [SerializeField] private PlayerExperiencePresenter experiencePresenter;
         [Tooltip("씬에 배치된 남은 시간 텍스트. 초:1/100초로 표시합니다. 예: 15:00")]
         [SerializeField] private TextMeshProUGUI timerText;
+        [Tooltip("피버타임 특성이 적용되는 동안의 텍스트 색상. 3초 이하의 경고 색상이 우선합니다.")]
+        [SerializeField] private Color timerFeverColor = new Color32(255, 225, 50, 255);
         [Tooltip("남은 시간이 3초 이하일 때의 텍스트 색상")]
         [SerializeField] private Color timerApproachingColor = new Color32(255, 190, 85, 255);
         [Tooltip("남은 시간이 1초 이하일 때의 텍스트 색상")]
@@ -298,7 +300,7 @@ namespace CursorHunter.App
             gemstoneList?.ShowRunning(combat, spawner);
             if (timerText != null)
             {
-                ShowRemainingTime(combat.RemainingSeconds);
+                ShowRemainingTime(combat.RemainingSeconds, fever: combat.IsTraitFeverActive);
             }
             else
             {
@@ -505,7 +507,7 @@ namespace CursorHunter.App
             }
         }
 
-        private void ShowRemainingTime(float seconds, bool showWarning = true)
+        private void ShowRemainingTime(float seconds, bool showWarning = true, bool fever = false)
         {
             if (timerText == null) return;
             if (!_hasTimerNormalColor)
@@ -514,7 +516,7 @@ namespace CursorHunter.App
                 _timerNormalScale = timerText.transform.localScale;
                 _hasTimerNormalColor = true;
             }
-            Color color = !showWarning || seconds > 3f ? _timerNormalColor :
+            Color color = !showWarning || seconds > 3f ? (fever ? timerFeverColor : _timerNormalColor) :
                 seconds > 1f ? timerApproachingColor : timerWarningColor;
             if (timerText.color != color) timerText.color = color;
             float pulse = 0f;

@@ -16,6 +16,8 @@ namespace CursorHunter.Progression
         [SerializeField] private TextMeshProUGUI title;
         [SerializeField] private TextMeshProUGUI description;
         [SerializeField] private ImageReferences visuals;
+        [SerializeField, Tooltip("설명 문구 속 수치(숫자와 % 기호)의 글자 색.")]
+        private Color numberColor = new Color32(140, 230, 60, 255);
         [SerializeField] private CanvasGroup group;
         [SerializeField] private TraitCardFlipView flip;
         [SerializeField] private UnityEngine.UI.Image revealGlow;
@@ -35,6 +37,8 @@ namespace CursorHunter.Progression
             public Sprite frame;
             public Color titleColor = new Color32(86, 52, 12, 255);
             public Color descriptionColor = new Color32(104, 66, 18, 255);
+            [Tooltip("골드 카드 설명 문구 속 수치(숫자와 % 기호)의 글자 색. 밝은 황금 배경에서 읽히도록 다홍색입니다.")]
+            public Color numberColor = new Color32(230, 45, 20, 255);
             [Tooltip("뒤집혀 앞면이 보이는 순간의 빛 색상입니다.")]
             public Color revealGlowColor = new Color32(255, 205, 80, 255);
             [Tooltip("골드 카드를 선택하는 순간의 섬광입니다.")]
@@ -209,7 +213,9 @@ namespace CursorHunter.Progression
         {
             if (description != null && definition != null)
                 // Preserve whole Korean words locally, without changing the project's TMP settings.
-                description.text = Words.Replace(TraitCardTextFormatter.Format(text, definition.gameplay), "<nobr>$0</nobr>");
+                description.text = Words.Replace(TraitCardTextFormatter.HighlightNumbers(
+                    TraitCardTextFormatter.Format(text, definition.gameplay), ColorUtility.ToHtmlStringRGB(ShowsGold ? gold.numberColor : numberColor)),
+                    "<nobr>$0</nobr>");
         }
         private void Unsubscribe()
         {

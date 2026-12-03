@@ -122,6 +122,34 @@ namespace CursorHunter.App.Tests
             Assert.That(_controller.Shown(Ids[0]), Is.Zero);
             Set("_hasFocus", true); Advance(2); Assert.That(_controller.Shown(Ids[0]), Is.EqualTo(43));
         }
+        [Test] public void PiggyBankQueuesPayoutsAndPausesWithoutLosingAmounts()
+        {
+            var paid = typeof(GemstoneCollectionController).GetMethod("HandlePiggyBankPaid", BindingFlags.Instance | BindingFlags.NonPublic);
+            paid.Invoke(_controller, new object[] { _combat.CurrentRunId, new[] { new ResourceRewardSnapshot(Ids[0], 13) } });
+            paid.Invoke(_controller, new object[] { _combat.CurrentRunId, new[] { new ResourceRewardSnapshot(Ids[0], 71) } });
+            Assert.That(_root.GetComponentsInChildren<RectTransform>(true).Length, Is.GreaterThan(13));
+            Advance(.2f);
+            _combat.PauseRun();
+            Advance(5f);
+            Assert.That(_controller.Arrived(Ids[0]), Is.Zero);
+            _combat.ResumeRun();
+            Advance(8f);
+            Assert.That(_controller.Shown(Ids[0]), Is.EqualTo(84));
+            Assert.That(_controller.PendingAmount(Ids[0]), Is.Zero);
+        }
+        [Test] public void ResultCanOpenWhilePiggyBankStillAddsItsGems()
+        {
+            var paid = typeof(GemstoneCollectionController).GetMethod("HandlePiggyBankPaid", BindingFlags.Instance | BindingFlags.NonPublic);
+            paid.Invoke(_controller, new object[] { _combat.CurrentRunId, new[] { new ResourceRewardSnapshot(Ids[0], 50) } });
+            Assert.That(_combat.TryCompleteRun(RunEndReason.TimeExpired, RunSettlementPolicy.Eligible, out _), Is.True);
+            var result = new RunResult(new RunRequest("collection-test", 30f), RunEndReason.TimeExpired,
+                RunSettlementPolicy.Eligible, 30f, 1, 50, 0, new[] { new ResourceRewardSnapshot(Ids[0], 50) });
+            _controller.CompleteRun(result);
+            Assert.That(_controller.IsFinishing, Is.False);
+            Assert.That(_controller.Shown(Ids[0]), Is.Zero);
+            Advance(4f);
+            Assert.That(_controller.Shown(Ids[0]), Is.EqualTo(50));
+        }
         [Test] public void MainPoolBudgetDrainsEightyFortyThreeDropsWithinTwoSeconds()
         {
             _controller.Settings.budget.poolSize = 256;

@@ -246,7 +246,7 @@ Data 참조가 없는 Combat 어셈블리에서 위 파싱 메서드를 호출�
 
 Main의 `TraitCard_Canvas`는 `TraitCardCanvas`가 관리한다. `TraitScreenController.TraitCards`에서 포인트·특성 레벨·보유 ID·현재 후보·공개 상태를 조회하고, `PrepareTraitCards`, `RevealTraitCards`, `SelectTraitCard`로 저장 성공 후 변경을 확정한다. UI는 `TraitCardStateChanged`를 구독한다. `TraitCardSlot`은 `TraitCard` 현지화 테이블과 SO 수치로 제목·설명을 표시하며 실제 게임 효과를 실행하지 않는다.
 
-Main 전투는 App의 `TraitCardCombatLoadout`에서 보유 카드 SO를 읽어 카드별 불변 `ITraitCombatEffectSnapshot`을 생성한다. Combat은 SO나 Progression을 읽지 않고 네 효과 모듈을 런 시작에 구성한다. 젬스톤 5배는 정산 가능한 종료 시 한 번 판정해 `RunResult`에 고정하며 보상 저장 재시도에서 다시 굴리지 않는다. 경험치 증가는 일반 몬스터 처치에만 적용하고 소수점을 런 안에서 누적한다. 커서 효과는 전투 시간 기준 반경 배율이며 일시정지와 입장 중에는 진행하지 않는다. 보물상자는 카드의 확률·개수와 별도 `MonsterDefinition`의 체력·외형·보상으로 생성하며 일반 몬스터 처치 수와 보스 클리어에는 포함하지 않는다.
+Main 전투는 App의 `TraitCardCombatLoadout`에서 보유 카드 SO를 읽어 카드별 불변 `ITraitCombatEffectSnapshot`을 생성한다. Combat은 SO나 Progression을 읽지 않고 효과 모듈을 런 시작에 구성한다. 행운의 주사위는 정산 가능한 종료 시 한 번 굴려 성공하면 경험치를 배율로 계산하고, 주사위 눈·발동 여부와 결과를 `RunResult`에 고정한다. 저장 재시도에서 다시 굴리지 않으며 젬스톤은 변경하지 않는다. 일반 몬스터 경험치 증가 효과는 처치 때 적용하고 소수점을 런 안에서 누적한다. 커서 효과는 전투 시간 기준 반경 배율이며 일시정지와 입장 중에는 진행하지 않는다. 보물상자는 카드의 확률·개수와 별도 `MonsterDefinition`의 체력·외형·보상으로 생성하며 일반 몬스터 처치 수와 보스 클리어에는 포함하지 않는다.
 
 `CombatRewardResolved.Sequence`는 처치 수가 아닌 해당 런의 보상 이벤트 순번이다. 보물상자 보상도 별도 순번으로 전달해 HUD의 중복 표시 방지와 경험치 표시를 유지한다. 플레이어 진행도를 사용하는 밸런스 테스트는 같은 특성 스냅샷을 사용하지만 전투 보상은 저장하지 않는다.
 

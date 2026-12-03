@@ -1897,3 +1897,111 @@ Contracts·Combat의 효과 코드와 카드 SO 정의는 Unity 타입을 대체
 카드가 7종이 되어 레벨 상한의 포인트(24)로는 최대 6장까지 획득한다. 카드 화면 테스트는 6장 획득 후 마지막 카드가 잠긴 상태를 확인하도록 바꿨으며, 화면의 전체 획득 표시는 이 테스트에서 더 이상 확인하지 않는다. 연쇄 폭발에서 `ApplyBundle`에 인자를 추가한 뒤 갱신하지 않았던 테스트 호출 11곳(`DamageTextTests`, `CursorHitEffectTests`, `CombatGemstoneListTests`)을 함께 수정했다.
 
 Contracts·Combat의 효과 코드, `CombatDamageApplied`, 카드 SO 정의, 문구 포맷터는 Unity 타입을 대체한 .NET 컴파일 검사만 통과했다. `CombatRunController`, `DamageTextManager`, App 연결 코드, 에디터 코드, 테스트 코드는 컴파일 검사를 하지 않았다. Unity 컴파일과 엑셀 문구 import, Edit Mode·Play Mode 테스트, 화면의 피해 숫자·카드 제목 확인은 실행하지 않았다.
+
+### 2026-12-01 · 특성 카드 피버타임
+
+일반 등급 카드 `trait_card.fever_time`을 추가했다. 일반 전투의 마지막 5초 동안 처치한 일반 몬스터의 젬스톤과 경험치를 2배로 만든다. 유물 드롭·처치 수·보물상자·보스전에는 적용하지 않으며 다른 보상 효과와 곱한다. 시간과 배수는 카드 SO에서 조절한다. 적용 중에는 남은 시간 글자를 금색으로 표시하고 3초 이하의 경고 색상을 우선하므로, 기본값에서 금색은 남은 시간 5초부터 3초까지 보인다. 색상은 `PrototypeRunHud`의 `timerFeverColor`이며 Main 씬은 바꾸지 않았다. 효과 종류 `FinalSecondsRewardBonus`, 스냅샷 `FeverTimeTraitSnapshot`, 한·영 문구를 추가했다. 카드 수를 가정한 테스트를 8장으로 갱신하고 피버타임 테스트를 추가했다.
+
+### 2026-12-01 · 특성 카드 화염 지대
+
+- `trait_card.flame_zone`(일반)을 추가해 카드가 9종이 됐다. 전투 시작 시 무작위 위치에 화염 지대를 만들고, 닿은 일반 몬스터·보스·보물상자에 바로, 이후 1초마다 커서 공격력의 1배 피해를 준다. 수치는 카드 SO에서 조절한다.
+- Combat은 `TraitFlameZone`(트리거 원과 접촉 목록)과 `CombatRunController.TraitFlameZones`(피해·배치·정리)를 추가했다. App은 `ConfigureTraitFlameZoneVisual`로 `Flame_2` 프리팹을 연결한다. 공급사 프리팹은 수정하지 않았다.
+- 몬스터에 Rigidbody2D가 없어 지대의 Kinematic Rigidbody2D에 `useFullKinematicContacts`를 켠다. 세부 규칙은 [trait-card-design.md](trait-card-design.md)에 있다.
+- Unity 컴파일·테스트·Play Mode 확인은 아직 하지 않았다.
+
+### 2026-12-01 · 특성 카드 부우우우우우움!
+
+- 골드 카드 `trait_card.boom`을 추가해 카드가 10종이 됐다. 전투 시작 시 폭탄 1~3개를 놓고, 빨개지면(남은 체력 20% 이하) 1초 뒤 13.5×13.5 범위(전장 넓이의 약 5분의 1)에 커서 공격력의 10배 피해를 준다. 폭탄 체력은 커서 공격력의 5배다.
+- 폭탄은 새 몬스터 SO `TraitBombMonster`(정지 행동 `TraitBombStationary`)를 쓴다. `MonsterSpawner.SpawnTraitBombs`가 간격을 두고 놓으며, 처치 수·생성 상한·보상에서는 보물상자와 함께 `IsTraitObject`로 제외한다.
+- `TraitBombVisual`의 `TraitBombFeedback`이 피격 흔들림, 20% 이하 빨간 이미지, 도화선 연출을 담당한다. 폭발은 기존 특성 폭발 풀에 폭탄 전용 줄을 추가했고 `BombExplosion` 프리팹이 `granade`(처음에는 `FX_Nuclear_Exp`)를 중첩한다. 공급사 에셋은 수정하지 않았다.
+- 폭탄도 일반 몬스터처럼 체력 바를 표시하지 않는다. 세부 규칙은 [trait-card-design.md](trait-card-design.md)에 있다.
+- 프로젝트 `Library`의 Unity DLL을 참조한 별도 C# 컴파일에서 Contracts·Data·Progression·Combat·App이 오류 없이 컴파일됐다. 테스트 코드는 에디터 전용 API를 대체 선언해 확인했고, 새로 추가·수정한 테스트에는 오류가 없었다.
+- Unity 에디터의 컴파일과 새 에셋 import, 엑셀 문구 import, 테스트 실행, Play Mode의 폭탄 크기·연출 확인은 하지 않았다.
+
+### 2026-12-02 · 특성 카드 11번째 "서클볼" 추가
+
+- 골드 카드 `trait_card.circle_ball`(효과 종류 `BattleStartCircleBalls`)을 추가했다. 커서 공격 범위를 도는 구체 3개가 접촉한 몬스터에 0.5초마다 커서 공격력 1배 피해를 준다. 규칙은 [trait-card-design.md](trait-card-design.md)의 "서클볼 세부 규칙".
+- 구현: `TraitCardCircleBallEffect` → `CircleBallTraitSnapshot` → `TraitCombatEffects.CircleBalls` → `CombatRunController.TraitCircleBalls.cs`. 커서 콜라이더는 App의 `CursorAttackController.LateUpdate`가 매 프레임 `UpdateTraitCircleBallCursor`로 전달한다. 구체는 `RunCoordinator`가 전투 시작 전에 연결한다.
+- 카드 문구는 `TraitCardText.xlsx` 22·23행. 카드 수 11종·엑셀 23행·골드 3종으로 테스트 상수를 갱신했고 `TraitCircleBallTests`, `TraitCircleBallPlayModeTests`를 추가했다.
+- 같은 날 부우우우우우움! 조정: 폭발 이펙트 배율 1.5, 범위 13.5×13.5, 빨개진 뒤 1초 도화선(추가 공격 없이 폭발), 폭발 연출 `granade`.
+- 확인 상태: 컨테이너에서 런타임 어셈블리 컴파일 오류 0건. Unity 컴파일·에셋 가져오기·테스트·플레이 확인(구체 모양, 궤도 크기, 정렬 순서)은 아직 하지 않았다.
+
+### 2026-12-02 · 서클볼 비주얼 개선
+
+- 파일: Combat의 `CombatRunController.TraitCircleBalls.cs`, `CombatRunController.cs`, 서클볼 테스트; Data의 `TraitCardDefinition.cs`와 `trait_card.circle_ball.asset`; Contracts의 `TraitCombatEffects.cs`; App의 `TraitCardCombatLoadout.cs`와 카드 정의 테스트; `trait-card-design.md`.
+- 판정 루트는 유지하고 자식 표시만 입체 구슬, 맥동 글로우, 재사용 잔상, 실제 피해 시 펀치·스파크, 등장 및 숨김 페이드로 개선했다. 신규 설정은 SO·검증·스냅샷·런 로드아웃에 연결했다. 몸통 220, 나머지 이펙트는 아래 정렬이다. 일시정지는 시각 시간도 정지하므로 즉시 숨기고 재개 후 다시 표시한다.
+- Unity 6000.3.13f1에서 서클볼 EditMode 5개, 카드 정의 EditMode 6개, 서클볼 PlayMode 테스트를 실행했다. C# 빌드는 오류 0건이다. 정적 협업 검사는 기존 `.DS_Store` 3개의 meta 누락으로 실패했다. 실제 플레이에서 모양·크기·정렬과 페이드 체감은 추가 확인이 필요하다.
+
+### 2026-12-02 · 서클볼 혜성 꼬리 조정
+
+- 첨부 참고 화면에 맞춰 서클볼 카드의 몸통 표시 배율을 1에서 0.55로 줄이고, 점 모양 잔상 대신 실제 이동 경로를 따라 이어지는 두 겹의 가늘어지는 꼬리를 적용했다. 꼬리 길이·불투명도·폭은 SO에서 조절한다. 기존 구체 색과 피해 판정 반경은 유지한다.
+- 영향 파일: `CombatRunController.TraitCircleBalls.cs`, 서클볼 테스트, `TraitCardDefinition.cs`, `TraitCombatEffects.cs`, `TraitCardCombatLoadout.cs`, `trait_card.circle_ball.asset`, 카드 정의 테스트, `trait-card-design.md`. 꼬리는 구체 생성 시 재사용 가능한 LineRenderer로 준비하며 전투 시계로 갱신한다.
+- Unity 서클볼 EditMode·카드 정의 EditMode·서클볼 PlayMode 테스트와 컴파일을 확인했다. 플레이 화면에서 실제 크기와 꼬리의 선명도·정렬은 별도 확인이 필요하다. 협업 검사에는 기존 `.DS_Store` 3건의 meta 누락이 남아 있다.
+
+### 2026-12-02 · 서클볼 구현 취소(진입점만 차단)
+
+- 서클볼 카드를 취소했다. 코드(`CombatRunController.TraitCircleBalls.cs`, 효과 클래스, 스냅샷, 테스트 파일)는 삭제하지 않고 보존한다.
+- 진입점 차단: 카드 SO와 meta를 `Resources/TraitCardDefinitions`에서 `Data/Disabled/`로 이동(카드 목록·후보에서 제외). 카드 수 테스트는 10종·골드 2장으로 되돌렸다. 엑셀 문구 2행은 남겨 두었다(행 수 22).
+- 되살리려면 SO를 Resources 폴더로 되돌리고 테스트 상수를 11종·골드 3장으로 바꾼다.
+
+### 2026-12-02 · 특성 카드 "777" 추가
+
+- 골드 카드 `trait_card.triple_seven`(효과 종류 `BattleCriticalGuarantee`, enum 11)을 추가했다. 전투 시작 때 7% 확률로 한 번 판정해 성공하면 그 전투의 치명타 확률이 100%가 된다. 알림은 없다.
+- 구현: `TraitCardCriticalGuaranteeEffect` → `CriticalGuaranteeTraitSnapshot` → `TraitCombatEffects.TryCreate`에서 판정(`GuaranteedCriticalChancePercent`) → `CombatRunController.RollCriticalHit`에서 `ApplyCriticalGuarantee`로 기본 확률과 비교해 큰 값을 사용.
+- 아이콘은 7 아이콘 3개를 합친 `Icon_777.png`(게임 소유 폴더). 문구는 `TraitCardText.xlsx` 24·25행. 테스트는 카드 11종·엑셀 24행·골드 3장으로 갱신했고 `CriticalGuaranteeRollsOncePerRunAndOnlyRaisesTheBaseChance`를 추가했다.
+- 같은 날 서클볼은 취소되어 `Data/Disabled/`에 SO만 보관한다.
+- 확인 상태: 컨테이너에서 런타임 어셈블리 오류 0건, 두 테스트 파일 단독 컴파일 통과. Unity 컴파일·엑셀 가져오기·테스트·Play(아이콘 크기감, 발동 체감)는 미확인.
+
+### 2026-12-03 · 특성 카드 "보스 슬레이어" 추가와 777 문구 수정
+
+- 일반 카드 `trait_card.boss_slayer`(효과 종류 `BossCriticalMultiplierBonus`, enum 12)를 추가했다. 보스 전투에서 치명타 배율에 0.5를 더한다(2배 → 2.5배). 모든 피해원의 치명타에 적용한다.
+- 구현: `TraitCardBossCriticalBonusEffect` → `BossCriticalBonusTraitSnapshot` → `TraitCombatEffects.BossCriticalMultiplierBonus` → `CombatRunController.TryGetHitDamage`에서 보스 모드일 때 치명타 배율에 더함.
+- 문구는 `TraitCardText.xlsx` 26·27행. 테스트는 카드 12종·엑셀 26행으로 갱신했고 `BossCriticalBonusAddsUpAndRejectsNonPositiveValues`를 추가했다.
+- 777 카드 설명의 `{chance}` 뒤에 `%`가 빠져 있던 것을 수정했다(`{chance}% 확률로 …`).
+- 확인 상태: 컨테이너에서 런타임 어셈블리 오류 0건, 두 테스트 파일 단독 컴파일 통과. Unity 컴파일·엑셀 가져오기·테스트·Play는 미확인.
+
+### 2026-12-03 · 카드 설명 수치 색상
+
+- `Text_ListDesc` 설명에서 숫자와 뒤따르는 `%`를 연두색으로 표시한다. `TraitCardTextFormatter.HighlightNumbers`가 서식 적용 후 숫자를 `<color>` 태그로 감싸고, `TraitCardSlot.SetDescription`이 그 뒤에 단어별 `<nobr>`를 씌운다. 색은 `TraitCardSlot.numberColor`(기본 #8CE63C).
+- 툴팁(`TraitCardTooltip`)은 바꾸지 않았다. `TraitCardCanvasPlayModeTests`는 `<color>` 태그도 제거해 비교하도록 고쳤고 `HighlightNumbersColorsEveryNumberAndItsPercentSign`을 추가했다.
+- 확인 상태: 컨테이너에서 런타임 어셈블리 오류 0건. Unity에서 실제 색감은 미확인.
+
+### 2026-12-03 · 골드 카드 수치 색상 다홍색
+
+- 골드 카드는 연두색 수치가 황금 배경에서 잘 안 보인다는 사용자 요청으로 `TraitCardSlot.GoldStyle.numberColor`(기본 #E62D14)를 추가하고 `SetDescription`이 `ShowsGold`에 따라 색을 고른다. 일반 카드는 기존 연두색 그대로. Unity 컴파일·Play 색감 미확인, 커밋 안 함.
+
+### 2026-12-03 · 특성 카드 "돼지 저금통"
+
+- 골드 카드 `trait_card.piggy_bank`를 추가했다. 일반 몬스터 100마리마다 실제 드롭된 기본 젬스톤을 종류별로 모아 10배를 지급하고 다음 묶음을 시작한다. 다른 보상 배율은 적용하지 않는다.
+- 누적 진행과 결과 보상은 정산 가능한 전투의 저장 트랜잭션과 영수증에 포함한다. 폐기된 전투는 반영하지 않고 정산 재시도에 중복 지급하지 않는다. 저장 버전은 14이며 이전 버전의 빈 저금통을 지원한다.
+- `GemstoneCollectionController`가 돼지 등장·흔들림·방사광과 젬스톤 확산·숫자 도착을 대기열로 재생한다. 재화별 최대 60개, 정확한 정수 분배, 일시정지, 결과창 뒤 정렬을 적용했으며 속도와 범위 등은 Inspector에서 조절한다.
+- Unity 카드 정의 EditMode 7개, 진행도 저장 EditMode 28개, 젬스톤 연출 EditMode 27개, 저금통·피버 전투 PlayMode 3개, 정산 저장 PlayMode 1개를 통과했다. 실제 게임 화면에서의 크기·연출·결과창 정렬은 별도 확인이 필요하다.
+- 사용자 확인: 777 카드는 개발 중지 상태다. 기존 런타임 설정은 이번 작업에서 변경하지 않았다.
+
+### 2026-12-03 · 777 특성 카드 정식 등록
+
+- 사용자의 결정에 따라 777을 정식 골드 카드로 다시 사용한다. 카드 SO는 이미 Resources의 카드 풀에 등록되어 있어 기존 추첨과 보유 카드 경로를 사용한다.
+- 카드 SO와 신규 효과의 기본 발동 확률을 7%에서 7.77%로 변경했다. 일반·보스 전투 시작 시 한 번 판정하며, 성공하면 해당 전투의 치명타 확률이 100%가 된다. 한국어·영어 카드 설명에도 7.77%가 표시된다.
+- Unity 카드 정의 EditMode 테스트 7개와 보유 카드의 실제 메인 전투 진입 및 일반·보스 타격을 검증하는 PlayMode 테스트 1개를 통과했다. 런타임 빌드는 오류 0건이다. 협업 검사는 기존 `.DS_Store` 3개의 meta 누락으로 실패했다.
+
+### 2026-12-03 · 황금 특성 카드 획득 치트
+
+- App 치트 테이블·컨트롤러와 Main 씬에 `모든 황금 특성 카드 획득` 버튼을 추가했다. Progression에서 현재 Resources 카드 풀의 골드 카드를 중복 없이 보유 목록에 넣고 한 번에 저장한다. 획득한 후보는 교체하며 공개 상태·다른 후보와 포인트를 유지한다. 전투 중 획득 효과는 다음 전투부터 적용된다.
+- Unity 치트 메뉴 EditMode 2개, PlayMode 7개 통과. 저장 실패 복구, 반복 사용, 공개 후보 유지 및 재실행 후 저장을 확인했다. 런타임 빌드 오류 0건; 협업 검사는 기존 `.DS_Store` 3개의 meta 누락으로 실패했다.
+
+### 2026-12-03 · 돼지 저금통 임시 테스트 기준
+
+- 연출 테스트를 위해 `CombatRunController.PiggyBankKillThreshold`를 100에서 10으로 임시 변경했다. 카드 설명과 정식 규칙은 100마리를 유지한다. 이전에 저장된 처치 수가 이미 10 이상이면 다음 일반 몬스터 처치 시 기존 저축액을 포함해 지급한다. 테스트 후 상수를 100으로 복원하고 반복 발동 테스트의 기준도 되돌린다.
+- Unity 전투 PlayMode 테스트 3개 통과, 런타임 빌드 오류 0건. 협업 검사는 기존 `.DS_Store` 3개의 meta 누락으로 실패했다.
+
+### 2026-12-03 · 돼지 저금통 처치 수 SO 설정
+
+- 사용자 정책에 따라 특성 카드 밸런스 수치는 카드 SO Inspector에서 조정하도록 협업 README에 명시했다. 돼지 저금통의 `Piggy Bank > Kill Threshold`와 `Reward Multiplier`를 추가하고 검증·전투 스냅샷·로드아웃·처치와 보상 판정에 연결했다. SO의 현재 값은 테스트용 10마리·보상 10배, 신규 필드 기본값은 정식 기준 100마리·10배다.
+- 카드 한·영 설명은 SO 값을 표시하며, 저장 처치 수의 기존 100 미만 상한을 제거해 100보다 큰 기준도 지원한다. 기준을 낮춰 이미 누적 수를 초과했다면 다음 처치에 저축 전체를 지급한다.
+- Unity 카드 정의 EditMode 7개, 진행도 저장 EditMode 29개, 저금통 PlayMode 3개 통과. 실제 보유 카드 SO의 3마리·7배 설정이 전투에 적용되는지도 검증했다. 런타임 빌드 오류 0건. 협업 검사는 기존 `.DS_Store` 3개의 meta 누락으로 실패했다.
+
+### 2026-12-03 · 행운의 주사위 경험치 정산
+
+- 행운의 주사위를 정산 가능한 전투 종료 시 주사위를 한 번 굴려 당첨되면 최종 경험치를 배율로 지급하도록 변경했다. 기본값은 6면체, 당첨 눈 6, 경험치 6배이며 세 값은 카드 SO의 `Reward Multiplier`에서 조절한다. 젬스톤에는 적용하지 않는다.
+- 결과 눈과 성공 여부·배율을 `RunResult`에 고정해 재정산 시 다시 굴리지 않는다. 성공한 결과창에는 카드 주사위 아이콘과 눈·배율 팝업을 표시하고 경험치 아이콘과 숫자를 강조한다. 한국어·영어 카드 설명도 SO의 당첨 눈과 배율을 표시한다.
+- Unity EditMode 특성 효과 11개·카드 정의 7개, PlayMode 카드 전투 9개·결과창 14개·피버타임 3개 통과. 런타임 빌드 오류 0건. 협업 검사는 기존 `.DS_Store` 3개의 meta 누락으로 실패했다. 실제 플레이에서 결과창 연출의 크기와 배치는 별도 확인이 필요하다.

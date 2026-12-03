@@ -134,6 +134,26 @@ namespace CursorHunter.Progression
             return Commit(next);
         }
 
+        internal bool GrantCardsForTesting(IEnumerable<string> ids)
+        {
+            var next = state.Copy();
+            bool changed = false;
+            foreach (string id in ids)
+            {
+                if (!catalog.Contains(id)) return false;
+                if (next.ownedIds.Contains(id)) continue;
+                next.ownedIds.Add(id);
+                changed = true;
+            }
+            if (!changed) return true;
+            if (next.candidateIds.RemoveAll(next.ownedIds.Contains) > 0)
+            {
+                FillCandidates(next);
+                if (next.candidateIds.Count == 0) next.revealed = false;
+            }
+            return Commit(next);
+        }
+
         public bool Reset()
         {
             var next = new TraitCardProgressData();
@@ -143,9 +163,15 @@ namespace CursorHunter.Progression
 
         private void Deal(TraitCardProgressData next)
         {
+            next.candidateIds.Clear();
+            FillCandidates(next);
+        }
+
+        private void FillCandidates(TraitCardProgressData next)
+        {
             var pool = new List<string>(catalog);
             pool.RemoveAll(next.ownedIds.Contains);
-            next.candidateIds.Clear();
+            pool.RemoveAll(next.candidateIds.Contains);
             while (pool.Count > 0 && next.candidateIds.Count < 3)
             {
                 int total = 0;

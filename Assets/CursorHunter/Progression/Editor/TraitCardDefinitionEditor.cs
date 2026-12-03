@@ -27,6 +27,13 @@ namespace CursorHunter.Progression.Editor
                 TraitCardEffectKind.NormalMonsterKillExplosion => "killExplosion",
                 TraitCardEffectKind.PeriodicMonsterBombMark => "bombMark",
                 TraitCardEffectKind.CriticalHitDamageBurst => "criticalBurst",
+                TraitCardEffectKind.FinalSecondsRewardBonus => "feverTime",
+                TraitCardEffectKind.BattleStartFlameZone => "flameZone",
+                TraitCardEffectKind.BattleStartBombField => "bombField",
+                TraitCardEffectKind.BattleStartCircleBalls => "circleBall",
+                TraitCardEffectKind.BattleCriticalGuarantee => "criticalGuarantee",
+                TraitCardEffectKind.BossCriticalMultiplierBonus => "bossCriticalBonus",
+                TraitCardEffectKind.PiggyBank => "piggyBank",
                 _ => null
             };
             if (valueName != null) EditorGUILayout.PropertyField(gameplay.FindPropertyRelative(valueName), true);

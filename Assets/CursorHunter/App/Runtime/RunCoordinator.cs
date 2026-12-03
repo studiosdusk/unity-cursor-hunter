@@ -291,6 +291,24 @@ namespace CursorHunter.App
                             true, false, false, out failureReason);
                 }
 
+                foreach (string cardId in _combatRunController.TraitFlameZoneCardIds)
+                {
+                    if (traitLoadout == null || !traitLoadout.TryGetFlameZoneVisual(cardId, out var visual) ||
+                        !_combatRunController.ConfigureTraitFlameZoneVisual(cardId, visual))
+                        return FailStart(session, "Trait flame zone could not be prepared.",
+                            true, false, false, out failureReason);
+                }
+
+                foreach (string cardId in _combatRunController.TraitCircleBallCardIds)
+                {
+                    // The ball image is optional; without one the controller draws a round ball.
+                    UnityEngine.Sprite ballSprite = null;
+                    traitLoadout?.TryGetCircleBallSprite(cardId, out ballSprite);
+                    if (!_combatRunController.ConfigureTraitCircleBallVisual(cardId, ballSprite))
+                        return FailStart(session, "Trait circle balls could not be prepared.",
+                            true, false, false, out failureReason);
+                }
+
                 // Skill controllers capture the run's relic modifiers while
                 // preparing their runtime stats, so relics must be configured
                 // before they are enabled.
@@ -324,6 +342,17 @@ namespace CursorHunter.App
                         !_monsterSpawner.SpawnTraitChests(new SpawnPlanEntry(chest.Chest, visual), chest.Count,
                             request.Seed ^ (0x4348455354UL + (ulong)i)))
                         return FailStart(session, "Trait treasure chest could not be spawned.",
+                            combatPrepared, false, true, out failureReason);
+                }
+
+                var bombSpawns = _combatRunController.TraitBombSpawns;
+                for (int i = 0; i < bombSpawns.Count; i++)
+                {
+                    var bomb = bombSpawns[i];
+                    if (traitLoadout == null || !traitLoadout.TryGetBombVisual(bomb.CardId, out var visual) ||
+                        !_monsterSpawner.SpawnTraitBombs(new SpawnPlanEntry(bomb.Bomb, visual), bomb.Count,
+                            bomb.MinSpacing, request.Seed ^ (0x424F4D4253UL + (ulong)i)))
+                        return FailStart(session, "Trait bomb could not be spawned.",
                             combatPrepared, false, true, out failureReason);
                 }
 

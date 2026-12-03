@@ -20,8 +20,9 @@ MonoBehaviour:
   gameplay:
     effectKind: 0
     rewardMultiplier:
-      chancePercent: 10
-      rewardMultiplier: 5
+      diceSides: 6
+      winningFace: 6
+      rewardMultiplier: 6
     treasureChest:
       spawnCount: 1
     cursorRange:

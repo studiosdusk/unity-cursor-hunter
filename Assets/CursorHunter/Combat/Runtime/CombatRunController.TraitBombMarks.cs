@@ -60,7 +60,7 @@ namespace CursorHunter.Combat
 
                 MonsterCombatTarget.CollectActiveForRun(_runRequest.RunId, _bombMarkCandidates);
                 for (int i = _bombMarkCandidates.Count - 1; i >= 0; i--)
-                    if (_bombMarkCandidates[i].IsTraitChest) _bombMarkCandidates.RemoveAt(i);
+                    if (_bombMarkCandidates[i].IsTraitObject) _bombMarkCandidates.RemoveAt(i);
                 // With nothing to mark, try again on the next tick.
                 if (_bombMarkCandidates.Count == 0) continue;
                 int pick = (int)(_bombMarkRandom.NextUInt64() % (ulong)_bombMarkCandidates.Count);

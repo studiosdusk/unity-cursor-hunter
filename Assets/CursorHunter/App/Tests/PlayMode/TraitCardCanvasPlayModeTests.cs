@@ -69,9 +69,10 @@ namespace CursorHunter.App.Tests
                 string enTitle = enTable.GetEntry(chestId + ".title").Value;
                 string enDescription = TraitCardTextFormatter.Format(enTable.GetEntry(chestId + ".description").Value, chest.gameplay);
                 for (int frame = 0; frame < 180 && (slot.DisplayedTitle != enTitle ||
-                    Regex.Replace(slot.DisplayedDescription, "</?nobr>", "") != enDescription); frame++) yield return null;
+                    Regex.Replace(slot.DisplayedDescription, "</?(nobr|color[^>]*)>", "") != enDescription); frame++) yield return null;
                 Assert.That(slot.DisplayedTitle, Is.EqualTo(enTitle));
-                Assert.That(Regex.Replace(slot.DisplayedDescription, "</?nobr>", ""), Is.EqualTo(enDescription));
+                Assert.That(Regex.Replace(slot.DisplayedDescription, "</?(nobr|color[^>]*)>", ""), Is.EqualTo(enDescription));
+                Assert.That(slot.DisplayedDescription, Does.Contain("<color=#"));
                 Assert.That(slot.DisplayedDescription, Does.Contain("27.50%"));
                 Assert.That(slot.DisplayedDescription, Does.Not.Contain("{count}"));
             }
@@ -317,9 +318,9 @@ namespace CursorHunter.App.Tests
                         Assert.That(canvas.transform.Find("TraitIconFlight").gameObject.activeSelf, Is.False);
                     }
                     else yield return new WaitForSecondsRealtime(.7f);
-                    Assert.That(slots.Count(slot => slot.CardId != null), Is.EqualTo(Math.Min(3, 6 - i)));
+                    Assert.That(slots.Count(slot => slot.CardId != null), Is.EqualTo(Math.Min(3, 10 - i)));
                 }
-                // The level cap pays for six cards, so the seventh stays locked.
+                // The level cap pays for six cards, so the other five stay locked.
                 Assert.That(progression.TraitCards.Complete, Is.False);
                 Assert.That(progression.TraitCards.Points, Is.Zero);
                 Assert.That(revealButton.interactable, Is.False);
@@ -329,7 +330,7 @@ namespace CursorHunter.App.Tests
                 canvas.RevealCards(); Assert.That(canvas.IsAnimating, Is.False);
                 Assert.That(TraitProgressionStore.TryLoad(out var saved), Is.True);
                 Assert.That(saved.newTraitCards.ownedIds.Count, Is.EqualTo(6));
-                Assert.That(saved.newTraitCards.candidateIds.Count, Is.EqualTo(1));
+                Assert.That(saved.newTraitCards.candidateIds.Count, Is.EqualTo(3));
                 Assert.That(saved.newTraitCards.points, Is.Zero);
                 Assert.That(saved.settledBossRunIds, Does.Contain(result.RunId.Value), "Run receipt must survive a restart.");
                 Assert.That(saved.ownedTraitCardIds, Is.Empty, "New cards must not overwrite legacy card IDs.");

@@ -22,6 +22,136 @@ namespace CursorHunter.App.Tests
             "trait_card.expanding_focus", "trait_card.hunting_wisdom" };
 
         [UnityTest]
+        public IEnumerator PiggyBankUsesSoThresholdForCombat()
+        {
+#if UNITY_EDITOR
+            string[] keys = { Key, Key + ".before-v6", Key + ".before-v12" };
+            var previous = keys.Select(k => PlayerPrefs.HasKey(k) ? PlayerPrefs.GetString(k) : null).ToArray();
+            Scene scene = default;
+            var objects = new List<GameObject>();
+            TraitCardDefinition card = null;
+            int originalThreshold = 0;
+            int originalMultiplier = 0;
+            try
+            {
+                foreach (string key in keys) PlayerPrefs.DeleteKey(key);
+                Assert.That(TraitProgressionStore.Save(25, new long[] { 25 }, Array.Empty<string>(), null, null,
+                    newTraitCards: new TraitCardProgressData { ownedIds = new List<string> { "trait_card.piggy_bank" } }), Is.True);
+                scene = LoadMain(); yield return null; yield return null;
+                var progression = Find<TraitScreenController>(scene);
+                card = progression.GetTraitCard("trait_card.piggy_bank");
+                originalThreshold = card.gameplay.piggyBank.killThreshold;
+                originalMultiplier = card.gameplay.piggyBank.rewardMultiplier;
+                card.gameplay.piggyBank.killThreshold = 3;
+                card.gameplay.piggyBank.rewardMultiplier = 7;
+                var loadout = TraitCardCombatLoadout.Capture(progression);
+                Assert.That(loadout.Effects.OfType<PiggyBankTraitSnapshot>().Single().KillThreshold, Is.EqualTo(3));
+                Assert.That(loadout.Effects.OfType<PiggyBankTraitSnapshot>().Single().RewardMultiplier, Is.EqualTo(7));
+                var root = new GameObject("PiggySoCombat"); objects.Add(root);
+                var combat = root.AddComponent<CombatRunController>();
+                var request = new RunRequest(RunId.Create(), 1, 1, RunMode.NormalField, string.Empty, 1, 30);
+                Assert.That(combat.PrepareRun(request, new CombatSnapshot(10, 1, 1, 1)), Is.True);
+                Assert.That(combat.ConfigureTraitEffects(loadout.Effects), Is.True);
+                Assert.That(combat.CommitStart(), Is.True);
+                int payouts = 0;
+                combat.PiggyBankPaid += (_, rewards) => { payouts++; Assert.That(rewards.Single().Amount, Is.EqualTo(21)); };
+                for (int i = 0; i < 3; i++)
+                {
+                    var victim = new GameObject("PiggySoVictim"); objects.Add(victim);
+                    var target = victim.AddComponent<MonsterCombatTarget>();
+                    target.Initialize(new SpawnSnapshot("monster.piggy", "test", 1, 1, 1, 1, 1), request.RunId);
+                    Assert.That(combat.TryApplySkillDamage(request.RunId, target, 100), Is.True);
+                    Assert.That(payouts, Is.EqualTo(i == 2 ? 1 : 0));
+                }
+            }
+            finally
+            {
+                if (card != null) { card.gameplay.piggyBank.killThreshold = originalThreshold; card.gameplay.piggyBank.rewardMultiplier = originalMultiplier; }
+                foreach (var obj in objects) if (obj != null) Object.Destroy(obj);
+                if (scene.IsValid() && scene.isLoaded) SceneManager.UnloadSceneAsync(scene);
+                for (int i = 0; i < keys.Length; i++)
+                    if (previous[i] == null) PlayerPrefs.DeleteKey(keys[i]); else PlayerPrefs.SetString(keys[i], previous[i]);
+                PlayerPrefs.Save();
+            }
+#else
+            yield return null;
+#endif
+        }
+
+        [UnityTest]
+        public IEnumerator OwnedTripleSevenUsesFractionalChanceForActualCombatHits()
+        {
+#if UNITY_EDITOR
+            const string cardId = "trait_card.triple_seven";
+            string[] keys = { Key, Key + ".before-v6", Key + ".before-v12" };
+            var previous = keys.Select(k => PlayerPrefs.HasKey(k) ? PlayerPrefs.GetString(k) : null).ToArray();
+            Scene scene = default;
+            HuntManager hunt = null;
+            var objects = new List<GameObject>();
+            try
+            {
+                foreach (string key in keys) PlayerPrefs.DeleteKey(key);
+                Assert.That(TraitProgressionStore.Save(25, new long[] { 25 }, Array.Empty<string>(), null, null,
+                    newTraitCards: new TraitCardProgressData { ownedIds = new List<string> { cardId } }), Is.True);
+                scene = LoadMain(); yield return null; yield return null;
+                var progression = Find<TraitScreenController>(scene);
+                var loadout = TraitCardCombatLoadout.Capture(progression);
+                var guarantee = loadout.Effects.OfType<CriticalGuaranteeTraitSnapshot>().Single();
+                Assert.That(guarantee.ChancePercent, Is.EqualTo(7.77f));
+
+                hunt = Find<HuntManager>(scene);
+                SetField(hunt, "playEntranceSequence", false);
+                SetField(hunt, "_ignoreFocusPauseForAutomatedPlayModeTest", true);
+                hunt.BeginPrototypeRun();
+                var mainCombat = Find<CombatRunController>(scene);
+                Assert.That(mainCombat.IsRunning, Is.True);
+                var mainRequest = (RunRequest)Field(mainCombat, "_runRequest");
+                ulong cardHash = 14695981039346656037UL;
+                unchecked { foreach (char c in cardId) cardHash = (cardHash ^ c) * 1099511628211UL; }
+                bool mainRoll = new SeededRandom(mainRequest.Seed ^ cardHash).NextFloat(0f, 100f) < 7.77f;
+                object mainEffects = Field(mainCombat, "_traitEffects");
+                float mainGuarantee = (float)mainEffects.GetType().GetProperty("GuaranteedCriticalChancePercent").GetValue(mainEffects);
+                Assert.That(mainGuarantee, Is.EqualTo(mainRoll ? 100f : 0f), "Main combat must use the owned card's run roll.");
+                hunt.ResetPrototypeRun();
+
+                // This run's card roll is about 7.27%: 7% would fail, 7.77% succeeds.
+                foreach (var test in new[] {
+                    (mode: RunMode.NormalField, seed: 16027593385957174359UL, critical: true),
+                    (mode: RunMode.Boss, seed: 16027593385957174359UL, critical: true),
+                    (mode: RunMode.NormalField, seed: 1UL, critical: false) })
+                {
+                    var root = new GameObject("TripleSevenCombat"); objects.Add(root);
+                    var combat = root.AddComponent<CombatRunController>();
+                    var request = new RunRequest(RunId.Create(), 1, 1, test.mode,
+                        test.mode == RunMode.Boss ? "boss.test" : string.Empty, test.seed, 30);
+                    Assert.That(combat.PrepareRun(request, new CombatSnapshot(10, 1, 1, 1)), Is.True);
+                    Assert.That(combat.ConfigureTraitEffects(loadout.Effects), Is.True);
+                    Assert.That(combat.CommitStart(), Is.True);
+                    var victim = new GameObject("TripleSevenVictim"); objects.Add(victim);
+                    var target = victim.AddComponent<MonsterCombatTarget>();
+                    target.Initialize(new SpawnSnapshot("monster.seven", "test", 10000, 1, 1, 1, 0), request.RunId);
+                    int hits = 0;
+                    combat.DamageApplied += hit => { Assert.That(hit.IsCritical, Is.EqualTo(test.critical)); hits++; };
+                    for (int i = 0; i < 3; i++)
+                        Assert.That(combat.TryApplySkillDamage(request.RunId, target, 10), Is.True);
+                    Assert.That(hits, Is.EqualTo(3));
+                }
+            }
+            finally
+            {
+                foreach (var obj in objects) if (obj != null) Object.Destroy(obj);
+                if (hunt != null) hunt.ResetPrototypeRun();
+                if (scene.IsValid() && scene.isLoaded) SceneManager.UnloadSceneAsync(scene);
+                for (int i = 0; i < keys.Length; i++)
+                    if (previous[i] == null) PlayerPrefs.DeleteKey(keys[i]); else PlayerPrefs.SetString(keys[i], previous[i]);
+                PlayerPrefs.Save();
+            }
+#else
+            yield return null;
+#endif
+        }
+
+        [UnityTest]
         public IEnumerator NormalExperienceUsesExactConfiguredPercentAndAccumulatesFractions()
         {
             var cases = new[] {
@@ -76,10 +206,11 @@ namespace CursorHunter.App.Tests
                 var request = new RunRequest("trait-overflow-" + Guid.NewGuid(), 30);
                 Assert.That(combat.PrepareRun(request, new CombatSnapshot(10, 1, 1, 1)), Is.True);
                 Assert.That(combat.ConfigureTraitEffects(new ITraitCombatEffectSnapshot[] {
-                    new BattleRewardTraitSnapshot("trait.reward", 100, 5) }), Is.True);
+                    new BattleRewardTraitSnapshot("trait.reward", 1, 1, 5) }), Is.True);
                 Assert.That(combat.CommitStart(), Is.True);
                 var target = targetObject.AddComponent<MonsterCombatTarget>();
-                target.Initialize(new SpawnSnapshot("monster.overflow", "test", 1, 1, 1, 1, long.MaxValue), request.RunId);
+                target.Initialize(new SpawnSnapshot("monster.overflow", "test", 1, 1, 1, 1, 1, string.Empty, 0, 0,
+                    experienceReward: long.MaxValue), request.RunId);
                 Assert.That(combat.TryApplySkillDamage(request.RunId, target, 100), Is.True);
                 Assert.That(combat.TryCompleteRun(RunEndReason.ManualComplete, RunSettlementPolicy.Eligible, out var result), Is.True);
                 Assert.That(result.EndReason, Is.EqualTo(RunEndReason.NumericOverflow));
@@ -212,7 +343,8 @@ namespace CursorHunter.App.Tests
             Scene scene = default;
             HuntManager hunt = null;
             TraitCardDefinition luck = null, chestCard = null, range = null, xp = null;
-            float oldLuckChance = 0, oldLuckMultiplier = 0, oldChestChance = 0, oldInterval = 0, oldRangeChance = 0, oldDuration = 0, oldIncrease = 0, oldXp = 0;
+            float oldLuckMultiplier = 0, oldChestChance = 0, oldInterval = 0, oldRangeChance = 0, oldDuration = 0, oldIncrease = 0, oldXp = 0;
+            int oldDiceSides = 0, oldWinningFace = 0;
             int oldCount = 0;
             MonsterBaseStats chestStats = null;
             FieldInfo chestExperienceField = null, chestBonusIdField = null, chestBonusAmountField = null, chestBonusChanceField = null;
@@ -229,7 +361,7 @@ namespace CursorHunter.App.Tests
                 var progression = Find<TraitScreenController>(scene);
                 luck = progression.GetTraitCard(Owned[0]); chestCard = progression.GetTraitCard(Owned[1]);
                 range = progression.GetTraitCard(Owned[2]); xp = progression.GetTraitCard(Owned[3]);
-                oldLuckChance = luck.gameplay.rewardMultiplier.chancePercent; oldLuckMultiplier = luck.gameplay.rewardMultiplier.rewardMultiplier;
+                oldDiceSides = luck.gameplay.rewardMultiplier.diceSides; oldWinningFace = luck.gameplay.rewardMultiplier.winningFace; oldLuckMultiplier = luck.gameplay.rewardMultiplier.rewardMultiplier;
                 oldChestChance = chestCard.gameplay.treasureChest.chancePercent; oldCount = chestCard.gameplay.treasureChest.spawnCount;
                 chestStats = chestCard.gameplay.treasureChest.monsterDefinition.BaseStats;
                 chestExperienceField = typeof(MonsterBaseStats).GetField("experienceReward", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -247,7 +379,7 @@ namespace CursorHunter.App.Tests
                 oldInterval = range.gameplay.cursorRange.intervalSeconds; oldRangeChance = range.gameplay.cursorRange.chancePercent;
                 oldDuration = range.gameplay.cursorRange.durationSeconds; oldIncrease = range.gameplay.cursorRange.rangeIncreasePercent;
                 oldXp = xp.gameplay.normalMonsterExperience.bonusPercent;
-                luck.gameplay.rewardMultiplier.chancePercent = 100; luck.gameplay.rewardMultiplier.rewardMultiplier = 5;
+                luck.gameplay.rewardMultiplier.diceSides = 1; luck.gameplay.rewardMultiplier.winningFace = 1; luck.gameplay.rewardMultiplier.rewardMultiplier = 5;
                 chestCard.gameplay.treasureChest.chancePercent = 100; chestCard.gameplay.treasureChest.spawnCount = 1;
                 range.gameplay.cursorRange.intervalSeconds = 10; range.gameplay.cursorRange.chancePercent = 100;
                 range.gameplay.cursorRange.durationSeconds = 3; range.gameplay.cursorRange.rangeIncreasePercent = 50;
@@ -317,19 +449,20 @@ namespace CursorHunter.App.Tests
                 hunt.EndPrototypeRun();
                 Assert.That(result.HasValue, Is.True);
                 Assert.That(result.Value.SettlementPolicy, Is.EqualTo(RunSettlementPolicy.Eligible));
-                Assert.That(result.Value.GarnetEarned, Is.EqualTo((chestGarnet + 10) * 5));
-                Assert.That(result.Value.Rewards.Single(value => value.CurrencyId == "gem.dragon").Amount, Is.EqualTo(15));
-                Assert.That(result.Value.ExperienceEarned, Is.EqualTo(18));
-                Assert.That(progression.ExperiencePoints, Is.EqualTo(18));
+                Assert.That(result.Value.GarnetEarned, Is.EqualTo(chestGarnet + 10));
+                Assert.That(result.Value.Rewards.Single(value => value.CurrencyId == "gem.dragon").Amount, Is.EqualTo(3));
+                Assert.That(result.Value.ExperienceEarned, Is.EqualTo(90));
+                Assert.That(result.Value.LuckyDiceSucceeded, Is.True);
+                Assert.That(progression.ExperiencePoints, Is.EqualTo(90));
                 Assert.That(progression.GetResearchGemstoneBalance("gem.garnet"), Is.EqualTo(before + result.Value.GarnetEarned));
-                Assert.That(progression.GetResearchGemstoneBalance("gem.dragon"), Is.EqualTo(dragonBefore + 15));
+                Assert.That(progression.GetResearchGemstoneBalance("gem.dragon"), Is.EqualTo(dragonBefore + 3));
                 Assert.That(progression.GrantSettledRun(result.Value), Is.True);
                 Assert.That(progression.GetResearchGemstoneBalance("gem.garnet"), Is.EqualTo(before + result.Value.GarnetEarned));
-                Assert.That(progression.GetResearchGemstoneBalance("gem.dragon"), Is.EqualTo(dragonBefore + 15));
+                Assert.That(progression.GetResearchGemstoneBalance("gem.dragon"), Is.EqualTo(dragonBefore + 3));
             }
             finally
             {
-                if (luck != null) { luck.gameplay.rewardMultiplier.chancePercent = oldLuckChance; luck.gameplay.rewardMultiplier.rewardMultiplier = oldLuckMultiplier; }
+                if (luck != null) { luck.gameplay.rewardMultiplier.diceSides = oldDiceSides; luck.gameplay.rewardMultiplier.winningFace = oldWinningFace; luck.gameplay.rewardMultiplier.rewardMultiplier = oldLuckMultiplier; }
                 if (chestCard != null) { chestCard.gameplay.treasureChest.chancePercent = oldChestChance; chestCard.gameplay.treasureChest.spawnCount = oldCount; }
                 if (range != null) { range.gameplay.cursorRange.intervalSeconds = oldInterval; range.gameplay.cursorRange.chancePercent = oldRangeChance; range.gameplay.cursorRange.durationSeconds = oldDuration; range.gameplay.cursorRange.rangeIncreasePercent = oldIncrease; }
                 if (xp != null) xp.gameplay.normalMonsterExperience.bonusPercent = oldXp;
@@ -392,6 +525,96 @@ namespace CursorHunter.App.Tests
             finally
             {
                 if (chestCard != null) { chestCard.gameplay.treasureChest.chancePercent = originalChance; chestCard.gameplay.treasureChest.spawnCount = originalCount; }
+                if (hunt != null) hunt.ResetPrototypeRun();
+                if (scene.IsValid() && scene.isLoaded) SceneManager.UnloadSceneAsync(scene);
+                for (int i = 0; i < keys.Length; i++) if (previous[i] == null) PlayerPrefs.DeleteKey(keys[i]); else PlayerPrefs.SetString(keys[i], previous[i]);
+                PlayerPrefs.Save();
+            }
+#else
+            yield return null;
+#endif
+        }
+
+        [UnityTest]
+        public IEnumerator BombCardPlacesMonsterBombsThatExplodeAfterAFuseWithoutPayingForThemselves()
+        {
+#if UNITY_EDITOR
+            const string bombId = "trait_card.boom";
+            string[] keys = { Key, Key + ".before-v6", Key + ".before-v12" };
+            var previous = keys.Select(k => PlayerPrefs.HasKey(k) ? PlayerPrefs.GetString(k) : null).ToArray();
+            Scene scene = default; HuntManager hunt = null; TraitCardDefinition card = null;
+            int originalMin = 0, originalMax = 0;
+            try
+            {
+                foreach (string key in keys) PlayerPrefs.DeleteKey(key);
+                Assert.That(TraitProgressionStore.Save(25, new long[] { 25 }, Array.Empty<string>(), null, null,
+                    newTraitCards: new TraitCardProgressData { ownedIds = new List<string> { bombId } }), Is.True);
+                scene = LoadMain(); yield return null; yield return null;
+                card = Find<TraitScreenController>(scene).GetTraitCard(bombId);
+                TraitCardBombFieldEffect field = card.gameplay.bombField;
+                originalMin = field.minSpawnCount; originalMax = field.maxSpawnCount;
+                field.minSpawnCount = 2; field.maxSpawnCount = 2;
+                hunt = Find<HuntManager>(scene); SetField(hunt, "playEntranceSequence", false);
+                SetField(hunt, "_ignoreFocusPauseForAutomatedPlayModeTest", true);
+                hunt.BeginPrototypeRun();
+                var combat = Find<CombatRunController>(scene);
+                var runId = combat.CurrentRunId;
+                var targets = Object.FindObjectsByType<MonsterCombatTarget>(FindObjectsSortMode.None)
+                    .Where(t => t.RunId == runId).ToArray();
+                var bombs = targets.Where(t => t.IsTraitBomb).ToArray();
+                Assert.That(bombs.Length, Is.EqualTo(2));
+                Assert.That(Vector2.Distance(bombs[0].transform.position, bombs[1].transform.position),
+                    Is.GreaterThanOrEqualTo(field.minSpacing - .001f));
+                var first = bombs[0]; var second = bombs[1];
+                Assert.That(first.MonsterId, Is.EqualTo(field.monsterDefinition.MonsterId));
+                long health = (long)Math.Round(combat.PlayerCombatStatsRuntime.AttackPower *
+                    (double)field.healthAttackMultiplier, MidpointRounding.AwayFromZero);
+                Assert.That(first.MaxHealth, Is.EqualTo(health));
+
+                var feedback = first.GetComponentInChildren<TraitBombFeedback>(true);
+                Assert.That(feedback, Is.Not.Null);
+                Assert.That(combat.TryApplySkillDamage(runId, first, 1), Is.True);
+                Assert.That(feedback.IsDangerous, Is.False);
+                Assert.That(feedback.IsFuseLit, Is.False);
+
+                // One ordinary monster and the other bomb stand inside the blast.
+                var victim = targets.First(t => !t.IsTraitObject);
+                victim.transform.position = first.transform.position;
+                second.transform.position = first.transform.position;
+                long victimHealth = victim.CurrentHealth;
+                long secondHealth = second.CurrentHealth;
+                int defeated = combat.DefeatedCount;
+                long garnet = combat.GarnetEarned, experience = combat.ExperienceEarned;
+
+                Assert.That(combat.TryApplySkillDamage(runId, first, first.CurrentHealth - health / 5), Is.True);
+                Assert.That(feedback.IsDangerous, Is.True, "A fifth of the health is left.");
+                Assert.That(feedback.IsFuseLit, Is.True, "A red bomb explodes without another hit.");
+                Assert.That(first.CurrentHealth, Is.GreaterThan(0));
+                Assert.That(first.IsRegistered, Is.False);
+                Assert.That(combat.TryApplySkillDamage(runId, first, 1), Is.False);
+                Assert.That(combat.DefeatedCount, Is.EqualTo(defeated), "A bomb is not a monster kill.");
+                Assert.That(combat.GarnetEarned, Is.EqualTo(garnet));
+                Assert.That(combat.ExperienceEarned, Is.EqualTo(experience));
+
+                combat.AdvanceTime(field.fuseSeconds * .5f);
+                Assert.That(combat.ActiveTraitExplosionCount, Is.Zero, "The fuse is still burning.");
+                combat.AdvanceTime(field.fuseSeconds);
+                Assert.That(combat.ActiveTraitExplosionCount, Is.EqualTo(1));
+                Assert.That(first.gameObject.activeSelf, Is.False);
+                Assert.That(second.CurrentHealth, Is.EqualTo(secondHealth), "Bombs never set each other off.");
+                Assert.That(!victim.IsActive || victim.CurrentHealth < victimHealth, Is.True);
+
+                hunt.EndPrototypeRun(); yield return null;
+                Assert.That(Object.FindObjectsByType<MonsterCombatTarget>(FindObjectsSortMode.None)
+                    .Any(t => t.IsTraitBomb), Is.False, "Unbroken bombs leave with the battle.");
+            }
+            finally
+            {
+                if (card != null && originalMax > 0)
+                {
+                    card.gameplay.bombField.minSpawnCount = originalMin;
+                    card.gameplay.bombField.maxSpawnCount = originalMax;
+                }
                 if (hunt != null) hunt.ResetPrototypeRun();
                 if (scene.IsValid() && scene.isLoaded) SceneManager.UnloadSceneAsync(scene);
                 for (int i = 0; i < keys.Length; i++) if (previous[i] == null) PlayerPrefs.DeleteKey(keys[i]); else PlayerPrefs.SetString(keys[i], previous[i]);

@@ -19,19 +19,24 @@ namespace CursorHunter.App.Tests
         public void AuthoredDefinitionsExposeValidEffectsAndIcons()
         {
             Assert.That(TraitCardDefinitionResources.TryLoad(out var cards, out string error), Is.True, error);
-            Assert.That(cards.Length, Is.EqualTo(7));
+            Assert.That(cards.Length, Is.EqualTo(13));
             Assert.That(cards.Select(x => x.stableId), Is.EqualTo(new[] {
                 "trait_card.lucky_settlement", "trait_card.treasure_chest",
                 "trait_card.expanding_focus", "trait_card.hunting_wisdom", "trait_card.chain_explosion",
-                "trait_card.bomb_mark", "trait_card.triple_critical" }));
+                "trait_card.bomb_mark", "trait_card.triple_critical", "trait_card.fever_time",
+                "trait_card.flame_zone", "trait_card.boom", "trait_card.triple_seven", "trait_card.boss_slayer", "trait_card.piggy_bank" }));
             foreach (var card in cards)
             {
                 Assert.That(card.TryValidate(out error), Is.True, error);
-                Assert.That(AssetDatabase.GetAssetPath(card.presentation.icon), Does.StartWith(IconFolder));
+                if (card.stableId == "trait_card.triple_seven")
+                    Assert.That(AssetDatabase.GetAssetPath(card.presentation.icon), Is.EqualTo("Assets/CursorHunter/Progression/Art/TraitCards/Icon_777.png"));
+                else
+                    Assert.That(AssetDatabase.GetAssetPath(card.presentation.icon), Does.StartWith(IconFolder));
                 Assert.That(card.presentation.textKey, Is.EqualTo(card.stableId));
             }
             Assert.That(cards[0].gameplay.effectKind, Is.EqualTo(TraitCardEffectKind.BattleRewardMultiplier));
-            Assert.That(cards[0].gameplay.rewardMultiplier.chancePercent, Is.InRange(0f, 100f));
+            Assert.That(cards[0].gameplay.rewardMultiplier.diceSides, Is.EqualTo(6));
+            Assert.That(cards[0].gameplay.rewardMultiplier.winningFace, Is.EqualTo(6));
             Assert.That(cards[0].gameplay.rewardMultiplier.rewardMultiplier, Is.GreaterThan(0f));
             Assert.That(cards[1].gameplay.effectKind, Is.EqualTo(TraitCardEffectKind.TreasureChestAtBattleStart));
             Assert.That(cards[1].gameplay.treasureChest.chancePercent, Is.InRange(0f, 100f));
@@ -87,15 +92,102 @@ namespace CursorHunter.App.Tests
                 Assert.That(brokenBurst.TryValidate(out error), Is.False);
             }
             finally { Object.DestroyImmediate(brokenBurst); }
+
+            Assert.That(cards[7].gameplay.effectKind, Is.EqualTo(TraitCardEffectKind.FinalSecondsRewardBonus));
+            var brokenFever = Object.Instantiate(cards[7]);
+            try
+            {
+                brokenFever.gameplay.feverTime.durationSeconds = 0f;
+                Assert.That(brokenFever.TryValidate(out error), Is.False);
+            }
+            finally { Object.DestroyImmediate(brokenFever); }
+
+            Assert.That(cards[8].gameplay.effectKind, Is.EqualTo(TraitCardEffectKind.BattleStartFlameZone));
+            var flame = cards[8].gameplay.flameZone;
+            Assert.That(flame.effectPrefab.GetComponentsInChildren<ParticleSystem>(true), Is.Not.Empty);
+            var brokenFlame = Object.Instantiate(cards[8]);
+            try
+            {
+                brokenFlame.gameplay.flameZone.radius = 0f;
+                Assert.That(brokenFlame.TryValidate(out error), Is.False);
+                brokenFlame.gameplay.flameZone.radius = flame.radius;
+                brokenFlame.gameplay.flameZone.effectPrefab = null;
+                Assert.That(brokenFlame.TryValidate(out error), Is.False);
+            }
+            finally { Object.DestroyImmediate(brokenFlame); }
+
+            Assert.That(cards[9].gameplay.effectKind, Is.EqualTo(TraitCardEffectKind.BattleStartBombField));
+            var field = cards[9].gameplay.bombField;
+            Assert.That(field.monsterDefinition.MonsterId, Is.EqualTo("monster.trait_bomb"));
+            Assert.That(field.monsterDefinition.VisualPrefab
+                .GetComponentInChildren<CursorHunter.Combat.TraitBombFeedback>(true), Is.Not.Null);
+            var bombExplosion = field.effectPrefab.GetComponent<CursorHunter.Combat.KillExplosionEffect>();
+            Assert.That(bombExplosion, Is.Not.Null);
+            Assert.That(bombExplosion.VariantCount, Is.EqualTo(1));
+            Assert.That(field.effectPrefab.GetComponentsInChildren<ParticleSystem>(true), Is.Not.Empty);
+            var brokenField = Object.Instantiate(cards[9]);
+            try
+            {
+                brokenField.gameplay.bombField.maxSpawnCount = field.minSpawnCount - 1;
+                Assert.That(brokenField.TryValidate(out error), Is.False);
+                brokenField.gameplay.bombField.maxSpawnCount = field.maxSpawnCount;
+                brokenField.gameplay.bombField.monsterDefinition = null;
+                Assert.That(brokenField.TryValidate(out error), Is.False);
+                brokenField.gameplay.bombField.monsterDefinition = field.monsterDefinition;
+                brokenField.gameplay.bombField.effectPrefab = null;
+                Assert.That(brokenField.TryValidate(out error), Is.False);
+            }
+            finally { Object.DestroyImmediate(brokenField); }
+
+            Assert.That(cards[10].stableId, Is.EqualTo("trait_card.triple_seven"));
+            Assert.That(cards[10].gameplay.effectKind, Is.EqualTo(TraitCardEffectKind.BattleCriticalGuarantee));
+            Assert.That(cards[10].gameplay.criticalGuarantee.chancePercent, Is.EqualTo(7.77f));
+            Assert.That(cards[10].gameplay.criticalGuarantee.criticalChancePercent, Is.EqualTo(100f));
+            var brokenGuarantee = Object.Instantiate(cards[10]);
+            try
+            {
+                brokenGuarantee.gameplay.criticalGuarantee.chancePercent = 101f;
+                Assert.That(brokenGuarantee.TryValidate(out error), Is.False);
+                brokenGuarantee.gameplay.criticalGuarantee.chancePercent = 7.77f;
+                brokenGuarantee.gameplay.criticalGuarantee.criticalChancePercent = -1f;
+                Assert.That(brokenGuarantee.TryValidate(out error), Is.False);
+            }
+            finally { Object.DestroyImmediate(brokenGuarantee); }
+
+            Assert.That(cards[11].stableId, Is.EqualTo("trait_card.boss_slayer"));
+            Assert.That(cards[11].gameplay.effectKind, Is.EqualTo(TraitCardEffectKind.BossCriticalMultiplierBonus));
+            Assert.That(cards[11].gameplay.bossCriticalBonus.criticalMultiplierBonus, Is.EqualTo(.5f));
+            var brokenBossBonus = Object.Instantiate(cards[11]);
+            try
+            {
+                brokenBossBonus.gameplay.bossCriticalBonus.criticalMultiplierBonus = 0f;
+                Assert.That(brokenBossBonus.TryValidate(out error), Is.False);
+            }
+            finally { Object.DestroyImmediate(brokenBossBonus); }
+
+            var piggy = Object.Instantiate(cards[12]);
+            try
+            {
+                Assert.That(piggy.gameplay.piggyBank.killThreshold, Is.GreaterThan(0));
+                piggy.gameplay.piggyBank.killThreshold = 0;
+                Assert.That(piggy.TryValidate(out error), Is.False);
+                piggy.gameplay.piggyBank.killThreshold = 150;
+                Assert.That(piggy.TryValidate(out error), Is.True, error);
+                piggy.gameplay.piggyBank.rewardMultiplier = 0;
+                Assert.That(piggy.TryValidate(out error), Is.False);
+            }
+            finally { Object.DestroyImmediate(piggy); }
         }
 
         [Test]
-        public void EagleEyeIsTheGoldCardAndRankIsValidated()
+        public void EagleEyeBoomAndTripleSevenAreTheGoldCardsAndRankIsValidated()
         {
             Assert.That(TraitCardDefinitionResources.TryLoad(out var cards, out string error), Is.True, error);
             foreach (var card in cards)
-                Assert.That(card.rank, Is.EqualTo(card.stableId == "trait_card.expanding_focus"
-                    ? TraitCardRank.Gold : TraitCardRank.Normal), card.stableId);
+                Assert.That(card.rank, Is.EqualTo(
+                    card.stableId == "trait_card.expanding_focus" || card.stableId == "trait_card.boom" ||
+                    card.stableId == "trait_card.triple_seven" || card.stableId == "trait_card.piggy_bank"
+                        ? TraitCardRank.Gold : TraitCardRank.Normal), card.stableId);
 
             var modified = Object.Instantiate(cards[0]);
             try
@@ -167,7 +259,19 @@ namespace CursorHunter.App.Tests
         {
             Assert.That(TraitCardDefinitionResources.TryLoad(out var cards, out string error), Is.True, error);
             var rows = TraitCardTextWorkbook.ReadRows(TraitCardTextWorkbook.Path).ToDictionary(x => x.Key);
-            Assert.That(rows.Count, Is.EqualTo(14));
+            Assert.That(rows.Count, Is.EqualTo(28));
+            Assert.That(TraitCardTextFormatter.Format(rows["trait_card.triple_seven.description"].Values["ko"], cards[10].gameplay),
+                Does.Contain("7.77%"));
+            Assert.That(TraitCardTextFormatter.Format(rows["trait_card.triple_seven.description"].Values["en"], cards[10].gameplay),
+                Does.Contain("7.77%"));
+            var piggy = Object.Instantiate(cards[12]);
+            try
+            {
+                piggy.gameplay.piggyBank.killThreshold = 150;
+                foreach (string language in new[] { "ko", "en" })
+                    Assert.That(TraitCardTextFormatter.Format(rows["trait_card.piggy_bank.description"].Values[language], piggy.gameplay), Does.Contain("150"));
+            }
+            finally { Object.DestroyImmediate(piggy); }
             foreach (var card in cards)
             {
                 Assert.That(rows.ContainsKey(card.stableId + ".title"), Is.True);
@@ -242,6 +346,15 @@ namespace CursorHunter.App.Tests
                     Assert.That(entry.Value, Is.EqualTo(row.Values[code]), row.Key);
                 }
             }
+        }
+
+        [Test]
+        public void HighlightNumbersColorsEveryNumberAndItsPercentSign()
+        {
+            Assert.That(TraitCardTextFormatter.HighlightNumbers("전투 시작 시 100.00% 확률로 보물상자 1개가 생성됩니다.", "8CE63C"),
+                Is.EqualTo("전투 시작 시 <color=#8CE63C>100.00%</color> 확률로 보물상자 <color=#8CE63C>1</color>개가 생성됩니다."));
+            Assert.That(TraitCardTextFormatter.HighlightNumbers("글자만 있는 문구", "8CE63C"), Is.EqualTo("글자만 있는 문구"));
+            Assert.That(TraitCardTextFormatter.HighlightNumbers("7.00% chance, 100%", ""), Is.EqualTo("7.00% chance, 100%"));
         }
     }
 }

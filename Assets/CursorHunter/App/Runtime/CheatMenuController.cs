@@ -155,6 +155,7 @@ namespace CursorHunter.App
                             case CheatAction.AddAllCurrencies: success = progression.TryChangeCurrenciesForTesting(row.amount, false); break;
                             case CheatAction.ClearAllCurrencies: success = progression.TryChangeCurrenciesForTesting(0, true); break;
                             case CheatAction.ResetAllProgress: success = RestartWithFreshProfile(); break;
+                            case CheatAction.GrantGoldTraitCards: success = progression.TryGrantGoldTraitCardsForTesting(); break;
                             case CheatAction.IncreaseUserLevel:
                                 if (ProgressionLevelCurve.GetLevel(progression.ExperiencePoints) >= ProgressionLevelCurve.MaximumLevel)
                                 {

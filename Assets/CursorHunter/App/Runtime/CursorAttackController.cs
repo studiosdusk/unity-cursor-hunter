@@ -19,6 +19,9 @@ namespace CursorHunter.App
         [SerializeField] private CombatRunController combatRunController;
         [SerializeField] private Collider2D hitBox;
 
+        // Set while the cursor is able to attack this frame; circle balls follow it.
+        private bool _circleBallsWanted;
+
         private void Awake()
         {
             ResolveReferences();
@@ -75,6 +78,14 @@ namespace CursorHunter.App
 
         // Sample after monster movement in Update so the sweep sees current hit areas.
         private void LateUpdate()
+        {
+            _circleBallsWanted = false;
+            UpdateCursorAttack();
+            if (combatRunController != null)
+                combatRunController.UpdateTraitCircleBallCursor(hitBox, _circleBallsWanted);
+        }
+
+        private void UpdateCursorAttack()
         {
             ResolveReferences();
             SyncCursorAttackRange();
@@ -191,6 +202,8 @@ namespace CursorHunter.App
                 ResetAttackPath();
                 return;
             }
+
+            _circleBallsWanted = true;
 
             BattlefieldArea field = combatRunController.Battlefield;
             if (field != null && !field.Contains(cursorController.CursorWorldPosition))

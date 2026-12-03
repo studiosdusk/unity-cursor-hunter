@@ -41,3 +41,7 @@ MonoBehaviour:
     action: 6
     amount: 0
     enabled: 1
+  - id: grant_gold_trait_cards
+    action: 7
+    amount: 0
+    enabled: 1

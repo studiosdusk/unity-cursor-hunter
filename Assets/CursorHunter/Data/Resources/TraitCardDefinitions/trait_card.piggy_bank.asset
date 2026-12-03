@@ -1,0 +1,126 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba61984cb18943018d62b59892b6fb06, type: 3}
+  m_Name: trait_card.piggy_bank
+  m_EditorClassIdentifier: 
+  stableId: trait_card.piggy_bank
+  rank: 1
+  presentation:
+    textKey: trait_card.piggy_bank
+    icon: {fileID: 21300000, guid: f99f94324b0334ae1b31b0a6372ae12b, type: 3}
+    displayOrder: 13
+  gameplay:
+    effectKind: 13
+    rewardMultiplier:
+      chancePercent: 0
+      rewardMultiplier: 1
+    treasureChest:
+      chancePercent: 100
+      spawnCount: 1
+      monsterDefinition: {fileID: 0}
+    cursorRange:
+      intervalSeconds: 0
+      chancePercent: 0
+      durationSeconds: 0
+      rangeIncreasePercent: 0
+    normalMonsterExperience:
+      bonusPercent: 0
+    killExplosion:
+      chancePercent: 0
+      attackDamageMultiplier: 5
+      areaSize: {x: 4, y: 4}
+      delaySeconds: 0.1
+      effectPrefab: {fileID: 0}
+      effectScale: 0.35
+      effectDurationSeconds: 1
+      sortingOrder: 210
+      poolSize: 12
+    bombMark:
+      intervalSeconds: 5
+      attackDamageMultiplier: 5
+      areaSize: {x: 8, y: 8}
+      delaySeconds: 0.1
+      effectPrefab: {fileID: 0}
+      effectScale: 0.7
+      effectDurationSeconds: 1
+      sortingOrder: 210
+      poolSize: 4
+      markSprite: {fileID: 0}
+      markScale: 0.5
+      markHeightOffset: 0.4
+      markPulseAmount: 0.2
+      markPulseSpeed: 2
+      markBobHeight: 0.15
+      markBobSpeed: 1.2
+      markSortingOrder: 260
+    criticalBurst:
+      chancePercent: 33
+      damageMultiplier: 3
+      damageTextScale: 1.5
+    feverTime:
+      durationSeconds: 5
+      rewardMultiplier: 2
+    flameZone:
+      spawnCount: 1
+      radius: 3
+      tickIntervalSeconds: 1
+      attackDamageMultiplier: 1
+      effectPrefab: {fileID: 0}
+      effectScale: 1
+      effectHeightOffset: -3
+      sortingOrder: -1
+    bombField:
+      monsterDefinition: {fileID: 0}
+      minSpawnCount: 1
+      maxSpawnCount: 3
+      minSpacing: 7
+      healthAttackMultiplier: 5
+      attackDamageMultiplier: 10
+      areaSize: {x: 12, y: 12}
+      fuseSeconds: 1
+      effectPrefab: {fileID: 0}
+      effectScale: 0.5
+      effectDurationSeconds: 1.5
+      sortingOrder: 210
+    circleBall:
+      ballCount: 3
+      orbitRadiusMultiplier: 1
+      rotationDegreesPerSecond: 180
+      attackDamageMultiplier: 1
+      hitIntervalSeconds: 0.5
+      ballRadius: 0.6
+      ballSprite: {fileID: 0}
+      ballColor: {r: 0.35, g: 0.75, b: 1, a: 1}
+      sortingOrder: 220
+      visualScale: 1
+      glowScale: 2.2
+      glowOpacity: 0.35
+      trailOpacity: 0.28
+      trailWidth: 1
+      glowPulsePeriod: 1.25
+      glowPulseAlpha: 0.25
+      glowPulseScale: 0.12
+      trailSeconds: 0.25
+      hitPunchScale: 1.25
+      hitPunchSeconds: 0.1
+      sparkSeconds: 0.18
+      sparkScale: 0.14
+      appearSeconds: 0.3
+      fadeSeconds: 0.15
+    criticalGuarantee:
+      chancePercent: 7.77
+      criticalChancePercent: 100
+    bossCriticalBonus:
+      criticalMultiplierBonus: 0.5
+    piggyBank:
+      killThreshold: 100
+      rewardMultiplier: 10

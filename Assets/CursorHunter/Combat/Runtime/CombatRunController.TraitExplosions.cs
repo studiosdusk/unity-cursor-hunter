@@ -15,6 +15,8 @@ namespace CursorHunter.Combat
         {
             public Vector3 Position;
             public float DueAt;
+            /// <summary>The broken bomb burning its fuse here, removed when it explodes.</summary>
+            public MonsterCombatTarget Bomb;
         }
 
         private sealed class ExplosionLane
@@ -24,6 +26,8 @@ namespace CursorHunter.Combat
             public GameObject Prefab;
             /// <summary>Set for bomb mark cards; null for cards that explode by chance.</summary>
             public BombMarkState Mark;
+            /// <summary>Monster id of the bombs this lane explodes; null for every other card.</summary>
+            public string BombMonsterId;
             public readonly Stack<KillExplosionEffect> Free = new Stack<KillExplosionEffect>();
             public readonly List<KillExplosionEffect> Active = new List<KillExplosionEffect>();
             public readonly Queue<PendingExplosion> Pending = new Queue<PendingExplosion>();
@@ -50,6 +54,7 @@ namespace CursorHunter.Combat
                 for (int i = 0; i < _traitEffects.KillExplosionCount; i++)
                     result.Add(_traitEffects.KillExplosionAt(i).CardId);
                 foreach (BombMarkTraitSnapshot bomb in _traitEffects.BombMarks) result.Add(bomb.CardId);
+                foreach (BombFieldTraitEffect field in _traitEffects.BombFields) result.Add(field.Snapshot.CardId);
                 return result;
             }
         }
@@ -100,6 +105,13 @@ namespace CursorHunter.Combat
                 AddExplosionLane(-1, bomb.Explosion, prefab, template).Mark = CreateBombMark(bomb, markSprite);
                 return true;
             }
+            foreach (BombFieldTraitEffect field in _traitEffects.BombFields)
+            {
+                if (field.Snapshot.CardId != cardId) continue;
+                AddExplosionLane(-1, field.Snapshot.Explosion, prefab, template).BombMonsterId =
+                    field.Snapshot.Bomb.MonsterId;
+                return true;
+            }
             return false;
         }
 
@@ -137,7 +149,8 @@ namespace CursorHunter.Combat
             for (int i = 0; i < _explosionLanes.Count; i++)
             {
                 ExplosionLane lane = _explosionLanes[i];
-                if (lane.Mark != null || !_traitEffects.TryRollKillExplosion(lane.EffectIndex)) continue;
+                if (lane.Mark != null || lane.BombMonsterId != null ||
+                    !_traitEffects.TryRollKillExplosion(lane.EffectIndex)) continue;
                 EnqueueExplosion(lane, position);
             }
         }
@@ -167,7 +180,9 @@ namespace CursorHunter.Combat
                 while (lane.Pending.Count > 0 && lane.Free.Count > 0 &&
                        lane.Pending.Peek().DueAt <= _elapsedSeconds)
                 {
-                    Detonate(lane, lane.Pending.Dequeue().Position);
+                    PendingExplosion due = lane.Pending.Dequeue();
+                    if (due.Bomb != null) RemoveTraitBomb(due.Bomb);
+                    Detonate(lane, due.Position);
                     // A hit can synchronously finish the run and release every lane.
                     if (generation != _explosionGeneration || !IsRunning) return;
                 }
@@ -195,8 +210,10 @@ namespace CursorHunter.Combat
             {
                 Collider2D hit = _explosionOverlaps[i];
                 MonsterCombatTarget target = hit == null ? null : hit.GetComponentInParent<MonsterCombatTarget>();
+                // Bombs never set each other off.
                 if (target != null && target.RunId == _runRequest.RunId && target.IsActive &&
-                    target.IsRegistered && _uniqueExplosionTargets.Add(target))
+                    target.IsRegistered && (lane.BombMonsterId == null || !target.IsTraitBomb) &&
+                    _uniqueExplosionTargets.Add(target))
                     _explosionTargets.Add(target);
             }
 
