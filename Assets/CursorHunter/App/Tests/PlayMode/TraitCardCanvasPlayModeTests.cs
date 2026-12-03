@@ -230,8 +230,10 @@ namespace CursorHunter.App.Tests
                     20, 10, 0, 0, null, null, ProgressionLevelCurve.TotalExperienceForLevel(22));
                 Assert.That(progression.GrantSettledRun(result), Is.True);
                 Assert.That(progression.TraitCards.Points, Is.EqualTo(21));
+                Assert.That(progression.TraitCards.RemainingRerolls, Is.EqualTo(21));
                 Assert.That(progression.GrantSettledRun(result), Is.True);
                 Assert.That(progression.TraitCards.Points, Is.EqualTo(21), "Duplicate settlement must not grant levels again.");
+                Assert.That(progression.TraitCards.RemainingRerolls, Is.EqualTo(21));
                 Assert.That(pointsText.text, Is.EqualTo("21"));
                 Assert.That(revealButton.interactable, Is.True);
                 Assert.That((Color32)costHeading.color, Is.EqualTo(new Color32(184, 245, 138, 255)));
@@ -266,6 +268,16 @@ namespace CursorHunter.App.Tests
                 Assert.That(progression.TraitCards.CandidateIds, Is.EqualTo(draft));
                 Assert.That(slots.All(slot => !slot.IsLocked && slot.IsSelectable), Is.True);
                 foreach (var slot in slots) AssertFlipRestored(slot);
+                Assert.That(buttonText.text, Is.EqualTo("남은 재설정 : 21"));
+                Assert.That(revealButton.interactable, Is.True);
+                revealButton.onClick.Invoke();
+                revealButton.onClick.Invoke();
+                Assert.That(progression.TraitCards.RemainingRerolls, Is.EqualTo(20));
+                Assert.That(progression.TraitCards.Points, Is.EqualTo(20), "Rerolls do not cost extra trait points.");
+                Assert.That(revealButton.interactable, Is.False);
+                yield return WaitForReveal(canvas);
+                Assert.That(buttonText.text, Is.EqualTo("남은 재설정 : 20"));
+                Assert.That(slots.All(slot => slot.IsSelectable), Is.True);
                 float deadline = Time.realtimeSinceStartup + 5;
                 while (slots.Any(slot => string.IsNullOrEmpty(slot.DisplayedTitle)) && Time.realtimeSinceStartup < deadline) yield return null;
                 Assert.That(slots.All(slot => !string.IsNullOrEmpty(slot.DisplayedTitle) && !slot.DisplayedDescription.Contains("{")), Is.True);
@@ -481,7 +493,8 @@ namespace CursorHunter.App.Tests
                 button.onClick.Invoke();
                 yield return WaitForReveal(canvas);
                 Assert.That(costView.gameObject.activeSelf, Is.False);
-                Assert.That(button.transform.Find("Text").GetComponent<TMP_Text>().text, Is.EqualTo("카드를 선택하세요"));
+                Assert.That(button.transform.Find("Text").GetComponent<TMP_Text>().text, Is.EqualTo("남은 재설정 : 0"));
+                Assert.That(button.interactable, Is.False);
                 var selected = canvas.GetComponentsInChildren<TraitCardSlot>(true).First(slot => slot.IsSelectable);
                 var eventSystem = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<EventSystem>(true)).Single();
                 selected.OnPointerClick(new PointerEventData(eventSystem) { button = PointerEventData.InputButton.Left });

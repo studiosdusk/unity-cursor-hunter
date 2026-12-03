@@ -20,7 +20,7 @@ namespace CursorHunter.Progression
     public static class TraitProgressionStore
     {
         private const string SaveKey = "cursor_hunter.progression.v1";
-        private const int CurrentVersion = 14;
+        private const int CurrentVersion = 15;
         private const string LegacyBackupKey = SaveKey + ".before-v6";
         private const string ResetBuildVersion = "0.0.5";
         private const string BuildResetMarker = "cursor_hunter.first_build_reset.0.0.5";
@@ -220,6 +220,8 @@ namespace CursorHunter.Progression
                 }
                 if (loaded == null || loaded.version <= 0) return ProgressionLoadStatus.Corrupt;
                 if (loaded.version > CurrentVersion) return ProgressionLoadStatus.Unsupported;
+                if (loaded.version < 15 && loaded.hasNewTraitCardProgress && loaded.newTraitCards != null)
+                    loaded.newTraitCards.remainingRerolls = Math.Max(0, ProgressionLevelCurve.GetLevel(Math.Max(0L, loaded.experiencePoints)) - 1);
                 if (loaded.hasNewTraitCardProgress)
                 {
                     var status = ValidateSavedCards(loaded.newTraitCards);

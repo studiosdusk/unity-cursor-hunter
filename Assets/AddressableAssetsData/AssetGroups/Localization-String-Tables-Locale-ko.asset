@@ -29,6 +29,13 @@ MonoBehaviour:
     - Locale-ko
     - Preload
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a31f6d8ca271148aa9c673dd9f0dc835
+    m_Address: Tutorial_ko
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-ko
+    - Preload
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b7796a9c0ea5c49ebb9808f91258685e
     m_Address: Research_ko
     m_ReadOnly: 1

@@ -118,7 +118,24 @@ namespace CursorHunter.Progression
                 catch (Exception) { ShowFailure(); return; }
                 if (available) Refresh();
             }
-            if (!available || !progression.TraitCards.CanReveal) { Refresh(); return; }
+            if (!available) { Refresh(); return; }
+            var state = progression.TraitCards;
+            if (state.Revealed)
+            {
+                if (!state.CanReroll) { Refresh(); return; }
+                busy = true;
+                if (!progression.RerollTraitCards())
+                {
+                    busy = false; Refresh(); ShowFailure(); return;
+                }
+                var candidates = state.CandidateIds;
+                for (int i = 0; i < slots.Length; i++)
+                    slots[i].Display(i < candidates.Count ? progression.GetTraitCard(candidates[i]) : null, false, false);
+                RefreshCounters();
+                PlayReveal();
+                return;
+            }
+            if (!state.CanReveal) { Refresh(); return; }
             busy = true;
             if (!progression.RevealTraitCards())
             {
@@ -239,7 +256,7 @@ namespace CursorHunter.Progression
             if (pointsText != null) pointsText.text = state.Points.ToString(CultureInfo.InvariantCulture);
             if (levelText != null) levelText.text = string.Format(CultureInfo.InvariantCulture, levelTextFormat, state.Level);
             if (revealCostText != null) revealCostText.text = state.Complete ? "—" : state.RevealCost.ToString();
-            if (revealButton != null) revealButton.interactable = !busy && state.CanReveal;
+            if (revealButton != null) revealButton.interactable = !busy && (state.Revealed ? state.CanReroll : state.CanReveal);
             bool showCost = !state.Complete && !busy && !state.Revealed;
             bool hasCostView = revealButtonCostView != null && revealButtonCostHeading != null && revealButtonCostValue != null;
             if (hasCostView)
@@ -255,7 +272,7 @@ namespace CursorHunter.Progression
                 revealButtonText.gameObject.SetActive(!hasCostView || !showCost);
                 revealButtonText.text = state.Complete ? "모든 특성 획득" :
                     busy ? (state.Revealed ? "공개 중…" : "획득 중…") :
-                    state.Revealed ? "카드를 선택하세요" :
+                    state.Revealed ? "남은 재설정 : " + state.RemainingRerolls.ToString(CultureInfo.InvariantCulture) :
                     "특성 카드 공개\n" + state.RevealCost.ToString(CultureInfo.InvariantCulture);
             }
             if (statusText != null)

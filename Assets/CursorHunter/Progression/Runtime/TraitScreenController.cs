@@ -1480,7 +1480,8 @@ namespace CursorHunter.Progression
             _newTraitCardData = data.hasNewTraitCardProgress && data.newTraitCards != null
                 ? data.newTraitCards.Copy() : new TraitCardProgressData
             {
-                points = Math.Max(0, ProgressionLevelCurve.GetLevel(_experiencePoints) - 1)
+                points = Math.Max(0, ProgressionLevelCurve.GetLevel(_experiencePoints) - 1),
+                remainingRerolls = Math.Max(0, ProgressionLevelCurve.GetLevel(_experiencePoints) - 1)
             };
             _newTraitCards = null;
             _selectedFieldTier = Mathf.Clamp(data.selectedFieldTier, 1, 5);

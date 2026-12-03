@@ -106,10 +106,42 @@ namespace CursorHunter.App.Tests
             progress.Prepare();
             Assert.That(progress.Reveal(), Is.False);
             progress.AddLevelPoints(3);
+            Assert.That(progress.RemainingRerolls, Is.EqualTo(3));
             Assert.That(progress.Reveal(), Is.True);
             Assert.That(progress.Points, Is.EqualTo(2));
             Assert.That(progress.Select("not-in-draft"), Is.False);
             Assert.That(writes, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void RerollSpendsOneOnlyAfterSaveAndKeepsThePaidDraftRevealed()
+        {
+            bool saveSucceeds = true;
+            int roll = 0;
+            TraitCardProgressData saved = null;
+            var progress = new TraitCardProgress(Ids, new TraitCardProgressData { points = 1, remainingRerolls = 1 },
+                count => roll % count, next => { if (!saveSucceeds) return false; saved = next; return true; });
+            Assert.That(progress.Reroll(), Is.False);
+            Assert.That(progress.Prepare(), Is.True);
+            Assert.That(progress.Reveal(), Is.True);
+            var first = progress.CandidateIds.ToArray();
+            roll = 1;
+            saveSucceeds = false;
+            Assert.That(progress.Reroll(), Is.False);
+            Assert.That(progress.RemainingRerolls, Is.EqualTo(1));
+            Assert.That(progress.CandidateIds, Is.EqualTo(first));
+            saveSucceeds = true;
+            Assert.That(progress.Reroll(), Is.True);
+            Assert.That(progress.RemainingRerolls, Is.Zero);
+            Assert.That(progress.Points, Is.Zero);
+            Assert.That(progress.Revealed, Is.True);
+            Assert.That(progress.CandidateIds, Is.Not.EqualTo(first));
+            Assert.That(progress.CandidateIds.Distinct().Count(), Is.EqualTo(3));
+            Assert.That(progress.Reroll(), Is.False);
+            var restored = new TraitCardProgress(Ids, saved, _ => throw new Exception("Must not reroll on restore."), _ => true);
+            Assert.That(restored.CandidateIds, Is.EqualTo(progress.CandidateIds));
+            Assert.That(restored.RemainingRerolls, Is.Zero);
+            Assert.That(restored.Revealed, Is.True);
         }
 
         [Test]

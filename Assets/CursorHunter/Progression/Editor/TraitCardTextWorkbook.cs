@@ -83,7 +83,7 @@ namespace CursorHunter.Progression.Editor
             WriteTables(TableName, rows);
         }
 
-        internal static void WriteTables(string tableName, Row[] rows)
+        internal static void WriteTables(string tableName, Row[] rows, bool preserveEmptyEntries = false)
         {
             var keys = new HashSet<string>(rows.Select(x => x.Key), StringComparer.Ordinal);
             Directory.CreateDirectory(Folder);
@@ -113,7 +113,7 @@ namespace CursorHunter.Progression.Editor
                 {
                     string value = row.Values[locale.Identifier.Code.ToLowerInvariant()];
                     var entry = table.GetEntry(row.Key);
-                    if (string.IsNullOrEmpty(value))
+                    if (string.IsNullOrEmpty(value) && !preserveEmptyEntries)
                     {
                         if (entry != null) table.RemoveEntry(entry.KeyId);
                     }
@@ -150,7 +150,7 @@ namespace CursorHunter.Progression.Editor
         }
         public static Row[] ReadRows(string path) => ReadRows(path, "특성 카드 표시 정보", true);
 
-        internal static Row[] ReadRows(string path, string sheetName, bool requireEnglish)
+        internal static Row[] ReadRows(string path, string sheetName, bool requireEnglish, bool allowEmptyKorean = false)
         {
             using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
             using var zip = new ZipArchive(file, ZipArchiveMode.Read);
@@ -207,7 +207,7 @@ namespace CursorHunter.Progression.Editor
                     if (col != "A" && !columns.ContainsKey(col) && Value(col) != "")
                         throw new InvalidDataException(col + "열에 언어 코드가 없습니다.");
                 var values = columns.ToDictionary(x => x.Value, x => Value(x.Key), StringComparer.Ordinal);
-                if (string.IsNullOrWhiteSpace(values["ko"]) || (requireEnglish && string.IsNullOrWhiteSpace(values["en"]))) throw new InvalidDataException(key + "의 한국어 또는 영어 문구가 비어 있습니다.");
+                if ((!allowEmptyKorean && string.IsNullOrWhiteSpace(values["ko"])) || (requireEnglish && string.IsNullOrWhiteSpace(values["en"]))) throw new InvalidDataException(key + "의 한국어 또는 영어 문구가 비어 있습니다.");
                 rows.Add(new Row { Key = key, Values = values });
             }
             if (columns == null || rows.Count == 0)

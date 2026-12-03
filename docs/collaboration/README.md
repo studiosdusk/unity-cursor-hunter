@@ -1,6 +1,6 @@
 # 두 사람 개발 인수인계
 
-현재 게임 버전: **0.0.5**. 전투 JSON의 schemaVersion=4와 진행도 저장 version=14는 게임 버전과 별개다.
+현재 게임 버전: **0.0.5**. 전투 JSON의 schemaVersion=4와 진행도 저장 version=15는 게임 버전과 별개다.
 
 커서 핵심 스탯의 공통 기본값은 Main 씬에서 `PlayerCombatStatsRuntime`과 함께 둔
 `PlayerCombatStatsDefaults` 컴포넌트가 소유한다. 나머지 게임 초기 데이터와 전체 정보

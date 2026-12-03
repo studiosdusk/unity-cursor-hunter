@@ -64,6 +64,7 @@ namespace CursorHunter.Progression
 
         public bool PrepareTraitCards() => NotifyTraitCardChange(TraitCards.Prepare());
         public bool RevealTraitCards() => NotifyTraitCardChange(TraitCards.Reveal());
+        public bool RerollTraitCards() => NotifyTraitCardChange(TraitCards.Reroll());
         public bool SelectTraitCard(string id) => NotifyTraitCardChange(TraitCards.Select(id));
 
         public bool TryGrantGoldTraitCardsForTesting()

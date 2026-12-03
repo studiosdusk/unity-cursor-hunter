@@ -55,6 +55,22 @@ namespace CursorHunter.App.Tests
         }
 
         [Test]
+        public void OlderDraftReceivesLevelRerollsOnceAndPersistsTheRemainingCount()
+        {
+            long experience = ProgressionLevelCurve.TotalExperienceForLevel(5);
+            PlayerPrefs.SetString(Key, "{\"version\":14,\"experiencePoints\":" + experience +
+                ",\"hasNewTraitCardProgress\":true,\"newTraitCards\":{\"points\":3}}");
+            Assert.That(TraitProgressionStore.Load(out var old), Is.EqualTo(ProgressionLoadStatus.Loaded));
+            Assert.That(old.newTraitCards.remainingRerolls, Is.EqualTo(4));
+            old.newTraitCards.remainingRerolls = 2;
+            Assert.That(TraitProgressionStore.Save(0, null, null, null, null,
+                experiencePoints: experience, newTraitCards: old.newTraitCards), Is.True);
+            Assert.That(TraitProgressionStore.Load(out var saved), Is.EqualTo(ProgressionLoadStatus.Loaded));
+            Assert.That(saved.version, Is.EqualTo(15));
+            Assert.That(saved.newTraitCards.remainingRerolls, Is.EqualTo(2));
+        }
+
+        [Test]
         public void PiggySavingsSurviveOlderCallerSavingOtherProgress()
         {
             PlayerPrefs.SetString(Key, "{\"version\":13,\"garnetBalance\":7,\"piggyBank\":{\"kills\":99,\"savings\":[{\"currencyId\":\"gem.garnet\",\"amount\":123},{\"currencyId\":\"gem.topaz\",\"amount\":9}]}}");
@@ -62,7 +78,7 @@ namespace CursorHunter.App.Tests
             Assert.That(before.piggyBank.kills, Is.EqualTo(99));
             Assert.That(TraitProgressionStore.Save(8, new long[] { 8 }, new string[0], null, null), Is.True);
             Assert.That(TraitProgressionStore.Load(out var after), Is.EqualTo(ProgressionLoadStatus.Loaded));
-            Assert.That(after.version, Is.EqualTo(14));
+            Assert.That(after.version, Is.EqualTo(15));
             Assert.That(after.piggyBank.kills, Is.EqualTo(99));
             Assert.That(after.piggyBank.savings.Select(x => (x.currencyId, x.amount)),
                 Is.EqualTo(new[] { ("gem.garnet", 123L), ("gem.topaz", 9L) }));
@@ -301,7 +317,7 @@ namespace CursorHunter.App.Tests
             Assert.That(TraitProgressionStore.Save(42, new long[] { 42 }, null, null, null,
                 settledBossRunIds: receipts, ownedTraitCardIds: stackedTalents), Is.True);
             Assert.That(TraitProgressionStore.Load(out var data), Is.EqualTo(ProgressionLoadStatus.Loaded));
-            Assert.That(data.version, Is.EqualTo(14));
+            Assert.That(data.version, Is.EqualTo(15));
             Assert.That(data.settledBossRunIds, Is.EqualTo(unique));
             Assert.That(data.ownedTraitCardIds, Is.EqualTo(stackedTalents));
         }

@@ -7,6 +7,7 @@ namespace CursorHunter.Progression
     public sealed class TraitCardProgressData
     {
         public long points;
+        public int remainingRerolls;
         public string selectedStageId;
         public List<string> purchasedStageIds = new List<string>();
         public bool revealed;
@@ -15,7 +16,7 @@ namespace CursorHunter.Progression
 
         public TraitCardProgressData Copy() => new TraitCardProgressData
         {
-            points = points, revealed = revealed, selectedStageId = selectedStageId,
+            points = points, remainingRerolls = remainingRerolls, revealed = revealed, selectedStageId = selectedStageId,
             purchasedStageIds = new List<string>(purchasedStageIds ?? new List<string>()),
             ownedIds = new List<string>(ownedIds ?? new List<string>()),
             candidateIds = new List<string>(candidateIds ?? new List<string>())
@@ -46,11 +47,13 @@ namespace CursorHunter.Progression
         }
 
         public long Points => state.points;
+        public int RemainingRerolls => state.remainingRerolls;
         public int Level => state.ownedIds.Count;
         public long RevealCost => (long)Level + 1;
         public bool Revealed => state.revealed;
         public bool Complete => state.ownedIds.Count == catalog.Count;
         public bool CanReveal => !Complete && !Revealed && state.candidateIds.Count > 0 && Points >= RevealCost;
+        public bool CanReroll => !Complete && Revealed && state.candidateIds.Count > 0 && RemainingRerolls > 0;
         public IReadOnlyList<string> OwnedIds => state.ownedIds.AsReadOnly();
         public IReadOnlyList<string> CandidateIds => state.candidateIds.AsReadOnly();
         public TraitCardProgressData Capture() => state.Copy();
@@ -65,7 +68,7 @@ namespace CursorHunter.Progression
 
         internal static ProgressionLoadStatus ValidateDraft(TraitCardProgressData next, ICollection<string> cardIds)
         {
-            if (next.points < 0 || !Unique(next.ownedIds) || !Unique(next.candidateIds) ||
+            if (next.points < 0 || next.remainingRerolls < 0 || !Unique(next.ownedIds) || !Unique(next.candidateIds) ||
                 next.candidateIds.Count > 3 || (next.revealed && next.candidateIds.Count == 0))
                 return ProgressionLoadStatus.Corrupt;
             foreach (string id in next.candidateIds)
@@ -82,6 +85,7 @@ namespace CursorHunter.Progression
         {
             if (levels <= 0) return;
             state.points = state.points > long.MaxValue - levels ? long.MaxValue : state.points + levels;
+            state.remainingRerolls = (int)Math.Min(int.MaxValue, (long)state.remainingRerolls + levels);
         }
 
         // Called as part of a larger saved cheat transaction; the caller rolls back on failure.
@@ -130,6 +134,15 @@ namespace CursorHunter.Progression
             var next = state.Copy();
             next.ownedIds.Add(id);
             next.revealed = false;
+            Deal(next);
+            return Commit(next);
+        }
+
+        public bool Reroll()
+        {
+            if (!CanReroll) return false;
+            var next = state.Copy();
+            next.remainingRerolls--;
             Deal(next);
             return Commit(next);
         }
