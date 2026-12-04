@@ -36,7 +36,7 @@ namespace CursorHunter.Contracts
             float bossDamageMultiplier,
             bool autoAttackEnabled,
             float autoAttackIntervalSeconds,
-            float criticalDamageMultiplier = 2f)
+            float criticalDamageMultiplier = 1.5f)
         {
             CriticalDamageMultiplier = SanitizeMultiplier(criticalDamageMultiplier);
             AttackPower = attackPower > 0 ? attackPower : 1;

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using CursorHunter.Contracts;
 using CursorHunter.Data;
@@ -71,15 +72,15 @@ namespace CursorHunter.Progression
         }
 
         /// <summary>Normal runs use the same persisted receipt mechanism as boss rewards.</summary>
-        public bool GrantSettledRun(RunResult result)
+        public bool GrantSettledRun(RunResult result, List<string> discoveries = null)
         {
             EnsureProgressionState();
             if (!result.RunId.IsValid || result.SettlementPolicy != RunSettlementPolicy.Eligible) return false;
             if (_settledBossRunIds.Contains(result.RunId.Value)) return true;
-            if (result.BossDefeated) return GrantBossClear(result);
+            if (result.BossDefeated) return TrySettleBossClear(result, discoveries);
             _settledBossRunIds.Add(result.RunId.Value);
             if (GrantRunRewards(result.Rewards, result.RelicAwards, result.ExperienceEarned,
-                    result.Mode == RunMode.Boss)) return true;
+                    result.Mode == RunMode.Boss, discoveries)) return true;
             _settledBossRunIds.Remove(result.RunId.Value);
             return false;
         }

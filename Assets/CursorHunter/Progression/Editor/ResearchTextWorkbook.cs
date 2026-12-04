@@ -18,7 +18,7 @@ using UnityEngine.Localization.Tables;
 
 namespace CursorHunter.Progression.Editor
 {
-    // ResearchText.xlsx is authoritative; the table assets are generated build inputs.
+    // Tables are build inputs generated from the workbook and custom research definitions.
     [InitializeOnLoad]
     public static class ResearchTextWorkbook
     {
@@ -56,15 +56,37 @@ namespace CursorHunter.Progression.Editor
         [MenuItem("Tools/Cursor Hunter/Research Text/Apply Excel")]
         public static void Apply()
         {
-            var rows = ReadRows(Path);
-            var keys = new HashSet<string>(rows.Select(x => x.Key), StringComparer.Ordinal);
+            var rows = ReadRows(Path).ToList();
+            var byKey = rows.ToDictionary(row => row.Key, StringComparer.Ordinal);
+            var authoredKeys = new HashSet<string>(StringComparer.Ordinal);
+            var localeCodes = rows[0].Values.Keys.ToArray();
+
+            void AddAuthoredText(string key, string value)
+            {
+                if (!authoredKeys.Add(key))
+                    throw new InvalidDataException("두 연구 정의가 같은 표시 키를 사용합니다: " + key);
+                if (!byKey.TryGetValue(key, out Row row))
+                {
+                    row = new Row { Key = key, Values = localeCodes.ToDictionary(code => code, _ => "") };
+                    byKey.Add(key, row);
+                    rows.Add(row);
+                }
+                row.Values["ko"] = value.Trim();
+            }
+
             foreach (string key in new[] { "research.tooltip.cost", "research.tooltip.free", "research.tooltip.max", "research.tooltip.unlocked" })
-                if (!keys.Contains(key)) throw new InvalidDataException("툴팁 공통 키가 엑셀에 없습니다: " + key);
+                if (!byKey.ContainsKey(key)) throw new InvalidDataException("툴팁 공통 키가 엑셀에 없습니다: " + key);
             foreach (string guid in AssetDatabase.FindAssets("t:ResearchDefinition"))
             {
                 var definition = AssetDatabase.LoadAssetAtPath<ResearchDefinition>(AssetDatabase.GUIDToAssetPath(guid));
                 string key = definition != null ? definition.presentation?.textKey : null;
-                if (string.IsNullOrWhiteSpace(key) || !keys.Contains(key + ".title") || !keys.Contains(key + ".description"))
+                if (!string.IsNullOrWhiteSpace(key) && definition.presentation.HasAuthoredText)
+                {
+                    AddAuthoredText(key + ".title", definition.presentation.authoredTitle);
+                    AddAuthoredText(key + ".description", definition.presentation.authoredDescription);
+                    continue;
+                }
+                if (string.IsNullOrWhiteSpace(key) || !byKey.ContainsKey(key + ".title") || !byKey.ContainsKey(key + ".description"))
                     throw new InvalidDataException($"연구 SO '{definition?.name}'의 제목/설명 키가 엑셀에 없습니다: {key}");
             }
             Directory.CreateDirectory(Folder);
@@ -113,7 +135,7 @@ namespace CursorHunter.Progression.Editor
                 EditorUtility.SetDirty(table);
             }
             foreach (var old in collection.SharedData.Entries.ToArray())
-                if (!keys.Contains(old.Key)) collection.RemoveEntry(old.Key);
+                if (!byKey.ContainsKey(old.Key)) collection.RemoveEntry(old.Key);
             EditorUtility.SetDirty(collection.SharedData);
             EditorUtility.SetDirty(collection);
             AssetDatabase.SaveAssets();

@@ -15,7 +15,7 @@ MonoBehaviour:
   stableId: skill.laser.radius
   presentation:
     textKey: research.skill.laser.radius
-    icon: {fileID: 21300000, guid: 79332c6a4188340c28fdaa7ecbb49bbc, type: 3}
+    icon: {fileID: 21300000, guid: 1ca6a70617384eb08acc85fc9bd6f819, type: 3}
     valueDisplay: 0
   gameplay:
     kind: 2

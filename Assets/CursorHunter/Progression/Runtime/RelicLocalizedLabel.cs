@@ -15,6 +15,8 @@ namespace CursorHunter.Progression
         [SerializeField] private TextMeshProUGUI label;
         [SerializeField] private string entryKey;
         private LocalizedString _localizedString;
+        private string _suffix;
+        private string _lastValue;
 
         private void Awake()
         {
@@ -28,10 +30,15 @@ namespace CursorHunter.Progression
 
         private void OnDestroy() => Unsubscribe();
 
-        public void Bind(string key)
+        public void Bind(string key, string suffix = null)
         {
             if (entryKey == key)
             {
+                if (_suffix != suffix)
+                {
+                    _suffix = suffix;
+                    if (_lastValue != null) Apply(_lastValue);
+                }
                 if (isActiveAndEnabled && _localizedString == null)
                     Subscribe();
                 return;
@@ -39,6 +46,8 @@ namespace CursorHunter.Progression
 
             Unsubscribe();
             entryKey = key;
+            _suffix = suffix;
+            _lastValue = null;
             if (isActiveAndEnabled)
                 Subscribe();
         }
@@ -47,6 +56,8 @@ namespace CursorHunter.Progression
         {
             Unsubscribe();
             entryKey = string.Empty;
+            _suffix = null;
+            _lastValue = null;
         }
 
         private void Subscribe()
@@ -74,8 +85,9 @@ namespace CursorHunter.Progression
 
         private void Apply(string value)
         {
+            _lastValue = value;
             if (label != null)
-                label.text = value ?? string.Empty;
+                label.text = (value ?? string.Empty) + _suffix;
         }
     }
 }

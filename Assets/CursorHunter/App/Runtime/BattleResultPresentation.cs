@@ -85,6 +85,7 @@ namespace CursorHunter.App
         private AudioSource _countTickSource;
         private AudioClip _countTickClip;
         private RunResult _currentResult;
+        private IReadOnlyList<string> _discoveries;
         private bool _hasCurrentResult;
         private bool _navigationFailed;
 
@@ -128,12 +129,13 @@ namespace CursorHunter.App
             if (current != UiScreenId.Combat) Hide();
         }
 
-        public void Show(RunResult result)
+        public void Show(RunResult result, IReadOnlyList<string> discoveries = null)
         {
             if (!result.RunId.IsValid || result.RunId == _runId) return;
             Hide();
             _runId = result.RunId;
             _currentResult = result;
+            _discoveries = discoveries ?? result.RelicAwards;
             _hasCurrentResult = true;
             _phase = Phase.TimeOut;
             overlay.SetActive(true);
@@ -176,6 +178,7 @@ namespace CursorHunter.App
             _clock = 0f;
             _runId = default;
             _hasCurrentResult = false;
+            _discoveries = null;
             _navigating = false;
             _navigationFailed = false;
             if (overlay != null) overlay.SetActive(false);
@@ -438,7 +441,7 @@ namespace CursorHunter.App
         }
 
         private bool HasRelicDiscovery() => _currentResult.SettlementPolicy == RunSettlementPolicy.Eligible &&
-            _currentResult.RelicAwards != null && _currentResult.RelicAwards.Count > 0;
+            _discoveries != null && _discoveries.Count > 0;
 
         private void BeginRelicDiscovery()
         {
@@ -598,7 +601,7 @@ namespace CursorHunter.App
             scroller.movementType = ScrollRect.MovementType.Clamped;
             scroller.scrollSensitivity = 34f;
 
-            IReadOnlyList<string> awards = _currentResult.RelicAwards;
+            IReadOnlyList<string> awards = _discoveries;
             int count = awards == null ? 0 : awards.Count;
             float visibleItems = count > 3 ? 3.35f : Mathf.Max(1, count);
             float itemWidth = Mathf.Clamp(panelWidth * 0.86f / visibleItems, 200f, 760f);

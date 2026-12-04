@@ -55,6 +55,8 @@ namespace CursorHunter.Contracts
     /// <summary>One already-aggregated additive upgrade for a skill stat.</summary>
     public readonly struct SkillStatUpgrade
     {
+        public const string LegacyPetId = "skill.pet_baby_dragon";
+
         public SkillStatUpgrade(string statId, float delta)
         {
             StatId = statId ?? string.Empty;
@@ -227,41 +229,40 @@ namespace CursorHunter.Contracts
 
     /// <summary>
     /// Immutable relic definition and discovered state captured at run start.
-    /// DropChancePercent is the fixed per-relic probability for SourceMonsterId;
-    /// acquiring another relic never changes it.
+    /// DropChancePercent is the base probability of carrying this relic at spawn.
     /// </summary>
     public readonly struct RelicCombatSnapshot
     {
         public RelicCombatSnapshot(
             string relicId,
             bool owned,
-            string sourceMonsterId,
             float dropChancePercent,
             string effectId,
             float effectValue,
-            float effectValue2)
+            float effectValue2,
+            int acquiredLevelCount = 0)
         {
             RelicId = relicId ?? string.Empty;
             Owned = owned;
-            SourceMonsterId = sourceMonsterId ?? string.Empty;
             DropChancePercent = dropChancePercent;
             EffectId = effectId ?? string.Empty;
             EffectValue = effectValue;
             EffectValue2 = effectValue2;
+            AcquiredLevelCount = acquiredLevelCount;
         }
 
         public string RelicId { get; }
         public bool Owned { get; }
-        public string SourceMonsterId { get; }
         public float DropChancePercent { get; }
         public string EffectId { get; }
         public float EffectValue { get; }
         public float EffectValue2 { get; }
+        public int AcquiredLevelCount { get; }
 
         public bool IsValid =>
             !string.IsNullOrWhiteSpace(RelicId) &&
-            !string.IsNullOrWhiteSpace(SourceMonsterId) &&
             !string.IsNullOrWhiteSpace(EffectId) &&
+            AcquiredLevelCount >= 0 &&
             DropChancePercent > 0f && DropChancePercent <= 100f &&
             !float.IsNaN(DropChancePercent) && !float.IsInfinity(DropChancePercent) &&
             EffectValue >= 0f && EffectValue <= 1000f &&
@@ -333,7 +334,7 @@ namespace CursorHunter.Contracts
             RelicCombatSnapshot[] relics = null,
             RelicDropRulesCombatSnapshot relicDropRules = default)
         {
-            GlobalAliveLimit = Math.Max(1, Math.Min(160, globalAliveLimit));
+            GlobalAliveLimit = Math.Max(1, Math.Min(GameInformation.MaximumAliveMonsters, globalAliveLimit));
             PerMonsterAliveLimit = Math.Max(1, Math.Min(GlobalAliveLimit, perMonsterAliveLimit));
             BossFieldDurationSeconds = bossFieldDurationSeconds;
             SourceJson = sourceJson ?? string.Empty;
@@ -375,7 +376,7 @@ namespace CursorHunter.Contracts
             Combat.IsValid &&
             CursorStatBonuses.IsValid &&
             RelicDropRules.IsValid &&
-            GlobalAliveLimit >= 1 && GlobalAliveLimit <= 160 &&
+            GlobalAliveLimit >= 1 && GlobalAliveLimit <= GameInformation.MaximumAliveMonsters &&
             PerMonsterAliveLimit >= 1 && PerMonsterAliveLimit <= GlobalAliveLimit &&
             BossFieldDurationSeconds > 0f && !float.IsNaN(BossFieldDurationSeconds) && !float.IsInfinity(BossFieldDurationSeconds) &&
             AreValid(_skills) &&

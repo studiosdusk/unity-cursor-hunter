@@ -401,15 +401,15 @@
   {
     "design_id": "trait.monster.monster7.icon",
     "owner": "Progression",
-    "path": "Assets/DownLoadAssets/MonsterAsset/2D Minimal-EnemyMonster/EnemyMonster 2/ResourcesData/Sprites/Skeleton/Skeleton_Soldier/Body.png",
-    "guid": "fce62f34b0be7a94295f5b4a12f24dca",
+    "path": "Assets/CursorHunter/Combat/Art/Beehive.png",
+    "guid": "92fa674d2fcc44e88a4254e22d338fb7",
     "status": "runtime-applied"
   },
   {
     "design_id": "monster.07.prefab",
     "owner": "Combat",
-    "path": "Assets/DownLoadAssets/MonsterAsset/2D Minimal-EnemyMonster/EnemyMonster 2/Prefabs/Skeleton/Skeleton_Soldier.prefab",
-    "guid": "f269172b11ff8754ab5ab95a54ca3c7f",
+    "path": "Assets/CursorHunter/Combat/Prefabs/Monsters/Visuals/Beehive_Combat.prefab",
+    "guid": "8964a952c0eb44cba7542eef3c7b908a",
     "status": "runtime-applied"
   },
   {

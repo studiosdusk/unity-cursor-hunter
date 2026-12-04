@@ -18,8 +18,7 @@ MonoBehaviour:
     icon: {fileID: 21300000, guid: 689aab790dfd640a78c6b3890daa0b71, type: 3}
     displayOrder: 3
   gameplay:
-    sourceMonsterId: monster.02
-    dropChancePercent: 1
+    dropChancePercent: 0.01
     effectId: petMoveSpeedPercent
     effectValue: 30
     effectValue2: 0

@@ -22,6 +22,19 @@ namespace CursorHunter.Data
         public const string RuntimeResourcePath = "GameData/game-data.en";
         public const string ProgressionResourcePath = "GameData/progression-config.en";
 
+        private static readonly Dictionary<string, long> Version5MonsterHealth = new Dictionary<string, long>(StringComparer.Ordinal)
+        {
+            { "monster.02", 15 },
+            { "monster.03", 20 },
+            { "monster.04", 30 },
+            { "monster.05", 45 },
+            { "monster.06", 60 },
+            { "monster.07", 85 },
+            { "monster.08", 100 },
+            { "monster.09", 120 },
+            { "monster.10", 180 }
+        };
+
         public static GameDataDocument Load()
         {
             var asset = Resources.Load<TextAsset>(RuntimeResourcePath);
@@ -30,6 +43,62 @@ namespace CursorHunter.Data
             if (config == null) throw new InvalidOperationException("Missing progression configuration.");
             if (!TryParse(asset.text, config.text, out var document, out var error)) throw new InvalidOperationException(error);
             return document;
+        }
+
+        // Older balance patches stored the whole document, including values the player never edited.
+        public bool UpgradeResearchBalanceOverride(GameInformation saved)
+        {
+            const int tieredResearchVersion = 5;
+            const int monsterHealthVersion = 6;
+            int targetVersion = Math.Min(information.balanceVersion, monsterHealthVersion);
+            if (targetVersion < tieredResearchVersion || saved.balanceVersion >= targetVersion)
+                return false;
+
+            if (saved.balanceVersion < tieredResearchVersion)
+                ApplyTieredResearchDefaults(saved);
+            else
+            {
+                foreach (var monster in saved.monsters)
+                {
+                    if (!Version5MonsterHealth.TryGetValue(monster.id, out long previous) || monster.hitPoints != previous)
+                        continue;
+                    var basis = Array.Find(information.monsters, item => item.id == monster.id);
+                    if (basis != null) monster.hitPoints = basis.hitPoints;
+                }
+            }
+
+            saved.balanceVersion = targetVersion;
+            return true;
+        }
+
+        private void ApplyTieredResearchDefaults(GameInformation saved)
+        {
+            saved.stats.attackPower = information.stats.attackPower;
+            saved.stats.attackRadiusWorldUnits = information.stats.attackRadiusWorldUnits;
+            saved.stats.attackCooldownSeconds = information.stats.attackCooldownSeconds;
+            saved.stats.criticalChancePercent = information.stats.criticalChancePercent;
+            saved.stats.bossDamageMultiplier = information.stats.bossDamageMultiplier;
+            saved.stats.normalFieldDurationSeconds = information.stats.normalFieldDurationSeconds;
+            saved.rules.criticalDamageMultiplier = information.rules.criticalDamageMultiplier;
+            foreach (var monster in saved.monsters)
+            {
+                var basis = Array.Find(information.monsters, item => item.id == monster.id);
+                if (basis == null) continue;
+                monster.hitPoints = basis.hitPoints;
+                monster.productionCount = basis.productionCount;
+                monster.spawnIntervalSeconds = basis.spawnIntervalSeconds;
+                monster.garnetReward = basis.garnetReward;
+                monster.gemstoneId = basis.gemstoneId;
+                monster.gemstoneAmount = basis.gemstoneAmount;
+                monster.gemstoneChancePercent = basis.gemstoneChancePercent;
+            }
+            foreach (var skill in saved.skills)
+            {
+                if (skill.id == "skill.pet_baby_dragon" || skill.upgrades == null) continue;
+                skill.upgrades = Array.FindAll(skill.upgrades, item => item.statId != "damage" &&
+                    item.statId != "damageMultiplier" && item.statId != "splashDamageMultiplier" &&
+                    item.statId != "count" && (skill.id != "skill.headshot" || item.statId != "bossDamageMultiplier"));
+            }
         }
 
         public static bool TryParse(string informationJson, string configurationJson, out GameDataDocument document, out string error)
@@ -44,6 +113,7 @@ namespace CursorHunter.Data
                 var candidate = JsonUtility.FromJson<GameDataDocument>(configurationJson);
                 if (candidate == null) { error = "Missing progression configuration."; return false; }
                 candidate.information = information;
+                candidate.progression?.RemoveLegacyPetResearch();
                 if (!candidate.TryValidate(out error)) return false;
                 document = candidate;
                 return true;
@@ -66,8 +136,8 @@ namespace CursorHunter.Data
             if (!information.TryValidate(out error)) return false;
             if (progression.categories == null)
                 return Fail("Missing progression categories.", out error);
-            if (progression.categories.Length != 23)
-                return Fail("Expected 23 progression categories, found " + progression.categories.Length + ".", out error);
+            if (progression.categories.Length != 22)
+                return Fail("Expected 22 progression categories, found " + progression.categories.Length + ".", out error);
             if (progression.bossRewards == null || progression.bossRewards.Length != 5 ||
                 (progression.savedProgressPolicy != "overlay" && progression.savedProgressPolicy != "fileOnly"))
                 return Fail("Invalid progression rewards or save settings.", out error);
@@ -124,9 +194,6 @@ namespace CursorHunter.Data
                 if (!categories.Contains(monster.id) || FindEntity(monster.id) == null ||
                     string.IsNullOrWhiteSpace(FindEntity(monster.id).prefabKey))
                     return Fail("Missing monster/category/visual key.", out error);
-            if (!categories.Contains("skill.pet_baby_dragon") ||
-                !nodes.ContainsKey("skill.pet_baby_dragon"))
-                return Fail("Missing companion skill.", out error);
             string[] purchasableSkills =
             {
                 "skill.tornado", "skill.thunder", "skill.headshot",
@@ -217,6 +284,26 @@ namespace CursorHunter.Data
 
     [Serializable] public sealed class ProgressionDefinition
     {
+        // Older balance patches store the entire tree, including prerequisites on pet research.
+        public void RemoveLegacyPetResearch()
+        {
+            if (categories == null) return;
+            var pet = Array.Find(categories, category => category?.id == SkillStatUpgrade.LegacyPetId);
+            if (pet?.nodes == null) return;
+            var oldIds = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var node in pet.nodes)
+                if (node?.id != null) oldIds.Add(node.id);
+            string prerequisite = Array.Find(pet.nodes, node => node?.id == pet.id)?.prerequisiteNodeId;
+            categories = Array.FindAll(categories, category => category != pet);
+            foreach (var category in categories)
+            {
+                if (category?.nodes == null) continue;
+                foreach (var node in category.nodes)
+                    if (node != null && oldIds.Contains(node.prerequisiteNodeId))
+                        node.prerequisiteNodeId = prerequisite;
+            }
+        }
+
         public string savedProgressPolicy;
         public UpgradeCategoryData[] categories;
         public BossRewardData[] bossRewards;

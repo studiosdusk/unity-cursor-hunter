@@ -90,28 +90,28 @@ namespace CursorHunter.Progression
             if (relic == null) return string.Empty;
             string percent = relic.effectValue.ToString("0.00", CultureInfo.InvariantCulture) + "%";
             string value = relic.effectValue.ToString("0.##", CultureInfo.InvariantCulture);
-            string threshold = relic.effectValue2.ToString("0.00", CultureInfo.InvariantCulture) + "%";
+            string secondary = relic.effectValue2.ToString("0.##", CultureInfo.InvariantCulture);
             switch (relic.effectId)
             {
                 case "cursorAttackDamagePercent": return "커서 기본 공격 피해 +" + percent;
-                case "autoSkillDamagePercent": return "자동 스킬 피해 +" + percent;
-                case "petDamagePercent": return "펫 공격 피해 +" + percent;
+                case "skillDamagePercent": return "모든 스킬 피해 +" + percent;
+                case "experienceGainPercent": return "경험치 획득량 +" + percent;
                 case "petMoveSpeedPercent": return "펫 이동 속도 +" + percent;
-                case "petAttackIntervalReductionPercent": return "펫 공격 간격 -" + percent;
+                case "damageAgainstLowMaxHealthPercent": return $"최대 체력 {secondary} 미만 몬스터에게 피해 +{percent}";
                 case "normalFieldDurationBonusSeconds": return "일반 필드 시간 +" + value + "초 (최대 30초)";
                 case "areaSkillRadiusPercent": return "범위형 스킬 반경 +" + percent;
                 case "criticalDamageMultiplierBonus": return "치명타 피해 배율 +" + value + "배";
-                case "petDoubleDamageChancePercent": return "펫 공격이 " + percent + " 확률로 2배 피해";
-                case "lowHealthExecuteChancePercent": return "보스 외 몬스터, 체력 " + threshold + " 이하일 때 " + percent + " 확률로 즉사";
-                case "relicDropChanceBonusPercent": return "유물 발견 확률 +" + relic.effectValue.ToString("0.00", CultureInfo.InvariantCulture) + "%p";
-                case "cursorAttackIntervalReductionPercent": return "기본 공격 간격 -" + percent;
-                case "garnetKillRewardPercent": return "처치 가넷 보상 +" + percent;
-                case "petAttackRadiusPercent": return "펫 공격 범위 +" + percent;
+                case "randomNormalRunEffect": return $"일반 전투마다 경험치 +{percent} 또는 몬스터 체력 −{secondary}%";
+                case "lowHealthExecuteChancePercent": return $"남은 체력 {secondary}% 이하인 일반 몬스터 타격 시 {percent} 확률로 처형";
+                case "doubleGemRewardChancePercent": return $"몬스터와 보스 처치 시 {percent} 확률로 젬스톤 2배";
+                case "researchCostReductionPercent": return "연구 비용 −" + percent;
+                case "traitPointsPerFiveLevels": return $"5레벨마다 특성 포인트 +{value}";
+                case "fieldRewardBonusPercent": return "필드 경험치·젬스톤 배율 +" + percent;
                 case "monsterSpawnIntervalReductionPercent": return "일반 몬스터 생성 간격 -" + percent;
-                case "cursorAttackRadiusPercent": return "커서 공격 반경 +" + percent;
+                case "relicDropChanceBonusPercent": return "각 유물 획득 확률 +" + value + "%p";
                 case "fullHealthFirstHitDamagePercent": return "최대 체력 대상 첫 타격 피해 +" + percent;
-                case "autoSkillCooldownReductionPercent": return "자동 스킬 쿨타임 -" + percent;
-                case "bossDamagePercent": return "보스 피해 +" + percent;
+                case "criticalChancePerAcquiredLevel": return $"획득 시와 레벨업마다 치명타 확률 +{value}%p (최대 +{secondary}%p)";
+                case "bossDamageMultiplierBonus": return "보스 피해 배율 +" + value + "배";
                 case "monsterKillRewardPercent": return "일반 몬스터 처치 보상 +" + percent;
                 default: return string.Empty;
             }

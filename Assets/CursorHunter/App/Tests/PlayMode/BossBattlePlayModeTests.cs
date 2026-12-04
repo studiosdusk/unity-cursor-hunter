@@ -696,7 +696,7 @@ namespace CursorHunter.App.Tests
         private string[] CapturePurchasedSkills()
         {
             var skills = _combat.CaptureSkillBalanceSettings();
-            Assert.That(skills.Count, Is.EqualTo(7));
+            Assert.That(skills.Count, Is.EqualTo(6));
             foreach (SkillBalanceSettings skill in skills)
                 Assert.That(skill.Enabled, Is.EqualTo(skill.SkillId != HeadshotSkillController.SkillId),
                     "Headshot has no growth unlock; all six purchasable skills must be enabled: " + skill.SkillId);
@@ -707,6 +707,8 @@ namespace CursorHunter.App.Tests
         public IEnumerator LiveBossBalancePreservesRunAndHealthRatioWithoutUnlockingOrPaying()
         {
             Set(_hunt, "connectTraitScreenToCombat", true);
+            var normalRoster = _hunt.CaptureCombatBalanceSettings().Monsters
+                .Where(value => value.Enabled).Select(value => value.MonsterId).ToArray();
             _hunt.BeginBossRun();
             _combat.PauseRun();
             string profile = PlayerPrefs.GetString(ProfileKey, "missing");
@@ -715,8 +717,8 @@ namespace CursorHunter.App.Tests
             float elapsed = _combat.ElapsedSeconds;
             CombatBalanceSettings settings = _hunt.CaptureCombatBalanceSettings();
             settings.UsePlayerProgression = false;
-            Assert.That(settings.Monsters.Any(value => value.Enabled), Is.False,
-                "A fresh profile must retain its locked normal roster during a boss.");
+            Assert.That(settings.Monsters.Where(value => value.Enabled).Select(value => value.MonsterId),
+                Is.EquivalentTo(normalRoster), "Entering a boss battle must preserve the normal roster.");
             settings.AttackPower = 123;
             settings.CriticalChancePercent = 0;
             settings.BossDamageMultiplier = 2;
@@ -922,14 +924,135 @@ namespace CursorHunter.App.Tests
         }
 
         [UnityTest]
+        public IEnumerator MasteredResearchAndLuckyDiceSpawnNoPetAfterReloadInNormalAndBossBattles()
+        {
+            var progress = Get<TraitScreenController>(_hunt, "progressionController");
+            PlayerSnapshot();
+            var map = Get<ResearchTestMap>(progress, "researchMap");
+            var ranks = Get<Dictionary<string, int>>(progress, "_researchRanks");
+            foreach (var node in map.nodes)
+                ranks[node.placementId] = node.definition.MaxRank;
+            Get<HashSet<string>>(progress, "_purchased").Add(SkillStatUpgrade.LegacyPetId);
+            Assert.That(progress.GrantRunRewards(null, new[] { RelicInformation.LuckyDiceId }), Is.True);
+            Assert.That(PlayerPrefs.GetString(ProfileKey), Does.Contain(SkillStatUpgrade.LegacyPetId));
+
+#if UNITY_EDITOR
+            yield return SceneManager.UnloadSceneAsync(_scene);
+            _scene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
+                "Assets/CursorHunter/App/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
+            yield return null;
+            _hunt = Object.FindFirstObjectByType<HuntManager>();
+            _combat = Object.FindFirstObjectByType<CombatRunController>();
+#endif
+            Set(_hunt, "connectTraitScreenToCombat", true);
+            Set(_hunt, "playEntranceSequence", false);
+            var snapshot = PlayerSnapshot();
+            Assert.That(snapshot.Skills.Count, Is.EqualTo(6));
+            Assert.That(snapshot.Skills.All(skill => skill.Unlocked), Is.True);
+            foreach (bool boss in new[] { false, true })
+            {
+                if (boss) _hunt.BeginBossRun(); else _hunt.BeginPrototypeRun();
+                Assert.That(_combat.IsRunning, Is.True);
+                Assert.That(_combat.IsBossRun, Is.EqualTo(boss));
+                Assert.That(_combat.RelicSnapshots.Any(relic => relic.RelicId == RelicInformation.LuckyDiceId && relic.Owned), Is.True);
+                if (boss) Assert.That(_combat.RolledLuckyDiceEffect, Is.EqualTo(LuckyDiceEffect.None));
+                else CollectionAssert.Contains(new[] { LuckyDiceEffect.Experience, LuckyDiceEffect.MonsterHealth }, _combat.RolledLuckyDiceEffect);
+                yield return null;
+                var controllers = _combat.GetComponentsInChildren<MonoBehaviour>(true).OfType<IRunSkillController>().ToArray();
+                Assert.That(controllers.Select(skill => skill.Id), Is.EquivalentTo(snapshot.Skills.Select(skill => skill.SkillId)));
+                foreach (var skill in controllers) Assert.That(Get<bool>(skill, "_configured"), Is.True, skill.Id);
+                Assert.That(Object.FindFirstObjectByType<PetSkillController>(FindObjectsInactive.Include), Is.Null);
+                _hunt.ReturnToMainMenu();
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator ResearchHiveSpawnsWithTheSameArtworkInEveryCombatPose()
+        {
+            var progress = Get<TraitScreenController>(_hunt, "progressionController");
+            var hiveNodes = Get<ResearchTestMap>(progress, "researchMap").nodes
+                .Where(node => node.definition.gameplay.targetId == "monster.07").ToArray();
+            var unlock = hiveNodes.Single(node => node.definition.gameplay.IsDedicatedMonsterUnlock);
+            var sprite = unlock.definition.icon;
+            Assert.That(sprite.name, Is.EqualTo("Beehive"));
+            foreach (var node in hiveNodes)
+            {
+                Assert.That(node.definition.icon, Is.SameAs(sprite));
+                Assert.That(node.icon.sprite, Is.SameAs(sprite));
+            }
+
+            Get<Dictionary<string, int>>(progress, "_researchRanks")[unlock.placementId] = 1;
+            Set(_hunt, "connectTraitScreenToCombat", true);
+            _hunt.BeginPrototypeRun();
+            var hive = Object.FindObjectsByType<MonsterCombatTarget>(FindObjectsSortMode.None)
+                .First(target => target.IsActive && target.MonsterId == "monster.07");
+            var animator = hive.GetComponentInChildren<Animator>();
+            foreach (string state in new[] { "Idle", "Walk", "Attack", "Hit", "Dead" })
+            {
+                int hash = Animator.StringToHash("Base Layer." + state);
+                Assert.That(animator.HasState(0, hash), Is.True, state);
+                animator.Play(hash, 0, 0.35f);
+                animator.Update(0f);
+                var visible = animator.GetComponentsInChildren<SpriteRenderer>()
+                    .Where(renderer => renderer.enabled && renderer.name != "Shadow").ToArray();
+                Assert.That(visible, Is.Not.Empty, state);
+                Assert.That(visible.All(renderer => renderer.sprite == sprite), Is.True, state);
+            }
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator PreviouslyAcquiredRelicSkipsDiscoveryAndAllOwnedStaysEmptyAfterReload()
+        {
+            BeginPlayerNormalRunWithRelicDrop();
+            var progress = Get<TraitScreenController>(_hunt, "progressionController");
+            // The carrier has been killed, but another award reaches the profile before settlement.
+            var allIds = progress.RelicCatalog.Entries.Select(entry => entry.Id).ToArray();
+            Assert.That(progress.GrantRunRewards(null, allIds), Is.True);
+            Assert.That(progress.MarkRelicSeen("relic.red_potion"), Is.True);
+            _hunt.EndPrototypeRun();
+            Assert.That(Get<RunResult>(_result, "_currentResult").RelicAwards, Does.Contain("relic.red_potion"));
+            yield return Ready();
+            Assert.That(Get<GameObject>(_result, "_relicDiscoveryOverlay"), Is.Null);
+            Assert.That(progress.TryGetRelicView("relic.red_potion", out var red) && !red.IsNew, Is.True);
+            Assert.That(TraitProgressionStore.TryLoad(out var saved), Is.True);
+            CollectionAssert.AreEquivalent(allIds, saved.ownedRelicIds);
+
+#if UNITY_EDITOR
+            yield return SceneManager.UnloadSceneAsync(_scene);
+            _scene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
+                "Assets/CursorHunter/App/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
+            yield return null;
+            _hunt = Object.FindFirstObjectByType<HuntManager>();
+            _combat = Object.FindFirstObjectByType<CombatRunController>();
+            Set(_hunt, "playEntranceSequence", false);
+#endif
+            foreach (bool boss in new[] { false, true })
+            {
+                if (boss) _hunt.BeginBossRun(); else _hunt.BeginPrototypeRun();
+                Assert.That(_combat.RelicSnapshots.Count(relic => relic.Owned), Is.EqualTo(20));
+                // Force a stale guaranteed red-potion roll without changing the actual profile.
+                var stale = _combat.RelicSnapshots.Select(relic => new RelicCombatSnapshot(
+                    relic.RelicId, false, relic.RelicId == "relic.red_potion" ? 100f : float.Epsilon,
+                    relic.EffectId, relic.EffectValue, relic.EffectValue2)).ToArray();
+                Assert.That(_combat.ConfigureRelics(stale, _combat.RelicDropRules), Is.True);
+                var target = Object.FindObjectsByType<MonsterCombatTarget>(FindObjectsSortMode.None)
+                    .First(t => t.RunId == _combat.CurrentRunId && t.IsActive);
+                AssignSpawnRelic(target);
+                Assert.That(target.CarriedRelicId, Is.Null);
+                Assert.That(target.GetComponentsInChildren<SpriteRenderer>().Any(r => r.name == "CarriedRelic"), Is.False);
+                _hunt.ReturnToMainMenu();
+            }
+        }
+
+        [UnityTest]
         public IEnumerator NormalRunSettlesOnlyTheFirstRelicAfterAnotherGuaranteedDrop()
         {
             BeginPlayerNormalRunWithRelicDrop();
             RunId run = _combat.CurrentRunId;
             RelicCombatSnapshot[] relics = _combat.RelicSnapshots.Select(relic => new RelicCombatSnapshot(
                 relic.RelicId, false,
-                relic.RelicId == "relic.blue_potion" ? "monster.second_relic" : "monster.unused",
-                relic.RelicId == "relic.blue_potion" ? 100f : 0.001f,
+                relic.RelicId == "relic.blue_potion" ? 100f : float.Epsilon,
                 relic.EffectId, relic.EffectValue, relic.EffectValue2)).ToArray();
             Assert.That(_combat.ConfigureRelics(relics, new RelicDropRulesCombatSnapshot(
                 1, "unownedOnly", "sumFixedChanceThenWeightedPick", true)), Is.True);
@@ -940,6 +1063,8 @@ namespace CursorHunter.App.Tests
                 var target = monsterObject.AddComponent<MonsterCombatTarget>();
                 target.Initialize(new SpawnSnapshot("monster.second_relic", "test.visual",
                     1L, 1f, 1, 10, 7L), run);
+                AssignSpawnRelic(target);
+                Assert.That(target.CarriedRelicId, Is.Null);
                 long previousGarnet = _combat.GarnetEarned;
                 Assert.That(_combat.TryApplySkillDamage(run, target, 1L), Is.True);
                 Assert.That(_combat.GarnetEarned, Is.EqualTo(previousGarnet + 7L));
@@ -1092,14 +1217,23 @@ namespace CursorHunter.App.Tests
             MonsterCombatTarget target = Object.FindObjectsByType<MonsterCombatTarget>(FindObjectsSortMode.None)
                 .First(value => value.IsActive && value.IsRegistered);
             RelicCombatSnapshot[] relics = _combat.RelicSnapshots.Select(relic => new RelicCombatSnapshot(
-                relic.RelicId, false, relic.RelicId == "relic.red_potion" ? target.MonsterId : "monster.unused",
-                relic.RelicId == "relic.red_potion" ? 100 : 0.001f,
+                relic.RelicId, false, relic.RelicId == "relic.red_potion" ? 100f : float.Epsilon,
                 relic.EffectId, relic.EffectValue, relic.EffectValue2)).ToArray();
             Assert.That(_combat.ConfigureRelics(relics, new RelicDropRulesCombatSnapshot(
                 1, "unownedOnly", "sumFixedChanceThenWeightedPick", true)), Is.True);
+            Set(_combat, "_relicCarrier", null);
+            AssignSpawnRelic(target);
+            Assert.That(target.CarriedRelicId, Is.EqualTo("relic.red_potion"));
+            SpriteRenderer held = target.GetComponentsInChildren<SpriteRenderer>(true)
+                .Single(renderer => renderer.gameObject.name == "CarriedRelic");
+            Assert.That(held.gameObject.activeInHierarchy && held.sprite != null, Is.True);
             Assert.That(_combat.TryApplySkillDamage(_combat.CurrentRunId, target, 1000000000), Is.True);
             Assert.That(RetireButton().interactable, Is.True);
         }
+
+        private void AssignSpawnRelic(MonsterCombatTarget target) =>
+            typeof(CombatRunController).GetMethod("AssignSpawnRelic", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(_combat, new object[] { target });
 
         private static void ExpectSettlementFailure(RunId run)
         {

@@ -12,12 +12,12 @@ namespace CursorHunter.App
     {
         // Enemy edits must not replace purchased player stats or skill unlocks by default.
         public bool UsePlayerProgression = true;
-        public long AttackPower = 10;
-        public float AttackRadiusWorldUnits = GameInformation.BaseAttackRadiusWorldUnits;
+        public long AttackPower = 2;
+        public float AttackRadiusWorldUnits = GameInformation.DefaultAttackRadiusWorldUnits;
         public float AttackCooldownSeconds = 0.8f;
         public bool AutoAttackEnabled = true;
         public float CriticalChancePercent = 5f;
-        public float CriticalDamageMultiplier = 2f;
+        public float CriticalDamageMultiplier = 1.5f;
         public float BossDamageMultiplier = 1f;
         public float DurationSeconds = 15f;
         public int GlobalAliveLimit = 80;

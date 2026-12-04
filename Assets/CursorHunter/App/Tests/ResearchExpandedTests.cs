@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using CursorHunter.Combat;
 using CursorHunter.Contracts;
 using CursorHunter.Data;
 using CursorHunter.Progression.Editor;
@@ -15,6 +16,411 @@ namespace CursorHunter.App.Tests
     public class ResearchExpandedTests
     {
         const string Path = "Assets/CursorHunter/Progression/ResearchPrototype/Maps/ResearchMap_AllNodes_Test.asset";
+
+        [Test]
+        public void TierTemplatesMatchTheCombatSkillBasesInMainAndThePrefabs()
+        {
+            var scene = UnityEngine.SceneManagement.SceneManager.GetSceneByPath(ResearchMapEditorService.MainScene);
+            bool openedHere = !scene.isLoaded;
+            if (openedHere) scene = EditorSceneManager.OpenScene(ResearchMapEditorService.MainScene, OpenSceneMode.Additive);
+            try
+            {
+                var components = scene.GetRootGameObjects().SelectMany(obj => obj.GetComponentsInChildren<MonoBehaviour>(true))
+                    .OfType<IRunSkillController>().ToDictionary(skill => skill.Id);
+                foreach (var entry in new[] { ("magic_ball", 5), ("tornado", 10), ("headshot", 15),
+                    ("thunder", 30), ("flame_exhaust", 55), ("laser", 70) })
+                {
+                    string id = "skill." + entry.Item1;
+                    var component = (MonoBehaviour)components[id];
+                    var prefab = PrefabUtility.GetCorrespondingObjectFromSource(component);
+                    string property = id == "skill.headshot" ? "SplashDamageMultiplier" : "DamageMultiplier";
+                    foreach (var source in new[] { component, prefab })
+                    {
+                        var serialized = new SerializedObject(source);
+                        Assert.That(serialized.FindProperty("baseStat." + property).floatValue, Is.EqualTo(entry.Item2), id);
+                        if (id == "skill.headshot")
+                            Assert.That(serialized.FindProperty("baseStat.BossDamageMultiplier").floatValue, Is.EqualTo(3));
+                    }
+                }
+                var player = scene.GetRootGameObjects().SelectMany(obj => obj.GetComponentsInChildren<PlayerCombatStatsDefaults>(true)).Single().Snapshot;
+                Assert.That(player.AttackPower, Is.EqualTo(2));
+                Assert.That(player.AttackRadiusWorldUnits, Is.EqualTo(1.7f));
+                Assert.That(player.AttackCooldownSeconds, Is.EqualTo(.8f));
+                Assert.That(player.CriticalChancePercent, Is.EqualTo(5));
+                Assert.That(player.CriticalDamageMultiplier, Is.EqualTo(1.5f));
+                Assert.That(player.BossDamageMultiplier, Is.EqualTo(1));
+            }
+            finally { if (openedHere) EditorSceneManager.CloseScene(scene, true); }
+        }
+
+        [Test]
+        public void TierTemplatesReachAuthoredCombatValuesAndRequireTheFirstUnlock()
+        {
+            const string folder = "Assets/CursorHunter/Progression/ResearchPrototype/Templates";
+            var templates = AssetDatabase.FindAssets("t:ResearchDefinition", new[] { folder })
+                .Select(guid => AssetDatabase.LoadAssetAtPath<ResearchDefinition>(AssetDatabase.GUIDToAssetPath(guid)))
+                .OrderBy(item => item.stableId, StringComparer.Ordinal).ToArray();
+            Assert.That(templates.Length, Is.EqualTo(137));
+            var root = new GameObject("Tier template test");
+            try
+            {
+                var nodes = templates.Select(definition =>
+                {
+                    var obj = new GameObject(definition.name, typeof(RectTransform));
+                    obj.transform.SetParent(root.transform);
+                    var node = obj.AddComponent<ResearchTestNode>();
+                    node.definition = definition;
+                    node.placementId = definition.stableId;
+                    return node;
+                }).ToArray();
+                var byId = nodes.ToDictionary(node => node.placementId);
+                bool OnlyFirst(string id) => byId[id].definition.gameplay.templateTier == 1;
+                foreach (var node in nodes)
+                {
+                    var game = node.definition.gameplay;
+                    bool requiresUnlock = game.kind == ResearchEffectKind.SkillStat ||
+                        (game.targetId != ResearchGameplay.StartingMonsterId && (game.kind == ResearchEffectKind.MonsterValue ||
+                            (game.kind == ResearchEffectKind.MonsterSpawnIntervalReduction && game.templateTier > 1)));
+                    Assert.That(ResearchEffectCalculator.RequiredTargetUnlocked(nodes, node.definition, _ => 0),
+                        Is.EqualTo(!requiresUnlock), node.placementId);
+                    Assert.That(ResearchEffectCalculator.RequiredTargetUnlocked(new[] { node }, node.definition, _ => 1),
+                        Is.EqualTo(!requiresUnlock), node.placementId);
+                    if (requiresUnlock)
+                        Assert.That(ResearchEffectCalculator.RequiredTargetUnlocked(nodes, node.definition, id => OnlyFirst(id) ? 1 : 0),
+                            Is.True, node.placementId);
+                }
+                var basis = GameDataDocument.Load().information;
+                for (int tier = 1; tier <= 5; tier++)
+                {
+                    int Rank(string id) => byId[id].definition.gameplay.templateTier <= tier ? byId[id].definition.MaxRank : 0;
+                    var stats = ResearchEffectCalculator.Calculate(nodes, Rank);
+                    int i = tier - 1;
+                    Assert.That(basis.stats.attackPower + stats.AttackPowerDelta, Is.EqualTo(new[] { 7,16,31,50,75 }[i]));
+                    Assert.That(basis.stats.attackRadiusWorldUnits + stats.AttackRadiusWorldUnitsDelta, Is.EqualTo(new[] { 2f,2.5f,3f,3.5f,4f }[i]).Within(.0001));
+                    Assert.That(basis.stats.attackCooldownSeconds + stats.AttackCooldownSecondsDelta, Is.EqualTo(new[] { .7f,.6f,.5f,.4f,.3f }[i]).Within(.0001));
+                    Assert.That(basis.stats.criticalChancePercent + stats.CriticalChancePercentDelta, Is.EqualTo(new[] { 20,35,50,65,80 }[i]));
+                    Assert.That(basis.rules.criticalDamageMultiplier + stats.CriticalDamageMultiplierDelta, Is.EqualTo(new[] { 1.6f,1.8f,2f,2.2f,2.5f }[i]).Within(.0001));
+                    Assert.That(basis.stats.bossDamageMultiplier + stats.BossDamageMultiplierDelta, Is.EqualTo(new[] { 1.3f,1.6f,2f,2.4f,3f }[i]).Within(.0001));
+                    var info = GameDataDocument.Load().information;
+                    ResearchEffectCalculator.ApplyAdditional(nodes, Rank, info);
+                    Assert.That(info.stats.normalFieldDurationSeconds, Is.EqualTo(new[] { 17,19,21,23,25 }[i]));
+                    Assert.That(info.rules.bossFieldDurationSeconds, Is.EqualTo(basis.rules.bossFieldDurationSeconds));
+                    var run = info.ToCombatSnapshot("tier");
+                    Assert.That(HuntManager.GetRunDuration(RunMode.NormalField, run), Is.EqualTo(15 + 2 * tier));
+                    Assert.That(HuntManager.GetRunDuration(RunMode.Boss, run), Is.EqualTo(30));
+                    if (tier > 3) continue;
+                    foreach (var monster in info.monsters)
+                    {
+                        string key = "template." + monster.id;
+                        var time = byId[key + ".spawn." + tier.ToString("00")].definition;
+                        var value = byId[key + ".value." + tier.ToString("00")].definition;
+                        Assert.That(monster.enabled, Is.True, key);
+                        Assert.That(monster.spawnIntervalSeconds, Is.EqualTo(time.TierTargetAtRank(1)).Within(.0001), key);
+                        Assert.That(monster.gemstoneId == "gem.garnet" ? monster.garnetReward : monster.gemstoneAmount,
+                            Is.EqualTo(value.TierTargetAtRank(1)), key);
+                    }
+                    foreach (var skill in info.skills.Where(item => item.id != "skill.pet_baby_dragon"))
+                    {
+                        string key = "template." + skill.id;
+                        var damage = byId[key + ".damage." + tier.ToString("00")].definition;
+                        float baseDamage = byId[key + ".damage.01"].definition.gameplay.baselineValue;
+                        Assert.That(skill.enabled, Is.True, key);
+                        Assert.That(baseDamage + skill.upgrades.Single(item => item.statId == "damage").delta, Is.EqualTo(damage.TierTargetAtRank(1)), key);
+                        Assert.That(1 + skill.upgrades.Single(item => item.statId == "count").delta, Is.EqualTo(new[] { 2,3,5 }[i]), key);
+                    }
+                    Assert.That(info.TryValidate(out string error), Is.True, error);
+                }
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root); }
+        }
+
+        [Test]
+        public void UpgradingAnOlderBalancePatchPreservesUnrelatedEditsAndNewVersionOverrides()
+        {
+            var document = GameDataDocument.Load();
+            var old = GameDataDocument.Load().information;
+            old.balanceVersion = 4;
+            old.monsters[8].hitPoints = 321;
+            old.monsters[8].gemstoneId = "gem.dragon";
+            old.stats.normalFieldDurationSeconds = 23;
+            old.rules.bossFieldDurationSeconds = 41;
+            var orb = old.skills.Single(item => item.id == "skill.magic_ball");
+            orb.upgrades = new[] { new SkillStatUpgradeInformation { statId = "radius", delta = 1 } };
+            Assert.That(document.UpgradeResearchBalanceOverride(old), Is.True);
+            Assert.That(old.monsters[8].hitPoints, Is.EqualTo(180));
+            Assert.That(old.monsters[8].gemstoneId, Is.EqualTo("gem.diamond"));
+            Assert.That(old.stats.normalFieldDurationSeconds, Is.EqualTo(15));
+            Assert.That(old.rules.bossFieldDurationSeconds, Is.EqualTo(41));
+            Assert.That(orb.upgrades.Single().delta, Is.EqualTo(1));
+            old.monsters[8].hitPoints = 456;
+            Assert.That(document.UpgradeResearchBalanceOverride(old), Is.False);
+            Assert.That(old.monsters[8].hitPoints, Is.EqualTo(456));
+        }
+
+        [Test]
+        public void Version5BalancePatchUpdatesOnlyUneditedMonsterHealthAndOnlyOnce()
+        {
+            var document = GameDataDocument.Load();
+            var saved = GameDataDocument.Load().information;
+            saved.balanceVersion = 5;
+            long[] previousHealth = { 10, 15, 20, 30, 45, 60, 85, 100, 120, 180 };
+            for (int i = 0; i < saved.monsters.Length; i++)
+                saved.monsters[i].hitPoints = previousHealth[i];
+            saved.monsters[0].hitPoints = 14;
+            saved.monsters[7].hitPoints = 207;
+            saved.monsters[1].spawnIntervalSeconds = 3;
+
+            Assert.That(document.UpgradeResearchBalanceOverride(saved), Is.True);
+            Assert.That(saved.balanceVersion, Is.EqualTo(6));
+            Assert.That(GameInformationJson.TryDeserialize(GameInformationJson.Serialize(saved), out var reloaded, out var error), Is.True, error);
+            Assert.That(document.UpgradeResearchBalanceOverride(reloaded), Is.False);
+            Assert.That(reloaded.monsters.Select(m => m.hitPoints),
+                Is.EqualTo(new long[] { 14, 23, 30, 45, 68, 90, 128, 207, 180, 270 }));
+            Assert.That(reloaded.monsters.Single(m => m.id == "monster.02").spawnIntervalSeconds, Is.EqualTo(3));
+        }
+
+        [Test]
+        public void NodePickerDefaultRewardsAndPackSizesMatchTheCombatDefinitions()
+        {
+            string[] gems = { "garnet", "topaz", "topaz", "amethyst", "amethyst", "sapphire", "sapphire", "diamond", "diamond", "dragon" };
+            int[] amounts = { 8, 6, 6, 4, 4, 2, 2, 2, 2, 1 };
+            int[] health = { 10, 23, 30, 45, 68, 90, 128, 150, 180, 270 };
+            var snapshot = GameDataDocument.Load().information.ToCombatSnapshot("base");
+            Assert.That(snapshot.Monsters.Count, Is.EqualTo(gems.Length));
+            for (int i = 0; i < gems.Length; i++)
+            {
+                var species = Resources.Load<MonsterDefinition>($"MonsterDefinitions/Monster{i + 1:00}");
+                var balance = snapshot.Monsters.Single(monster => monster.MonsterId == species.MonsterId);
+                var authored = species.CreateSnapshot(80);
+                foreach (var spawn in new[] { authored, authored.WithCombatBalance(balance) })
+                {
+                    Assert.That(spawn.PackSize, Is.EqualTo(i == 0 ? 2 : 1), species.MonsterId);
+                    Assert.That(spawn.MaxHealth, Is.EqualTo(health[i]), species.MonsterId);
+                    Assert.That(spawn.SpawnIntervalSeconds, Is.EqualTo(2f), species.MonsterId);
+                    Assert.That(spawn.GarnetReward, Is.EqualTo(i == 0 ? amounts[i] : 0), species.MonsterId);
+                    Assert.That(spawn.BonusDropAmount, Is.EqualTo(i == 0 ? 0 : amounts[i]), species.MonsterId);
+                    if (i == 0) continue;
+                    Assert.That(spawn.BonusDropCurrencyId, Is.EqualTo("gem." + gems[i]), species.MonsterId);
+                    Assert.That(spawn.BonusDropChancePercent, Is.EqualTo(100f), species.MonsterId);
+                }
+            }
+        }
+
+        [Test]
+        public void NodePickerBaseRewardsSettleOneKillOfEverySpecies()
+        {
+            var root = new GameObject("Monster rewards test");
+            try
+            {
+                var combat = root.AddComponent<CombatRunController>();
+                var run = new RunRequest("ten-species-rewards", 30f);
+                Assert.That(combat.StartRun(run, new CombatSnapshot(1L, 1f, .1f, 1)), Is.True);
+                var player = GameDataDocument.Load().information.ToCombatSnapshot("base");
+                foreach (var species in player.Monsters)
+                {
+                    var asset = Resources.Load<MonsterDefinition>("MonsterDefinitions/Monster" + species.MonsterId.Substring(8));
+                    var spawn = asset.CreateSnapshot(80).WithCombatBalance(species);
+                    var target = new GameObject(species.MonsterId).AddComponent<MonsterCombatTarget>();
+                    target.transform.SetParent(root.transform);
+                    target.Initialize(spawn, run.RunId);
+                    Assert.That(combat.TryApplySkillDamage(run.RunId, target, spawn.MaxHealth), Is.True, species.MonsterId);
+                    Assert.That(target.IsDead, Is.True, species.MonsterId);
+                }
+                Assert.That(combat.TryCompleteRun(RunEndReason.TimeExpired, RunSettlementPolicy.Eligible, out var result), Is.True);
+                var earned = result.Rewards.ToDictionary(item => item.CurrencyId, item => item.Amount);
+                Assert.That(earned, Is.EqualTo(new Dictionary<string, long> {
+                    { "gem.garnet", 8 }, { "gem.topaz", 12 }, { "gem.amethyst", 8 },
+                    { "gem.sapphire", 4 }, { "gem.diamond", 4 }, { "gem.dragon", 1 }
+                }));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root); }
+        }
+
+        [Test]
+        public void NodePickerResearchResolvesUnlocksCostsCountsAndRewardsInTheCombatSnapshot()
+        {
+            const string folder = "Assets/CursorHunter/Progression/ResearchPrototype/";
+            var root = new GameObject("Research effects test");
+            var board = root.AddComponent<ResearchTestMap>();
+            var nodes = new List<ResearchTestNode>();
+            ResearchTestNode Add(string definitionId)
+            {
+                var child = new GameObject(definitionId, typeof(RectTransform));
+                child.transform.SetParent(root.transform);
+                var node = child.AddComponent<ResearchTestNode>();
+                node.definition = AssetDatabase.LoadAssetAtPath<ResearchDefinition>(folder + definitionId + ".asset");
+                node.placementId = definitionId + "." + nodes.Count;
+                node.usePlacementCosts = true;
+                node.placementCosts = Enumerable.Repeat(new ResearchCost { currencyId = "gem.garnet" }, node.definition.MaxRank).ToArray();
+                nodes.Add(node);
+                return node;
+            }
+            ResearchMapDefinition capture = null;
+            string path = AssetDatabase.GenerateUniqueAssetPath("Assets/ResearchEffectsEditModeTest.asset");
+            try
+            {
+                var stumpValue = Add("monster.01.value");
+                var stump = Add("monster.01.spawn_interval_reduction");
+                var beeValue = Add("monster.02.value");
+                var bee = Add("monster.02.spawn_interval_reduction");
+                var beeAgain = Add("monster.02.spawn_interval_reduction");
+                var attack = Add("cursor.attack");
+                string[] spells = { "tornado", "magic_ball", "headshot", "thunder", "flame_exhaust", "laser" };
+                foreach (string spell in spells)
+                {
+                    Add("skill." + spell + ".count");
+                    Add("skill." + spell + ".damage");
+                }
+                board.nodes = nodes.ToArray();
+                var initial = GameDataDocument.Load().information;
+                ResearchEffectCalculator.ApplyAdditional(board.nodes, _ => 0, initial);
+                var initialMonsters = initial.ToCombatSnapshot("research-start").Monsters;
+                var startingMonster = initialMonsters.Single(monster => monster.MonsterId == ResearchGameplay.StartingMonsterId);
+                Assert.That(initialMonsters.Where(monster => monster.Unlocked).Select(monster => monster.MonsterId),
+                    Is.EqualTo(new[] { ResearchGameplay.StartingMonsterId }));
+                Assert.That(startingMonster.ProductionCount, Is.EqualTo(2));
+                Assert.That(startingMonster.SpawnIntervalSeconds, Is.EqualTo(2f));
+                Assert.That(startingMonster.GarnetReward, Is.EqualTo(8));
+                Assert.That(board.CanPurchase(stump), Is.True);
+                Assert.That(board.CanPurchase(beeValue), Is.False);
+                Assert.That(board.CanPurchase(stumpValue), Is.True);
+                stumpValue.prerequisites = new[] { attack };
+                stumpValue.requiredPrerequisites = 1;
+                Assert.That(board.CanPurchase(stumpValue), Is.False);
+                attack.rank = 1;
+                Assert.That(board.CanPurchase(stumpValue), Is.True);
+                Assert.That(stump.rank, Is.Zero);
+                Assert.That(board.CanPurchase(nodes.First(node => node.definition.gameplay.statId == "count")), Is.True);
+                stump.rank = beeAgain.rank = 1;
+                Assert.That(board.CanPurchase(beeValue), Is.True);
+                Assert.That(board.CanPurchase(stump), Is.False);
+                foreach (var node in nodes)
+                {
+                    node.rank = node.definition.MaxRank;
+                    Assert.That(board.CanPurchase(node), Is.False, node.placementId);
+                    Assert.That(node.TryGetPrice(node.rank, out _), Is.False, node.placementId);
+                    Assert.That(node.rank, Is.EqualTo(node == attack ? 5 : 1), node.placementId);
+                }
+                var info = GameDataDocument.Load().information;
+                ResearchEffectCalculator.ApplyAdditional(board.nodes, _ => 99, info);
+                var combat = info.ToCombatSnapshot("research");
+                var beeCombat = combat.Monsters.Single(m => m.MonsterId == "monster.02");
+                Assert.That(beeCombat.Unlocked, Is.True);
+                Assert.That(beeCombat.ProductionCount, Is.EqualTo(1));
+                Assert.That(beeCombat.SpawnIntervalSeconds, Is.EqualTo(1.8f).Within(.0001f));
+                Assert.That(ResearchEffectCalculator.ReducedSpawnInterval(1.05f, 2f), Is.EqualTo(.1f));
+                Assert.That(beeCombat.BonusDropAmount, Is.EqualTo(7));
+                Assert.That(combat.Monsters.Single(m => m.MonsterId == "monster.01").GarnetReward, Is.EqualTo(9));
+                Assert.That(info.gemstones.Single(gem => gem.id == "gem.topaz").enabled, Is.True);
+                foreach (string spell in spells)
+                {
+                    var skill = combat.Skills.Single(item => item.SkillId == "skill." + spell);
+                    Assert.That(skill.Unlocked, Is.True, spell);
+                    Assert.That(skill.GetUpgrade("count"), Is.EqualTo(1f), spell);
+                    var damage = nodes.Single(node => node.definition.stableId == skill.SkillId + ".damage");
+                    Assert.That(skill.GetUpgrade("damage"), Is.EqualTo(damage.definition.ranks[0].levelDelta), spell);
+                }
+                Assert.That(combat.Skills.Any(skill => skill.SkillId == SkillStatUpgrade.LegacyPetId), Is.False);
+                beeValue.prerequisites = new[] { bee, beeAgain };
+                beeValue.requiredPrerequisites = 1;
+                capture = ResearchMapEditorService.Capture(board, "effects-test");
+                Assert.That(capture.Validate(), Is.Empty);
+                AssetDatabase.CreateAsset(capture, path);
+                AssetDatabase.SaveAssetIfDirty(capture);
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+                var saved = AssetDatabase.LoadAssetAtPath<ResearchMapDefinition>(path);
+                Assert.That(saved.Validate(), Is.Empty);
+                Assert.That(saved.nodes.Single(node => node.id == beeValue.placementId).prerequisites, Has.Count.EqualTo(2));
+                Assert.That(saved.nodes.Single(node => node.id == attack.placementId).costs, Has.Length.EqualTo(5));
+            }
+            finally
+            {
+                if (capture != null && !AssetDatabase.Contains(capture)) UnityEngine.Object.DestroyImmediate(capture);
+                if (AssetDatabase.LoadAssetAtPath<ResearchMapDefinition>(path) != null) AssetDatabase.DeleteAsset(path);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void DedicatedMonsterUnlockKeepsBaseSpawnAndIsRequiredForUpgrades()
+        {
+            const string folder = "Assets/CursorHunter/Progression/ResearchPrototype/";
+            var root = new GameObject("Monster unlock test");
+            var board = root.AddComponent<ResearchTestMap>();
+            ResearchTestNode Add(string id, string definitionPath)
+            {
+                var obj = new GameObject(id, typeof(RectTransform));
+                obj.transform.SetParent(root.transform);
+                var node = obj.AddComponent<ResearchTestNode>();
+                node.placementId = id;
+                node.definition = AssetDatabase.LoadAssetAtPath<ResearchDefinition>(folder + definitionPath + ".asset");
+                return node;
+            }
+
+            ResearchMapDefinition captured = null;
+            try
+            {
+                var unlock = Add("unlock", "monster.02.unlock");
+                var interval = Add("interval", "Templates/template.monster.02.spawn.01");
+                var value = Add("value", "Templates/template.monster.02.value.01");
+                board.nodes = new[] { unlock, interval, value };
+                int Rank(string id) => board.nodes.Single(node => node.placementId == id).rank;
+                MonsterCombatSnapshot BeeInCombat()
+                {
+                    var information = GameDataDocument.Load().information;
+                    ResearchEffectCalculator.ApplyAdditional(board.nodes, Rank, information);
+                    return information.ToCombatSnapshot("monster-unlock").Monsters.Single(monster => monster.MonsterId == "monster.02");
+                }
+
+                Assert.That(board.CanPurchase(unlock), Is.True);
+                Assert.That(board.CanPurchase(interval), Is.False);
+                Assert.That(board.CanPurchase(value), Is.False);
+                Assert.That(BeeInCombat().Unlocked, Is.False);
+                interval.rank = 1;
+                Assert.That(ResearchEffectCalculator.IsMonsterUnlocked(board.nodes, "monster.02", Rank), Is.False);
+                Assert.Throws<InvalidOperationException>(() => BeeInCombat());
+                interval.rank = 0;
+
+                captured = ResearchMapEditorService.Capture(board, "monster-unlock");
+                Assert.That(captured.Validate().Count(error => error.Contains("구매하지 않고 도달")), Is.EqualTo(2));
+                interval.prerequisites = new[] { unlock };
+                interval.requiredPrerequisites = 1;
+                value.prerequisites = new[] { interval };
+                value.requiredPrerequisites = 1;
+                UnityEngine.Object.DestroyImmediate(captured);
+                captured = ResearchMapEditorService.Capture(board, "monster-unlock");
+                Assert.That(ResearchMapEditorService.Validate(captured), Is.Empty);
+                captured.nodes.Add(new ResearchMapPlacement
+                {
+                    id = "duplicate-unlock",
+                    definition = unlock.definition,
+                    costs = captured.nodes[0].costs
+                });
+                Assert.That(captured.Validate().Any(error => error.Contains("중복")), Is.True);
+
+                unlock.rank = 1;
+                Assert.That(ResearchEffectCalculator.IsMonsterUnlocked(board.nodes, "monster.02", Rank), Is.True);
+                var baseBee = BeeInCombat();
+                Assert.That(baseBee.Unlocked, Is.True);
+                Assert.That(baseBee.ProductionCount, Is.EqualTo(1));
+                Assert.That(baseBee.SpawnIntervalSeconds, Is.EqualTo(2f));
+                Assert.That(baseBee.BonusDropAmount, Is.EqualTo(6L));
+                Assert.That(board.CanPurchase(interval), Is.True);
+                Assert.That(board.CanPurchase(value), Is.False);
+
+                interval.rank = 1;
+                Assert.That(board.CanPurchase(value), Is.True);
+                value.rank = 1;
+                var upgradedBee = BeeInCombat();
+                Assert.That(upgradedBee.SpawnIntervalSeconds, Is.EqualTo(1.5f));
+                Assert.That(upgradedBee.BonusDropAmount, Is.EqualTo(9L));
+            }
+            finally
+            {
+                if (captured != null) UnityEngine.Object.DestroyImmediate(captured);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
 
         [Test]
         public void UpgradeRequiresItsUnlockAsAnUnavoidablePrerequisite()
@@ -48,7 +454,8 @@ namespace CursorHunter.App.Tests
             Assert.That(map.nodes.Count, Is.EqualTo(50));
             Assert.That(map.nodes.Select(x => x.definition.stableId).Distinct().Count(), Is.EqualTo(50));
             Assert.That(map.nodes.Count(x => x.prerequisites.Count == 0), Is.EqualTo(1));
-            Assert.That(map.nodes.SelectMany(x => x.costs).All(x => x.amount == 0), Is.True);
+            Assert.That(map.nodes.SelectMany(x => x.costs).Any(x => x.amount > 0), Is.True);
+            Assert.That(map.nodes.SelectMany(x => x.costs).All(x => x.amount >= 0 && ResearchDefinition.IsSupportedCurrency(x.currencyId)), Is.True);
             Assert.That(ResearchMapEditorService.Validate(map), Is.Empty);
             var objects = new List<GameObject>();
             try
@@ -82,14 +489,13 @@ namespace CursorHunter.App.Tests
                 ResearchEffectCalculator.ApplyAdditional(nodes, Max, info);
                 Assert.That(info.skills.All(x => x.enabled), Is.True);
                 Assert.That(info.monsters.All(x => x.enabled), Is.True);
-                Assert.That(info.monsters[0].productionCount, Is.EqualTo(5));
-                Assert.That(info.monsters[9].productionCount, Is.EqualTo(16));
+                Assert.That(info.monsters[0].productionCount, Is.EqualTo(3));
+                Assert.That(info.monsters[9].productionCount, Is.EqualTo(4));
                 Assert.That(info.stats.normalFieldDurationSeconds, Is.EqualTo(30));
                 var tornado = info.skills.Single(x => x.id == "skill.tornado");
-                Assert.That(tornado.upgrades.Single(x => x.statId == "damage").delta, Is.EqualTo(7));
+                Assert.That(tornado.upgrades.Single(x => x.statId == "damage").delta, Is.EqualTo(3));
                 Assert.That(tornado.upgrades.Single(x => x.statId == "radius").delta, Is.EqualTo(.2f).Within(.0001f));
-                var pet = info.skills.Single(x => x.id == "skill.pet_baby_dragon");
-                Assert.That(pet.upgrades.Single(x => x.statId == "simultaneousHits").delta, Is.EqualTo(2));
+                Assert.That(info.skills.Any(skill => skill.id == SkillStatUpgrade.LegacyPetId), Is.False);
                 Assert.That(info.TryValidate(out string error), Is.True, error);
                 var damageNode = nodes.Single(x => x.definition.stableId == "skill.tornado.damage");
                 Assert.That(ResearchEffectCalculator.RequiredTargetUnlocked(nodes, damageNode.definition, _ => 0), Is.False);

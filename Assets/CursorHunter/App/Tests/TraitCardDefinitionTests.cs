@@ -35,7 +35,7 @@ namespace CursorHunter.App.Tests
             Assert.That(cards[1].gameplay.effectKind, Is.EqualTo(TraitCardEffectKind.TreasureChestAtBattleStart));
             Assert.That(cards[1].gameplay.treasureChest.chancePercent, Is.InRange(0f, 100f));
             Assert.That(cards[1].gameplay.treasureChest.spawnCount,
-                Is.InRange(1, CursorHunter.Contracts.GameInformation.MaximumAliveMonsters));
+                Is.InRange(1, CursorHunter.Contracts.TreasureChestTraitSnapshot.MaximumChestCount));
             Assert.That(cards[2].gameplay.effectKind, Is.EqualTo(TraitCardEffectKind.PeriodicCursorRangeBoost));
             Assert.That(cards[2].gameplay.cursorRange.intervalSeconds, Is.GreaterThan(0f));
             Assert.That(cards[2].gameplay.cursorRange.chancePercent, Is.InRange(0f, 100f));

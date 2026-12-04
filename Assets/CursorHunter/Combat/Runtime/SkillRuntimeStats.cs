@@ -355,20 +355,18 @@ namespace CursorHunter.Combat
             float attackInterval = SkillStatMath.Add(
                 basis.AttackIntervalSeconds, upgrades,
                 "attackIntervalSeconds", 0.5f);
-            AttackIntervalSeconds = Mathf.Max(0.5f, attackInterval *
-                (1f - Mathf.Clamp(relics.PetAttackIntervalReductionPercent, 0f, 95f) / 100f));
+            AttackIntervalSeconds = attackInterval;
             MoveSpeedWorldUnitsPerSecond = SkillStatMath.Add(
                 basis.MoveSpeedWorldUnitsPerSecond, upgrades,
                 "moveSpeedWorldUnitsPerSecond", 0.01f) *
                 relics.PetMoveSpeedMultiplier;
             DetectionRadiusWorldUnits = SkillStatMath.Add(
                 basis.DetectionRadiusWorldUnits, upgrades,
-                "detectionRadiusWorldUnits", 0.01f) *
-                relics.PetDetectionRadiusMultiplier;
+                "detectionRadiusWorldUnits", 0.01f);
             AttackRangeWorldUnits = SkillStatMath.Add(
                 basis.AttackRangeWorldUnits, upgrades,
                 "attackRangeWorldUnits", 0.01f) *
-                relics.PetAttackRadiusMultiplier;
+                relics.AreaSkillRadiusMultiplier;
         }
 
         internal float DamageMultiplier { get; }

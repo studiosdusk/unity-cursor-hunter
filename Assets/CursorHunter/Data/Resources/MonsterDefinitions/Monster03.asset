@@ -18,17 +18,17 @@ MonoBehaviour:
   visualPrefab: {fileID: 7181800864280875092, guid: 5199f7f24931ec249be66cc4e940a24d, type: 3}
   baseStatsAreFinalValues: 1
   baseStats:
-    maxHealth: 9
-    spawnIntervalSeconds: 1.2
+    maxHealth: 30
+    spawnIntervalSeconds: 2
     packSize: 1
     moveSpeed: 0.809999943
     visualScale: 1
     hitAreaWidth: 1
     hitAreaHeight: 1.2
     experienceReward: 2
-    garnetReward: 5
+    garnetReward: 0
     bonusDropCurrencyId: "gem.topaz"
-    bonusDropAmount: 4
+    bonusDropAmount: 6
     bonusDropChancePercent: 100
   behaviorProfiles:
   - {fileID: 11400000, guid: 27244024086e4476abc73bc422f6e10c, type: 2}

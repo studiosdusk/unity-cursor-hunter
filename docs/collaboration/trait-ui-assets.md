@@ -278,7 +278,7 @@ Unity 6000.3.13f1 `Main.unity` Game View에서 다시 캡처한다.
 | monster.04 가면유령 | AS-13382 | `.../Alien/Alien_Vampire/Body.png` |
 | monster.05 갑옷병사 | AS-13628 | `.../Golem/Golem_Iron/Body.png` |
 | monster.06 눈요정 | AS-13524 | `.../Cactus/Cactus_Snow/Body.png` |
-| monster.07 벌집 | AS-13728 | `.../Skeleton/Skeleton_Soldier/Body.png` |
+| monster.07 벌집 | 프로젝트 전용 | `Assets/CursorHunter/Combat/Art/Beehive.png` |
 | monster.08 골렘 | — | `.../Golem/Golem_Tree/Body.png` |
 | monster.09 봉오리 | AS-13498 | `.../Bud/Bud_Fire/Body_Fire.png` |
 | monster.10 판도라 상자 | AS-13786 | `.../Walker/Walker_Box/Body.png` |

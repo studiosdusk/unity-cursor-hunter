@@ -455,6 +455,1310 @@ MonoBehaviour:
     m_Key: research.tooltip.unlocked
     m_Metadata:
       m_Items: []
+  - m_Id: 6140296592089088
+    m_Key: research.monster.01.spawn_interval_reduction.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837824
+    m_Key: research.monster.01.spawn_interval_reduction.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837825
+    m_Key: research.monster.01.value.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837826
+    m_Key: research.monster.01.value.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837827
+    m_Key: research.monster.02.spawn_interval_reduction.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837828
+    m_Key: research.monster.02.spawn_interval_reduction.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837829
+    m_Key: research.monster.02.value.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837830
+    m_Key: research.monster.02.value.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837831
+    m_Key: research.monster.03.spawn_interval_reduction.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837832
+    m_Key: research.monster.03.spawn_interval_reduction.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837833
+    m_Key: research.monster.03.value.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837834
+    m_Key: research.monster.03.value.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837835
+    m_Key: research.monster.04.spawn_interval_reduction.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837836
+    m_Key: research.monster.04.spawn_interval_reduction.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837837
+    m_Key: research.monster.04.value.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837838
+    m_Key: research.monster.04.value.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837839
+    m_Key: research.monster.05.spawn_interval_reduction.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837840
+    m_Key: research.monster.05.spawn_interval_reduction.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837841
+    m_Key: research.monster.05.value.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837842
+    m_Key: research.monster.05.value.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837843
+    m_Key: research.monster.06.spawn_interval_reduction.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837844
+    m_Key: research.monster.06.spawn_interval_reduction.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837845
+    m_Key: research.monster.06.value.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837846
+    m_Key: research.monster.06.value.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837847
+    m_Key: research.monster.07.spawn_interval_reduction.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837848
+    m_Key: research.monster.07.spawn_interval_reduction.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837849
+    m_Key: research.monster.07.value.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837850
+    m_Key: research.monster.07.value.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837851
+    m_Key: research.monster.08.spawn_interval_reduction.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837852
+    m_Key: research.monster.08.spawn_interval_reduction.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837853
+    m_Key: research.monster.08.value.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837854
+    m_Key: research.monster.08.value.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837855
+    m_Key: research.monster.09.spawn_interval_reduction.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837856
+    m_Key: research.monster.09.spawn_interval_reduction.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837857
+    m_Key: research.monster.09.value.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837858
+    m_Key: research.monster.09.value.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837859
+    m_Key: research.monster.10.spawn_interval_reduction.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837860
+    m_Key: research.monster.10.spawn_interval_reduction.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837861
+    m_Key: research.monster.10.value.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837862
+    m_Key: research.monster.10.value.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837863
+    m_Key: research.skill.flame_exhaust.count.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837864
+    m_Key: research.skill.flame_exhaust.count.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837865
+    m_Key: research.skill.headshot.count.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837866
+    m_Key: research.skill.headshot.count.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837867
+    m_Key: research.skill.laser.count.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837868
+    m_Key: research.skill.laser.count.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837869
+    m_Key: research.skill.magic_ball.count.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837870
+    m_Key: research.skill.magic_ball.count.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837871
+    m_Key: research.skill.thunder.count.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837872
+    m_Key: research.skill.thunder.count.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837873
+    m_Key: research.skill.tornado.count.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6140296629837874
+    m_Key: research.skill.tornado.count.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181624428355584
+    m_Key: research.template.cursor.attack.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961728
+    m_Key: research.template.cursor.attack.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961729
+    m_Key: research.template.cursor.attack.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961730
+    m_Key: research.template.cursor.attack.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961731
+    m_Key: research.template.cursor.attack.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961732
+    m_Key: research.template.cursor.attack.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961733
+    m_Key: research.template.cursor.attack.04.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961734
+    m_Key: research.template.cursor.attack.04.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961735
+    m_Key: research.template.cursor.attack.05.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961736
+    m_Key: research.template.cursor.attack.05.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961737
+    m_Key: research.template.cursor.boss_damage.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961738
+    m_Key: research.template.cursor.boss_damage.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961739
+    m_Key: research.template.cursor.boss_damage.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961740
+    m_Key: research.template.cursor.boss_damage.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961741
+    m_Key: research.template.cursor.boss_damage.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961742
+    m_Key: research.template.cursor.boss_damage.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961743
+    m_Key: research.template.cursor.boss_damage.04.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961744
+    m_Key: research.template.cursor.boss_damage.04.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961745
+    m_Key: research.template.cursor.boss_damage.05.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961746
+    m_Key: research.template.cursor.boss_damage.05.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961747
+    m_Key: research.template.cursor.critical.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961748
+    m_Key: research.template.cursor.critical.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961749
+    m_Key: research.template.cursor.critical.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961750
+    m_Key: research.template.cursor.critical.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961751
+    m_Key: research.template.cursor.critical.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961752
+    m_Key: research.template.cursor.critical.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961753
+    m_Key: research.template.cursor.critical.04.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961754
+    m_Key: research.template.cursor.critical.04.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961755
+    m_Key: research.template.cursor.critical.05.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961756
+    m_Key: research.template.cursor.critical.05.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961757
+    m_Key: research.template.cursor.critical_damage.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961758
+    m_Key: research.template.cursor.critical_damage.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961759
+    m_Key: research.template.cursor.critical_damage.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961760
+    m_Key: research.template.cursor.critical_damage.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961761
+    m_Key: research.template.cursor.critical_damage.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961762
+    m_Key: research.template.cursor.critical_damage.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961763
+    m_Key: research.template.cursor.critical_damage.04.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961764
+    m_Key: research.template.cursor.critical_damage.04.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961765
+    m_Key: research.template.cursor.critical_damage.05.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961766
+    m_Key: research.template.cursor.critical_damage.05.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961767
+    m_Key: research.template.cursor.interval.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961768
+    m_Key: research.template.cursor.interval.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961769
+    m_Key: research.template.cursor.interval.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961770
+    m_Key: research.template.cursor.interval.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961771
+    m_Key: research.template.cursor.interval.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961772
+    m_Key: research.template.cursor.interval.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961773
+    m_Key: research.template.cursor.interval.04.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961774
+    m_Key: research.template.cursor.interval.04.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961775
+    m_Key: research.template.cursor.interval.05.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961776
+    m_Key: research.template.cursor.interval.05.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961777
+    m_Key: research.template.cursor.radius.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961778
+    m_Key: research.template.cursor.radius.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961779
+    m_Key: research.template.cursor.radius.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961780
+    m_Key: research.template.cursor.radius.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961781
+    m_Key: research.template.cursor.radius.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961782
+    m_Key: research.template.cursor.radius.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961783
+    m_Key: research.template.cursor.radius.04.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961784
+    m_Key: research.template.cursor.radius.04.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961785
+    m_Key: research.template.cursor.radius.05.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961786
+    m_Key: research.template.cursor.radius.05.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961787
+    m_Key: research.template.field.duration.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961788
+    m_Key: research.template.field.duration.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961789
+    m_Key: research.template.field.duration.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961790
+    m_Key: research.template.field.duration.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961791
+    m_Key: research.template.field.duration.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961792
+    m_Key: research.template.field.duration.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961793
+    m_Key: research.template.field.duration.04.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961794
+    m_Key: research.template.field.duration.04.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961795
+    m_Key: research.template.field.duration.05.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961796
+    m_Key: research.template.field.duration.05.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961797
+    m_Key: research.template.monster.01.spawn.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961798
+    m_Key: research.template.monster.01.spawn.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961799
+    m_Key: research.template.monster.01.spawn.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961800
+    m_Key: research.template.monster.01.spawn.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961801
+    m_Key: research.template.monster.01.spawn.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961802
+    m_Key: research.template.monster.01.spawn.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961803
+    m_Key: research.template.monster.01.value.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961804
+    m_Key: research.template.monster.01.value.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961805
+    m_Key: research.template.monster.01.value.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961806
+    m_Key: research.template.monster.01.value.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961807
+    m_Key: research.template.monster.01.value.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961808
+    m_Key: research.template.monster.01.value.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961809
+    m_Key: research.template.monster.02.spawn.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961810
+    m_Key: research.template.monster.02.spawn.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961811
+    m_Key: research.template.monster.02.spawn.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961812
+    m_Key: research.template.monster.02.spawn.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961813
+    m_Key: research.template.monster.02.spawn.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961814
+    m_Key: research.template.monster.02.spawn.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961815
+    m_Key: research.template.monster.02.value.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961816
+    m_Key: research.template.monster.02.value.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961817
+    m_Key: research.template.monster.02.value.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961818
+    m_Key: research.template.monster.02.value.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961819
+    m_Key: research.template.monster.02.value.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961820
+    m_Key: research.template.monster.02.value.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961821
+    m_Key: research.template.monster.03.spawn.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961822
+    m_Key: research.template.monster.03.spawn.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961823
+    m_Key: research.template.monster.03.spawn.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961824
+    m_Key: research.template.monster.03.spawn.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961825
+    m_Key: research.template.monster.03.spawn.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961826
+    m_Key: research.template.monster.03.spawn.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961827
+    m_Key: research.template.monster.03.value.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961828
+    m_Key: research.template.monster.03.value.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961829
+    m_Key: research.template.monster.03.value.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961830
+    m_Key: research.template.monster.03.value.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961831
+    m_Key: research.template.monster.03.value.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961832
+    m_Key: research.template.monster.03.value.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961833
+    m_Key: research.template.monster.04.spawn.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961834
+    m_Key: research.template.monster.04.spawn.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961835
+    m_Key: research.template.monster.04.spawn.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961836
+    m_Key: research.template.monster.04.spawn.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961837
+    m_Key: research.template.monster.04.spawn.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961838
+    m_Key: research.template.monster.04.spawn.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961839
+    m_Key: research.template.monster.04.value.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961840
+    m_Key: research.template.monster.04.value.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961841
+    m_Key: research.template.monster.04.value.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961842
+    m_Key: research.template.monster.04.value.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961843
+    m_Key: research.template.monster.04.value.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961844
+    m_Key: research.template.monster.04.value.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961845
+    m_Key: research.template.monster.05.spawn.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961846
+    m_Key: research.template.monster.05.spawn.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961847
+    m_Key: research.template.monster.05.spawn.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633701961848
+    m_Key: research.template.monster.05.spawn.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156032
+    m_Key: research.template.monster.05.spawn.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156033
+    m_Key: research.template.monster.05.spawn.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156034
+    m_Key: research.template.monster.05.value.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156035
+    m_Key: research.template.monster.05.value.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156036
+    m_Key: research.template.monster.05.value.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156037
+    m_Key: research.template.monster.05.value.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156038
+    m_Key: research.template.monster.05.value.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156039
+    m_Key: research.template.monster.05.value.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156040
+    m_Key: research.template.monster.06.spawn.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156041
+    m_Key: research.template.monster.06.spawn.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156042
+    m_Key: research.template.monster.06.spawn.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156043
+    m_Key: research.template.monster.06.spawn.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156044
+    m_Key: research.template.monster.06.spawn.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156045
+    m_Key: research.template.monster.06.spawn.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156046
+    m_Key: research.template.monster.06.value.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156047
+    m_Key: research.template.monster.06.value.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156048
+    m_Key: research.template.monster.06.value.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156049
+    m_Key: research.template.monster.06.value.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156050
+    m_Key: research.template.monster.06.value.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156051
+    m_Key: research.template.monster.06.value.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156052
+    m_Key: research.template.monster.07.spawn.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156053
+    m_Key: research.template.monster.07.spawn.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156054
+    m_Key: research.template.monster.07.spawn.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156055
+    m_Key: research.template.monster.07.spawn.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156056
+    m_Key: research.template.monster.07.spawn.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156057
+    m_Key: research.template.monster.07.spawn.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156058
+    m_Key: research.template.monster.07.value.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156059
+    m_Key: research.template.monster.07.value.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156060
+    m_Key: research.template.monster.07.value.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156061
+    m_Key: research.template.monster.07.value.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156062
+    m_Key: research.template.monster.07.value.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156063
+    m_Key: research.template.monster.07.value.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156064
+    m_Key: research.template.monster.08.spawn.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156065
+    m_Key: research.template.monster.08.spawn.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156066
+    m_Key: research.template.monster.08.spawn.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156067
+    m_Key: research.template.monster.08.spawn.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156068
+    m_Key: research.template.monster.08.spawn.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156069
+    m_Key: research.template.monster.08.spawn.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156070
+    m_Key: research.template.monster.08.value.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156071
+    m_Key: research.template.monster.08.value.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156072
+    m_Key: research.template.monster.08.value.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156073
+    m_Key: research.template.monster.08.value.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156074
+    m_Key: research.template.monster.08.value.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156075
+    m_Key: research.template.monster.08.value.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156076
+    m_Key: research.template.monster.09.spawn.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156077
+    m_Key: research.template.monster.09.spawn.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156078
+    m_Key: research.template.monster.09.spawn.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156079
+    m_Key: research.template.monster.09.spawn.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156080
+    m_Key: research.template.monster.09.spawn.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156081
+    m_Key: research.template.monster.09.spawn.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156082
+    m_Key: research.template.monster.09.value.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156083
+    m_Key: research.template.monster.09.value.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156084
+    m_Key: research.template.monster.09.value.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156085
+    m_Key: research.template.monster.09.value.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156086
+    m_Key: research.template.monster.09.value.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156087
+    m_Key: research.template.monster.09.value.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156088
+    m_Key: research.template.monster.10.spawn.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156089
+    m_Key: research.template.monster.10.spawn.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156090
+    m_Key: research.template.monster.10.spawn.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156091
+    m_Key: research.template.monster.10.spawn.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156092
+    m_Key: research.template.monster.10.spawn.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156093
+    m_Key: research.template.monster.10.spawn.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156094
+    m_Key: research.template.monster.10.value.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156095
+    m_Key: research.template.monster.10.value.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156096
+    m_Key: research.template.monster.10.value.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156097
+    m_Key: research.template.monster.10.value.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156098
+    m_Key: research.template.monster.10.value.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156099
+    m_Key: research.template.monster.10.value.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156100
+    m_Key: research.template.skill.flame_exhaust.count.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156101
+    m_Key: research.template.skill.flame_exhaust.count.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156102
+    m_Key: research.template.skill.flame_exhaust.count.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156103
+    m_Key: research.template.skill.flame_exhaust.count.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156104
+    m_Key: research.template.skill.flame_exhaust.count.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156105
+    m_Key: research.template.skill.flame_exhaust.count.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156106
+    m_Key: research.template.skill.flame_exhaust.damage.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156107
+    m_Key: research.template.skill.flame_exhaust.damage.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156108
+    m_Key: research.template.skill.flame_exhaust.damage.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156109
+    m_Key: research.template.skill.flame_exhaust.damage.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156110
+    m_Key: research.template.skill.flame_exhaust.damage.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156111
+    m_Key: research.template.skill.flame_exhaust.damage.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156112
+    m_Key: research.template.skill.flame_exhaust.unlock.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156113
+    m_Key: research.template.skill.flame_exhaust.unlock.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156114
+    m_Key: research.template.skill.headshot.count.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156115
+    m_Key: research.template.skill.headshot.count.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156116
+    m_Key: research.template.skill.headshot.count.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156117
+    m_Key: research.template.skill.headshot.count.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156118
+    m_Key: research.template.skill.headshot.count.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156119
+    m_Key: research.template.skill.headshot.count.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156120
+    m_Key: research.template.skill.headshot.damage.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156121
+    m_Key: research.template.skill.headshot.damage.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156122
+    m_Key: research.template.skill.headshot.damage.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156123
+    m_Key: research.template.skill.headshot.damage.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156124
+    m_Key: research.template.skill.headshot.damage.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156125
+    m_Key: research.template.skill.headshot.damage.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156126
+    m_Key: research.template.skill.headshot.unlock.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156127
+    m_Key: research.template.skill.headshot.unlock.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156128
+    m_Key: research.template.skill.laser.count.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156129
+    m_Key: research.template.skill.laser.count.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156130
+    m_Key: research.template.skill.laser.count.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156131
+    m_Key: research.template.skill.laser.count.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156132
+    m_Key: research.template.skill.laser.count.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156133
+    m_Key: research.template.skill.laser.count.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156134
+    m_Key: research.template.skill.laser.damage.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156135
+    m_Key: research.template.skill.laser.damage.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156136
+    m_Key: research.template.skill.laser.damage.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156137
+    m_Key: research.template.skill.laser.damage.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156138
+    m_Key: research.template.skill.laser.damage.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156139
+    m_Key: research.template.skill.laser.damage.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156140
+    m_Key: research.template.skill.laser.unlock.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156141
+    m_Key: research.template.skill.laser.unlock.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156142
+    m_Key: research.template.skill.magic_ball.count.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156143
+    m_Key: research.template.skill.magic_ball.count.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156144
+    m_Key: research.template.skill.magic_ball.count.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156145
+    m_Key: research.template.skill.magic_ball.count.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156146
+    m_Key: research.template.skill.magic_ball.count.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156147
+    m_Key: research.template.skill.magic_ball.count.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156148
+    m_Key: research.template.skill.magic_ball.damage.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156149
+    m_Key: research.template.skill.magic_ball.damage.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156150
+    m_Key: research.template.skill.magic_ball.damage.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156151
+    m_Key: research.template.skill.magic_ball.damage.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156152
+    m_Key: research.template.skill.magic_ball.damage.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156153
+    m_Key: research.template.skill.magic_ball.damage.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156154
+    m_Key: research.template.skill.magic_ball.unlock.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156155
+    m_Key: research.template.skill.magic_ball.unlock.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156156
+    m_Key: research.template.skill.thunder.count.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156157
+    m_Key: research.template.skill.thunder.count.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156158
+    m_Key: research.template.skill.thunder.count.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156159
+    m_Key: research.template.skill.thunder.count.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156160
+    m_Key: research.template.skill.thunder.count.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156161
+    m_Key: research.template.skill.thunder.count.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156162
+    m_Key: research.template.skill.thunder.damage.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156163
+    m_Key: research.template.skill.thunder.damage.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156164
+    m_Key: research.template.skill.thunder.damage.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156165
+    m_Key: research.template.skill.thunder.damage.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156166
+    m_Key: research.template.skill.thunder.damage.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156167
+    m_Key: research.template.skill.thunder.damage.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156168
+    m_Key: research.template.skill.thunder.unlock.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156169
+    m_Key: research.template.skill.thunder.unlock.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156170
+    m_Key: research.template.skill.tornado.count.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156171
+    m_Key: research.template.skill.tornado.count.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156172
+    m_Key: research.template.skill.tornado.count.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156173
+    m_Key: research.template.skill.tornado.count.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156174
+    m_Key: research.template.skill.tornado.count.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156175
+    m_Key: research.template.skill.tornado.count.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156176
+    m_Key: research.template.skill.tornado.damage.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156177
+    m_Key: research.template.skill.tornado.damage.01.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156178
+    m_Key: research.template.skill.tornado.damage.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156179
+    m_Key: research.template.skill.tornado.damage.02.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156180
+    m_Key: research.template.skill.tornado.damage.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156181
+    m_Key: research.template.skill.tornado.damage.03.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156182
+    m_Key: research.template.skill.tornado.unlock.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6181633706156183
+    m_Key: research.template.skill.tornado.unlock.description
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

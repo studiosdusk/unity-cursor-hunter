@@ -17,7 +17,6 @@ namespace CursorHunter.Data
     [Serializable]
     public sealed class RelicGameplayDefinition
     {
-        public string sourceMonsterId;
         [Range(0.0001f, 100f)] public float dropChancePercent;
         [Tooltip("Combat effect ID. Must match the effect handled by RelicCombatModifiers.")]
         public string effectId;
@@ -51,8 +50,7 @@ namespace CursorHunter.Data
                 return false;
             }
 
-            if (gameplay == null || string.IsNullOrWhiteSpace(gameplay.sourceMonsterId) ||
-                string.IsNullOrWhiteSpace(gameplay.effectId) || !Finite(gameplay.dropChancePercent) ||
+            if (gameplay == null || string.IsNullOrWhiteSpace(gameplay.effectId) || !Finite(gameplay.dropChancePercent) ||
                 !Finite(gameplay.effectValue) || !Finite(gameplay.effectValue2))
             {
                 error = "Relic gameplay data is incomplete or non-finite.";
@@ -69,7 +67,6 @@ namespace CursorHunter.Data
             {
                 id = stableId,
                 owned = owned,
-                sourceMonsterId = gameplay.sourceMonsterId,
                 dropChancePercent = gameplay.dropChancePercent,
                 effectId = gameplay.effectId,
                 effectValue = gameplay.effectValue,
@@ -109,12 +106,12 @@ namespace CursorHunter.Data
                 return leftOrder.CompareTo(rightOrder);
             });
 
-            var previousOwned = new Dictionary<string, bool>(StringComparer.Ordinal);
+            var previous = new Dictionary<string, RelicInformation>(StringComparer.Ordinal);
             if (information.relics != null)
             {
                 foreach (RelicInformation existing in information.relics)
                     if (existing != null && !string.IsNullOrWhiteSpace(existing.id))
-                        previousOwned[existing.id] = existing.owned;
+                        previous[existing.id] = existing;
             }
 
             var ids = new HashSet<string>(StringComparer.Ordinal);
@@ -139,8 +136,11 @@ namespace CursorHunter.Data
                     return false;
                 }
 
-                bool owned = previousOwned.TryGetValue(definition.stableId, out bool value) && value;
-                runtimeDefinitions[i] = definition.ToRuntimeInformation(owned);
+                bool owned = previous.TryGetValue(definition.stableId, out RelicInformation saved) && saved.owned;
+                var runtime = definition.ToRuntimeInformation(owned);
+                if (owned && runtime.id == RelicInformation.RainbowFeatherId)
+                    runtime.acquiredLevelCount = Math.Max(1, saved.acquiredLevelCount);
+                runtimeDefinitions[i] = runtime;
             }
 
             information.relics = runtimeDefinitions;

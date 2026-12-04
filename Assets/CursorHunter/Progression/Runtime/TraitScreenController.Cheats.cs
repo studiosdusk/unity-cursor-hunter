@@ -35,6 +35,7 @@ namespace CursorHunter.Progression
             EnsureProgressionState();
             if (!CanPersistTestingChanges()) return false;
             EnsureRelicEntries();
+            int previousFeatherLevels = _rainbowFeatherLevelCount;
             var previousOwned = new bool[relicEntries.Count];
             for (int i = 0; i < relicEntries.Count; i++)
             {
@@ -44,15 +45,18 @@ namespace CursorHunter.Progression
             }
             var previousUnseen = new HashSet<string>(_unseenRelicIds, StringComparer.Ordinal);
             _unseenRelicIds.Clear();
+            _rainbowFeatherLevelCount = 0;
             if (!SaveProgressionState())
             {
                 for (int i = 0; i < relicEntries.Count; i++)
                     if (relicEntries[i] != null) relicEntries[i].SetObtained(previousOwned[i]);
                 foreach (string id in previousUnseen) _unseenRelicIds.Add(id);
+                _rainbowFeatherLevelCount = previousFeatherLevels;
                 return false;
             }
             CloseRelicDetail();
             RefreshAll();
+            researchMap?.RefreshAfterWalletChange();
             RelicStateChanged?.Invoke();
             return true;
         }

@@ -21,13 +21,13 @@ PlayerCombatStatsDefaults + progression-config.en.json + 실제 구매/지갑
  → Combat
 ```
 
-현재 연구 데이터에서 스탯 노드는 공격력·반경·공격 간격·치명타 확률·필드 시간·보스 피해를 바꾼다. 베이비 드래곤과 토네이도·벼락·헤드샷·화염 배기·마력 구체·레이저는 보스 진행도와 무관하게 구매 가능하며, 각 스킬 피해·범위 강화 노드를 갖는다. 스킬 피해는 각 스킬의 고유 기본 피해와 구매한 스킬 피해 증가량으로 정하며, 플레이어 공격력이나 커서 공격 반경에서 파생하지 않는다. 펫의 동시 타격 수도 별도 연구로 증가한다. 몬스터 노드는 출현 해금과 1회 생성 수를 바꾼다. 적의 HP·이동·행동·외형 등 기초 전투값은 각 `MonsterDefinition`과 행동 프로필에서 읽으며, 구매 가능한 특성 노드만 그 스냅샷에 더한다.
+현재 연구 데이터에서 스탯 노드는 공격력·반경·공격 간격·치명타 확률·필드 시간·보스 피해를 바꾼다. 토네이도·벼락·헤드샷·화염 배기·마력 구체·레이저는 보스 진행도와 무관하게 구매 가능하며, 각 스킬 피해·범위 강화 노드를 갖는다. 스킬 피해는 각 스킬의 고유 기본 피해와 구매한 스킬 피해 증가량으로 정하며, 플레이어 공격력이나 커서 공격 반경에서 파생하지 않는다. 기존 저장의 베이비 드래곤 해금·강화는 전투 스킬에서 제외한다. 몬스터 노드는 출현 해금과 1회 생성 수를 바꾼다. 적의 HP·이동·행동·외형 등 기초 전투값은 각 `MonsterDefinition`과 행동 프로필에서 읽으며, 구매 가능한 특성 노드만 그 스냅샷에 더한다.
 
 ## 2026-10-29 · 온보딩과 초반 진행도
 
 새 진행도는 중앙 `stat.attack.01` 연구 코어부터 시작한다. 신규/전체 초기화 프로필은 메인 Trait 버튼 → 코어와 기본 스탯 → 첫 공격력·반경 강화 → 펫 → 그루터기의 9단계 연구를 마쳐야 첫 전투에 진입한다. 기존 저장에는 이 온보딩을 강제하지 않으며 코어와 `monster.01`만 있으면 전투를 시작할 수 있다. 전투 결과의 강화 버튼은 실제 플레이 경로에서 특성 화면을 직접 연다. 수동 밸런스 테스트 경로는 로비로 돌아간다.
 
-그루터기는 기본 생성 수 2마리, 생성 간격 0.75초다. 생산 연구는 3→4→5마리로 올린다. 이 값은 `productionCount`와 `spawnIntervalSeconds`만 변경한다. 체력은 `hitPoints` 및 `MonsterDefinition`/행동 프로필에서 따로 결정되며 생산량을 바꿔도 자동 증가하지 않는다. 현재 게임 정보의 종별 HP는 그루터기 8, 여왕벌 20, 독버섯 37, 가면유령 32, 갑옷병사 48, 눈요정 60, 벌집 90, 골렘 125, 봉오리 107, 판도라 상자 140이다. 몬스터 체력은 새 진행 단계의 평균 타격 수를 낮추기 위해 별도 조정했으며, 목표 타격 수와 장기 플레이 시간은 Unity 실전 검증 전이다.
+그루터기는 기본으로 2초마다 2마리 생성된다. 일반 몬스터의 동시 생존 상한은 전 종을 합해 숲부터 공사장까지 160마리, 우주에서 1,200마리다. 생산 수와 주기는 각각 `productionCount`와 `spawnIntervalSeconds`로 정한다. 기본 체력(`hitPoints`)은 그루터기 10, 여왕벌 23, 독버섯 30, 가면유령 45, 갑옷병사 68, 눈요정 90, 벌집 128, 골렘 150, 봉오리 180, 판도라 상자 270이다. 일반 전투에서는 월드의 체력 배율을 곱하고 소수점 이하는 올림한다.
 
 성장 노드에는 보스 단계 해금 제약이 없다. 펫·스킬·몬스터는 연구 시작점, 선행 노드와 젬스톤 비용으로 구매한다. 각 스킬은 해금 이후 독립 피해·범위 연구를 가진다. 진행도 저장은 실제 전투 타이머와 보스 도전을 위한 최고 클리어 단계를 보존한다. 보스 승리 정산은 보스 진행도와 보상을 갱신하지만 특성 연구의 구매 조건이나 노출을 바꾸지 않는다.
 
@@ -38,7 +38,7 @@ Editor Play Mode에서는 `PrototypeRunHud`가 전투 남은 시간과 별도로
 영문 GameInformation의 현재 루트는 schemaVersion=4, balanceVersion, stats, rules, gemstones, monsters, skills, relics, relicDropRules다.
 information 래퍼, progression, entities, fieldHelp, implementation은 포함하지 않는다.
 한국어 두 참고본은 docs 아래에만 있으며 게임에서 읽지 않는다.
-유물 UI와 효과 정의의 작성 원본은 개별 `RelicDefinition` SO다. `GameInformationJson`은 유물 DTO를 읽을 때 SO 값으로 다시 채우고 `owned` 상태만 입력에서 보존한다. 유물 표시 이름·설명은 `RelicText.xlsx`에서 관리한다.
+유물 UI와 효과 정의의 작성 원본은 개별 `RelicDefinition` SO다. `GameInformationJson`은 유물 DTO를 읽을 때 SO 값으로 다시 채우고 보유 상태와 무지개 깃털 누적치를 유지한다. 유물 표시 이름과 설명은 `RelicText.xlsx`에서 관리한다.
 
 ## 필드와 단위
 
@@ -48,20 +48,20 @@ information 래퍼, progression, entities, fieldHelp, implementation은 포함�
 | rules | criticalDamageMultiplier, globalAliveLimit, perMonsterAliveLimit, bossFieldDurationSeconds |
 | gemstones[6] | id, enabled, amount |
 | monsters[10] | id, enabled, productionCount, hitPoints, spawnIntervalSeconds, garnetReward, gemstoneId, gemstoneAmount, gemstoneChancePercent, behaviorType |
-| skills[7] | `skill.tornado`, `skill.headshot`, `skill.thunder`, `skill.flame_exhaust`, `skill.magic_ball`, `skill.laser`, `skill.pet_baby_dragon`의 id, enabled, upgrades[statId, delta] |
-| relics[20] | id, owned, sourceMonsterId, dropChancePercent, effectId, effectValue, effectValue2 |
+| skills[6] | `skill.tornado`, `skill.headshot`, `skill.thunder`, `skill.flame_exhaust`, `skill.magic_ball`, `skill.laser`의 id, enabled, upgrades[statId, delta] |
+| relics[20] | id, owned, dropChancePercent, effectId, effectValue, effectValue2, acquiredLevelCount |
 | relicDropRules | maxPerKill=1, candidatePolicy=unownedOnly, resolution=sumFixedChanceThenWeightedPick, preserveBaseChanceAfterAcquisition=true |
 
 HP/공격력/피해/재화는 Int64. 시간은 초, 반경은 월드 단위, 확률은 0~100이다.
 productionCount는 1회 생성 마릿수다. gems.enabled는 공급 몬스터 활성 여부이며 잔액과 독립적이다.
 false인 항목도 삭제하지 않고 ID로 구분한다. 배열 인덱스를 ID처럼 하드코딩하지 않는다.
-일반 필드는 15~30초, 최대 동시 몬스터 160이다. 보스는 1~20단계 모두 30초이며 일반 시간 강화의 영향을 받지 않는다.
+일반 필드는 15~30초이며 월드가 해당 전투의 생존 상한을 정할 수 있다. 보스는 1~20단계 모두 30초이며 일반 시간 강화의 영향을 받지 않는다.
 
 ## 몬스터 생성·스테이지 입장 연출 (2026-11-02)
 
 - 새 몬스터는 외형만 25% → 110% → 100%로 약 0.25초 동안 팝업한다. `VisualRoot/SpawnPopup`을 별도 생성해 종별 기본 크기·좌우 방향 전환·Animator와 `HitArea`의 피격 크기를 보존한다. 부활에는 재생하지 않으며 팝업 중 사망·종료·파괴 시 원래 배율로 복구한다.
 - Main의 `HuntManager.playEntranceSequence`는 켜져 있다. 전투 진입 직후 몬스터 외형을 숨긴 빈 필드 → 0.1초부터 초기 몬스터 순차 팝업 → 약 1초에 전원 안착 → 실제 전투 시작 순서다. 별도의 전투 시작 안내창이나 추가 대기 시간은 없다.
-- 초기 생성 수량·생성 좌표·전투 난수·스폰 간격·최대 160마리 제한은 유지한다. 순서만 별도 연출 난수로 섞고 마릿수에 따라 간격을 좁혀 전체 준비 시간이 늘어나지 않는다. 보스 한 마리와 재도전도 같은 입장 흐름을 사용한다. Sandbox와 전투 수명주기 단위 검증은 지연 시작을 요청하지 않으면 기존 즉시 시작 경로를 사용할 수 있다.
+- 입장 연출은 해당 전투의 초기 생성 수량·좌표·전투 난수·스폰 간격·생존 상한을 따른다. 순서만 별도 연출 난수로 섞고 마릿수에 따라 간격을 좁혀 전체 준비 시간이 늘어나지 않는다. 보스 한 마리와 재도전도 같은 입장 흐름을 사용한다. Sandbox와 전투 수명주기 단위 검증은 지연 시작을 요청하지 않으면 기존 즉시 시작 경로를 사용할 수 있다.
 - 입장 중 App 세션은 `Starting`이며 Combat의 `IsEntering=true`, `IsRunning=false`, `IsPaused=true`다. `IsRunActive`와 `CurrentRunId`는 준비된 스킬·HUD의 동일 런 연결을 유지한다. 제한시간·스폰/이동/특수 행동 시계·커서/스킬/펫 피해는 진행하지 않는다. 일반 15~30초와 보스 30초는 실제 전투가 시작한 뒤 온전히 사용한다. 포기 버튼도 시작 후 활성화한다.
 - App이 `RunCoordinator.FinishEntrance()`로 세션을 `Running`으로 전환한다. 초기 팝업 완료 전에는 이 전환을 거절한다. 전투 중 추가 생성은 같은 팝업만 재생하고 전투를 멈추거나 등장 무적 시간을 추가하지 않는다. 실제 일시정지와 포커스 상실은 입장 연출도 멈추며, 초기화·메뉴 이동·씬 해제는 입장 코루틴을 취소한다. 이전 RunId의 연출이 다음 런을 시작시키지 않는다.
 
@@ -75,7 +75,7 @@ false인 항목도 삭제하지 않고 ID로 구분한다. 배열 인덱스를 I
 
 ## 보스 도전 (2026-10-30)
 
-- Editor의 `Combat Balance`는 Main에서 `구매한 플레이어 특성 사용`(`UsePlayerProgression=true`)이 기본이다. 일반·보스 모두 매 전투 시작에 최신 구매 스냅샷의 공격력·커서·7종 스킬·유물을 적용하고, 적 수치만 편집한다. 적의 라이브 변경은 현재 플레이어와 활성 스킬을 재설정하지 않는다. 옵션을 끈 직접 입력 모드에서만 플레이어 최종값을 교체한다. 직접 입력으로 시작한 전투는 종료 후 구매 모드로 전환한다. 일반 몬스터 편성과 단계별 보스 수치는 별도로 보존한다. 보스 탭에서 1~20단계 HP·속도·시각 크기·피격 영역을 편집하고 Play 중 선택 단계를 테스트할 수 있다. 해금 제한은 테스트 설정이 있을 때만 우회하며 테스트 토벌은 지갑·저장 최고 단계·세션 최고 단계를 변경하지 않는다.
+- Editor의 `Combat Balance`는 Main에서 `구매한 플레이어 특성 사용`(`UsePlayerProgression=true`)이 기본이다. 일반·보스 모두 매 전투 시작에 최신 구매 스냅샷의 공격력·커서·6종 스킬·유물을 적용하고, 적 수치만 편집한다. 적의 라이브 변경은 현재 플레이어와 활성 스킬을 재설정하지 않는다. 옵션을 끈 직접 입력 모드에서만 플레이어 최종값을 교체한다. 직접 입력으로 시작한 전투는 종료 후 구매 모드로 전환한다. 일반 몬스터 편성과 단계별 보스 수치는 별도로 보존한다. 보스 탭에서 1~20단계 HP·속도·시각 크기·피격 영역을 편집하고 Play 중 선택 단계를 테스트할 수 있다. 해금 제한은 테스트 설정이 있을 때만 우회하며 테스트 토벌은 지갑·저장 최고 단계·세션 최고 단계를 변경하지 않는다.
 - 보스 실시간 편집은 RunId·경과 시간·남은 HP 비율·동일 개체를 유지한다. 보스는 30초·한 마리를 유지하며 일반 스폰 편성을 끼워 넣지 않는다. `최종 설정 스탯 > Save`는 보스의 다섯 수치를 해당 SO에 다른 기본값과 함께 저장한다. 이름·번역·외형·특성·보상은 보존한다. 테스트 설정 해제 시 실제 진행도와 저장된 기본값을 다시 사용한다.
 
 - Main의 보스 도전 버튼은 `HuntManager.BeginBossRun`으로 저장된 최고 클리어 단계의 다음 단계에 진입한다. 20단계 완료 후에는 20단계를 다시 도전할 수 있다.
@@ -97,7 +97,9 @@ false인 항목도 삭제하지 않고 ID로 구분한다. 배열 인덱스를 I
 - 성공은 사망 애니메이션과 젬 흡수가 모두 완료된 뒤 성공 팝업 → 기존 결과 UI로 진행한다. 실패는 기존 실패 팝업 → 결과 UI를 사용한다. 성공은 다음 단계 도전, 실패는 같은 단계 재도전이며 공통 강화 버튼은 특성 연동 플레이에서 특성 화면으로, 수동 테스트에서는 로비로 이동한다. 20단계 성공의 다음 행동은 일반 전투다. 자동으로 다음 보스를 시작하지 않는다.
 - App 정산이 `TraitScreenController.GrantBossClear`를 통해 보상·유물 소유·최고 단계·연구 해금 단계·정산 RunId를 같은 version 6 저장 문서에 기록한다. 보스 브랜치의 이전 저장은 최고 단계에서 연구 해금 단계(최대 5)를 복원하고, master의 기존 연구 해금 단계와 유물 소유도 유지한다. 이전 저장에 없는 최고 단계·정산 RunId는 0/빈 목록으로 시작한다. 저장 거절 시 메모리 지급을 되돌리고 결과 행동에서 같은 정산을 재시도한다. 연구 초기화는 보스 기록을 지우지 않는다.
 
-유물 효과 수치는 effectId가 단위를 정의한다. 퍼센트 효과의 5는 5%이며, 초·배수 값은 해당 단위를 그대로 쓴다. 크라켄의 눈만 effectValue2에 체력 기준 30%를 둔다. 몬스터별 두 유물의 기본 확률 합은 14%이며, 소유 유물을 후보에서 제외해도 나머지 확률은 변하지 않는다.
+유물 효과 수치는 effectId가 단위를 정의한다. 퍼센트 효과의 5는 5%이며, 초·배수 값은 해당 단위를 그대로 쓴다. 예를 들어 크라켄의 눈은 effectValue2에 체력 기준 30%를 둔다.
+
+일반 몬스터와 보스는 생성 시 미보유 유물을 종류별 기본 0.01% 확률로 지닐 수 있다. 한 종류를 획득해도 나머지 유물의 개별 확률은 그대로다. 전투와 정산은 유물 ID로 보유 여부를 확인하며, 결과 화면에는 이번 정산에서 처음 획득하는 유물만 표시한다.
 
 정식 [v4 스키마](game-information-v4.schema.json)와 [전체 예제](game-information-v4.example.json)를 따른다.
 이전 v2/v3 예제·스키마는 과거 기록이며 v4 런 입력으로 사용할 수 없다.
@@ -169,7 +171,7 @@ CombatRunController는 PrepareRun 이후 CommitStart 이전에 특성 스냅샷�
 | 몬스터 생성 | SpawnPlan.Entries[i].Snapshot의 MonsterId, MaxHealth, PackSize, SpawnIntervalSeconds, AliveLimit |
 | 몬스터 특성 | SpawnPlan.Entries[i].Snapshot의 MovementMode, MoveSpeed, VisualScale, SpecialAbility 및 능력 수치 |
 | 가넷 / 추가 젬 보상 | SpawnSnapshot.GarnetReward / BonusDropCurrencyId, BonusDropAmount, BonusDropChancePercent |
-| 유물 정의·획득 상태 | `ProgressionCombatSnapshot.Relics[i]` → `CombatRunController.RelicSnapshots[i]`: RelicId, Owned, SourceMonsterId, DropChancePercent, EffectId, EffectValue, EffectValue2 |
+| 유물 정의·획득 상태 | `ProgressionCombatSnapshot.Relics[i]` → `CombatRunController.RelicSnapshots[i]`: RelicId, Owned, DropChancePercent, EffectId, EffectValue, EffectValue2, AcquiredLevelCount |
 | 유물 드롭 정책 | `ProgressionCombatSnapshot.RelicDropRules` → `CombatRunController.RelicDropRules`: MaxPerKill, CandidatePolicy, Resolution, PreserveBaseChanceAfterAcquisition |
 | 개체 현재 체력 | MonsterCombatTarget.CurrentHealth (MaxHealth는 시작/최대 체력) |
 | 런 진행 | controller.ElapsedSeconds, RemainingSeconds, DefeatedCount, GarnetEarned, EffectiveDamage |
@@ -226,14 +228,14 @@ Data 참조가 없는 Combat 어셈블리에서 위 파싱 메서드를 호출�
 
 ## 유물과 저장 호환
 
-20개 유물의 효과·출처·개별 확률은 GameInformation v4에 있으며, `GameInformationBuilder`는 도감/테스트 도구의 획득 ID를 `owned` 값에 반영한다. `ToCombatSnapshot`은 정의·보유 상태를 불변 `RelicCombatSnapshot` 목록과 드롭 규칙으로 복사한다. 런 시작 시 `RelicCombatModifiers`가 소유 효과를 집계한다. 피해/반경/쿨타임/펫/필드 시간/생성 간격/처치 보상 효과는 전투 런에서 적용된다. 일반 몬스터 처치 시 미보유 유물의 고정 개별 확률을 합산해 드롭 여부를 굴린 뒤, 성공하면 해당 확률 비율로 최대 하나를 고른다. 한 런에서는 유물을 최대 하나만 획득하며 첫 획득 후 추가 유물 판정을 중단한다. 새 런에서는 한도를 초기화하고, 드롭 실패는 한도를 소비하지 않는다. 새 유물은 `RunResult.RelicAwards`로 나와 App 정산에서 통화와 함께 한 번 저장되며 다음 런 시작부터 효과를 적용한다. 전체 드롭 알고리즘은 [유물 드롭 설계](../relic-drop-design.md)를 따른다.
+일반 몬스터와 보스는 생성 시 미보유 유물 중 하나를 지닐 수 있다. Combat은 소지자를 처치하면 `RunResult.RelicAwards`에 ID를 추가하고, App은 결과를 Progression에 전달해 젬스톤·경험치와 함께 저장한다. 효과 및 기준 확률은 [유물 효과와 전투 드롭](../relic-drop-design.md)을 따른다.
 저장 version은 6이며 첫 v6 저장 직전에 이전 원문을 cursor_hunter.progression.v1.before-v6에 한 번 백업한다. v1~v5의 화폐·구매·단계 상태는 보존하고 유물 소유 ID는 없는 것으로 시작한다.
 옛 유물 구매/조각은 복원·지급·환불하지 않고 백업에만 남긴다. 일반 강화·젬은 유지한다.
 유물 보정이 사라져 기존 최종 공격력·보스 배율·연동 스킬 피해가 낮아질 수 있다.
 
 ## 검증·아직 없는 기능
 
-전투 정의는 7종이다. 성장 트리에서 모든 스킬은 보스 진행도와 무관하게 선행 연구·젬스톤 비용으로 배운다. 모든 전투 스킬의 피해·범위와 펫 동시 타격 연구는 성장 스냅샷에 각각 별도 수치로 전달된다. Main 씬의 Editor 테스트 토글은 실제 전투 이펙트 확인용이며 성장 구매 조건을 변경하지 않는다. 스킬별 강화의 전투 적용은 Unity에서 확인해야 한다.
+현재 전투 스킬은 6종이다. 성장 트리에서 모든 스킬은 보스 진행도와 무관하게 선행 연구·젬스톤 비용으로 배운다. 스킬별 연구 수치는 성장 스냅샷을 통해 전투에 전달된다. Main 씬의 Editor 테스트 토글은 실제 전투 이펙트 확인용이며 성장 구매 조건을 변경하지 않는다. 스킬별 강화의 전투 적용은 Unity에서 확인해야 한다.
 스킬 고유 투사체/빙결/틱/브레스, 보스 패턴/패링, 전체 Localization, 영속 RunId journal은 미완료다.
 프로세스 내 중복 정산 방지와 PlayerPrefs 저장의 기존 한계는 남아 있다.
 메인 스레드 흐름을 유지하며 읽기 전용 배열만으로 전체 시스템의 멀티스레드 안전성을 주장하지 않는다.

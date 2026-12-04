@@ -27,15 +27,20 @@ namespace CursorHunter.Progression.Editor
             if (map == null || map.nodes == null) throw new InvalidOperationException("Main 씬의 연구 맵을 찾을 수 없습니다.");
             var asset = ScriptableObject.CreateInstance<ResearchMapDefinition>();
             asset.versionId = version;
+            asset.useGridLayout = map.appliedVersion != null && map.appliedVersion.useGridLayout;
             foreach (var node in map.nodes)
             {
                 if (node == null || node.definition == null) throw new InvalidOperationException("씬에 SO가 없는 노드가 있습니다.");
-                var costs = new ResearchCost[node.definition.ranks.Length];
-                for (int i = 0; i < costs.Length; i++)
-                    if (!node.TryGetCost(i, out costs[i])) throw new InvalidOperationException(node.name + ": 비용이 올바르지 않습니다.");
+                if (node.definition.MaxRank == 0) throw new InvalidOperationException(node.name + ": 연구 단계가 없습니다.");
+                for (int i = 0; i < node.definition.MaxRank; i++)
+                    if (!node.TryGetPrice(i, out _)) throw new InvalidOperationException(node.name + ": 비용이 올바르지 않습니다.");
+                // Keep historical cost rows in scene captures so an untouched map keeps its fingerprint.
+                var costs = node.usePlacementCosts ? (ResearchCost[])node.placementCosts.Clone()
+                    : node.definition.ranks.Select(rank => rank.cost).ToArray();
                 asset.nodes.Add(new ResearchMapPlacement {
                     id = node.placementId, definition = node.definition,
                     position = ((RectTransform)node.transform).anchoredPosition, costs = costs,
+                    extraCosts = node.usePlacementCosts ? ResearchRankExtraCosts.Copy(node.placementExtraCosts) : Array.Empty<ResearchRankExtraCosts>(),
                     prerequisites = node.prerequisites == null ? new List<string>() : node.prerequisites.Select(x => x != null ? x.placementId : "").ToList(),
                     requiredPrerequisites = node.requiredPrerequisites
                 });
@@ -63,6 +68,15 @@ namespace CursorHunter.Progression.Editor
                     foreach (var prerequisite in node.prerequisites) Add(prerequisite);
                     Add(node.costs.Length.ToString(System.Globalization.CultureInfo.InvariantCulture));
                     foreach (var cost in node.costs) { Add(cost.currencyId); Add(cost.amount.ToString(System.Globalization.CultureInfo.InvariantCulture)); }
+                    for (int rank = 0; rank < node.costs.Length; rank++)
+                    {
+                        var extras = ResearchRankExtraCosts.At(node.extraCosts, rank);
+                        if (extras == null || extras.Length == 0) continue;
+                        Add("extra-cost");
+                        Add(rank.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                        Add(extras.Length.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                        foreach (var cost in extras) { Add(cost.currencyId); Add(cost.amount.ToString(System.Globalization.CultureInfo.InvariantCulture)); }
+                    }
                 }
                 return Hash128.Compute(text.ToString()).ToString();
         }
@@ -106,15 +120,17 @@ namespace CursorHunter.Progression.Editor
             foreach (var node in (asset.nodes ?? new List<ResearchMapPlacement>()).Where(x => x != null && x.definition != null && x.definition.presentation != null))
             {
                 string key = node.definition.presentation.textKey;
-                if (string.IsNullOrWhiteSpace(key) || string.IsNullOrWhiteSpace(table?.GetEntry(key + ".title")?.Value) ||
-                    string.IsNullOrWhiteSpace(table?.GetEntry(key + ".description")?.Value))
+                if (!node.definition.presentation.HasAuthoredText &&
+                    (string.IsNullOrWhiteSpace(key) || string.IsNullOrWhiteSpace(table?.GetEntry(key + ".title")?.Value) ||
+                    string.IsNullOrWhiteSpace(table?.GetEntry(key + ".description")?.Value)))
                     errors.Add(node.id + ": 엑셀에 연구 제목 또는 효과 설명이 없습니다.");
             }
             var nodeLabels = new Dictionary<string, string>(StringComparer.Ordinal);
             foreach (var node in (asset.nodes ?? new List<ResearchMapPlacement>()).Where(x => x != null && !string.IsNullOrWhiteSpace(x.id)))
             {
                 string key = node.definition?.presentation?.textKey;
-                string label = !string.IsNullOrWhiteSpace(key) ? table?.GetEntry(key + ".title")?.Value : null;
+                string label = node.definition?.presentation?.HasAuthoredText == true ? node.definition.presentation.authoredTitle :
+                    !string.IsNullOrWhiteSpace(key) ? table?.GetEntry(key + ".title")?.Value : null;
                 if (!nodeLabels.ContainsKey(node.id))
                     nodeLabels.Add(node.id, string.IsNullOrWhiteSpace(label) ? node.definition != null ? node.definition.name : "빈 노드" : label);
             }
@@ -139,6 +155,7 @@ namespace CursorHunter.Progression.Editor
             int group = Undo.GetCurrentGroup();
             try
             {
+                if (asset.nodes.Any(node => node.definition.presentation.HasAuthoredText)) ResearchTextWorkbook.Apply();
                 bool switchingToTest = asset.isolatedTest && (map.appliedVersion == null || !map.appliedVersion.isolatedTest);
                 if (switchingToTest && (map.appliedVersion == null ||
                     FingerprintDefinition(map.appliedVersion) != Fingerprint(map)))
@@ -234,17 +251,19 @@ namespace CursorHunter.Progression.Editor
                     Undo.RecordObject(node, "연구 노드 설정");
                     Undo.RecordObject(node.transform, "연구 노드 위치");
                     node.placementId = placement.id; node.definition = placement.definition; node.map = map;
-                    node.usePlacementCosts = true; node.placementCosts = (ResearchCost[])placement.costs.Clone();
+                    node.usePlacementCosts = true;
+                    node.placementCosts = (ResearchCost[])placement.costs.Clone();
+                    node.placementExtraCosts = ResearchRankExtraCosts.Copy(placement.extraCosts);
                     ((RectTransform)node.transform).anchoredPosition = placement.position;
                     if (node.icon != null) { Undo.RecordObject(node.icon, "연구 아이콘"); node.icon.sprite = placement.definition.presentation.icon; PrefabUtility.RecordPrefabInstancePropertyModifications(node.icon); }
                     result.Add(placement.id, node);
                 }
-                if (asset.isolatedTest)
+                if (asset.isolatedTest || asset.useGridLayout)
                 {
                     var board = map.navigation.board;
                     float width = Math.Max(board.sizeDelta.x, asset.nodes.Max(x => Math.Abs(x.position.x)) * 2f + 240f);
                     float height = Math.Max(board.sizeDelta.y, asset.nodes.Max(x => Math.Abs(x.position.y)) * 2f + 240f);
-                    Undo.RecordObject(board, "테스트 맵 영역 확장");
+                    Undo.RecordObject(board, "연구 맵 영역 확장");
                     board.sizeDelta = new Vector2(width, height);
                 }
                 var oldLines = new HashSet<GameObject>();
@@ -277,7 +296,6 @@ namespace CursorHunter.Progression.Editor
                             go = new GameObject("Link_" + previous.placementId + "_to_" + node.placementId, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
                             Undo.RegisterCreatedObjectUndo(go, "연구 연결 생성");
                             go.transform.SetParent(lineParent, false);
-                            ((RectTransform)go.transform).sizeDelta = new Vector2(10f, 100f);
                             var image = go.GetComponent<Image>(); image.color = new Color(.13f, .65f, .95f); image.raycastTarget = false;
                         }
                         else
@@ -285,15 +303,9 @@ namespace CursorHunter.Progression.Editor
                             oldLines.Remove(go);
                             if (go.transform.parent != lineParent) Undo.SetTransformParent(go.transform, lineParent, "연구 연결 복원");
                         }
-                        var rect = (RectTransform)go.transform;
-                        Undo.RecordObject(rect, "연구 연결 위치");
-                        Vector2 a = lineParent.InverseTransformPoint(previous.transform.position);
-                        Vector2 b = lineParent.InverseTransformPoint(node.transform.position);
-                        var delta = b - a;
-                        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, .5f);
-                        rect.anchoredPosition = (a + b) * .5f;
-                        rect.sizeDelta = new Vector2(10f, Mathf.Max(1f, delta.magnitude - 92f));
-                        rect.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(-delta.x, delta.y) * Mathf.Rad2Deg);
+                        // EditableNodes and EditableLinks share the board's centered layout coordinates.
+                        Vector2 source = ((RectTransform)previous.transform).anchoredPosition;
+                        ResearchLinkLayout.Apply(go, source, placement.position);
                         lines.Add(go);
                     }
                     node.incomingLines = lines.ToArray();

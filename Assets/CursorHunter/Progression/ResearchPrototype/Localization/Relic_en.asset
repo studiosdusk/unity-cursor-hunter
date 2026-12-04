@@ -23,7 +23,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 217047040
-    m_Localized: Cursor basic attack damage +10%
+    m_Localized: Basic attack damage +25%
     m_Metadata:
       m_Items: []
   - m_Id: 217047041
@@ -31,7 +31,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 217047042
-    m_Localized: Automatic skill damage +10%
+    m_Localized: All skill damage +25%
     m_Metadata:
       m_Items: []
   - m_Id: 217047043
@@ -39,7 +39,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 217047044
-    m_Localized: Pet attack damage +20%
+    m_Localized: Experience gained +20%
     m_Metadata:
       m_Items: []
   - m_Id: 217047045
@@ -55,7 +55,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 217047048
-    m_Localized: Pet attack interval -20%
+    m_Localized: Deal 30% more damage to monsters with less than 100 max HP
     m_Metadata:
       m_Items: []
   - m_Id: 217047049
@@ -63,7 +63,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 217047050
-    m_Localized: Normal field duration +4 seconds (up to 30 seconds)
+    m_Localized: Normal battle duration +5 sec
     m_Metadata:
       m_Items: []
   - m_Id: 217047051
@@ -71,7 +71,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 217047052
-    m_Localized: Area skill radius +16%
+    m_Localized: Skill attack radius +20%
     m_Metadata:
       m_Items: []
   - m_Id: 217047053
@@ -87,7 +87,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 217047056
-    m_Localized: Pet attacks have a 20% chance to deal double damage
+    m_Localized: "One effect per normal battle\n+10% XP or \u22125% monster HP"
     m_Metadata:
       m_Items: []
   - m_Id: 217047057
@@ -95,8 +95,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 217047058
-    m_Localized: Against non-boss monsters, a 50% chance to execute when their health
-      is at or below 30%
+    m_Localized: Hits have a 50% chance to execute normal monsters at 30% HP or less
     m_Metadata:
       m_Items: []
   - m_Id: 217047059
@@ -104,7 +103,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 217047060
-    m_Localized: Relic drop chance +1 percentage point
+    m_Localized: 2% chance to double gemstones from monster or boss kills
     m_Metadata:
       m_Items: []
   - m_Id: 217047061
@@ -112,7 +111,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 217047062
-    m_Localized: Basic attack interval -40%
+    m_Localized: "Research gemstone costs \u22127%"
     m_Metadata:
       m_Items: []
   - m_Id: 217047063
@@ -120,7 +119,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 217047064
-    m_Localized: Garnet rewards from kills +20%
+    m_Localized: Gain 1 extra trait point at each multiple of 5 while owned
     m_Metadata:
       m_Items: []
   - m_Id: 217047065
@@ -128,7 +127,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 217047066
-    m_Localized: Pet attack range +30%
+    m_Localized: Normal field XP and gemstone reward multipliers +10%
     m_Metadata:
       m_Items: []
   - m_Id: 217047067
@@ -136,7 +135,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 217047068
-    m_Localized: Normal monster spawn interval -10%
+    m_Localized: "Monster spawn intervals \u221210%"
     m_Metadata:
       m_Items: []
   - m_Id: 217047069
@@ -144,7 +143,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 217047070
-    m_Localized: Cursor attack radius +20%
+    m_Localized: Drop chance of each unowned relic +0.05 percentage points
     m_Metadata:
       m_Items: []
   - m_Id: 217047071
@@ -152,7 +151,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 217047072
-    m_Localized: First-hit damage against targets at full health +30%
+    m_Localized: First hit against a full-health normal monster deals 20% more damage
     m_Metadata:
       m_Items: []
   - m_Id: 217047073
@@ -160,7 +159,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 217047074
-    m_Localized: Automatic skill cooldown -10%
+    m_Localized: Critical chance +1 percentage point on discovery and on each later
+      level-up, up to +20 points
     m_Metadata:
       m_Items: []
   - m_Id: 217047075
@@ -168,7 +168,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 217047076
-    m_Localized: Boss damage +20%
+    m_Localized: Boss damage multiplier +0.5
     m_Metadata:
       m_Items: []
   - m_Id: 217047077
@@ -176,7 +176,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 217047078
-    m_Localized: Rewards from normal monster kills +30%
+    m_Localized: Gemstones from normal monster kills +20%
     m_Metadata:
       m_Items: []
   references:

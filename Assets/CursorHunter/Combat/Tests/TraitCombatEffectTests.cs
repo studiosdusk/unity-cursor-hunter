@@ -56,7 +56,7 @@ namespace CursorHunter.Combat.Tests
             Assert.That(owned.Chests.Count, Is.EqualTo(1));
             Assert.That(owned.Chests[0].Chest.GarnetReward, Is.EqualTo(100));
             decimal remainder = 0m;
-            Assert.That(owned.TryScaleNormalExperience(100L, 1f, ref remainder, out long experience), Is.True);
+            Assert.That(owned.TryScaleExperience(100L, 1m, true, ref remainder, out long experience), Is.True);
             Assert.That(experience, Is.EqualTo(110));
             Assert.That(TraitCombatEffects.TryCreate(new ITraitCombatEffectSnapshot[] {
                 new TreasureChestTraitSnapshot("trait.chest", 0, 1, spawn) }, 1, out owned), Is.True);

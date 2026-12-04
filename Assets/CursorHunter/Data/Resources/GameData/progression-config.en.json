@@ -1070,153 +1070,6 @@
         ]
       },
       {
-        "id": "skill.pet_baby_dragon",
-        "tab": "skills",
-        "nodes": [
-          {
-            "id": "skill.pet_baby_dragon",
-            "displayName": "Baby Dragon",
-            "description": "Learn the Baby Dragon companion. It follows the player and attacks nearby monsters.",
-            "valueLabel": "Learn Baby Dragon",
-            "cost": 160,
-            "currencyId": "gem.garnet",
-            "prerequisiteNodeId": "stat.attack.01",
-            "startsUnlocked": false,
-            "operation": "enable",
-            "value": 1,
-            "costs": [
-              {
-                "currencyId": "gem.garnet",
-                "amount": 160
-              }
-            ]
-          },
-          {
-            "id": "skill.pet_baby_dragon.damage.01",
-            "displayName": "Companion Damage 1",
-            "description": "Increase companion attack damage by 1.",
-            "valueLabel": "Damage +1",
-            "cost": 200,
-            "currencyId": "gem.garnet",
-            "prerequisiteNodeId": "skill.pet_baby_dragon",
-            "startsUnlocked": false,
-            "operation": "add",
-            "statId": "damage",
-            "value": 1,
-            "costs": [
-              {
-                "currencyId": "gem.garnet",
-                "amount": 200
-              }
-            ]
-          },
-          {
-            "id": "skill.pet_baby_dragon.simultaneousHits.01",
-            "displayName": "Companion Targets 1",
-            "description": "Let the companion hit one additional nearby monster per attack.",
-            "valueLabel": "Targets +1",
-            "cost": 280,
-            "currencyId": "gem.garnet",
-            "prerequisiteNodeId": "skill.pet_baby_dragon.damage.01",
-            "startsUnlocked": false,
-            "operation": "add",
-            "statId": "simultaneousHits",
-            "value": 1,
-            "costs": [
-              {
-                "currencyId": "gem.garnet",
-                "amount": 280
-              }
-            ]
-          },
-          {
-            "id": "skill.pet_baby_dragon.damage.02",
-            "displayName": "Companion Damage 2",
-            "description": "Increase companion attack damage by 1.",
-            "valueLabel": "Damage +1",
-            "cost": 240,
-            "currencyId": "gem.topaz",
-            "prerequisiteNodeId": "skill.pet_baby_dragon.simultaneousHits.01",
-            "startsUnlocked": false,
-            "operation": "add",
-            "statId": "damage",
-            "value": 1,
-            "costs": [
-              {
-                "currencyId": "gem.garnet",
-                "amount": 120
-              },
-              {
-                "currencyId": "gem.topaz",
-                "amount": 120
-              }
-            ]
-          },
-          {
-            "id": "skill.pet_baby_dragon.simultaneousHits.02",
-            "displayName": "Companion Targets 2",
-            "description": "Let the companion hit one additional nearby monster per attack.",
-            "valueLabel": "Targets +1",
-            "cost": 320,
-            "currencyId": "gem.amethyst",
-            "prerequisiteNodeId": "skill.pet_baby_dragon.damage.02",
-            "startsUnlocked": false,
-            "operation": "add",
-            "statId": "simultaneousHits",
-            "value": 1,
-            "costs": [
-              {
-                "currencyId": "gem.garnet",
-                "amount": 106
-              },
-              {
-                "currencyId": "gem.topaz",
-                "amount": 107
-              },
-              {
-                "currencyId": "gem.amethyst",
-                "amount": 107
-              }
-            ]
-          },
-          {
-            "id": "skill.pet_baby_dragon.damage.03",
-            "displayName": "Companion Damage 3",
-            "description": "Increase companion attack damage by 0.5.",
-            "valueLabel": "Damage +0.5",
-            "cost": 600,
-            "currencyId": "gem.dragon",
-            "prerequisiteNodeId": "skill.pet_baby_dragon.simultaneousHits.02",
-            "startsUnlocked": false,
-            "operation": "add",
-            "statId": "damage",
-            "value": 0.5,
-            "costs": [
-              {
-                "currencyId": "gem.topaz",
-                "amount": 120
-              },
-              {
-                "currencyId": "gem.amethyst",
-                "amount": 120
-              },
-              {
-                "currencyId": "gem.sapphire",
-                "amount": 120
-              },
-              {
-                "currencyId": "gem.diamond",
-                "amount": 120
-              },
-              {
-                "currencyId": "gem.dragon",
-                "amount": 120
-              }
-            ]
-          }
-        ]
-      },
-      {
         "id": "skill.magic_ball",
         "tab": "skills",
         "nodes": [
@@ -1227,7 +1080,7 @@
             "valueLabel": "Unlock skill",
             "cost": 480,
             "currencyId": "gem.topaz",
-            "prerequisiteNodeId": "skill.pet_baby_dragon.damage.01",
+            "prerequisiteNodeId": "stat.attack.01",
             "startsUnlocked": false,
             "operation": "enable",
             "value": 1,
@@ -3115,12 +2968,6 @@
       "prefabKey": "Combat/Prefabs/Skills/LaserSkillController"
     },
     {
-      "id": "skill.pet_baby_dragon",
-      "displayName": "Baby Dragon Companion",
-      "description": "A BabyDragon companion follows the cursor and attacks nearby enemies.",
-      "prefabKey": "Combat/Prefabs/Skills/PetSkillController"
-    },
-    {
       "id": "monster.01",
       "displayName": "Stump",
       "description": "Basic monster.",
@@ -3160,7 +3007,7 @@
       "id": "monster.07",
       "displayName": "Beehive",
       "description": "Has unusually high health.",
-      "prefabKey": "Skeleton/Skeleton_Soldier"
+      "prefabKey": "Hive/Beehive"
     },
     {
       "id": "monster.08",

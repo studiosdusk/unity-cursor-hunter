@@ -18,8 +18,7 @@ MonoBehaviour:
     icon: {fileID: 21300000, guid: 84e3504adeb474cd78690f0e7ce48a69, type: 3}
     displayOrder: 4
   gameplay:
-    sourceMonsterId: monster.03
-    dropChancePercent: 2.5
-    effectId: petAttackIntervalReductionPercent
-    effectValue: 20
-    effectValue2: 0
+    dropChancePercent: 0.01
+    effectId: damageAgainstLowMaxHealthPercent
+    effectValue: 30
+    effectValue2: 100

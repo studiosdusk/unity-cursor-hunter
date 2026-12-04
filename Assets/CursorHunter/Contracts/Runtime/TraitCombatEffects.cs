@@ -22,6 +22,8 @@ namespace CursorHunter.Contracts
 
     public readonly struct TreasureChestTraitSnapshot : ITraitCombatEffectSnapshot
     {
+        public const int MaximumChestCount = 160;
+
         public TreasureChestTraitSnapshot(string cardId, float chancePercent, int count, SpawnSnapshot chest)
         { CardId = cardId ?? string.Empty; ChancePercent = chancePercent; Count = count; Chest = chest; }
         public string CardId { get; }
@@ -29,7 +31,7 @@ namespace CursorHunter.Contracts
         public int Count { get; }
         public SpawnSnapshot Chest { get; }
         public bool IsValid => TraitSnapshotValidation.HasId(CardId) && TraitSnapshotValidation.Percent(ChancePercent) &&
-                               Count > 0 && Count <= GameInformation.MaximumAliveMonsters && Chest.IsValid;
+                               Count > 0 && Count <= MaximumChestCount && Chest.IsValid;
     }
 
     public readonly struct CursorRangeTraitSnapshot : ITraitCombatEffectSnapshot

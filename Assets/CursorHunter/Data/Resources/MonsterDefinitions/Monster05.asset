@@ -18,17 +18,17 @@ MonoBehaviour:
   visualPrefab: {fileID: 1262332049845763274, guid: cbdaa21cc641e4c6284c48dbb9017356, type: 3}
   baseStatsAreFinalValues: 1
   baseStats:
-    maxHealth: 24
-    spawnIntervalSeconds: 1.5
+    maxHealth: 68
+    spawnIntervalSeconds: 2
     packSize: 1
     moveSpeed: 0.45
     visualScale: 1
     hitAreaWidth: 1
     hitAreaHeight: 1.2
     experienceReward: 3
-    garnetReward: 7
+    garnetReward: 0
     bonusDropCurrencyId: "gem.amethyst"
-    bonusDropAmount: 2
+    bonusDropAmount: 4
     bonusDropChancePercent: 100
   behaviorProfiles:
   - {fileID: 11400000, guid: ac42c96b714f44d19200eeaebfee7fc7, type: 2}

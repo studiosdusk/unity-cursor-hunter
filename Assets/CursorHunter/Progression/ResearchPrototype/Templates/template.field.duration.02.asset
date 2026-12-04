@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 671b96fa4598549808b1332ba20709c6, type: 3}
+  m_Name: template.field.duration.02
+  m_EditorClassIdentifier: CursorHunter.Progression::CursorHunter.Progression.ResearchPrototype.ResearchDefinition
+  stableId: template.field.duration.02
+  usage: 1
+  presentation:
+    textKey: research.template.field.duration.02
+    icon: {fileID: 21300000, guid: b72332851629840cca9d25a85a48d29c, type: 3}
+    valueDisplay: 5
+    authoredTitle: "일반 전투 시간 증가 Ⅱ"
+    authoredDescription: "일반 필드에서 싸울 수 있는 시간이 늘어납니다."
+  gameplay:
+    kind: 5
+    targetId: ""
+    statId: ""
+    target: 0
+    templateTier: 2
+    baselineValue: 17
+    ranks:
+    - levelDelta: 2
+      cost:
+        currencyId: gem.garnet
+        amount: 0

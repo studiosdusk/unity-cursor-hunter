@@ -170,7 +170,7 @@ namespace CursorHunter.App.Tests
         }
 
         [Test]
-        public void MigratedDefinitionsPreserveEveryExistingRankEffect()
+        public void MigratedDefinitionsPreserveAuthoredRowsAndCapPurchasableEffects()
         {
             var expected = new Dictionary<string, float[]>
             {
@@ -233,8 +233,13 @@ namespace CursorHunter.App.Tests
                 Assert.That(definition.TryValidate(out string error), Is.True, entry.Key + ": " + error);
                 Assert.That(definition.ranks.Length, Is.EqualTo(entry.Value.Length), entry.Key);
                 Assert.That(definition.GetEffectValue(0), Is.Zero, entry.Key);
+                float authored = definition.gameplay.baselineValue;
                 for (int i = 0; i < entry.Value.Length; i++)
-                    Assert.That(definition.GetEffectValue(i + 1), Is.EqualTo(entry.Value[i]).Within(0.0001f), entry.Key + " rank " + (i + 1));
+                {
+                    authored += definition.ranks[i].levelDelta;
+                    Assert.That(authored, Is.EqualTo(entry.Value[i]).Within(0.0001f), entry.Key);
+                    Assert.That(definition.GetEffectValue(i + 1), Is.EqualTo(entry.Value[Math.Min(i, definition.MaxRank - 1)]).Within(0.0001f), entry.Key);
+                }
             }
         }
 

@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 671b96fa4598549808b1332ba20709c6, type: 3}
+  m_Name: template.monster.03.spawn.03
+  m_EditorClassIdentifier: CursorHunter.Progression::CursorHunter.Progression.ResearchPrototype.ResearchDefinition
+  stableId: template.monster.03.spawn.03
+  usage: 1
+  presentation:
+    textKey: research.template.monster.03.spawn.03
+    icon: {fileID: 21300000, guid: 9731bdc77bdd099499cd873c1fb95277, type: 3}
+    valueDisplay: 5
+    authoredTitle: "독버섯 스폰 시간 단축 Ⅲ"
+    authoredDescription: "몬스터의 등장 간격이 짧아집니다."
+  gameplay:
+    kind: 6
+    targetId: "monster.03"
+    statId: ""
+    target: 0
+    templateTier: 3
+    baselineValue: 1
+    ranks:
+    - levelDelta: 0.5
+      cost:
+        currencyId: gem.garnet
+        amount: 0

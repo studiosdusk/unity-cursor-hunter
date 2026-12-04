@@ -129,9 +129,15 @@ namespace CursorHunter.Contracts
         }
 
         public SpawnSnapshot WithSpawnInterval(float spawnIntervalSeconds)
+            => WithHealthAndInterval(MaxHealth, spawnIntervalSeconds);
+
+        public SpawnSnapshot WithMaxHealth(long maxHealth)
+            => WithHealthAndInterval(maxHealth, SpawnIntervalSeconds);
+
+        private SpawnSnapshot WithHealthAndInterval(long maxHealth, float spawnIntervalSeconds)
         {
             return new SpawnSnapshot(
-                MonsterId, PrefabKey, MaxHealth, spawnIntervalSeconds, PackSize,
+                MonsterId, PrefabKey, maxHealth, spawnIntervalSeconds, PackSize,
                 AliveLimit, GarnetReward, BonusDropCurrencyId, BonusDropAmount,
                 BonusDropChancePercent, BehaviorType, MovementMode, MoveSpeed,
                 VisualScale, HitAreaWidth, HitAreaHeight, OrbitRadius,

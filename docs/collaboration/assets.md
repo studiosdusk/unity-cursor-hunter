@@ -1,4 +1,4 @@
-> 현재 전투 스킬은 [자동 스킬 기획서](../skill-design.md)의 토네이도·헤드샷·벼락·화염 배기·마력 구체·레이저·베이비 드래곤이다. 각 스킬의 컨트롤러와 전투 오브젝트는 프로젝트 소유 프리팹이다.
+> 현재 전투 스킬은 [자동 스킬 기획서](../skill-design.md)의 토네이도·헤드샷·벼락·화염 배기·마력 구체·레이저다. 각 스킬의 컨트롤러와 전투 오브젝트는 프로젝트 소유 프리팹이다.
 
 | 현재 스킬 | 컨트롤러 | 전투 오브젝트 | 시각 원본 |
 |---|---|---|---|
@@ -8,9 +8,8 @@
 | `skill.flame_exhaust` | [FlameExhaustSkillController.prefab](../../Assets/CursorHunter/Combat/Prefabs/Skills/FlameExhaustSkillController.prefab) | [FlameExhaustProjectile.prefab](../../Assets/CursorHunter/Combat/Prefabs/Skills/FlameExhaustProjectile.prefab), [FlameExhaustHitEffect.prefab](../../Assets/CursorHunter/Combat/Prefabs/Skills/FlameExhaustHitEffect.prefab) | [FX_MagicSlash02_Fire.prefab](../../Assets/DownLoadAssets/Eric%20VFX%20Studio/Game%20VFX%20-%20Magic%20Slash%20Collection/Prefabs/URP/FX_MagicSlash02_Fire.prefab) |
 | `skill.magic_ball` | [MagicBallSkillController.prefab](../../Assets/CursorHunter/Combat/Prefabs/Skills/MagicBallSkillController.prefab) | [MagicBallObject.prefab](../../Assets/CursorHunter/Combat/Prefabs/Skills/MagicBallObject.prefab) | [Magic_Sphere_blue_Visual.prefab](../../Assets/DownLoadAssets/118%20sprite%20effects%20bundle/25%20sprite%20effects/_prefabs/Magic_Sphere_blue_Visual.prefab) |
 | `skill.laser` | [LaserSkillController.prefab](../../Assets/CursorHunter/Combat/Prefabs/Skills/LaserSkillController.prefab) | [LaserEffect.prefab](../../Assets/CursorHunter/Combat/Prefabs/Skills/LaserEffect.prefab) | [Lazer_normal_Visual.prefab](../../Assets/DownLoadAssets/118%20sprite%20effects%20bundle/15%20effects/_prefabs/Lazer_normal_Visual.prefab) |
-| `skill.pet_baby_dragon` | [PetSkillController.prefab](../../Assets/CursorHunter/Combat/Prefabs/Skills/PetSkillController.prefab) | Main 씬의 `Spine GameObject (BabyDragon) (1)`과 자식 고리 | [Explosion_Effect_Blue.prefab](../../Assets/DownLoadAssets/Casual_VFX/Cartoon%20Casual%20VFX%20Pack/Prefabs/Explosion/Explosion_Effect_Blue.prefab) |
 
-펫은 Main의 BabyDragon 씬 인스턴스와 그 자식 [MagicCircle1_Green.prefab](../../Assets/DownLoadAssets/Casual_VFX/Cartoon%20Casual%20VFX%20Pack/Prefabs/MagicCircle/MagicCircle1_Green.prefab)을 그대로 사용한다. 명중 연출은 지정한 파란 폭발 원본을 복제해 컨트롤러 풀에서 한 번 재생한다. 자세한 동작은 [펫 스킬 문서](../pet-skill-design.md)를 따른다.
+베이비 드래곤과 마법진은 별도 프로토타입 에셋으로 보관한다. 실제 전투 씬에는 여섯 스킬의 프리팹을 배치한다.
 
 > 2026-10-01 변경: 아래 v0.0.4 본문은 개편 전 기록입니다. 기존 캡처는 현재 UI 검증 자료가 아닙니다.
 

@@ -40,7 +40,7 @@ namespace CursorHunter.Combat
         {
             Count = 1,
             DurationSeconds = 5f,
-            DamageMultiplier = 7f,
+            DamageMultiplier = 10f,
             RadiusMultiplier = 1f,
             CooldownSeconds = 8f,
             FirstCastDelaySeconds = 1f,

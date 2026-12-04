@@ -94,7 +94,7 @@ namespace CursorHunter.Data
                 case TraitCardEffectKind.TreasureChestAtBattleStart:
                     if (gameplay.treasureChest == null || !IsPercent(gameplay.treasureChest.chancePercent) ||
                         gameplay.treasureChest.spawnCount < 1 ||
-                        gameplay.treasureChest.spawnCount > CursorHunter.Contracts.GameInformation.MaximumAliveMonsters ||
+                        gameplay.treasureChest.spawnCount > CursorHunter.Contracts.TreasureChestTraitSnapshot.MaximumChestCount ||
                         gameplay.treasureChest.monsterDefinition == null ||
                         gameplay.treasureChest.monsterDefinition.VisualPrefab == null)
                     { error = "Treasure chest chance, count or monster definition is invalid."; return false; }

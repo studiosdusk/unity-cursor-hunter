@@ -20,5 +20,9 @@ MonoBehaviour:
   initiallyUnlocked: 0
   prerequisite: {fileID: 11400000, guid: 6c297853310c4446ad0ac6168ece0bb4, type: 2}
   pointCost: 1
-  monsterExperienceMultiplier: 1
+  monsterExperienceMultiplier: 1.2
+  monsterProductionMultiplier: 1.5
+  gemstoneMultiplier: 1.2
   monsterHealthMultiplier: 1
+  petDamageMultiplier: 1
+  skillDamageMultiplier: 1

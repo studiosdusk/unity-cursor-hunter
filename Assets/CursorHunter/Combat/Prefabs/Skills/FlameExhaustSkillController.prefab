@@ -56,7 +56,7 @@ MonoBehaviour:
     SpeedWorldUnitsPerSecond: 8
     CursorSizeRatio: 0.45
     HitRadiusMultiplier: 1.2
-    DamageMultiplier: 11
+    DamageMultiplier: 55
     HitEffectDurationSeconds: 0.8
   maximumPooledProjectiles: 8
   maximumPooledHitEffects: 80

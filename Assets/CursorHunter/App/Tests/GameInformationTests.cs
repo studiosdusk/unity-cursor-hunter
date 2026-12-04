@@ -61,35 +61,7 @@ namespace CursorHunter.App.Tests
                     gemstoneId = gems[0], behaviorType = MonsterBehaviorType.None
                 };
             data.skills[0] = new SkillInformation { id = "skill.tornado", enabled = true };
-            string[] relicIds = {
-                "relic.red_potion", "relic.blue_potion", "relic.monster_meat",
-                "relic.thief_shoes", "relic.archers_bow", "relic.warrior_armor",
-                "relic.wizards_hat", "relic.valor_ring", "relic.lucky_dice",
-                "relic.kraken_eye", "relic.four_leaf_clover", "relic.ancient_book",
-                "relic.adventurers_bag", "relic.compass", "relic.megaphone",
-                "relic.telescope", "relic.stone", "relic.rainbow_feather",
-                "relic.scales_of_judgment", "relic.treasure_chest"
-            };
-            string[] effectIds = {
-                "cursorAttackDamagePercent", "autoSkillDamagePercent", "petDamagePercent",
-                "petMoveSpeedPercent", "petAttackIntervalReductionPercent",
-                "normalFieldDurationBonusSeconds", "areaSkillRadiusPercent",
-                "criticalDamageMultiplierBonus", "petDoubleDamageChancePercent",
-                "lowHealthExecuteChancePercent", "relicDropChanceBonusPercent",
-                "cursorAttackIntervalReductionPercent", "garnetKillRewardPercent",
-                "petAttackRadiusPercent", "monsterSpawnIntervalReductionPercent",
-                "cursorAttackRadiusPercent", "fullHealthFirstHitDamagePercent",
-                "autoSkillCooldownReductionPercent", "bossDamagePercent",
-                "monsterKillRewardPercent"
-            };
-            for (int i = 0; i < data.relics.Length; i++)
-                data.relics[i] = new RelicInformation {
-                    id = relicIds[i], owned = false,
-                    sourceMonsterId = "monster." + (i / 2 + 1).ToString("00"),
-                    dropChancePercent = i % 2 == 0 ? 10f : 4f,
-                    effectId = effectIds[i], effectValue = 5f,
-                    effectValue2 = i == 9 ? 30f : 0f
-                };
+            Assert.That(RelicDefinitionResources.TryApplyTo(data, out string error), Is.True, error);
             return data;
         }
 
@@ -107,7 +79,7 @@ namespace CursorHunter.App.Tests
             Assert.That(snapshot.Skills[0].Unlocked, Is.True);
             Assert.That(snapshot.Relics, Has.Count.EqualTo(20));
             Assert.That(snapshot.Relics[0].Owned, Is.False);
-            Assert.That(snapshot.Relics[0].DropChancePercent, Is.EqualTo(10f));
+            Assert.That(snapshot.Relics[0].DropChancePercent, Is.EqualTo(0.01f));
             Assert.That(snapshot.RelicDropRules.MaxPerKill, Is.EqualTo(1));
             Assert.That(snapshot.SourceJson, Is.EqualTo(json));
         }

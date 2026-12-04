@@ -8,14 +8,13 @@ using UnityEngine.Rendering;
 namespace CursorHunter.Combat
 {
     /// <summary>
-    /// Runs the scene's single BabyDragon through the shared skill lifecycle.
-    /// The Spine object and its child ally ring are never cloned per attack.
+    /// Standalone BabyDragon prototype for the combat sandbox.
     /// </summary>
     [DefaultExecutionOrder(1000)]
     [DisallowMultipleComponent]
     public sealed class PetSkillController : MonoBehaviour, IRunSkillController, ISkillBalanceController
     {
-        public const string SkillId = "skill.pet_baby_dragon";
+        public const string SkillId = SkillStatUpgrade.LegacyPetId;
         private const int GroundRingSortingOrder = -1;
         private const float ScanIntervalSeconds = 0.1f;
 
