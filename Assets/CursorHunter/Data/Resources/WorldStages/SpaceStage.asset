@@ -13,12 +13,17 @@ MonoBehaviour:
   m_Name: SpaceStage
   m_EditorClassIdentifier:
   stableId: space
-  displayOrder: 5
+  displayOrder: 6
   textKey: stage.space
   mapPrefab: {fileID: 9162987810015929550, guid: 05b64fd3832b4651bed1858a888b0a79, type: 3}
   preview: {fileID: 21300000, guid: 44ac65348dc04318b7f282897a7b8a36, type: 3}
   initiallyUnlocked: 0
-  prerequisite: {fileID: 11400000, guid: d15dab6856814ad89dda7c9433c6bae0, type: 2}
+  prerequisite: {fileID: 11400000, guid: d7d21aacee6048f5a7b1f9992ca95798, type: 2}
   pointCost: 2
-  monsterExperienceMultiplier: 1
-  monsterHealthMultiplier: 1
+  monsterExperienceMultiplier: 2
+  monsterProductionMultiplier: 11
+  sharedMonsterAliveLimit: 1200
+  gemstoneMultiplier: 2
+  monsterHealthMultiplier: 2
+  petDamageMultiplier: 6
+  skillDamageMultiplier: 4

@@ -28,6 +28,7 @@ namespace CursorHunter.App.Tests
             var english = LocalizationEditorSettings.GetStringTableCollection("Research").GetTable(new LocaleIdentifier("en")) as StringTable;
             const string key = "research.cursor.attack.title";
             string originalValue = table.GetEntry(key).Value;
+            string originalEnglish = english.GetEntry(key)?.Value;
             var window = ScriptableObject.CreateInstance<ResearchMapEditorWindow>();
             var ensure = typeof(ResearchMapEditorWindow).GetMethod("EnsureCache", BindingFlags.Instance | BindingFlags.NonPublic);
             var nameOf = typeof(ResearchMapEditorWindow).GetMethod("NameOf", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -55,7 +56,7 @@ namespace CursorHunter.App.Tests
                 AssetDatabase.ImportAsset(ResearchTextWorkbook.Path, ImportAssetOptions.ForceUpdate);
                 UnityEngine.Object.DestroyImmediate(window);
                 Assert.That(table.GetEntry(key).Value, Is.EqualTo(originalValue));
-                Assert.That(english.GetEntry(key), Is.Null);
+                Assert.That(english.GetEntry(key)?.Value, Is.EqualTo(originalEnglish));
             }
         }
         internal static void Rewrite(string path, string address, string value)

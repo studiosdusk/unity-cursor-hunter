@@ -12,6 +12,59 @@ namespace CursorHunter.App.Tests
         private const string PrefabPath = "Assets/CursorHunter/Progression/Prefabs/ResearchNode.prefab";
 
         [Test]
+        public void ResearchLinksAppearOnlyBetweenRevealedNodes()
+        {
+            var board = new GameObject("Research link test");
+            try
+            {
+                GameObject AddChild(string name)
+                {
+                    var child = new GameObject(name);
+                    child.transform.SetParent(board.transform, false);
+                    return child;
+                }
+
+                var map = board.AddComponent<ResearchTestMap>();
+                var root = AddChild("Root").AddComponent<ResearchTestNode>();
+                var branch = AddChild("Branch").AddComponent<ResearchTestNode>();
+                var hiddenSource = AddChild("Later branch").AddComponent<ResearchTestNode>();
+                var destination = AddChild("Destination").AddComponent<ResearchTestNode>();
+                branch.prerequisites = new[] { root };
+                branch.requiredPrerequisites = 1;
+                branch.incomingLine = AddChild("Root to branch");
+                hiddenSource.prerequisites = new[] { branch };
+                hiddenSource.requiredPrerequisites = 1;
+                destination.prerequisites = new[] { root, hiddenSource };
+                destination.requiredPrerequisites = 1;
+                destination.incomingLines = new[] { AddChild("Root to destination"), AddChild("Later branch to destination") };
+                map.nodes = new[] { destination, hiddenSource, branch, root };
+
+                map.RefreshNodes();
+                Assert.That(branch.incomingLine.activeSelf, Is.False);
+                Assert.That(destination.incomingLines.All(line => !line.activeSelf), Is.True);
+
+                root.rank = 1;
+                map.RefreshNodes();
+                Assert.That(branch.incomingLine.activeSelf, Is.True);
+                Assert.That(destination.gameObject.activeSelf, Is.True);
+                Assert.That(destination.incomingLines[0].activeSelf, Is.True);
+                Assert.That(hiddenSource.gameObject.activeSelf, Is.False);
+                Assert.That(destination.incomingLines[1].activeSelf, Is.False);
+
+                branch.rank = 1;
+                map.RefreshNodes();
+                Assert.That(hiddenSource.gameObject.activeSelf, Is.True);
+                Assert.That(destination.incomingLines[1].activeSelf, Is.True);
+
+                branch.rank = 0;
+                map.RefreshNodes();
+                Assert.That(destination.incomingLines[0].activeSelf, Is.True);
+                Assert.That(destination.incomingLines[1].activeSelf, Is.False);
+            }
+            finally { Object.DestroyImmediate(board); }
+        }
+
+        [Test]
         public void MainCurrencyRowsSharePrefab()
         {
             const string path = "Assets/CursorHunter/Progression/Prefabs/CurrencyList.prefab";
@@ -48,7 +101,7 @@ namespace CursorHunter.App.Tests
             try
             {
                 var map = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<ResearchTestMap>(true)).Single();
-                Assert.That(map.nodes.Length, Is.EqualTo(12));
+                Assert.That(map.nodes.Length, Is.EqualTo(scenePath.Contains("/App/") ? 146 : 12));
                 foreach (var node in map.nodes)
                 {
                     Assert.That(PrefabUtility.IsPartOfPrefabInstance(node), Is.True, node.name);
@@ -62,7 +115,8 @@ namespace CursorHunter.App.Tests
                         modification.target == sourceBorder && modification.propertyPath == "m_Sprite"), Is.True,
                         node.name + " must inherit the shared border sprite");
                     Assert.That(node.prerequisites.All(prerequisite => prerequisite != null && map.nodes.Contains(prerequisite)), Is.True, node.name);
-                    Assert.That(node.requiredPrerequisites == 0 || node.incomingLine != null, Is.True, node.name);
+                    Assert.That(node.requiredPrerequisites == 0 || node.incomingLine != null ||
+                        (node.incomingLines != null && node.incomingLines.Any(line => line != null)), Is.True, node.name);
                 }
             }
             finally { EditorSceneManager.ClosePreviewScene(scene); }

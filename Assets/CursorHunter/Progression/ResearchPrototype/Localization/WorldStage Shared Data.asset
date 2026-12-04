@@ -131,6 +131,22 @@ MonoBehaviour:
     m_Key: stage.ui.raid_stage
     m_Metadata:
       m_Items: []
+  - m_Id: 5382585352970240
+    m_Key: stage.ui.monster_production
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5382585352970241
+    m_Key: stage.ui.gemstones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5382585352970242
+    m_Key: stage.ui.pet_damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5382585352970243
+    m_Key: stage.ui.skill_damage
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -100,6 +100,44 @@ namespace CursorHunter.Combat.Tests
         }
 
         [UnityTest]
+        public IEnumerator FeverCombinesWithRelicRewardsAndExperience()
+        {
+            var root = new GameObject("FeverRelicCombat");
+            var victim = new GameObject("FeverRelicVictim");
+            try
+            {
+                var combat = root.AddComponent<CombatRunController>();
+                var request = new RunRequest(RunId.Create(), 1, 1, RunMode.NormalField, string.Empty, 1, 15);
+                Assert.That(combat.PrepareRun(request, new CombatSnapshot(10, 1, 1, 1)), Is.True);
+                var relics = new RelicCombatSnapshot[20];
+                for (int i = 0; i < relics.Length; i++)
+                    relics[i] = new RelicCombatSnapshot("filler." + i, false, float.Epsilon, "cursorAttackDamagePercent", 0, 0);
+                relics[0] = new RelicCombatSnapshot("reward", true, float.Epsilon, "monsterKillRewardPercent", 100, 0);
+                relics[1] = new RelicCombatSnapshot("experience", true, float.Epsilon, "experienceGainPercent", 100, 0);
+                var rules = new RelicDropRulesCombatSnapshot(1, "unownedOnly", "sumFixedChanceThenWeightedPick", true);
+                Assert.That(combat.ConfigureRelics(relics, rules), Is.True);
+                Assert.That(combat.ConfigureTraitEffects(new ITraitCombatEffectSnapshot[] {
+                    new FeverTimeTraitSnapshot("trait.fever", 5, 2) }), Is.True);
+                Assert.That(combat.CommitStart(), Is.True);
+                combat.AdvanceTime(10);
+                victim.AddComponent<BoxCollider2D>();
+                var target = victim.AddComponent<MonsterCombatTarget>();
+                target.Initialize(new SpawnSnapshot("monster.fever", "test", 1, 1, 1, 1, 10,
+                    "gem.topaz", 5, 100, experienceReward: 10), request.RunId);
+                Assert.That(combat.TryApplySkillDamage(request.RunId, target, 100), Is.True);
+                Assert.That(combat.GarnetEarned, Is.EqualTo(40));
+                Assert.That(combat.GetResourceEarned("gem.topaz"), Is.EqualTo(20));
+                Assert.That(combat.ExperienceEarned, Is.EqualTo(40));
+            }
+            finally
+            {
+                Object.Destroy(victim);
+                Object.Destroy(root);
+            }
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator FeverTimeDoublesGemstonesAndExperienceOnlyInTheFinalSeconds()
         {
             var objects = new List<GameObject>();

@@ -188,7 +188,7 @@ namespace CursorHunter.App.Tests
         }
 
         [Test]
-        public void CopiedMainCapturesAndBuildsAllSevenAuthoredSkillsWithoutWritingFiles()
+        public void CopiedMainCapturesAndBuildsAllSixAuthoredSkillsWithoutWritingFiles()
         {
             byte[] untouchedMain = File.ReadAllBytes(MainPath);
             string copy = CreateMainCopy();
@@ -196,7 +196,7 @@ namespace CursorHunter.App.Tests
             byte[] metaBefore = File.ReadAllBytes(copy + ".meta");
             int previewCount = EditorSceneManager.previewSceneCount;
             Assert.That(CombatBalanceSceneStore.TryCapture(copy, out var settings, out string error), Is.True, error);
-            Assert.That(settings.Skills.Select(skill => skill.SkillId).Distinct().Count(), Is.EqualTo(7));
+            Assert.That(settings.Skills.Select(skill => skill.SkillId).Distinct().Count(), Is.EqualTo(6));
             settings.AttackPower = long.MaxValue;
             settings.DurationSeconds = 27f;
             foreach (SkillBalanceSettings skill in settings.Skills)

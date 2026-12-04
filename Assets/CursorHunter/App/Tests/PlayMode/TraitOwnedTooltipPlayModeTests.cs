@@ -55,7 +55,7 @@ namespace CursorHunter.App.Tests
                 Assert.That(icons.All(x => x != null), Is.True);
                 var koTable = LocalizationSettings.StringDatabase.GetTable("TraitCard", LocalizationSettings.SelectedLocale);
                 string[] titles = Ids.Select(id => koTable.GetEntry(id + ".title").Value).ToArray();
-                string[] effects = { "10.00%", "5배", "1개", "100.00%" };
+                string[] effects = { "10.00%", "6배", "1개", "100.00%" };
                 Time.timeScale = 0;
                 for (int i = 0; i < icons.Length; i++)
                 {

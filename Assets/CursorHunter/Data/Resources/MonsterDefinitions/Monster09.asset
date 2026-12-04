@@ -18,17 +18,17 @@ MonoBehaviour:
   visualPrefab: {fileID: 1540547564045579843, guid: 2cdc6c19ee582417d926a49df1f6abc1, type: 3}
   baseStatsAreFinalValues: 1
   baseStats:
-    maxHealth: 72
-    spawnIntervalSeconds: 2.1
+    maxHealth: 180
+    spawnIntervalSeconds: 2
     packSize: 1
     moveSpeed: 0.45
     visualScale: 1
     hitAreaWidth: 1
     hitAreaHeight: 1.2
     experienceReward: 7
-    garnetReward: 11
-    bonusDropCurrencyId: "gem.dragon"
-    bonusDropAmount: 1
-    bonusDropChancePercent: 20
+    garnetReward: 0
+    bonusDropCurrencyId: "gem.diamond"
+    bonusDropAmount: 2
+    bonusDropChancePercent: 100
   behaviorProfiles:
   - {fileID: 11400000, guid: 44b2ab2a85c64ca59a08b02b0653a315, type: 2}

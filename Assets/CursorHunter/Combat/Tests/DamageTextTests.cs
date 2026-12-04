@@ -190,14 +190,14 @@ namespace CursorHunter.Combat.Tests
             var target = new FakeTarget { RunId = _combat.CurrentRunId, Health = 3L };
             CombatDamageApplied captured = default;
             _combat.DamageApplied += hit => captured = hit;
-            ApplyHit.Invoke(_combat, new object[] { target, 25L, CombatDamageSource.Skill, false, true });
+            Assert.That(_combat.TryApplySkillDamage(_combat.CurrentRunId, target, 25L), Is.True);
             Assert.That(captured.Source, Is.EqualTo(CombatDamageSource.Skill));
             Assert.That(captured.HasHitEffectPosition, Is.False);
             Assert.That(captured.IsCritical, Is.True);
             Assert.That(captured.EffectiveDamage, Is.EqualTo(3L));
-            Assert.That(captured.DisplayDamage, Is.EqualTo(50L));
+            Assert.That(captured.DisplayDamage, Is.EqualTo(38L), "Base critical damage rounds 25 × 1.5 to 38.");
             Assert.That(ActiveText().name, Is.EqualTo("DamageText_Critical"));
-            Assert.That(ActiveText().GetParsedText(), Is.EqualTo("50"));
+            Assert.That(ActiveText().GetParsedText(), Is.EqualTo("38"));
         }
 
         [Test]
@@ -205,7 +205,7 @@ namespace CursorHunter.Combat.Tests
         {
             _combat.TryAbortRun(RunEndReason.UserExit, default, out _);
             Assert.That(_combat.PrepareRun(new RunRequest("critical-burst", 30f),
-                new CombatSnapshot(10L, 1f, 0.1f, 1, 100f, 1f, true, 0.1f)), Is.True);
+                new CombatSnapshot(10L, 1f, 0.1f, 1, 100f, 1f, true, 0.1f, 2f)), Is.True);
             Assert.That(_combat.ConfigureTraitEffects(new ITraitCombatEffectSnapshot[] {
                 new CriticalBurstTraitSnapshot("trait.burst", 100f, 3f, 1.5f) }), Is.True);
             Assert.That(_combat.CommitStart(), Is.True);

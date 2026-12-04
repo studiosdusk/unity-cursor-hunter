@@ -143,6 +143,7 @@ namespace CursorHunter.Progression
         private int _traitCardDrawCount;
         private readonly List<string> _ownedTalentIds = new List<string>();
         private readonly HashSet<string> _unseenRelicIds = new HashSet<string>(StringComparer.Ordinal);
+        private int _rainbowFeatherLevelCount;
         private bool _talentDraftRevealed;
         private bool _talentSelectionAnimating;
         private int _talentRerollsUsed;
@@ -323,7 +324,7 @@ namespace CursorHunter.Progression
             ? _relicPresentationCatalog
             : _relicPresentationCatalog = Resources.Load<RelicCollectionCatalog>("RelicCollectionCatalog");
 
-        /// <summary>Raised after a relic ownership or New-state change is saved.</summary>
+        /// <summary>Raised when saved relic ownership, accumulated effects or New badges change.</summary>
         public event Action RelicStateChanged;
 
         /// <summary>Reads the current profile and active combat values by stable relic ID.</summary>
@@ -333,12 +334,9 @@ namespace CursorHunter.Progression
             view = default;
             RelicCollectionCatalogEntry presentation = RelicCatalog?.FindById(relicId);
             if (presentation == null || _document?.information?.relics == null) return false;
-            RelicInformation definition = null;
-            foreach (RelicInformation candidate in _document.information.relics)
-                if (candidate != null && string.Equals(candidate.id, relicId, StringComparison.Ordinal))
-                { definition = candidate; break; }
-            if (definition == null) return false;
-            bool owned = GetOwnedRelicIds().Contains(relicId);
+            int index = FindRelicIndex(relicId);
+            if (index < 0) return false;
+            bool owned = relicEntries[index].IsObtained;
             view = new RelicViewState(presentation, owned,
                 owned && _unseenRelicIds.Contains(relicId));
             return true;
@@ -357,6 +355,48 @@ namespace CursorHunter.Progression
             }
             RelicStateChanged?.Invoke();
             return true;
+        }
+
+        private int FindRelicIndex(string relicId)
+        {
+            EnsureRelicEntries();
+            if (string.IsNullOrEmpty(relicId)) return -1;
+            for (int i = 0; i < relicEntries.Count; i++)
+                if (relicEntries[i]?.Id == relicId) return i;
+            return -1;
+        }
+
+        public bool OwnsRelic(string relicId)
+        {
+            EnsureProgressionState();
+            int index = FindRelicIndex(relicId);
+            return index >= 0 && relicEntries[index].IsObtained;
+        }
+
+        private RelicInformation FindOwnedRelic(string relicId)
+        {
+            return OwnsRelic(relicId)
+                ? Array.Find(_document.information.relics, relic => relic?.id == relicId)
+                : null;
+        }
+
+        public float RainbowFeatherCriticalBonus
+        {
+            get
+            {
+                EnsureProgressionState();
+                var feather = FindOwnedRelic(RelicInformation.RainbowFeatherId);
+                return feather == null ? 0f : RelicInformation.RainbowFeatherBonus(
+                    feather.effectValue, feather.effectValue2, _rainbowFeatherLevelCount);
+            }
+        }
+
+        internal string RelicEffectStatus(string relicId)
+        {
+            if (relicId != RelicInformation.RainbowFeatherId) return string.Empty;
+            float bonus = RainbowFeatherCriticalBonus;
+            return bonus > 0f ? "\n" + LocalizationCatalog.Format("ui.relic.feather.current",
+                "현재 치명타 확률 +{0}%p", bonus.ToString("0.##", CultureInfo.InvariantCulture)) : string.Empty;
         }
 
         public void GetRelicDiscoveryEffectSprites(out Sprite glow, out Sprite sparkle, out Sprite shard)
@@ -896,7 +936,8 @@ namespace CursorHunter.Progression
             IReadOnlyList<ResourceRewardSnapshot> rewards,
             IReadOnlyList<string> relicAwards,
             long experienceEarned = 0L,
-            bool isBossRun = false)
+            bool isBossRun = false,
+            List<string> discoveries = null)
         {
             if (experienceEarned < 0L) return false;
             EnsureProgressionState();
@@ -906,13 +947,6 @@ namespace CursorHunter.Progression
             var relicIndexes = new List<int>();
             if (relicAwards != null && relicAwards.Count > 0)
             {
-                RelicInformation[] definitions = _document == null ||
-                    _document.information == null
-                    ? null
-                    : _document.information.relics;
-                if (definitions == null)
-                    return false;
-
                 var seenAwards = new HashSet<string>(StringComparer.Ordinal);
                 for (int awardIndex = 0; awardIndex < relicAwards.Count; awardIndex++)
                 {
@@ -920,24 +954,11 @@ namespace CursorHunter.Progression
                     if (string.IsNullOrWhiteSpace(relicId) || !seenAwards.Add(relicId))
                         return false;
 
-                    int definitionIndex = -1;
-                    for (int i = 0; i < definitions.Length; i++)
-                    {
-                        if (definitions[i] != null && definitions[i].id == relicId)
-                        {
-                            definitionIndex = i;
-                            break;
-                        }
-                    }
-
-                    if (definitionIndex < 0 || definitionIndex >= relicEntries.Count ||
-                        relicEntries[definitionIndex] == null)
-                    {
+                    int index = FindRelicIndex(relicId);
+                    if (index < 0 || Array.Find(_document.information.relics, relic => relic?.id == relicId) == null)
                         return false;
-                    }
-
-                    if (!relicEntries[definitionIndex].IsObtained)
-                        relicIndexes.Add(definitionIndex);
+                    if (!relicEntries[index].IsObtained)
+                        relicIndexes.Add(index);
                 }
             }
 
@@ -945,6 +966,9 @@ namespace CursorHunter.Progression
             long previousGarnet = _garnetBalance;
             long[] previousGemstoneBalances = (long[])_gemstoneBalances.Clone();
             long previousExperience = _experiencePoints;
+            int previousFeatherLevels = _rainbowFeatherLevelCount;
+            var feather = FindOwnedRelic(RelicInformation.RainbowFeatherId);
+            var bag = FindOwnedRelic(RelicInformation.AdventurersBagId);
             int previousCardBalance = _availableTraitCards;
             TraitCardProgressData previousNewCards = useNewTraitCardSystem ? TraitCards.Capture() : null;
             var previousUnseenRelics = new HashSet<string>(_unseenRelicIds, StringComparer.Ordinal);
@@ -983,18 +1007,26 @@ namespace CursorHunter.Progression
             {
                 int relicIndex = relicIndexes[i];
                 relicEntries[relicIndex].SetObtained(true);
-                _unseenRelicIds.Add(relicEntries[relicIndex].Id);
+                string relicId = relicEntries[relicIndex].Id;
+                discoveries?.Add(relicId);
+                _unseenRelicIds.Add(relicId);
+                if (relicId == RelicInformation.RainbowFeatherId) _rainbowFeatherLevelCount = 1;
             }
 
             long experienceBefore = _experiencePoints;
             _experiencePoints = AddSaturating(_experiencePoints, experienceEarned);
             int previousLevel = ProgressionLevelCurve.GetLevel(experienceBefore);
             int currentLevel = ProgressionLevelCurve.GetLevel(_experiencePoints);
-            if (useNewTraitCardSystem) TraitCards.AddLevelPoints(Math.Max(0, currentLevel - previousLevel));
+            int levelsEarned = currentLevel - previousLevel;
+            int fiveLevelMilestones = currentLevel / 5 - previousLevel / 5;
+            int bagPoints = bag != null ? fiveLevelMilestones * Mathf.FloorToInt(bag.effectValue) : 0;
+            if (feather != null && levelsEarned > 0 &&
+                RelicInformation.RainbowFeatherBonus(feather.effectValue, feather.effectValue2, previousFeatherLevels) < feather.effectValue2)
+                _rainbowFeatherLevelCount = (int)Math.Min(int.MaxValue, Math.Max(1L, previousFeatherLevels) + levelsEarned);
+            if (useNewTraitCardSystem) TraitCards.AddLevelPoints(levelsEarned + bagPoints);
             if (!useNewTraitCardSystem)
             {
-                long cardsEarned = Math.Max(0, currentLevel - previousLevel);
-                int fiveLevelMilestones = Math.Max(0, currentLevel / 5 - previousLevel / 5);
+                long cardsEarned = levelsEarned + bagPoints;
                 cardsEarned += (long)fiveLevelMilestones * GetOwnedTalentStackCount("talent.chronicle");
                 _availableTraitCards = (int)Math.Min(int.MaxValue, (long)_availableTraitCards + cardsEarned);
             }
@@ -1002,7 +1034,11 @@ namespace CursorHunter.Progression
             RefreshAll();
             if (SaveProgressionState())
             {
-                if (relicIndexes.Count > 0) RelicStateChanged?.Invoke();
+                if (relicIndexes.Count > 0 || _rainbowFeatherLevelCount != previousFeatherLevels)
+                {
+                    researchMap?.RefreshAfterWalletChange();
+                    RelicStateChanged?.Invoke();
+                }
                 if (useNewTraitCardSystem) TraitCardStateChanged?.Invoke();
                 if (_experiencePoints != previousExperience) ExperienceChanged?.Invoke();
                 return true;
@@ -1011,6 +1047,7 @@ namespace CursorHunter.Progression
             _garnetBalance = previousGarnet;
             _gemstoneBalances = previousGemstoneBalances;
             _experiencePoints = previousExperience;
+            _rainbowFeatherLevelCount = previousFeatherLevels;
             _availableTraitCards = previousCardBalance;
             if (previousNewCards != null) TraitCards.Restore(previousNewCards);
             _unseenRelicIds.Clear();
@@ -1048,19 +1085,8 @@ namespace CursorHunter.Progression
                 }
             }
 
-            RelicInformation[] definitions = _document == null ||
-                _document.information == null
-                ? null
-                : _document.information.relics;
-            for (int i = 0; i < relicEntries.Count; i++)
-            {
-                string id = definitions != null && i < definitions.Length &&
-                    definitions[i] != null
-                    ? definitions[i].id
-                    : string.Empty;
-                if (relicEntries[i] != null)
-                    relicEntries[i].SetObtained(!string.IsNullOrEmpty(id) && owned.Contains(id));
-            }
+            foreach (RelicDisplayEntry entry in relicEntries)
+                if (entry != null) entry.SetObtained(owned.Contains(entry.Id));
         }
 
         private int _highestBossStageCleared;
@@ -1087,7 +1113,9 @@ namespace CursorHunter.Progression
         }
 
         /// <summary>Save rewards, stage progress, and the receipt together. A replayed result is a no-op.</summary>
-        public bool GrantBossClear(RunResult result)
+        public bool GrantBossClear(RunResult result) => TrySettleBossClear(result, null);
+
+        private bool TrySettleBossClear(RunResult result, List<string> discoveries)
         {
             EnsureProgressionState();
             if (!result.BossDefeated || result.SettlementPolicy != RunSettlementPolicy.Eligible ||
@@ -1105,7 +1133,7 @@ namespace CursorHunter.Progression
             _settledBossRunIds.Add(result.RunId.Value);
             if (GrantRunRewards(
                     result.Rewards, result.RelicAwards, result.ExperienceEarned,
-                    isBossRun: true))
+                    isBossRun: true, discoveries: discoveries))
             {
                 if (_highestBossStageCleared != previousStage) BossProgressChanged?.Invoke();
                 return true;
@@ -1163,15 +1191,11 @@ namespace CursorHunter.Progression
             GameInformation information = GameInformationBuilder.Build(_document, activePurchases,
                 id => GetGemstoneBalance(GetGemstoneIndexById(id)),
                 _cursorCombatStatDefaults, GetOwnedRelicIds());
+            foreach (var relic in information.relics)
+                if (relic.id == RelicInformation.RainbowFeatherId && relic.owned)
+                    relic.acquiredLevelCount = Math.Max(1, _rainbowFeatherLevelCount);
             if (useNewResearchSystem)
                 GameInformationBuilder.ApplyCursorStatBonuses(information, CreateCursorCombatStatBonusesSnapshot());
-            if (useNewResearchSystem && information.monsters != null)
-                foreach (MonsterInformation monster in information.monsters)
-                    if (monster != null && monster.id == "monster.01")
-                    {
-                        monster.enabled = true;
-                        break;
-                    }
             if (useNewResearchSystem)
                 ResearchEffectCalculator.ApplyAdditional(researchMap.nodes, GetResearchRank, information);
             if (!useNewResearchSystem && !useNewTraitCardSystem) ApplyOwnedTalentEffects(information);
@@ -1191,16 +1215,9 @@ namespace CursorHunter.Progression
         {
             EnsureRelicEntries();
             var ownedIds = new HashSet<string>(StringComparer.Ordinal);
-            RelicInformation[] definitions = _document == null ||
-                _document.information == null
-                ? null
-                : _document.information.relics;
-            if (definitions == null) return ownedIds;
-            int count = Mathf.Min(definitions.Length, relicEntries.Count);
-            for (int i = 0; i < count; i++)
-                if (definitions[i] != null && relicEntries[i] != null &&
-                    relicEntries[i].IsObtained)
-                    ownedIds.Add(definitions[i].id);
+            foreach (RelicDisplayEntry entry in relicEntries)
+                if (entry != null && entry.IsObtained && !string.IsNullOrEmpty(entry.Id))
+                    ownedIds.Add(entry.Id);
             return ownedIds;
         }
 
@@ -1280,24 +1297,45 @@ namespace CursorHunter.Progression
         public bool TryPurchaseResearchRank(string placementId, int expectedRank, long cost) =>
             TryPurchaseResearchRank(placementId, expectedRank, "gem.garnet", cost);
 
-        public bool TryPurchaseResearchRank(string placementId, int expectedRank, string currencyId, long cost)
+        public bool TryPurchaseResearchRank(string placementId, int expectedRank, string currencyId, long cost) =>
+            TryPurchaseResearchRank(placementId, expectedRank, new ResearchPrice(new ResearchCost { currencyId = currencyId, amount = cost }));
+
+        internal bool TryPurchaseResearchRank(string placementId, int expectedRank, ResearchPrice price)
         {
             EnsureProgressionState();
             EnsureGemstoneBalanceCapacity();
-            int index = GetGemstoneIndexById(currencyId);
-            if (string.IsNullOrWhiteSpace(placementId) || expectedRank < 0 || cost < 0 || index < 0 ||
-                index >= _gemstoneBalances.Length || !ResearchDefinition.IsSupportedCurrency(currencyId) ||
-                GetResearchRank(placementId) != expectedRank || GetGemstoneBalance(index) < cost ||
-                (useNewResearchSystem && !IsAuthorizedResearchPurchase(placementId, expectedRank, currencyId, cost)) ||
+            if (string.IsNullOrWhiteSpace(placementId) || expectedRank < 0 || expectedRank == int.MaxValue ||
+                !price.IsValid || GetResearchRank(placementId) != expectedRank ||
+                (useNewResearchSystem && !IsAuthorizedResearchPurchase(placementId, expectedRank, price)) ||
                 !loadSavedProgress || _document == null || _document.progression.savedProgressPolicy == "fileOnly") return false;
-            long previous = GetGemstoneBalance(index);
-            _gemstoneBalances[index] = previous - cost;
-            if (index == 0) _garnetBalance = _gemstoneBalances[0];
+
+            var indices = new int[price.Count];
+            var previousBalances = new long[price.Count];
+            var nextBalances = new long[price.Count];
+            float discount = ResearchDiscountPercent;
+            for (int i = 0; i < price.Count; i++)
+            {
+                int index = GetGemstoneIndexById(price[i].currencyId);
+                if (index < 0 || index >= _gemstoneBalances.Length) return false;
+                long balance = GetGemstoneBalance(index);
+                long amount = ApplyResearchDiscount(price[i].amount, discount);
+                if (balance < amount) return false;
+                indices[i] = index;
+                previousBalances[i] = balance;
+                nextBalances[i] = balance - amount;
+            }
+            long previousGarnet = _garnetBalance;
+            for (int i = 0; i < price.Count; i++)
+            {
+                int index = indices[i];
+                _gemstoneBalances[index] = nextBalances[i];
+                if (index == 0) _garnetBalance = _gemstoneBalances[index];
+            }
             _researchRanks[placementId] = expectedRank + 1;
             if (!SaveProgressionState())
             {
-                _gemstoneBalances[index] = previous;
-                if (index == 0) _garnetBalance = previous;
+                for (int i = 0; i < price.Count; i++) _gemstoneBalances[indices[i]] = previousBalances[i];
+                _garnetBalance = previousGarnet;
                 if (expectedRank == 0) _researchRanks.Remove(placementId);
                 else _researchRanks[placementId] = expectedRank;
                 return false;
@@ -1306,7 +1344,7 @@ namespace CursorHunter.Progression
             return true;
         }
 
-        private bool IsAuthorizedResearchPurchase(string placementId, int expectedRank, string currencyId, long amount)
+        private bool IsAuthorizedResearchPurchase(string placementId, int expectedRank, ResearchPrice price)
         {
             if (researchMap == null || researchMap.nodes == null) return false;
             try { ResearchEffectCalculator.ValidateMap(researchMap.nodes); }
@@ -1319,10 +1357,9 @@ namespace CursorHunter.Progression
                 if (node.placementId == placementId) selected = node;
             }
             if (selected == null || selected.definition == null || !selected.definition.TryValidate(out _) ||
-                expectedRank >= selected.definition.gameplay.ranks.Length) return false;
+                expectedRank >= selected.definition.MaxRank) return false;
             if (!ResearchEffectCalculator.RequiredTargetUnlocked(researchMap.nodes, selected.definition, GetResearchRank)) return false;
-            if (!selected.TryGetCost(expectedRank, out ResearchCost expected)) return false;
-            if (expected.currencyId != currencyId || expected.amount != amount) return false;
+            if (!selected.TryGetPrice(expectedRank, out ResearchPrice expected) || !expected.Matches(price)) return false;
             int fulfilled = 0;
             if (selected.prerequisites != null)
                 foreach (ResearchTestNode prerequisite in selected.prerequisites)
@@ -1331,6 +1368,22 @@ namespace CursorHunter.Progression
                     if (GetResearchRank(prerequisite.placementId) > 0) fulfilled++;
                 }
             return selected.requiredPrerequisites >= 0 && fulfilled >= selected.requiredPrerequisites;
+        }
+
+        internal float ResearchDiscountPercent
+        {
+            get
+            {
+                EnsureProgressionState();
+                return FindOwnedRelic(RelicInformation.AncientBookId)?.effectValue ?? 0f;
+            }
+        }
+
+        internal static long ApplyResearchDiscount(long cost, float percent)
+        {
+            if (cost <= 0L || percent <= 0f) return cost;
+            decimal reduced = cost * (1m - (decimal)Mathf.Min(100f, percent) / 100m);
+            return Math.Max(1L, (long)Math.Round(reduced, MidpointRounding.AwayFromZero));
         }
 
         private void EnsureProgressionState()
@@ -1437,6 +1490,7 @@ namespace CursorHunter.Progression
                 if (relicEntries[i] != null)
                     relicEntries[i].SetObtained(false);
             _unseenRelicIds.Clear();
+            _rainbowFeatherLevelCount = 0;
             _experiencePoints = 0L;
             _newTraitCardData = new TraitCardProgressData();
             _newTraitCards = null;
@@ -1469,6 +1523,7 @@ namespace CursorHunter.Progression
             bool saveResearchLayout = !string.IsNullOrEmpty(_researchLayoutFingerprint) &&
                 data.researchLayoutFingerprint != _researchLayoutFingerprint;
             RestoreOwnedRelics(data.ownedRelicIds);
+            _rainbowFeatherLevelCount = data.rainbowFeatherLevelCount;
             _unseenRelicIds.Clear();
             if (data.unseenRelicIds != null)
                 foreach (string id in data.unseenRelicIds)
@@ -1663,7 +1718,7 @@ namespace CursorHunter.Progression
             snapshot.CaptureWallet(_garnetBalance, _gemstoneBalances);
             snapshot.CaptureResearch(_researchRanks, _researchLayoutFingerprint);
             snapshot.CaptureLegacyPurchases(_purchased, _spentByNode, _spentCurrencyByNode, _spentNodeCosts);
-            snapshot.CaptureRelics(GetOwnedRelicIds(), _unseenRelicIds);
+            snapshot.CaptureRelics(GetOwnedRelicIds(), _unseenRelicIds, _rainbowFeatherLevelCount);
             snapshot.CaptureTraits(_experiencePoints, cardStateOverride ?? _newTraitCards?.Capture() ?? _newTraitCardData,
                 _availableTraitCards, _traitCardDrawCount, _ownedTalentIds);
             snapshot.CaptureBattleProgress(_selectedFieldTier, unlockedBossTier, _highestBossStageCleared, _settledBossRunIds);
@@ -2691,11 +2746,13 @@ namespace CursorHunter.Progression
             GameInformation originalInformation = _document.information;
             ProgressionDefinition originalProgression = _document.progression;
             bool loadedOverride = false;
+            bool upgradedBalance = false;
             if (PlayerPrefs.HasKey(BalanceInfoPreferenceKey))
             {
                 string json = PlayerPrefs.GetString(BalanceInfoPreferenceKey, string.Empty);
                 if (GameInformationJson.TryDeserialize(json, out GameInformation information, out string error))
                 {
+                    upgradedBalance = _document.UpgradeResearchBalanceOverride(information);
                     _document.information = information;
                     loadedOverride = true;
                 }
@@ -2709,6 +2766,7 @@ namespace CursorHunter.Progression
                         PlayerPrefs.GetString(BalanceProgressionPreferenceKey, string.Empty));
                     if (progression != null)
                     {
+                        progression.RemoveLegacyPetResearch();
                         _document.progression = progression;
                         loadedOverride = true;
                     }
@@ -2723,6 +2781,11 @@ namespace CursorHunter.Progression
                 _document.information = originalInformation;
                 _document.progression = originalProgression;
                 Debug.LogWarning("Ignoring invalid saved balance patch: " + validationError, this);
+            }
+            else if (upgradedBalance)
+            {
+                PlayerPrefs.SetString(BalanceInfoPreferenceKey, GameInformationJson.Serialize(_document.information));
+                PlayerPrefs.Save();
             }
         }
 
@@ -3404,12 +3467,15 @@ namespace CursorHunter.Progression
 
             RelicDisplayEntry entry = relicEntries[index];
             bool wasObtained = entry.IsObtained;
+            int previousFeatherLevels = _rainbowFeatherLevelCount;
             bool wasUnseen = !string.IsNullOrWhiteSpace(entry.Id) && _unseenRelicIds.Contains(entry.Id);
             if (!obtained && _selectedRelicIndex == index)
             {
                 CloseRelicDetail();
             }
             entry.SetObtained(obtained);
+            if (entry.Id == RelicInformation.RainbowFeatherId && obtained != wasObtained)
+                _rainbowFeatherLevelCount = obtained ? 1 : 0;
             if (obtained)
             {
                 if (!string.IsNullOrWhiteSpace(entry.Id)) _unseenRelicIds.Add(entry.Id);
@@ -3422,6 +3488,7 @@ namespace CursorHunter.Progression
             if (!SaveProgressionState())
             {
                 entry.SetObtained(wasObtained);
+                _rainbowFeatherLevelCount = previousFeatherLevels;
                 if (wasUnseen) _unseenRelicIds.Add(entry.Id);
                 else if (!string.IsNullOrWhiteSpace(entry.Id)) _unseenRelicIds.Remove(entry.Id);
                 SetTestStatus("유물 상태를 저장하지 못했습니다.");
@@ -3434,6 +3501,7 @@ namespace CursorHunter.Progression
                 BuildNodes(false);
             }
 
+            researchMap?.RefreshAfterWalletChange();
             RelicStateChanged?.Invoke();
 
             SetTestStatus(obtained
@@ -3997,7 +4065,7 @@ namespace CursorHunter.Progression
             return Math.Max(0L, _gemstoneBalances[index]);
         }
 
-        private static Color GetGemstoneColor(int index)
+        public static Color GetGemstoneColor(int index)
         {
             if (index < 0 || index >= GemstoneColors.Length)
             {
@@ -4015,17 +4083,8 @@ namespace CursorHunter.Progression
             foreach (var monster in _document.information.monsters)
                 if (monster.gemstoneId == gemstone.Id && monster.gemstoneAmount > 0 && monster.gemstoneChancePercent > 0 &&
                     (useNewResearchSystem
-                        ? monster.id == "monster.01" || IsResearchMonsterUnlocked(monster.id)
+                        ? ResearchEffectCalculator.IsMonsterUnlocked(researchMap != null ? researchMap.nodes : null, monster.id, GetResearchRank)
                         : monster.enabled || _purchased.Contains(monster.id))) return true;
-            return false;
-        }
-        private bool IsResearchMonsterUnlocked(string monsterId)
-        {
-            if (researchMap == null || researchMap.nodes == null) return false;
-            foreach (var node in researchMap.nodes)
-                if (node != null && node.definition != null && node.definition.gameplay != null &&
-                    node.definition.gameplay.kind == ResearchEffectKind.MonsterUnlock &&
-                    node.definition.gameplay.targetId == monsterId && GetResearchRank(node.placementId) > 0) return true;
             return false;
         }
 
@@ -5171,17 +5230,12 @@ namespace CursorHunter.Progression
                 CreateSummaryCategory(_summaryOverlayContent,
                     relic.id, new Color(0.92f, 0.69f, 0.28f, 1f));
                 AddLocalizedInfo("획득 상태", "owned", relic.owned ? "획득" : "미획득");
-                EntityTextDefinition sourceMonster = _document == null
-                    ? null
-                    : _document.FindEntity(relic.sourceMonsterId);
-                AddLocalizedInfo("드롭 몬스터", "sourceMonsterId",
-                    sourceMonster == null ? relic.sourceMonsterId : sourceMonster.displayName);
-                AddLocalizedInfo("개별 드롭 확률(%)", "dropChancePercent",
+                AddLocalizedInfo("생성 시 기본 확률(%)", "dropChancePercent",
                     relic.dropChancePercent);
                 AddLocalizedInfo("전투 효과 ID", "effectId", relic.effectId);
                 AddLocalizedInfo("효과 수치", "effectValue", relic.effectValue);
                 if (relic.effectValue2 > 0f)
-                    AddLocalizedInfo("보조 효과 수치(%)", "effectValue2",
+                    AddLocalizedInfo("보조 효과 수치", "effectValue2",
                         relic.effectValue2);
             }
 
@@ -9963,6 +10017,7 @@ namespace CursorHunter.Progression
             var requirements = new List<TraitGemstoneCost>();
             if (node == null) return requirements;
             bool applyTierCostMultiplier = ShouldDoubleResearchCost(node);
+            float discount = ResearchDiscountPercent;
             if (node.CostRequirements != null && node.CostRequirements.Count > 0)
             {
                 for (int i = 0; i < node.CostRequirements.Count; i++)
@@ -9972,7 +10027,7 @@ namespace CursorHunter.Progression
                         !string.IsNullOrWhiteSpace(requirement.GemstoneId))
                         requirements.Add(new TraitGemstoneCost(
                             requirement.GemstoneId,
-                            applyTierCostMultiplier ? DoubleSaturating(requirement.Amount) : requirement.Amount));
+                            (int)ApplyResearchDiscount(applyTierCostMultiplier ? DoubleSaturating(requirement.Amount) : requirement.Amount, discount)));
                 }
                 return requirements;
             }
@@ -9980,7 +10035,7 @@ namespace CursorHunter.Progression
             if (node.Cost > 0)
                 requirements.Add(new TraitGemstoneCost(
                     node.CostGemstoneId,
-                    applyTierCostMultiplier ? DoubleSaturating(node.Cost) : node.Cost));
+                    (int)ApplyResearchDiscount(applyTierCostMultiplier ? DoubleSaturating(node.Cost) : node.Cost, discount)));
             return requirements;
         }
 
@@ -10865,16 +10920,17 @@ namespace CursorHunter.Progression
             if (definition == null)
                 return string.Empty;
 
-            string reward = LocalizationCatalog.Format(
+            string reward = definition.garnetReward > 0 ? LocalizationCatalog.Format(
                 "ui.monster.reward.garnet",
                 "처치 보상: 가넷 {0}개",
-                definition.garnetReward.ToString("N0", CultureInfo.InvariantCulture));
+                definition.garnetReward.ToString("N0", CultureInfo.InvariantCulture)) : string.Empty;
             if (definition.gemstoneAmount > 0 &&
                 definition.gemstoneChancePercent > 0f)
             {
+                bool first = reward.Length == 0;
                 reward += LocalizationCatalog.Format(
-                    "ui.monster.reward.bonus",
-                    " · {0} {1}개",
+                    first ? "ui.monster.reward.primary" : "ui.monster.reward.bonus",
+                    first ? "처치 보상: {0} {1}개" : " · {0} {1}개",
                     GetGemstoneLocalizedName(
                         definition.gemstoneId,
                         definition.gemstoneId),
@@ -11830,7 +11886,7 @@ namespace CursorHunter.Progression
                 RelicLocalizedLabel localized = text.GetComponent<RelicLocalizedLabel>();
                 if (localized == null)
                     localized = text.gameObject.AddComponent<RelicLocalizedLabel>();
-                localized.Bind(textKey + suffix);
+                localized.Bind(textKey + suffix, suffix == ".description" ? RelicEffectStatus(textKey) : null);
             }
             return text;
         }

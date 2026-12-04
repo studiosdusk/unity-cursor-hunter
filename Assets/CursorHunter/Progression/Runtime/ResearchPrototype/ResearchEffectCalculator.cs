@@ -24,12 +24,9 @@ namespace CursorHunter.Progression.ResearchPrototype
                 if (!node.definition.TryValidateGameplay(out string error))
                     throw new InvalidOperationException("Invalid research definition " + node.placementId + ": " + error);
                 var game = node.definition.gameplay;
-                if (game.kind == ResearchEffectKind.SkillUnlock || game.kind == ResearchEffectKind.MonsterUnlock ||
-                    game.kind == ResearchEffectKind.MonsterProduction || game.kind == ResearchEffectKind.FieldDuration)
-                {
-                    string key = game.kind + ":" + game.targetId;
-                    if (!unique.Add(key)) throw new InvalidOperationException("Duplicate unique research effect: " + key);
-                }
+                string key = game.UniquePlacementKey;
+                if (key != null && !unique.Add(key))
+                    throw new InvalidOperationException("Duplicate unique research effect: " + key);
             }
             foreach (ResearchTestNode node in nodes)
             {
@@ -66,7 +63,7 @@ namespace CursorHunter.Progression.ResearchPrototype
             {
                 ResearchDefinition definition = node.definition;
                 if (definition.gameplay.kind != ResearchEffectKind.CursorStat) continue;
-                int rank = Math.Max(0, Math.Min(rankByPlacement(node.placementId), definition.gameplay.ranks.Length));
+                int rank = Math.Clamp(rankByPlacement(node.placementId), 0, definition.MaxRank);
                 if (rank == 0) continue;
                 float delta = definition.GetEffectValue(rank);
                 switch (definition.gameplay.target)
@@ -92,10 +89,16 @@ namespace CursorHunter.Progression.ResearchPrototype
         {
             if (nodes == null || rankByPlacement == null || information == null) throw new ArgumentNullException();
             ValidateMap(nodes);
+            var startingMonster = information.monsters?.FirstOrDefault(monster => monster?.id == ResearchGameplay.StartingMonsterId);
+            if (startingMonster != null) startingMonster.enabled = true;
+            var dedicatedUnlockTargets = new HashSet<string>(nodes.Select(node => node.definition.gameplay)
+                .Where(game => game.IsDedicatedMonsterUnlock).Select(game => game.targetId), StringComparer.Ordinal);
+            float extraFieldSeconds = 0f;
+            var spawnTimeReductions = new Dictionary<MonsterInformation, double>();
             foreach (var node in nodes)
             {
                 var game = node.definition.gameplay;
-                int rank = Math.Max(0, Math.Min(rankByPlacement(node.placementId), game.ranks.Length));
+                int rank = Math.Clamp(rankByPlacement(node.placementId), 0, node.definition.MaxRank);
                 if (rank == 0 || game.kind == ResearchEffectKind.CursorStat) continue;
                 if (!RequiredTargetUnlocked(nodes, node.definition, rankByPlacement))
                     throw new InvalidOperationException("Research target is not unlocked: " + game.targetId);
@@ -104,11 +107,13 @@ namespace CursorHunter.Progression.ResearchPrototype
                 {
                     case ResearchEffectKind.SkillUnlock:
                     case ResearchEffectKind.SkillStat:
+                        if (game.targetId == SkillStatUpgrade.LegacyPetId) break;
                         var skill = information.skills?.FirstOrDefault(x => x != null && x.id == game.targetId);
                         if (skill == null) throw new InvalidOperationException("Missing skill: " + game.targetId);
                         if (game.kind == ResearchEffectKind.SkillUnlock) skill.enabled = true;
                         else
                         {
+                            if (game.templateTier == 0 && game.IsPrimarySkillUpgrade) skill.enabled = true;
                             var upgrades = skill.upgrades?.ToList() ?? new List<SkillStatUpgradeInformation>();
                             var entry = upgrades.FirstOrDefault(x => x != null && x.statId == game.statId);
                             if (entry == null) { entry = new SkillStatUpgradeInformation { statId = game.statId }; upgrades.Add(entry); }
@@ -118,32 +123,72 @@ namespace CursorHunter.Progression.ResearchPrototype
                         break;
                     case ResearchEffectKind.MonsterUnlock:
                     case ResearchEffectKind.MonsterProduction:
+                    case ResearchEffectKind.MonsterSpawnIntervalReduction:
+                    case ResearchEffectKind.MonsterValue:
                         var monster = information.monsters?.FirstOrDefault(x => x != null && x.id == game.targetId);
                         if (monster == null) throw new InvalidOperationException("Missing monster: " + game.targetId);
-                        if (game.kind == ResearchEffectKind.MonsterUnlock) monster.enabled = true;
-                        else monster.productionCount = Math.Max(monster.productionCount, (int)value);
+                        if (game.UnlocksMonster(dedicatedUnlockTargets.Contains(game.targetId))) monster.enabled = true;
+                        if (game.kind == ResearchEffectKind.MonsterSpawnIntervalReduction)
+                        {
+                            spawnTimeReductions.TryGetValue(monster, out double seconds);
+                            spawnTimeReductions[monster] = seconds + value;
+                        }
+                        else if (game.kind == ResearchEffectKind.MonsterValue)
+                        {
+                            if (monster.gemstoneId == "gem.garnet") monster.garnetReward = AddReward(monster.garnetReward, (long)value);
+                            else monster.gemstoneAmount = AddReward(monster.gemstoneAmount, (long)value);
+                        }
+                        else if (game.kind == ResearchEffectKind.MonsterProduction)
+                            monster.productionCount = Math.Max(monster.productionCount, (int)value);
                         break;
                     case ResearchEffectKind.FieldDuration:
-                        information.stats.normalFieldDurationSeconds = Math.Max(information.stats.normalFieldDurationSeconds, value);
+                        if (game.templateTier > 0) extraFieldSeconds += value;
+                        else information.stats.normalFieldDurationSeconds = Math.Max(information.stats.normalFieldDurationSeconds, value);
                         break;
                     default: throw new InvalidOperationException("Unsupported research effect.");
                 }
             }
+            if (extraFieldSeconds > 0f)
+                information.stats.normalFieldDurationSeconds = Math.Min(30f, information.stats.normalFieldDurationSeconds + extraFieldSeconds);
+            foreach (var pair in spawnTimeReductions)
+                pair.Key.spawnIntervalSeconds = ReducedSpawnInterval(pair.Key.spawnIntervalSeconds, pair.Value);
             foreach (var gem in information.gemstones ?? Array.Empty<GemstoneInformation>())
                 if (gem != null) gem.enabled = gem.id == "gem.garnet" ||
                     (information.monsters != null && information.monsters.Any(x => x != null && x.enabled && x.gemstoneId == gem.id &&
                         x.gemstoneAmount > 0 && x.gemstoneChancePercent > 0));
         }
+        public static float ReducedSpawnInterval(float intervalSeconds, double reductionSeconds) =>
+            Math.Max(.1f, (float)(intervalSeconds - reductionSeconds));
+
+        private static long AddReward(long current, long amount) => current > long.MaxValue - amount ? long.MaxValue : current + amount;
+
+        private static bool HasDedicatedMonsterUnlock(ResearchTestNode[] nodes, string monsterId) =>
+            nodes.Any(node => node != null && node.definition?.gameplay is ResearchGameplay game &&
+                game.targetId == monsterId && game.IsDedicatedMonsterUnlock);
+
+        public static bool IsMonsterUnlocked(ResearchTestNode[] nodes, string monsterId, Func<string, int> rankByPlacement)
+        {
+            if (monsterId == ResearchGameplay.StartingMonsterId) return true;
+            if (nodes == null || rankByPlacement == null) return false;
+            bool hasDedicatedUnlock = HasDedicatedMonsterUnlock(nodes, monsterId);
+            return nodes.Any(node => node != null && node.definition?.gameplay is ResearchGameplay game &&
+                game.targetId == monsterId && game.UnlocksMonster(hasDedicatedUnlock) && rankByPlacement(node.placementId) > 0);
+        }
+
         public static bool RequiredTargetUnlocked(ResearchTestNode[] nodes, ResearchDefinition definition, Func<string, int> rankByPlacement)
         {
             if (nodes == null || definition == null || definition.gameplay == null || rankByPlacement == null) return false;
             var game = definition.gameplay;
-            ResearchEffectKind unlock;
-            if (game.kind == ResearchEffectKind.SkillStat) unlock = ResearchEffectKind.SkillUnlock;
-            else if (game.kind == ResearchEffectKind.MonsterProduction && game.targetId != "monster.01") unlock = ResearchEffectKind.MonsterUnlock;
-            else return true;
-            return nodes.Any(x => x != null && x.definition != null && x.definition.gameplay != null &&
-                x.definition.gameplay.kind == unlock && x.definition.gameplay.targetId == game.targetId && rankByPlacement(x.placementId) > 0);
+            bool hasDedicatedUnlock = game.IsMonster && HasDedicatedMonsterUnlock(nodes, game.targetId);
+            if (!game.RequiresUnlock(true, hasDedicatedUnlock)) return true;
+            bool hasUnlock = false;
+            foreach (var node in nodes)
+            {
+                if (node == null || node.definition?.gameplay?.IsUnlockFor(game, hasDedicatedUnlock) != true) continue;
+                hasUnlock = true;
+                if (rankByPlacement(node.placementId) > 0) return true;
+            }
+            return !game.RequiresUnlock(hasUnlock, hasDedicatedUnlock);
         }
     }
 }

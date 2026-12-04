@@ -63,7 +63,7 @@ namespace CursorHunter.App.Tests
                 var serialized = new UnityEditor.SerializedObject(settings);
                 var size = serialized.FindProperty("iconSize");
                 Assert.That(size, Is.Not.Null);
-                Assert.That(size.floatValue, Is.EqualTo(40f));
+                Assert.That(size.floatValue, Is.EqualTo(70f));
                 size.floatValue = 84f;
                 serialized.ApplyModifiedPropertiesWithoutUndo();
                 GameObject copy = Object.Instantiate(relicRoot.gameObject);

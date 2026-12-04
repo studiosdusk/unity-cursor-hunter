@@ -18,8 +18,7 @@ MonoBehaviour:
     icon: {fileID: 21300000, guid: 27109c2994c094997b78d1cebc5b277a, type: 3}
     displayOrder: 10
   gameplay:
-    sourceMonsterId: monster.06
-    dropChancePercent: 2.5
-    effectId: relicDropChanceBonusPercent
-    effectValue: 1
+    dropChancePercent: 0.01
+    effectId: doubleGemRewardChancePercent
+    effectValue: 2
     effectValue2: 0

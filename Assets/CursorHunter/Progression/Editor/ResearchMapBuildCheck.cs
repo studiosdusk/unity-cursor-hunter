@@ -19,8 +19,8 @@ namespace CursorHunter.Progression.Editor
                 {
                     ResearchEffectCalculator.ValidateMap(map.nodes);
                     foreach (var node in map.nodes)
-                        for (int i = 0; i < node.definition.ranks.Length; i++)
-                            if (!node.TryGetCost(i, out _)) throw new InvalidOperationException(node.placementId + "의 비용이 올바르지 않습니다.");
+                        for (int i = 0; i < node.definition.MaxRank; i++)
+                            if (!node.TryGetPrice(i, out _)) throw new InvalidOperationException(node.placementId + "의 비용이 올바르지 않습니다.");
                     if (map.appliedVersion == null) continue; // Legacy scene prior to explicit conversion.
                     var errors = ResearchMapEditorService.Validate(map.appliedVersion);
                     if (errors.Count != 0) throw new InvalidOperationException(string.Join("\n", errors));

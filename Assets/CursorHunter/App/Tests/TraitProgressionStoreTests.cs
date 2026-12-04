@@ -1,9 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using CursorHunter.Contracts;
 using CursorHunter.Progression;
+using CursorHunter.Progression.ResearchPrototype;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace CursorHunter.App.Tests
 {
@@ -41,6 +44,26 @@ namespace CursorHunter.App.Tests
             if (_hadBackup) PlayerPrefs.SetString(BackupKey, _backup); else PlayerPrefs.DeleteKey(BackupKey);
             if (_hadBuildReset) PlayerPrefs.SetInt(BuildResetKey, _buildReset); else PlayerPrefs.DeleteKey(BuildResetKey);
             PlayerPrefs.Save();
+        }
+
+        [TestCase(14)]
+        [TestCase(15)]
+        public void MergedProfilePreservesFeatherAndPiggyBankOnSave(int version)
+        {
+            PlayerPrefs.SetString(Key, "{\"version\":" + version +
+                ",\"ownedRelicIds\":[\"" + RelicInformation.RainbowFeatherId +
+                "\"],\"rainbowFeatherLevelCount\":7,\"piggyBank\":{\"kills\":42," +
+                "\"savings\":[{\"currencyId\":\"gem.garnet\",\"amount\":123}]}}");
+            Assert.That(TraitProgressionStore.Load(out var before), Is.EqualTo(ProgressionLoadStatus.Loaded));
+            Assert.That(before.rainbowFeatherLevelCount, Is.EqualTo(7));
+            Assert.That(before.piggyBank.kills, Is.EqualTo(42));
+            Assert.That(TraitProgressionStore.Save(8, new long[] { 8 }, null, null, null,
+                ownedRelicIds: new[] { RelicInformation.RainbowFeatherId }), Is.True);
+            Assert.That(TraitProgressionStore.Load(out var after), Is.EqualTo(ProgressionLoadStatus.Loaded));
+            Assert.That(after.version, Is.EqualTo(15));
+            Assert.That(after.rainbowFeatherLevelCount, Is.EqualTo(7));
+            Assert.That(after.piggyBank.kills, Is.EqualTo(42));
+            Assert.That(after.piggyBank.savings.Single().amount, Is.EqualTo(123));
         }
 
         [Test]
@@ -304,6 +327,101 @@ namespace CursorHunter.App.Tests
             Assert.That(PlayerPrefs.GetString(Key), Is.EqualTo(original));
             Assert.That(TraitProgressionStore.Load(out var restored), Is.EqualTo(ProgressionLoadStatus.Loaded));
             Assert.That(restored.garnetBalance, Is.EqualTo(71));
+        }
+
+        [Test]
+        public void BagAndFeatherAdvanceOncePerSettlementAndSurviveReload()
+        {
+            long levelFour = ProgressionLevelCurve.TotalExperienceForLevel(4);
+            long levelTen = ProgressionLevelCurve.TotalExperienceForLevel(10);
+            Assert.That(TraitProgressionStore.Save(0, null, null, null, null, experiencePoints: levelFour,
+                newTraitCards: new TraitCardProgressData { points = 3 }), Is.True);
+            var root = new GameObject("Relic level profile");
+            root.SetActive(false);
+            try
+            {
+                TraitScreenController Create()
+                {
+                    var value = root.AddComponent<TraitScreenController>();
+                    typeof(TraitScreenController).GetField("useNewTraitCardSystem", BindingFlags.Instance | BindingFlags.NonPublic)
+                        .SetValue(value, true);
+                    return value;
+                }
+                var progression = Create();
+                Assert.That(progression.GrantRunRewards(null,
+                    new[] { RelicInformation.RainbowFeatherId, RelicInformation.AdventurersBagId }), Is.True);
+                Assert.That(progression.RainbowFeatherCriticalBonus, Is.EqualTo(1f));
+                Assert.That(progression.TraitCards.Points, Is.EqualTo(3L));
+
+                var request = new RunRequest("relic-level-milestones", 15f);
+                var result = new RunResult(request, RunEndReason.TimeExpired, RunSettlementPolicy.Eligible,
+                    15f, 1, 0, 0, rewards: null, relicAwards: null, experienceEarned: levelTen - levelFour);
+                Assert.That(progression.GrantSettledRun(result), Is.True);
+                Assert.That(progression.GrantSettledRun(result), Is.True);
+                Assert.That(progression.TraitCards.Points, Is.EqualTo(11L)); // Six levels plus two bag milestones.
+                Assert.That(progression.RainbowFeatherCriticalBonus, Is.EqualTo(7f));
+                Assert.That(TraitProgressionStore.TryLoad(out var saved), Is.True);
+                Assert.That(saved.rainbowFeatherLevelCount, Is.EqualTo(7));
+
+                Object.DestroyImmediate(progression);
+                var reloaded = Create();
+                Assert.That(reloaded.RainbowFeatherCriticalBonus, Is.EqualTo(7f));
+                Assert.That(reloaded.TraitCards.Points, Is.EqualTo(11L));
+                Assert.That(RelicCombatModifiers.From(reloaded.CreateCombatSnapshot().Relics).CriticalChanceBonus,
+                    Is.EqualTo(7f));
+                long remainingXp = ProgressionLevelCurve.TotalExperienceForLevel(25) - levelTen;
+                string healthy = PlayerPrefs.GetString(Key);
+                PlayerPrefs.SetString(Key, "{\"version\":999}");
+                LogAssert.Expect(LogType.Warning, "Trait progression changed in memory but could not be saved.");
+                Assert.That(reloaded.GrantRunRewards(null, null, remainingXp), Is.False);
+                Assert.That(reloaded.RainbowFeatherCriticalBonus, Is.EqualTo(7f));
+                Assert.That(reloaded.TraitCards.Points, Is.EqualTo(11L));
+                PlayerPrefs.SetString(Key, healthy);
+                Assert.That(reloaded.GrantRunRewards(null, null, remainingXp), Is.True);
+                Assert.That(reloaded.RainbowFeatherCriticalBonus, Is.EqualTo(20f));
+                Assert.That(reloaded.TraitCards.Points, Is.EqualTo(29L));
+                Assert.That(reloaded.TryResetRelicsForTesting(), Is.True);
+                Assert.That(reloaded.RainbowFeatherCriticalBonus, Is.Zero);
+                Assert.That(TraitProgressionStore.TryLoad(out saved), Is.True);
+                Assert.That(saved.rainbowFeatherLevelCount, Is.Zero);
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
+        [Test]
+        public void AncientBookChargesDiscountedAmountsForEachResearchCurrency()
+        {
+            Assert.That(TraitProgressionStore.Save(93L, new[] { 93L, 190L }, null, null, null,
+                ownedRelicIds: new[] { RelicInformation.AncientBookId }), Is.True);
+            var root = new GameObject("Relic discount profile");
+            root.SetActive(false);
+            try
+            {
+                var progression = root.AddComponent<TraitScreenController>();
+                var baseCost = new ResearchCost { currencyId = "gem.garnet", amount = 100L };
+                var extra = new ResearchCost { currencyId = "gem.topaz", amount = 200L };
+                var price = new ResearchPrice(baseCost, new[] { extra });
+                var purchase = typeof(TraitScreenController).GetMethod("TryPurchaseResearchRank",
+                    BindingFlags.Instance | BindingFlags.NonPublic, null,
+                    new[] { typeof(string), typeof(int), typeof(ResearchPrice) }, null);
+                Assert.That(purchase.Invoke(progression, new object[] { "research.book", 0, price }), Is.True);
+                Assert.That(progression.GetResearchGemstoneBalance("gem.garnet"), Is.Zero);
+                Assert.That(progression.GetResearchGemstoneBalance("gem.topaz"), Is.EqualTo(4L));
+                Assert.That(progression.GetResearchRank("research.book"), Is.EqualTo(1));
+                Assert.That(price[0].amount, Is.EqualTo(100L));
+                Assert.That(TraitProgressionStore.TryLoad(out var saved), Is.True);
+                Assert.That(saved.gemstoneBalances[1], Is.EqualTo(4L));
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
+        [Test]
+        public void ExistingFeatherOwnerBeginsAtOnePercentWithoutRetroactiveLevels()
+        {
+            PlayerPrefs.SetString(Key,
+                "{\"version\":13,\"experiencePoints\":19000,\"ownedRelicIds\":[\"relic.rainbow_feather\"]}");
+            Assert.That(TraitProgressionStore.TryLoad(out var saved), Is.True);
+            Assert.That(saved.rainbowFeatherLevelCount, Is.EqualTo(1));
         }
 
         [Test]

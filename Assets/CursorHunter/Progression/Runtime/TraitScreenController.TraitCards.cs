@@ -107,18 +107,18 @@ namespace CursorHunter.Progression
         }
 
         /// <summary>Normal runs use the same persisted receipt mechanism as boss rewards.</summary>
-        public bool GrantSettledRun(RunResult result)
+        public bool GrantSettledRun(RunResult result, List<string> discoveries = null)
         {
             EnsureProgressionState();
             if (!result.RunId.IsValid || result.SettlementPolicy != RunSettlementPolicy.Eligible) return false;
             if (_settledBossRunIds.Contains(result.RunId.Value)) return true;
-            if (result.BossDefeated) return GrantBossClear(result);
+            if (result.BossDefeated) return TrySettleBossClear(result, discoveries);
             if (result.PiggyBankProgress != null && !result.PiggyBankProgress.IsValid) return false;
             var previousPiggy = _piggyBankProgress;
             if (result.PiggyBankProgress != null) _piggyBankProgress = result.PiggyBankProgress;
             _settledBossRunIds.Add(result.RunId.Value);
             if (GrantRunRewards(result.Rewards, result.RelicAwards, result.ExperienceEarned,
-                    result.Mode == RunMode.Boss)) return true;
+                    result.Mode == RunMode.Boss, discoveries)) return true;
             _settledBossRunIds.Remove(result.RunId.Value);
             _piggyBankProgress = previousPiggy;
             return false;

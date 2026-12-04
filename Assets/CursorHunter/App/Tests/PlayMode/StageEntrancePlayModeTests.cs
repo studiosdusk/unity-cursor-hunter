@@ -143,7 +143,8 @@ namespace CursorHunter.App.Tests
             Assert.That(_combat.IsRunning, Is.True);
             yield return Until(() => popup.IsFinished);
             Assert.That(popup.Scale, Is.EqualTo(1f));
-            Assert.That(target.EnsureCombatCollider().bounds.size, Is.EqualTo(colliderSize));
+            // Moving the target can change the last float bit of its world-space bounds.
+            Assert.That(Vector3.Distance(target.EnsureCombatCollider().bounds.size, colliderSize), Is.LessThan(0.00001f));
             Assert.That(_presentation.IsVisible, Is.False);
             // Death during a new popup must restore the visual scale before its death presentation.
             _combat.AdvanceTime(1.1f);
@@ -200,7 +201,7 @@ namespace CursorHunter.App.Tests
             Assert.That(_spawner.BossTarget.CurrentHealth, Is.EqualTo(_spawner.BossTarget.MaxHealth));
             MonoBehaviour[] skills = _combat.GetComponentsInChildren<MonoBehaviour>(true)
                 .Where(s => s is IRunSkillController).ToArray();
-            Assert.That(skills.Length, Is.EqualTo(7));
+            Assert.That(skills.Length, Is.EqualTo(6));
             foreach (MonoBehaviour skill in skills)
                 Assert.That(Get<bool>(skill, "_configured"), Is.EqualTo(unlockedIds.Contains(((IRunSkillController)skill).Id)),
                     skill.name + " has incorrect preparation during entrance.");

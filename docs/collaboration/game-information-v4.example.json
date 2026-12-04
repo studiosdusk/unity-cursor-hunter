@@ -193,100 +193,85 @@
       "id": "skill.laser",
       "enabled": false,
       "upgrades": []
-    },
-    {
-      "id": "skill.pet_baby_dragon",
-      "enabled": false,
-      "upgrades": []
     }
   ],
   "relics": [
     {
       "id": "relic.red_potion",
       "owned": false,
-      "sourceMonsterId": "monster.01",
-      "dropChancePercent": 10,
+      "dropChancePercent": 0.01,
       "effectId": "cursorAttackDamagePercent",
-      "effectValue": 5,
+      "effectValue": 25,
       "effectValue2": 0
     },
     {
       "id": "relic.blue_potion",
       "owned": false,
-      "sourceMonsterId": "monster.01",
-      "dropChancePercent": 4,
-      "effectId": "autoSkillDamagePercent",
-      "effectValue": 5,
+      "dropChancePercent": 0.01,
+      "effectId": "skillDamagePercent",
+      "effectValue": 25,
       "effectValue2": 0
     },
     {
       "id": "relic.monster_meat",
       "owned": false,
-      "sourceMonsterId": "monster.02",
-      "dropChancePercent": 10,
-      "effectId": "petDamagePercent",
-      "effectValue": 10,
+      "dropChancePercent": 0.01,
+      "effectId": "experienceGainPercent",
+      "effectValue": 20,
       "effectValue2": 0
     },
     {
       "id": "relic.thief_shoes",
       "owned": false,
-      "sourceMonsterId": "monster.02",
-      "dropChancePercent": 4,
+      "dropChancePercent": 0.01,
       "effectId": "petMoveSpeedPercent",
-      "effectValue": 15,
+      "effectValue": 30,
       "effectValue2": 0
     },
     {
       "id": "relic.archers_bow",
       "owned": false,
-      "sourceMonsterId": "monster.03",
-      "dropChancePercent": 10,
-      "effectId": "petAttackIntervalReductionPercent",
-      "effectValue": 10,
-      "effectValue2": 0
+      "dropChancePercent": 0.01,
+      "effectId": "damageAgainstLowMaxHealthPercent",
+      "effectValue": 30,
+      "effectValue2": 100
     },
     {
       "id": "relic.warrior_armor",
       "owned": false,
-      "sourceMonsterId": "monster.03",
-      "dropChancePercent": 4,
+      "dropChancePercent": 0.01,
       "effectId": "normalFieldDurationBonusSeconds",
-      "effectValue": 2,
+      "effectValue": 5,
       "effectValue2": 0
     },
     {
       "id": "relic.wizards_hat",
       "owned": false,
-      "sourceMonsterId": "monster.04",
-      "dropChancePercent": 10,
+      "dropChancePercent": 0.01,
       "effectId": "areaSkillRadiusPercent",
-      "effectValue": 8,
+      "effectValue": 20,
       "effectValue2": 0
     },
     {
       "id": "relic.valor_ring",
       "owned": false,
-      "sourceMonsterId": "monster.04",
-      "dropChancePercent": 4,
+      "dropChancePercent": 0.01,
       "effectId": "criticalDamageMultiplierBonus",
-      "effectValue": 0.25,
+      "effectValue": 0.5,
       "effectValue2": 0
     },
     {
       "id": "relic.lucky_dice",
       "owned": false,
-      "sourceMonsterId": "monster.05",
-      "dropChancePercent": 10,
-      "effectId": "petDoubleDamageChancePercent",
+      "dropChancePercent": 0.01,
+      "effectId": "randomNormalRunEffect",
       "effectValue": 10,
-      "effectValue2": 0
+      "effectValue2": 5
     },
     {
       "id": "relic.kraken_eye",
       "owned": false,
-      "sourceMonsterId": "monster.05",
-      "dropChancePercent": 4,
+      "dropChancePercent": 0.01,
       "effectId": "lowHealthExecuteChancePercent",
       "effectValue": 50,
       "effectValue2": 30
@@ -294,91 +279,81 @@
     {
       "id": "relic.four_leaf_clover",
       "owned": false,
-      "sourceMonsterId": "monster.06",
-      "dropChancePercent": 10,
-      "effectId": "bonusGemDropChancePercent",
-      "effectValue": 10,
+      "dropChancePercent": 0.01,
+      "effectId": "doubleGemRewardChancePercent",
+      "effectValue": 2,
       "effectValue2": 0
     },
     {
       "id": "relic.ancient_book",
       "owned": false,
-      "sourceMonsterId": "monster.06",
-      "dropChancePercent": 4,
-      "effectId": "petAttackRadiusPercent",
-      "effectValue": 20,
+      "dropChancePercent": 0.01,
+      "effectId": "researchCostReductionPercent",
+      "effectValue": 7,
       "effectValue2": 0
     },
     {
       "id": "relic.adventurers_bag",
       "owned": false,
-      "sourceMonsterId": "monster.07",
-      "dropChancePercent": 10,
-      "effectId": "garnetKillRewardPercent",
-      "effectValue": 10,
+      "dropChancePercent": 0.01,
+      "effectId": "traitPointsPerFiveLevels",
+      "effectValue": 1,
       "effectValue2": 0
     },
     {
       "id": "relic.compass",
       "owned": false,
-      "sourceMonsterId": "monster.07",
-      "dropChancePercent": 4,
-      "effectId": "petDetectionRadiusPercent",
-      "effectValue": 15,
+      "dropChancePercent": 0.01,
+      "effectId": "fieldRewardBonusPercent",
+      "effectValue": 10,
       "effectValue2": 0
     },
     {
       "id": "relic.megaphone",
       "owned": false,
-      "sourceMonsterId": "monster.08",
-      "dropChancePercent": 10,
+      "dropChancePercent": 0.01,
       "effectId": "monsterSpawnIntervalReductionPercent",
-      "effectValue": 5,
+      "effectValue": 10,
       "effectValue2": 0
     },
     {
       "id": "relic.telescope",
       "owned": false,
-      "sourceMonsterId": "monster.08",
-      "dropChancePercent": 4,
-      "effectId": "cursorAttackRadiusPercent",
-      "effectValue": 10,
+      "dropChancePercent": 0.01,
+      "effectId": "relicDropChanceBonusPercent",
+      "effectValue": 0.05,
       "effectValue2": 0
     },
     {
       "id": "relic.stone",
       "owned": false,
-      "sourceMonsterId": "monster.09",
-      "dropChancePercent": 10,
+      "dropChancePercent": 0.01,
       "effectId": "fullHealthFirstHitDamagePercent",
-      "effectValue": 15,
+      "effectValue": 20,
       "effectValue2": 0
     },
     {
       "id": "relic.rainbow_feather",
       "owned": false,
-      "sourceMonsterId": "monster.09",
-      "dropChancePercent": 4,
-      "effectId": "autoSkillCooldownReductionPercent",
-      "effectValue": 5,
-      "effectValue2": 0
+      "dropChancePercent": 0.01,
+      "effectId": "criticalChancePerAcquiredLevel",
+      "effectValue": 1,
+      "effectValue2": 20
     },
     {
       "id": "relic.scales_of_judgment",
       "owned": false,
-      "sourceMonsterId": "monster.10",
-      "dropChancePercent": 10,
-      "effectId": "bossDamagePercent",
-      "effectValue": 10,
+      "dropChancePercent": 0.01,
+      "effectId": "bossDamageMultiplierBonus",
+      "effectValue": 0.5,
       "effectValue2": 0
     },
     {
       "id": "relic.treasure_chest",
       "owned": false,
-      "sourceMonsterId": "monster.10",
-      "dropChancePercent": 4,
+      "dropChancePercent": 0.01,
       "effectId": "monsterKillRewardPercent",
-      "effectValue": 15,
+      "effectValue": 20,
       "effectValue2": 0
     }
   ],

@@ -34,6 +34,8 @@ namespace CursorHunter.App
             contentsInfoButton = info != null ? info.GetComponent<Button>() : null;
             if (contentsInfoButton != null && popup != null)
             {
+                if (contentsInfoButton.GetComponent<MenuButtonHoverScale>() == null)
+                    contentsInfoButton.gameObject.AddComponent<MenuButtonHoverScale>();
                 contentsPopup = gameObject.AddComponent<ContentTutorialPopup>();
                 contentsPopup.Configure(popup.gameObject);
                 contentsInfoButton.onClick.AddListener(ShowContentsInfo);

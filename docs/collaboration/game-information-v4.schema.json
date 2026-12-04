@@ -43,7 +43,7 @@
     },
     "skills": {
       "type": "array",
-      "minItems": 7,
+      "minItems": 6,
       "maxItems": 7,
       "items": {
         "$ref": "#/$defs/skill"
@@ -263,12 +263,12 @@
         "globalAliveLimit": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 160
+          "maximum": 1200
         },
         "perMonsterAliveLimit": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 160
+          "maximum": 1200
         },
         "bossFieldDurationSeconds": {
           "type": "number",
@@ -282,7 +282,6 @@
       "required": [
         "id",
         "owned",
-        "sourceMonsterId",
         "dropChancePercent",
         "effectId",
         "effectValue",
@@ -296,10 +295,6 @@
         "owned": {
           "type": "boolean"
         },
-        "sourceMonsterId": {
-          "type": "string",
-          "pattern": "^monster\\.(0[1-9]|10)$"
-        },
         "dropChancePercent": {
           "type": "number",
           "exclusiveMinimum": 0,
@@ -307,16 +302,13 @@
         },
         "effectId": {
           "enum": [
-            "cursorAttackDamagePercent", "autoSkillDamagePercent", "petDamagePercent",
-            "petMoveSpeedPercent", "petAttackIntervalReductionPercent",
-            "normalFieldDurationBonusSeconds", "areaSkillRadiusPercent",
-            "criticalDamageMultiplierBonus", "petDoubleDamageChancePercent",
-            "lowHealthExecuteChancePercent", "bonusGemDropChancePercent",
-            "petAttackRadiusPercent", "garnetKillRewardPercent",
-            "petDetectionRadiusPercent", "monsterSpawnIntervalReductionPercent",
-            "cursorAttackRadiusPercent", "fullHealthFirstHitDamagePercent",
-            "autoSkillCooldownReductionPercent", "bossDamagePercent",
-            "monsterKillRewardPercent"
+            "cursorAttackDamagePercent", "skillDamagePercent", "experienceGainPercent",
+            "petMoveSpeedPercent", "damageAgainstLowMaxHealthPercent", "normalFieldDurationBonusSeconds",
+            "areaSkillRadiusPercent", "criticalDamageMultiplierBonus", "randomNormalRunEffect",
+            "lowHealthExecuteChancePercent", "doubleGemRewardChancePercent", "researchCostReductionPercent",
+            "traitPointsPerFiveLevels", "fieldRewardBonusPercent", "monsterSpawnIntervalReductionPercent",
+            "relicDropChanceBonusPercent", "fullHealthFirstHitDamagePercent", "criticalChancePerAcquiredLevel",
+            "bossDamageMultiplierBonus", "monsterKillRewardPercent"
           ]
         },
         "effectValue": {
@@ -328,6 +320,10 @@
           "type": "number",
           "minimum": 0,
           "maximum": 100
+        },
+        "acquiredLevelCount": {
+          "type": "integer",
+          "minimum": 0
         }
       }
     },

@@ -78,7 +78,7 @@ namespace CursorHunter.App
                 if (!activeEntries.ContainsKey(pair.Key) && initial?.monsters != null)
                 {
                     MonsterInformation authored = Array.Find(initial.monsters, value => value.id == pair.Key);
-                    if (authored != null) monster.PackSize += Math.Max(0, authored.productionCount - 1);
+                    if (authored != null) monster.PackSize = authored.productionCount;
                 }
                 result.Monsters.Add(monster);
             }

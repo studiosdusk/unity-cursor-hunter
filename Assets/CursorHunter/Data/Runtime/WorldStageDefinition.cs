@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CursorHunter.Contracts;
 using UnityEngine;
 
 namespace CursorHunter.Data
@@ -17,7 +18,13 @@ namespace CursorHunter.Data
         public WorldStageDefinition prerequisite;
         [Min(0)] public int pointCost;
         public float monsterExperienceMultiplier = 1;
+        public float monsterProductionMultiplier = 1;
+        [Min(0), Tooltip("일반 몬스터가 공유하는 월드 상한. 0이면 기본 전투 규칙을 사용합니다.")]
+        public int sharedMonsterAliveLimit;
+        public float gemstoneMultiplier = 1;
         public float monsterHealthMultiplier = 1;
+        public float petDamageMultiplier = 1;
+        public float skillDamageMultiplier = 1;
 
         public static WorldStageDefinition[] LoadCatalog()
         {
@@ -37,7 +44,10 @@ namespace CursorHunter.Data
                     s.prerequisite != previous || s.initiallyUnlocked != (i == 0) ||
                     (previous != null && s.displayOrder == previous.displayOrder) ||
                     (i == 0 ? s.pointCost != 0 : s.pointCost < 0) ||
-                    !ValidMultiplier(s.monsterExperienceMultiplier) || !ValidMultiplier(s.monsterHealthMultiplier))
+                    s.sharedMonsterAliveLimit < 0 || s.sharedMonsterAliveLimit > GameInformation.MaximumAliveMonsters ||
+                    !ValidMultiplier(s.monsterExperienceMultiplier) || !ValidMultiplier(s.monsterProductionMultiplier) ||
+                    !ValidMultiplier(s.gemstoneMultiplier) || !ValidMultiplier(s.monsterHealthMultiplier) ||
+                    !ValidMultiplier(s.petDamageMultiplier) || !ValidMultiplier(s.skillDamageMultiplier))
                     throw new InvalidOperationException("Invalid world stage configuration: " + s.name);
             }
             return stages;
@@ -45,6 +55,15 @@ namespace CursorHunter.Data
 
         private static bool ValidMultiplier(float value) =>
             value > 0 && !float.IsInfinity(value) && (double)value < (double)decimal.MaxValue;
+
+        public void ApplyMonsterAliveLimit(CombatRulesInformation rules)
+        {
+            if (sharedMonsterAliveLimit == 0) return;
+            // An explicit, stricter species cap from the balance editor still applies.
+            rules.perMonsterAliveLimit = rules.perMonsterAliveLimit == rules.globalAliveLimit
+                ? sharedMonsterAliveLimit : Math.Min(rules.perMonsterAliveLimit, sharedMonsterAliveLimit);
+            rules.globalAliveLimit = sharedMonsterAliveLimit;
+        }
 
         public long ScaleMonsterHealth(long health)
         {

@@ -157,6 +157,8 @@ namespace CursorHunter.App
             SubscribeToCoordinator();
             RefreshRetireButton();
             if (uiRootController != null) uiRootController.ScreenChanged += HandleEntranceScreenChanged;
+            if (progressionController != null && combatRunController != null)
+                progressionController.RelicStateChanged += combatRunController.RefreshCarriedRelicOwnership;
         }
 
         /// <summary>
@@ -301,6 +303,7 @@ namespace CursorHunter.App
                 }
                 if (world != null && boss == null)
                 {
+                    world.ApplyMonsterAliveLimit(information.rules);
                     try
                     {
                         foreach (var monster in information.monsters)
@@ -401,7 +404,12 @@ namespace CursorHunter.App
                 boss == null ? 0L : boss.ExperienceReward,
                 fieldTier: world == null && boss == null && connectTraitScreenToCombat && progressionController != null
                     ? progressionController.SelectedFieldTier : 1,
-                worldExperienceMultiplier: boss == null && world != null ? world.monsterExperienceMultiplier : 1f);
+                worldExperienceMultiplier: world != null ? world.monsterExperienceMultiplier : 1f,
+                worldMonsterProductionMultiplier: world != null ? world.monsterProductionMultiplier : 1f,
+                worldGemstoneMultiplier: world != null ? world.gemstoneMultiplier : 1f,
+                worldPetDamageMultiplier: world != null ? world.petDamageMultiplier : 1f,
+                worldSkillDamageMultiplier: world != null ? world.skillDamageMultiplier : 1f,
+                shareMonsterCapacity: world != null && world.sharedMonsterAliveLimit > 0);
 
             TraitCardCombatLoadout traitLoadout = null;
             if (connectTraitScreenToCombat)
@@ -747,7 +755,7 @@ namespace CursorHunter.App
         private void HandleRunCompleted(RunResult result)
         {
             RefreshRetireButton();
-            SettleRunRewards(result);
+            var discoveries = SettleRunRewards(result);
             _lastBossSucceeded = result.BossDefeated;
             if (result.BossDefeated
 #if UNITY_EDITOR
@@ -763,7 +771,7 @@ namespace CursorHunter.App
 
             if (runHud != null)
             {
-                runHud.ShowResult(result);
+                runHud.ShowResult(result, discoveries);
             }
 #if UNITY_EDITOR
             FinishBalanceRun(result);
@@ -773,7 +781,7 @@ namespace CursorHunter.App
         private void HandleRunAborted(RunResult result)
         {
             RefreshRetireButton();
-            SettleRunRewards(result);
+            var discoveries = SettleRunRewards(result);
             _lastBossSucceeded = false;
             bossHealth?.Hide();
 
@@ -786,18 +794,18 @@ namespace CursorHunter.App
                 (result.SettlementPolicy == RunSettlementPolicy.Eligible ||
                  result.EndReason == RunEndReason.UserExit))
             {
-                runHud.ShowResult(result);
+                runHud.ShowResult(result, discoveries);
             }
 #if UNITY_EDITOR
             FinishBalanceRun(result);
 #endif
         }
 
-        private void SettleRunRewards(RunResult result)
+        private IReadOnlyList<string> SettleRunRewards(RunResult result)
         {
-            if (!connectTraitScreenToCombat || !_runUsesTraitScreen) return;
+            if (!connectTraitScreenToCombat || !_runUsesTraitScreen) return Array.Empty<string>();
 #if UNITY_EDITOR
-            if (IsBalanceResult(result)) return;
+            if (IsBalanceResult(result)) return Array.Empty<string>();
 #endif
             if (result.SettlementPolicy != RunSettlementPolicy.Eligible ||
                 ((result.Rewards == null || result.Rewards.Count == 0) &&
@@ -808,10 +816,11 @@ namespace CursorHunter.App
                 progressionController == null ||
                 _settledRunIds.Contains(result.RunId))
             {
-                return;
+                return Array.Empty<string>();
             }
 
-            if (progressionController.GrantSettledRun(result))
+            var discoveries = result.RelicAwards?.Count > 0 ? new List<string>(result.RelicAwards.Count) : null;
+            if (progressionController.GrantSettledRun(result, discoveries))
             {
                 _settledRunIds.Add(result.RunId);
                 if (_pendingRunSettlement.RunId == result.RunId)
@@ -824,6 +833,7 @@ namespace CursorHunter.App
                     $"Run '{result.RunId}' produced rewards, but progression settlement could not be saved.",
                     this);
             }
+            return discoveries != null ? discoveries : Array.Empty<string>();
         }
 
         /// <summary>Keep the result available until its currency and relic payout is saved.</summary>
@@ -838,6 +848,8 @@ namespace CursorHunter.App
         {
             CancelEntrancePresentation();
             if (uiRootController != null) uiRootController.ScreenChanged -= HandleEntranceScreenChanged;
+            if (progressionController != null && combatRunController != null)
+                progressionController.RelicStateChanged -= combatRunController.RefreshCarriedRelicOwnership;
             if (retireButton != null) retireButton.interactable = false;
             if (_runCoordinator != null && _runCoordinator.IsActive)
             {
@@ -873,7 +885,8 @@ namespace CursorHunter.App
             {
                 _runCoordinator = new RunCoordinator(
                     combatRunController,
-                    monsterSpawner);
+                    monsterSpawner,
+                    id => connectTraitScreenToCombat && progressionController != null && progressionController.OwnsRelic(id));
             }
         }
 

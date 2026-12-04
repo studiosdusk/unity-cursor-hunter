@@ -16,7 +16,7 @@ MonoBehaviour:
   usage: 1
   presentation:
     textKey: research.skill.tornado.unlock.live
-    icon: {fileID: 21300000, guid: 9048813b002c94876bec1f6aa702ca52, type: 3}
+    icon: {fileID: 21300000, guid: 0950d24eaba746fcbdd34c67ad5ba408, type: 3}
     valueDisplay: 0
   gameplay:
     kind: 1

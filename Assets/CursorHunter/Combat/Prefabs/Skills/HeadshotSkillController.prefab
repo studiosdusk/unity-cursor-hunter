@@ -46,7 +46,7 @@ MonoBehaviour:
     FirstCastDelaySeconds: 1
     ExplosionDelaySeconds: 1.15
     EffectDurationSeconds: 2.5
-    SplashDamageMultiplier: 7
+    SplashDamageMultiplier: 15
     BossDamageMultiplier: 3
     RadiusMultiplier: 1
   maximumPooledEffects: 16

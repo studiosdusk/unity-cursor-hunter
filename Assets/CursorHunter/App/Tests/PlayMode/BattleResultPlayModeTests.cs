@@ -21,20 +21,24 @@ namespace CursorHunter.App.Tests
         private Scene _scene;
         private HuntManager _hunt;
         private BattleResultPresentation _view;
-        private string _profile;
+        private const string ProfileKey = "cursor_hunter.progression.v1";
+        private string _originalProfile;
+        private string _profileAfterSceneLoad;
         private float _timeScale;
 
         [UnitySetUp]
         public IEnumerator LoadMain()
         {
             _timeScale = Time.timeScale;
-            _profile = PlayerPrefs.GetString("cursor_hunter.progression.v1", "missing");
+            _originalProfile = PlayerPrefs.HasKey(ProfileKey) ? PlayerPrefs.GetString(ProfileKey) : null;
 #if UNITY_EDITOR
             _scene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
                 "Assets/CursorHunter/App/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
 #endif
             yield return null;
             yield return null;
+            // Opening Main can save the first trait-card hand on a fresh profile.
+            _profileAfterSceneLoad = PlayerPrefs.GetString(ProfileKey, "missing");
             _hunt = Object.FindFirstObjectByType<HuntManager>();
             Set(_hunt, "playEntranceSequence", false); // This fixture exercises terminal presentation in isolation.
             _view = Object.FindFirstObjectByType<BattleResultPresentation>();
@@ -49,7 +53,11 @@ namespace CursorHunter.App.Tests
             Time.timeScale = _timeScale;
             if (_hunt != null) _hunt.ResetPrototypeRun();
             if (_scene.IsValid() && _scene.isLoaded) yield return SceneManager.UnloadSceneAsync(_scene);
-            Assert.That(PlayerPrefs.GetString("cursor_hunter.progression.v1", "missing"), Is.EqualTo(_profile));
+            string profileAfterResult = PlayerPrefs.GetString(ProfileKey, "missing");
+            if (_originalProfile != null) PlayerPrefs.SetString(ProfileKey, _originalProfile);
+            else PlayerPrefs.DeleteKey(ProfileKey);
+            PlayerPrefs.Save();
+            Assert.That(profileAfterResult, Is.EqualTo(_profileAfterSceneLoad));
         }
 
         [UnityTest]

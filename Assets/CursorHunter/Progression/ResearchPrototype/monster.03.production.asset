@@ -15,7 +15,7 @@ MonoBehaviour:
   stableId: monster.03.production
   presentation:
     textKey: research.monster.03.production
-    icon: {fileID: 21300000, guid: 8aac53b0cb4284621a25854d2f00c469, type: 3}
+    icon: {fileID: 21300000, guid: 9731bdc77bdd099499cd873c1fb95277, type: 3}
     valueDisplay: 0
   gameplay:
     kind: 4

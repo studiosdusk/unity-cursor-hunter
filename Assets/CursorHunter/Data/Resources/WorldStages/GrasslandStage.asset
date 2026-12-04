@@ -21,4 +21,8 @@ MonoBehaviour:
   prerequisite: {fileID: 0}
   pointCost: 0
   monsterExperienceMultiplier: 1
+  monsterProductionMultiplier: 1
+  gemstoneMultiplier: 1
   monsterHealthMultiplier: 1
+  petDamageMultiplier: 1
+  skillDamageMultiplier: 1

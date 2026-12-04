@@ -44,12 +44,10 @@ namespace CursorHunter.Combat
             new List<ICombatTarget>(128);
         private readonly Dictionary<string, long> _resourceRewards =
             new Dictionary<string, long>(StringComparer.Ordinal);
-        private readonly Dictionary<string, double> _fractionalRewardRemainders =
-            new Dictionary<string, double>(StringComparer.Ordinal);
-        private decimal _fractionalTraitExperience;
-        private readonly List<string> _relicAwards = new List<string>(20);
-        private readonly HashSet<string> _relicAwardIds =
-            new HashSet<string>(StringComparer.Ordinal);
+        private readonly Dictionary<string, decimal> _fractionalRewardRemainders =
+            new Dictionary<string, decimal>(StringComparer.Ordinal);
+        private decimal _fractionalExperience;
+        private readonly List<string> _relicAwards = new List<string>(1);
         private readonly Dictionary<ParticleSystem, Stack<ParticleSystem>> _idleShieldEffects =
             new Dictionary<ParticleSystem, Stack<ParticleSystem>>();
 
@@ -63,6 +61,10 @@ namespace CursorHunter.Combat
             Array.AsReadOnly(Array.Empty<RelicCombatSnapshot>());
         private RelicDropRulesCombatSnapshot _relicDropRules;
         private RelicCombatModifiers _relicModifiers;
+        private Func<string, Sprite> _resolveRelicIcon;
+        private Func<string, bool> _profileOwnsRelic;
+        private MonsterCombatTarget _relicCarrier;
+        private SeededRandom _cloverRandom;
         private TraitCombatEffects _traitEffects;
         private SeededRandom _random;
         private SeededRandom _relicRandom;
@@ -134,6 +136,7 @@ namespace CursorHunter.Combat
         public IReadOnlyList<RelicCombatSnapshot> RelicSnapshots => _relicSnapshotView;
         public RelicDropRulesCombatSnapshot RelicDropRules => _relicDropRules;
         public RelicCombatModifiers RelicModifiers => _relicModifiers;
+        public LuckyDiceEffect RolledLuckyDiceEffect { get; private set; }
         public IReadOnlyList<TreasureChestTraitSnapshot> TraitChestSpawns =>
             _traitEffects != null ? _traitEffects.Chests : Array.Empty<TreasureChestTraitSnapshot>();
         public float AreaSkillRadiusMultiplier =>
@@ -141,8 +144,7 @@ namespace CursorHunter.Combat
 
         public float ResolveAutoSkillCooldown(float baseCooldownSeconds)
         {
-            return Mathf.Max(0.1f,
-                baseCooldownSeconds * _relicModifiers.AutoSkillCooldownMultiplier);
+            return Mathf.Max(0.1f, baseCooldownSeconds);
         }
         public PlayerCombatStatsRuntime PlayerCombatStatsRuntime
         {
@@ -314,6 +316,7 @@ namespace CursorHunter.Combat
             ClearTraitCircleBalls();
             _random = new SeededRandom(request.Seed ^ 0xC17C17UL);
             _relicRandom = new SeededRandom(request.Seed ^ 0xA71FAC73UL);
+            _cloverRandom = new SeededRandom(request.Seed ^ 0x434C4F564552UL);
             _chestRewardRandom = new SeededRandom(request.Seed ^ 0x434845535452UL);
             _elapsedSeconds = 0f;
             _lastBasicHitAt.Clear();
@@ -328,9 +331,12 @@ namespace CursorHunter.Combat
             _piggyPaid.Clear();
             _piggyKills = 0;
             _fractionalRewardRemainders.Clear();
-            _fractionalTraitExperience = 0m;
+            _fractionalExperience = 0m;
             _relicAwards.Clear();
-            _relicAwardIds.Clear();
+            _relicCarrier = null;
+            _resolveRelicIcon = null;
+            _profileOwnsRelic = null;
+            RolledLuckyDiceEffect = LuckyDiceEffect.None;
             _relicSnapshots = Array.Empty<RelicCombatSnapshot>();
             _relicSnapshotView = Array.AsReadOnly(_relicSnapshots);
             _relicDropRules = default;
@@ -393,6 +399,10 @@ namespace CursorHunter.Combat
             _relicSnapshotView = Array.AsReadOnly(_relicSnapshots);
             _relicDropRules = default;
             _relicModifiers = default;
+            _relicCarrier = null;
+            _resolveRelicIcon = null;
+            _profileOwnsRelic = null;
+            RolledLuckyDiceEffect = LuckyDiceEffect.None;
             playerCombatStatsRuntime.SetRunActive(false);
             StopAllSkills();
             ClearTraitExplosions();
@@ -609,6 +619,9 @@ namespace CursorHunter.Combat
                 for (int i = 0; i < skills.Count; i++)
                 {
                     SkillCombatSnapshot skill = skills[i];
+                    // A v4 input can still contain the retired companion even when the scene has only the six combat skills.
+                    if (skill.SkillId == SkillStatUpgrade.LegacyPetId && !_skillControllersById.ContainsKey(skill.SkillId))
+                        continue;
                     if (!skill.IsValid)
                     {
                         if (requireExactSnapshotMapping)
@@ -640,9 +653,7 @@ namespace CursorHunter.Combat
                     snapshots.Add(skill.SkillId, skill);
                 }
             }
-            if (requireExactSnapshotMapping &&
-                (snapshots.Count != _skillControllersById.Count ||
-                 snapshots.Count != skills.Count))
+            if (requireExactSnapshotMapping && snapshots.Count != _skillControllersById.Count)
             {
                 Debug.LogError(
                     "Trait skill mapping mismatch: snapshot and Main controller IDs must match exactly.",
@@ -712,8 +723,7 @@ namespace CursorHunter.Combat
                 try
                 {
                     if (component.isActiveAndEnabled &&
-                        controller.ConfigureForRun(this, _runRequest.RunId,
-                            _runRequest.Seed, skill)) continue;
+                        controller.ConfigureForRun(this, _runRequest.RunId, _runRequest.Seed, skill)) continue;
                 }
                 catch (Exception exception)
                 {
@@ -747,7 +757,9 @@ namespace CursorHunter.Combat
         /// </summary>
         public bool ConfigureRelics(
             IReadOnlyList<RelicCombatSnapshot> relics,
-            RelicDropRulesCombatSnapshot dropRules)
+            RelicDropRulesCombatSnapshot dropRules,
+            Func<string, Sprite> resolveIcon = null,
+            Func<string, bool> profileOwnsRelic = null)
         {
             if ((!_isPrepared && !_isRunning) || !dropRules.IsValid)
                 return false;
@@ -758,35 +770,39 @@ namespace CursorHunter.Combat
 
             var copied = new RelicCombatSnapshot[count];
             var seenIds = new HashSet<string>(StringComparer.Ordinal);
-            var chanceTotals = new Dictionary<string, float>(StringComparer.Ordinal);
+            float totalChance = 0f;
             for (int i = 0; i < count; i++)
             {
                 RelicCombatSnapshot relic = relics[i];
                 if (!relic.IsValid || !seenIds.Add(relic.RelicId))
                     return false;
                 copied[i] = relic;
-                chanceTotals.TryGetValue(relic.SourceMonsterId, out float currentChance);
-                float nextChance = currentChance + relic.DropChancePercent;
-                if (nextChance > 100f)
-                    return false;
-                chanceTotals[relic.SourceMonsterId] = nextChance;
+                totalChance += relic.DropChancePercent;
             }
+            if (totalChance > 100f) return false;
 
-            _relicSnapshots = copied;
-            _relicSnapshotView = Array.AsReadOnly(_relicSnapshots);
-            _relicDropRules = dropRules;
+            var view = Array.AsReadOnly(copied);
             try
             {
-                _relicModifiers = RelicCombatModifiers.From(_relicSnapshotView);
+                _relicModifiers = RelicCombatModifiers.From(view);
             }
             catch (ArgumentException exception)
             {
                 Debug.LogError("CombatRunController rejected relic effects: " + exception.Message, this);
-                _relicSnapshots = Array.Empty<RelicCombatSnapshot>();
-                _relicSnapshotView = Array.AsReadOnly(_relicSnapshots);
-                _relicDropRules = default;
-                _relicModifiers = default;
                 return false;
+            }
+            _relicSnapshots = copied;
+            _relicSnapshotView = view;
+            _relicDropRules = dropRules;
+            _resolveRelicIcon = resolveIcon ?? _resolveRelicIcon;
+            _profileOwnsRelic = profileOwnsRelic ?? _profileOwnsRelic;
+            RefreshCarriedRelicOwnership();
+            if (_isPrepared)
+            {
+                RolledLuckyDiceEffect = _runRequest.Mode == RunMode.NormalField && _relicModifiers.HasLuckyDice
+                    ? (new SeededRandom(_runRequest.Seed ^ 0x44494345524F4C4CUL).NextUInt64() % 2UL == 0
+                        ? LuckyDiceEffect.Experience : LuckyDiceEffect.MonsterHealth)
+                    : LuckyDiceEffect.None;
             }
             return true;
         }
@@ -866,21 +882,18 @@ namespace CursorHunter.Combat
         }
 
         public bool TryApplySkillDamage(RunId runId, ICombatTarget target, long rawDamage)
-        {
-            return IsRunning && _elapsedSeconds < _durationSeconds &&
-                   runId == _runRequest.RunId && target != null &&
-                   target.RunId == runId && target.IsActive && target.IsRegistered &&
-                   rawDamage > 0L &&
-                   ApplyBundle(target, rawDamage, CombatDamageSource.Skill);
-        }
+            => TryApplyAbilityDamage(runId, target, rawDamage, petAttack: false);
 
         public bool TryApplyPetDamage(RunId runId, ICombatTarget target, long rawDamage)
+            => TryApplyAbilityDamage(runId, target, rawDamage, petAttack: true);
+
+        private bool TryApplyAbilityDamage(RunId runId, ICombatTarget target, long rawDamage, bool petAttack)
         {
             return IsRunning && _elapsedSeconds < _durationSeconds &&
                    runId == _runRequest.RunId && target != null &&
                    target.RunId == runId && target.IsActive && target.IsRegistered &&
                    rawDamage > 0L &&
-                   ApplyBundle(target, rawDamage, CombatDamageSource.Skill, true);
+                   ApplyBundle(target, rawDamage, CombatDamageSource.Skill, petAttack);
         }
 
         public bool TryCompleteRun(
@@ -955,6 +968,7 @@ namespace CursorHunter.Combat
                 _garnetEarned = 0L;
                 _experienceEarned = 0L;
                 _resourceRewards.Clear();
+                _relicAwards.Clear();
             }
             ResourceRewardSnapshot[] rewards = CreateResourceRewardsWithoutPiggy();
             long garnet = _garnetEarned;
@@ -1014,8 +1028,8 @@ namespace CursorHunter.Combat
             float damageTextScale = 1f;
             if (wasCritical && _traitEffects != null)
                 burstMultiplier = _traitEffects.RollCriticalBurst(out damageTextScale);
-            if (!TryGetHitDamage(wasCritical, target, source, isPetDamage,
-                    execute, out long hitDamage, skillDamage, burstMultiplier))
+            if (!TryGetHitDamage(wasCritical, target, source,
+                    execute, out long hitDamage, skillDamage, isPetDamage, burstMultiplier))
             {
                 RequestAbort(RunEndReason.NumericOverflow);
                 return false;
@@ -1112,12 +1126,10 @@ namespace CursorHunter.Combat
                 return true;
             }
 
-            // Before reward settlement: a marked monster explodes even if it was revived and pays nothing.
-            if (target is MonsterCombatTarget defeatedMonster)
-                TriggerBombMarks(defeatedMonster, explosionPosition);
-
-            if (target is MonsterCombatTarget monsterTarget &&
-                !monsterTarget.TryClaimKillSettlement())
+            // Marked monsters explode even when they cannot be settled again.
+            var monsterTarget = target as MonsterCombatTarget;
+            if (monsterTarget != null) TriggerBombMarks(monsterTarget, explosionPosition);
+            if (monsterTarget != null && !monsterTarget.TryClaimKillSettlement())
             {
                 return true;
             }
@@ -1129,45 +1141,40 @@ namespace CursorHunter.Combat
                 return true;
             }
 
-            if (target is MonsterCombatTarget chestTarget && chestTarget.IsTraitChest)
+            if (monsterTarget != null && monsterTarget.IsTraitChest)
             {
-                CommitTraitChestReward(chestTarget, rewardPosition, hasRewardPosition);
-                chestTarget.Unregister();
+                CommitTraitChestReward(monsterTarget, rewardPosition, hasRewardPosition);
+                monsterTarget.Unregister();
                 if (Application.isPlaying)
                 {
-                    if (!chestTarget.PlayTraitChestLethalHit()) Destroy(chestTarget.gameObject);
+                    if (!monsterTarget.PlayTraitChestLethalHit()) Destroy(monsterTarget.gameObject);
                 }
-                else DestroyImmediate(chestTarget.gameObject);
+                else DestroyImmediate(monsterTarget.gameObject);
                 return true;
             }
 
+            string carriedRelic = null;
+            if (_relicCarrier != null && monsterTarget == _relicCarrier && _relicAwards.Count == 0)
+            {
+                RefreshCarriedRelicOwnership();
+                carriedRelic = monsterTarget.CarriedRelicId;
+                monsterTarget.ClearCarriedRelic();
+                _relicCarrier = null;
+            }
+            bool doubleGems = monsterTarget != null &&
+                TraitEffectRoll.Pass(_cloverRandom, _relicModifiers.DoubleGemRewardChancePercent);
             if (_runRequest.Mode == RunMode.Boss && _runRequest.BossClearRewards.Count > 0)
             {
-                CommitBossClearRewards(rewardPosition, hasRewardPosition);
+                CommitBossClearRewards(rewardPosition, hasRewardPosition, carriedRelic, doubleGems);
                 return true;
             }
 
             long garnetReward = target.GarnetReward;
-            bool normalMonsterKill = _runRequest.Mode == RunMode.NormalField &&
-                target is MonsterCombatTarget;
-            if (normalMonsterKill && !TryScaleReward(
-                    "gem.garnet",
-                    garnetReward,
-                    _relicModifiers.NormalMonsterRewardMultiplier *
-                    _runRequest.FieldGemstoneRewardMultiplier,
-                    out garnetReward))
-            {
-                RequestAbort(RunEndReason.NumericOverflow);
-                return true;
-            }
-
+            bool normalMonsterKill = _runRequest.Mode == RunMode.NormalField && monsterTarget != null;
             string bonusId = target.BonusDropCurrencyId;
-            if (!TryResolveBonusDrop(bonusId, target.BonusDropAmount,
-                    target.BonusDropChancePercent, normalMonsterKill, out long bonusAmount, out long baseBonusAmount))
-            {
-                RequestAbort(RunEndReason.NumericOverflow);
-                return true;
-            }
+            long bonusAmount = !string.IsNullOrWhiteSpace(bonusId) && target.BonusDropAmount > 0L &&
+                TraitEffectRoll.Pass(_random, target.BonusDropChancePercent) ? target.BonusDropAmount : 0L;
+            long baseBonusAmount = bonusAmount;
             // Normalize a bonus in the base currency before validating or committing anything.
             if (bonusId == "gem.garnet")
             {
@@ -1178,15 +1185,15 @@ namespace CursorHunter.Combat
                 }
                 bonusAmount = 0L;
             }
-            // Fever time scales what this kill actually pays, relic bonuses included.
-            if (normalMonsterKill && !TryApplyFeverGemstoneReward(bonusId, ref garnetReward, ref bonusAmount))
+            if (!TryResolveGemReward("gem.garnet", garnetReward, normalMonsterKill, doubleGems, out garnetReward) ||
+                !TryResolveGemReward(bonusId, bonusAmount, normalMonsterKill, doubleGems, out bonusAmount) ||
+                (normalMonsterKill && !TryApplyFeverGemstoneReward(bonusId, ref garnetReward, ref bonusAmount)))
             {
                 RequestAbort(RunEndReason.NumericOverflow);
                 return true;
             }
-            long experienceReward = normalMonsterKill && target is MonsterCombatTarget xpTarget
-                ? xpTarget.ExperienceReward : 0L;
-            if (normalMonsterKill && !TryScaleNormalExperience(experienceReward, out experienceReward))
+            long experienceBase = normalMonsterKill ? monsterTarget.ExperienceReward : _runRequest.BossExperienceReward;
+            if (!TryScaleExperience(experienceBase, normalMonsterKill, out long experienceReward))
             {
                 RequestAbort(RunEndReason.NumericOverflow);
                 return true;
@@ -1204,22 +1211,14 @@ namespace CursorHunter.Combat
                 return true;
             }
 
-            string relicAwardId = normalMonsterKill && target is MonsterCombatTarget
-                ? RollRelicDrop(((MonsterCombatTarget)target).MonsterId)
-                : null;
-
             _defeatedCount++;
             _garnetEarned = nextGarnetEarned;
             _experienceEarned = nextExperienceEarned;
             TryRecordReward("gem.garnet", garnetReward);
             TryRecordReward(bonusId, bonusAmount);
-            if (!string.IsNullOrEmpty(relicAwardId))
-            {
-                _relicAwardIds.Add(relicAwardId);
-                _relicAwards.Add(relicAwardId);
-            }
-            if (garnetReward > 0L || bonusAmount > 0L || !string.IsNullOrEmpty(relicAwardId) || experienceReward > 0L)
-                NotifyKillReward(rewardPosition, hasRewardPosition, garnetReward, bonusId, bonusAmount, relicAwardId, experienceReward);
+            if (!string.IsNullOrEmpty(carriedRelic)) _relicAwards.Add(carriedRelic);
+            if (garnetReward > 0L || bonusAmount > 0L || !string.IsNullOrEmpty(carriedRelic) || experienceReward > 0L)
+                NotifyKillReward(rewardPosition, hasRewardPosition, garnetReward, bonusId, bonusAmount, carriedRelic, experienceReward);
             if (normalMonsterKill && _traitEffects.PiggyBank.HasValue &&
                 !TryAccumulatePiggyBank(target.GarnetReward, bonusId, baseBonusAmount))
             {
@@ -1232,20 +1231,24 @@ namespace CursorHunter.Combat
             return true;
         }
 
-        private void CommitBossClearRewards(Vector3 position, bool hasPosition)
+        private void CommitBossClearRewards(Vector3 position, bool hasPosition, string relic, bool doubleGems)
         {
             long garnet = 0;
+            var amounts = new long[_runRequest.BossClearRewards.Count];
+            int i = 0;
             foreach (ResourceRewardSnapshot reward in _runRequest.BossClearRewards)
             {
-                if (!TryAddNonNegative(GetResourceEarned(reward.CurrencyId), reward.Amount, out _))
+                if (!TryResolveGemReward(reward.CurrencyId, reward.Amount, false, doubleGems, out long amount) ||
+                    !TryAddNonNegative(GetResourceEarned(reward.CurrencyId), amount, out _))
                 {
                     RequestAbort(RunEndReason.NumericOverflow);
                     return;
                 }
-                if (reward.CurrencyId == "gem.garnet") garnet = reward.Amount;
+                if (reward.CurrencyId == "gem.garnet") garnet = amount;
+                amounts[i++] = amount;
             }
-            long experienceReward = _runRequest.BossExperienceReward;
             if (_defeatedCount == int.MaxValue ||
+                !TryScaleExperience(_runRequest.BossExperienceReward, false, out long experienceReward) ||
                 !TryAddNonNegative(_garnetEarned, garnet, out long nextGarnet) ||
                 !TryAddNonNegative(_experienceEarned, experienceReward, out long nextExperience))
             {
@@ -1256,16 +1259,19 @@ namespace CursorHunter.Combat
             _defeatedCount++;
             _garnetEarned = nextGarnet;
             _experienceEarned = nextExperience;
+            i = 0;
             foreach (ResourceRewardSnapshot reward in _runRequest.BossClearRewards)
-                TryRecordReward(reward.CurrencyId, reward.Amount);
-            NotifyKillReward(position, hasPosition, garnet, string.Empty, 0, string.Empty, experienceReward);
+                TryRecordReward(reward.CurrencyId, amounts[i++]);
+            if (!string.IsNullOrEmpty(relic)) _relicAwards.Add(relic);
+            NotifyKillReward(position, hasPosition, garnet, string.Empty, 0, relic, experienceReward);
             RequestBossCompletion();
         }
 
         private void CommitTraitChestReward(MonsterCombatTarget target, Vector3 position, bool hasPosition)
         {
             long garnet = target.GarnetReward;
-            long experience = target.ExperienceReward;
+            if (!TryScaleExperience(target.ExperienceReward, false, out long experience))
+            { RequestAbort(RunEndReason.NumericOverflow); return; }
             string bonusId = target.BonusDropCurrencyId;
             long bonus = !string.IsNullOrWhiteSpace(bonusId) && target.BonusDropAmount > 0 &&
                 TraitEffectRoll.Pass(_chestRewardRandom, target.BonusDropChancePercent) ? target.BonusDropAmount : 0L;
@@ -1274,7 +1280,9 @@ namespace CursorHunter.Combat
                 if (!TryAddNonNegative(garnet, bonus, out garnet)) { RequestAbort(RunEndReason.NumericOverflow); return; }
                 bonus = 0L;
             }
-            if (!TryAddNonNegative(_garnetEarned, garnet, out long nextGarnet) ||
+            if (!TryResolveGemReward("gem.garnet", garnet, false, false, out garnet) ||
+                !TryResolveGemReward(bonusId, bonus, false, false, out bonus) ||
+                !TryAddNonNegative(_garnetEarned, garnet, out long nextGarnet) ||
                 !TryAddNonNegative(_experienceEarned, experience, out long nextExperience) ||
                 !TryAddNonNegative(GetResourceEarned("gem.garnet"), garnet, out _) ||
                 !TryAddNonNegative(GetResourceEarned(bonusId), bonus, out _))
@@ -1312,49 +1320,55 @@ namespace CursorHunter.Combat
             }
         }
 
-        private string RollRelicDrop(string sourceMonsterId)
+        public void RefreshCarriedRelicOwnership()
         {
-            // A run can discover only one relic, regardless of its source monster.
-            if (_relicAwards.Count > 0 || string.IsNullOrEmpty(sourceMonsterId) || _relicRandom == null ||
+            if (_relicCarrier == null || string.IsNullOrEmpty(_relicCarrier.CarriedRelicId)) return;
+            string id = _relicCarrier.CarriedRelicId;
+            foreach (RelicCombatSnapshot relic in _relicSnapshots)
+                if (relic.RelicId == id && !relic.Owned && _profileOwnsRelic?.Invoke(id) != true)
+                    return;
+            _relicCarrier.ClearCarriedRelic();
+            _relicCarrier = null;
+        }
+
+        internal void AssignSpawnRelic(MonsterCombatTarget target)
+        {
+            if ((!_isPrepared && !_isRunning) || target == null || !target.IsActive ||
+                target.RunId != _runRequest.RunId || target.IsTraitChest ||
+                _relicAwards.Count > 0 ||
+                (_relicCarrier != null && _relicCarrier.IsActive && !string.IsNullOrEmpty(_relicCarrier.CarriedRelicId)) ||
+                _relicRandom == null ||
                 !_relicDropRules.IsValid || _relicDropRules.MaxPerKill != 1 ||
                 _relicDropRules.CandidatePolicy != "unownedOnly" ||
                 _relicDropRules.Resolution != "sumFixedChanceThenWeightedPick")
-            {
-                return null;
-            }
+                return;
 
-            float baseChance = SumEligibleRelicDropChance(
-                sourceMonsterId, _relicSnapshots, _relicAwardIds);
+            float bonus = _relicModifiers.RelicDropChanceBonusPercent;
+            float totalChance = SumEligibleRelicDropChance(_relicSnapshots, bonus);
+            if (totalChance <= 0f || !PassesRelicDropRoll(_relicRandom.NextFloat(0f, 100f), Math.Min(100f, totalChance)))
+                return;
+            string relic = SelectRelicDropCandidate(_relicSnapshots, _relicRandom.NextFloat(0f, totalChance), bonus);
+            // A profile change during this run must not redistribute a removed relic's chance to the others.
+            if (string.IsNullOrEmpty(relic) || _profileOwnsRelic?.Invoke(relic) == true) return;
+            _relicCarrier = target;
+            target.CarryRelic(relic, _resolveRelicIcon?.Invoke(relic));
+        }
 
-            float totalChance = Mathf.Min(100f,
-                baseChance + _relicModifiers.RelicDropChanceBonusPercent);
-            if (baseChance <= 0f || totalChance <= 0f || !PassesRelicDropRoll(
-                    _relicRandom.NextFloat(0f, 100f), totalChance))
-                return null;
-
-            // Clover improves the chance that something drops, while each
-            // unowned relic keeps its authored fixed weight in the selection.
-            float selection = _relicRandom.NextFloat(0f, baseChance);
-            return SelectRelicDropCandidate(
-                sourceMonsterId, _relicSnapshots, _relicAwardIds, selection);
+        internal SpawnSnapshot ApplyRelicMonsterHealth(SpawnSnapshot snapshot)
+        {
+            if (RolledLuckyDiceEffect != LuckyDiceEffect.MonsterHealth) return snapshot;
+            decimal multiplier = 1m - (decimal)Mathf.Min(100f, _relicModifiers.DiceMonsterHealthReductionPercent) / 100m;
+            long health = Math.Max(1L, (long)Math.Floor(snapshot.MaxHealth * multiplier));
+            return snapshot.WithMaxHealth(health);
         }
 
         internal static float SumEligibleRelicDropChance(
-            string sourceMonsterId,
-            IReadOnlyList<RelicCombatSnapshot> relics,
-            ISet<string> awardedIds)
+            IReadOnlyList<RelicCombatSnapshot> relics, float bonusPercent = 0f)
         {
-            if (string.IsNullOrEmpty(sourceMonsterId) || relics == null)
-                return 0f;
-
             float totalChance = 0f;
             for (int i = 0; i < relics.Count; i++)
             {
-                RelicCombatSnapshot relic = relics[i];
-                if (!IsEligibleRelicCandidate(sourceMonsterId, relic, awardedIds))
-                    continue;
-
-                totalChance += relic.DropChancePercent;
+                if (!relics[i].Owned) totalChance += relics[i].DropChancePercent + bonusPercent;
             }
 
             return totalChance;
@@ -1366,23 +1380,17 @@ namespace CursorHunter.Combat
         }
 
         internal static string SelectRelicDropCandidate(
-            string sourceMonsterId,
-            IReadOnlyList<RelicCombatSnapshot> relics,
-            ISet<string> awardedIds,
-            float selection)
+            IReadOnlyList<RelicCombatSnapshot> relics, float selection, float bonusPercent = 0f)
         {
-            if (string.IsNullOrEmpty(sourceMonsterId) || relics == null || selection < 0f)
-                return null;
+            if (selection < 0f) return null;
 
             float cumulativeChance = 0f;
             string lastCandidateId = null;
             for (int i = 0; i < relics.Count; i++)
             {
                 RelicCombatSnapshot relic = relics[i];
-                if (!IsEligibleRelicCandidate(sourceMonsterId, relic, awardedIds))
-                    continue;
-
-                cumulativeChance += relic.DropChancePercent;
+                if (relic.Owned) continue;
+                cumulativeChance += relic.DropChancePercent + bonusPercent;
                 lastCandidateId = relic.RelicId;
                 if (selection < cumulativeChance)
                     return relic.RelicId;
@@ -1390,16 +1398,6 @@ namespace CursorHunter.Combat
 
             // Protect against floating-point rounding at the upper boundary.
             return lastCandidateId;
-        }
-
-        private static bool IsEligibleRelicCandidate(
-            string sourceMonsterId,
-            RelicCombatSnapshot relic,
-            ISet<string> awardedIds)
-        {
-            return !relic.Owned &&
-                (awardedIds == null || !awardedIds.Contains(relic.RelicId)) &&
-                relic.SourceMonsterId == sourceMonsterId;
         }
 
         private bool RollCriticalHit()
@@ -1413,43 +1411,33 @@ namespace CursorHunter.Combat
             bool critical,
             ICombatTarget target,
             CombatDamageSource source,
-            bool isPetDamage,
             bool execute,
             out long damage,
-            long skillDamage = 0L,
-            float criticalBurstMultiplier = 1f)
+            long skillDamage,
+            bool petAttack,
+            float criticalBurstMultiplier)
         {
             double scaled = skillDamage > 0 ? skillDamage : playerCombatStatsRuntime.AttackPower;
 
             if (source == CombatDamageSource.CursorAttack)
+                scaled *= 1d + _relicModifiers.CursorAttackDamagePercent / 100d;
+            else if (source == CombatDamageSource.Skill)
             {
-                scaled *= _relicModifiers.CursorAttackDamageMultiplier;
-            }
-            else if (isPetDamage)
-            {
-                scaled *= _relicModifiers.PetDamageMultiplier;
-                float doubleDamageChance = Mathf.Clamp(
-                    _relicModifiers.PetDoubleDamageChancePercent, 0f, 100f);
-                if (doubleDamageChance > 0f && _random != null &&
-                    _random.NextFloat(0f, 100f) < doubleDamageChance)
-                {
-                    scaled *= 2d;
-                }
-            }
-            else
-            {
-                scaled *= _relicModifiers.AutoSkillDamageMultiplier;
+                scaled *= petAttack ? _runRequest.WorldPetDamageMultiplier : _runRequest.WorldSkillDamageMultiplier;
+                scaled *= 1d + _relicModifiers.SkillDamagePercent / 100d;
             }
 
-            if (execute && target is MonsterCombatTarget executableTarget)
+            if (target is MonsterCombatTarget monster && !monster.IsTraitChest)
             {
-                scaled = executableTarget.MaxHealth;
-            }
-            else if (_runRequest.Mode == RunMode.NormalField &&
-                target is MonsterCombatTarget fullHealthTarget &&
-                fullHealthTarget.CurrentHealth == fullHealthTarget.MaxHealth)
-            {
-                scaled *= 1d + _relicModifiers.FullHealthFirstHitDamagePercent / 100d;
+                if (execute) scaled = monster.MaxHealth;
+                else
+                {
+                    if (monster.MaxHealth < _relicModifiers.LowMaxHealthThreshold)
+                        scaled *= 1d + _relicModifiers.LowMaxHealthDamagePercent / 100d;
+                    if (_runRequest.Mode == RunMode.NormalField && !monster.HasTakenDamage &&
+                        monster.CurrentHealth == monster.MaxHealth)
+                        scaled *= 1d + _relicModifiers.FullHealthFirstHitDamagePercent / 100d;
+                }
             }
 
             if (_runRequest.Mode == RunMode.Boss)
@@ -1485,6 +1473,7 @@ namespace CursorHunter.Combat
         {
             if (_runRequest.Mode != RunMode.NormalField ||
                 !(target is MonsterCombatTarget monster) ||
+                monster.IsTraitChest ||
                 monster.MaxHealth <= 0L ||
                 monster.CurrentHealth <= 0L ||
                 _relicModifiers.LowHealthExecuteChancePercent <= 0f ||
@@ -1500,76 +1489,48 @@ namespace CursorHunter.Combat
                        _relicModifiers.LowHealthExecuteChancePercent, 0f, 100f);
         }
 
-        private bool TryResolveBonusDrop(
-            string currencyId,
-            long amount,
-            float chancePercent,
-            bool isNormalMonsterKill, out long resolvedAmount, out long baseAmount)
+        private bool TryResolveGemReward(string currencyId, long amount,
+            bool normalMonsterKill, bool doubleGems, out long resolvedAmount)
         {
-            resolvedAmount = 0L;
-            baseAmount = 0L;
-            if (amount <= 0L || string.IsNullOrWhiteSpace(currencyId) ||
-                chancePercent <= 0f || _random == null)
-            {
-                return true;
-            }
-
-            if (_random.NextFloat(0f, 100f) >= chancePercent)
-            {
-                return true;
-            }
-
             resolvedAmount = amount;
-            baseAmount = amount;
-            float rewardMultiplier = _relicModifiers.AllNormalMonsterRewardMultiplier;
-            if (currencyId.StartsWith("gem.", StringComparison.Ordinal))
-                rewardMultiplier *= _runRequest.FieldGemstoneRewardMultiplier;
-            if (isNormalMonsterKill && !TryScaleReward(
-                    currencyId,
-                    resolvedAmount,
-                    rewardMultiplier,
-                    out resolvedAmount))
+            if (amount <= 0L || currencyId == null || !currencyId.StartsWith("gem.", StringComparison.Ordinal))
+                return true;
+            try
             {
-                return false;
+                decimal multiplier = (decimal)_runRequest.WorldGemstoneMultiplier;
+                if (normalMonsterKill)
+                    multiplier *= (1m + (decimal)_relicModifiers.MonsterKillRewardPercent / 100m) *
+                        (decimal)_runRequest.FieldGemstoneRewardMultiplier * (decimal)_relicModifiers.FieldRewardMultiplier;
+                if (!TryScaleReward(currencyId, amount, multiplier, out resolvedAmount)) return false;
             }
-
-            if (isNormalMonsterKill && currencyId.StartsWith("gem.", StringComparison.Ordinal) &&
-                _relicModifiers.BonusGemDropChancePercent > 0f &&
-                _random.NextFloat(0f, 100f) < Mathf.Clamp(
-                    _relicModifiers.BonusGemDropChancePercent, 0f, 100f))
-            {
-                if (resolvedAmount == long.MaxValue) return false;
-                resolvedAmount++;
-            }
-
-            return true;
+            catch (OverflowException) { resolvedAmount = 0L; return false; }
+            return !doubleGems || TryAddNonNegative(resolvedAmount, resolvedAmount, out resolvedAmount);
         }
 
         private bool TryScaleReward(
             string currencyId,
             long amount,
-            float multiplier,
+            decimal multiplier,
             out long scaledAmount)
         {
-            if (amount <= 0L || multiplier <= 1f)
+            if (amount <= 0L || multiplier == 1m)
             {
                 scaledAmount = amount;
                 return true;
             }
 
-            double result = amount * (double)multiplier;
-            if (_fractionalRewardRemainders.TryGetValue(currencyId, out double remainder))
+            decimal result = amount * multiplier;
+            if (_fractionalRewardRemainders.TryGetValue(currencyId, out decimal remainder))
                 result += remainder;
-            if (double.IsNaN(result) || double.IsInfinity(result) ||
-                result < 0d || result > long.MaxValue)
+            if (result < 0m || result > long.MaxValue)
             {
                 scaledAmount = 0L;
                 return false;
             }
 
-            scaledAmount = (long)Math.Floor(result);
-            double nextRemainder = result - scaledAmount;
-            if (nextRemainder <= 0d)
+            scaledAmount = (long)decimal.Floor(result);
+            decimal nextRemainder = result - scaledAmount;
+            if (nextRemainder == 0m)
                 _fractionalRewardRemainders.Remove(currencyId);
             else
                 _fractionalRewardRemainders[currencyId] = nextRemainder;
@@ -1578,20 +1539,28 @@ namespace CursorHunter.Combat
 
         private bool TryApplyFeverGemstoneReward(string bonusId, ref long garnet, ref long bonus)
         {
-            float multiplier = TraitFeverMultiplier;
-            if (multiplier <= 1f) return true;
-            // Separate remainder keys keep fever fractions apart from the other reward multipliers.
+            decimal multiplier = (decimal)TraitFeverMultiplier;
+            if (multiplier <= 1m) return true;
             if (!TryScaleReward("fever:gem.garnet", garnet, multiplier, out garnet)) return false;
             return bonusId == null || !bonusId.StartsWith("gem.", StringComparison.Ordinal) ||
                    TryScaleReward("fever:" + bonusId, bonus, multiplier, out bonus);
         }
 
-        private bool TryScaleNormalExperience(long amount, out long scaledAmount)
+        private bool TryScaleExperience(long amount, bool normalMonsterKill, out long scaledAmount)
         {
-            float multiplier = _runRequest.FieldExperienceMultiplier * _runRequest.WorldExperienceMultiplier *
-                               TraitFeverMultiplier;
-            return _traitEffects.TryScaleNormalExperience(amount, multiplier,
-                ref _fractionalTraitExperience, out scaledAmount);
+            if (amount <= 0L) { scaledAmount = 0L; return true; }
+            decimal bonus = (decimal)_relicModifiers.ExperienceGainPercent;
+            if (RolledLuckyDiceEffect == LuckyDiceEffect.Experience)
+                bonus += (decimal)_relicModifiers.DiceExperiencePercent;
+            try
+            {
+                decimal multiplier = (1m + bonus / 100m) * (decimal)_runRequest.WorldExperienceMultiplier;
+                if (normalMonsterKill)
+                    multiplier *= (decimal)_runRequest.FieldExperienceMultiplier * (decimal)_relicModifiers.FieldRewardMultiplier * (decimal)TraitFeverMultiplier;
+                return _traitEffects.TryScaleExperience(amount, multiplier, normalMonsterKill,
+                    ref _fractionalExperience, out scaledAmount);
+            }
+            catch (OverflowException) { scaledAmount = 0L; return false; }
         }
 
         private bool TryRecordReward(string currencyId, long amount)

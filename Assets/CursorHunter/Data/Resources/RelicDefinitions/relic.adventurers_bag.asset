@@ -18,8 +18,7 @@ MonoBehaviour:
     icon: {fileID: 21300000, guid: 88d80ec7bf9ed49e18c3e3612ffcbcd1, type: 3}
     displayOrder: 12
   gameplay:
-    sourceMonsterId: monster.07
-    dropChancePercent: 2.5
-    effectId: garnetKillRewardPercent
-    effectValue: 20
+    dropChancePercent: 0.01
+    effectId: traitPointsPerFiveLevels
+    effectValue: 1
     effectValue2: 0

@@ -21,7 +21,12 @@ namespace CursorHunter.Contracts
             ResourceRewardSnapshot[] bossClearRewards = null,
             long bossExperienceReward = 0L,
             int fieldTier = 1,
-            float worldExperienceMultiplier = 1f)
+            float worldExperienceMultiplier = 1f,
+            float worldMonsterProductionMultiplier = 1f,
+            float worldGemstoneMultiplier = 1f,
+            float worldPetDamageMultiplier = 1f,
+            float worldSkillDamageMultiplier = 1f,
+            bool shareMonsterCapacity = false)
         {
             if (!runId.IsValid)
             {
@@ -61,9 +66,12 @@ namespace CursorHunter.Contracts
             if (bossExperienceReward < 0L)
                 throw new ArgumentOutOfRangeException(nameof(bossExperienceReward));
             BossExperienceReward = mode == RunMode.Boss ? bossExperienceReward : 0L;
-            if (!(worldExperienceMultiplier > 0f) || float.IsInfinity(worldExperienceMultiplier))
-                throw new ArgumentOutOfRangeException(nameof(worldExperienceMultiplier));
-            WorldExperienceMultiplier = mode == RunMode.NormalField ? worldExperienceMultiplier : 1f;
+            ShareMonsterCapacity = mode == RunMode.NormalField && shareMonsterCapacity;
+            WorldExperienceMultiplier = WorldMultiplier(mode, worldExperienceMultiplier, nameof(worldExperienceMultiplier));
+            WorldMonsterProductionMultiplier = WorldMultiplier(mode, worldMonsterProductionMultiplier, nameof(worldMonsterProductionMultiplier));
+            WorldGemstoneMultiplier = WorldMultiplier(mode, worldGemstoneMultiplier, nameof(worldGemstoneMultiplier));
+            WorldPetDamageMultiplier = WorldMultiplier(mode, worldPetDamageMultiplier, nameof(worldPetDamageMultiplier));
+            WorldSkillDamageMultiplier = WorldMultiplier(mode, worldSkillDamageMultiplier, nameof(worldSkillDamageMultiplier));
             FieldTier = Math.Max(1, Math.Min(5, fieldTier));
             if (bossClearRewards != null && bossClearRewards.Length > 0)
             {
@@ -95,6 +103,13 @@ namespace CursorHunter.Contracts
         {
         }
 
+        private static float WorldMultiplier(RunMode mode, float value, string parameter)
+        {
+            if (!(value > 0f) || (double)value >= (double)decimal.MaxValue)
+                throw new ArgumentOutOfRangeException(parameter);
+            return mode == RunMode.NormalField ? value : 1f;
+        }
+
         public RunId RunId { get; }
         public int SchemaVersion { get; }
         public int BalanceVersion { get; }
@@ -104,6 +119,11 @@ namespace CursorHunter.Contracts
         public long BossExperienceReward { get; }
         public int FieldTier { get; }
         public float WorldExperienceMultiplier { get; }
+        public float WorldMonsterProductionMultiplier { get; }
+        public bool ShareMonsterCapacity { get; }
+        public float WorldGemstoneMultiplier { get; }
+        public float WorldPetDamageMultiplier { get; }
+        public float WorldSkillDamageMultiplier { get; }
         public float FieldGemstoneRewardMultiplier => FieldTier switch
         {
             2 => 1.10f,

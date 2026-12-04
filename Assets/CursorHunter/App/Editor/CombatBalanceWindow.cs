@@ -852,7 +852,6 @@ namespace CursorHunter.App.Editor
                 case "skill.flame_exhaust": return "화염 방출";
                 case "skill.magic_ball": return "마법구";
                 case "skill.laser": return "레이저";
-                case "skill.pet_baby_dragon": return "펫";
                 default: return id;
             }
         }

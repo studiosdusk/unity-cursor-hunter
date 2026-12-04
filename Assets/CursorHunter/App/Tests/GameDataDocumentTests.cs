@@ -21,13 +21,29 @@ namespace CursorHunter.App.Tests
             var document = GameDataDocument.Load();
             Assert.That(GameDataDocument.RuntimeResourcePath, Is.EqualTo("GameData/game-data.en"));
             Assert.That(document.locale, Is.EqualTo("en"));
-            Assert.That(document.progression.categories.Length, Is.EqualTo(23));
+            Assert.That(document.progression.categories.Length, Is.EqualTo(22));
             int count = 0;
             foreach (var category in document.progression.categories) count += category.nodes.Length;
-            Assert.That(count, Is.EqualTo(113));
+            Assert.That(count, Is.EqualTo(107));
             document.locale = "ko";
             Assert.That(document.TryValidate(out _), Is.False);
             Assert.That(GameDataDocument.TryParse("{\"문서안내\":{}}", "{}", out _, out _), Is.False);
+        }
+
+        [Test]
+        public void SpaceCapacityRoundTripsAndRetainsAnExplicitLowerSpeciesLimit()
+        {
+            var information = GameDataDocument.Load().information;
+            var space = System.Array.Find(WorldStageDefinition.LoadCatalog(), stage => stage.stableId == "space");
+            information.rules.perMonsterAliveLimit = 40;
+            space.ApplyMonsterAliveLimit(information.rules);
+            Assert.That(GameInformationJson.TryDeserialize(GameInformationJson.Serialize(information), out var copy, out string error), Is.True, error);
+            var snapshot = copy.ToCombatSnapshot("space");
+            Assert.That(snapshot.IsValid, Is.True);
+            Assert.That(snapshot.GlobalAliveLimit, Is.EqualTo(1200));
+            Assert.That(snapshot.PerMonsterAliveLimit, Is.EqualTo(40));
+            copy.rules.globalAliveLimit = 1201;
+            Assert.That(copy.TryValidate(out _), Is.False);
         }
 
         [Test]
@@ -117,15 +133,16 @@ namespace CursorHunter.App.Tests
             foreach (var category in document.progression.categories)
                 foreach (var node in category.nodes) purchased.Add(node.id);
             var result = Build(document, purchased);
-            Assert.That(result.stats.attackPower, Is.EqualTo(36));
+            Assert.That(result.stats.attackPower, Is.EqualTo(37));
             Assert.That(result.stats.bossDamageMultiplier, Is.EqualTo(2f).Within(0.001f));
             Assert.That(result.stats.normalFieldDurationSeconds, Is.EqualTo(30));
             Assert.That(result.skills[0].enabled, Is.True);
-            Assert.That(result.skills[6].enabled, Is.True);
-            foreach (var monster in result.monsters)
+            Assert.That(result.skills, Has.Length.EqualTo(6));
+            int[] production = { 5, 8, 8, 12, 12, 12, 16, 16, 16, 16 };
+            for (int i = 0; i < result.monsters.Length; i++)
             {
-                Assert.That(monster.enabled, Is.True);
-                Assert.That(monster.productionCount, Is.EqualTo(5));
+                Assert.That(result.monsters[i].enabled, Is.True);
+                Assert.That(result.monsters[i].productionCount, Is.EqualTo(production[i]));
             }
         }
 
@@ -135,7 +152,7 @@ namespace CursorHunter.App.Tests
             var document = GameDataDocument.Load();
             UpgradeCategoryData category = System.Array.Find(
                 document.progression.categories, value => value.id == "skill.tornado");
-            Assert.That(category.nodes, Has.Length.EqualTo(3));
+            Assert.That(category.nodes, Has.Length.EqualTo(4));
             Assert.That(category.nodes[0].id, Is.EqualTo("skill.tornado"));
             Assert.That(category.nodes[0].operation, Is.EqualTo("enable"));
             Assert.That(category.nodes[1].statId, Is.EqualTo("damage"));
@@ -143,6 +160,8 @@ namespace CursorHunter.App.Tests
             Assert.That(category.nodes[2].statId, Is.EqualTo("radius"));
             Assert.That(category.nodes[2].prerequisiteNodeId,
                 Is.EqualTo("skill.tornado.damage.01"));
+            Assert.That(category.nodes[3].statId, Is.EqualTo("damage"));
+            Assert.That(category.nodes[3].prerequisiteNodeId, Is.EqualTo("skill.tornado.radius.01"));
             Assert.That(Build(document, new HashSet<string> { "skill.tornado" })
                 .skills[0].enabled, Is.True);
         }
@@ -183,45 +202,35 @@ namespace CursorHunter.App.Tests
                 "skill.headshot", "skill.headshot.damage.01", "skill.headshot.radius.01"
             });
             Assert.That(headshot.skills[1].enabled, Is.True);
-            Assert.That(headshot.skills[1].upgrades, Has.Length.EqualTo(2));
+            var headshotNodes = System.Array.Find(document.progression.categories, category => category.id == "skill.headshot").nodes;
+            var damageNode = System.Array.Find(headshotNodes, node => node.id == "skill.headshot.damage.01");
+            var radiusNode = System.Array.Find(headshotNodes, node => node.id == "skill.headshot.radius.01");
             var snapshot = headshot.ToCombatSnapshot(GameInformationJson.Serialize(headshot));
             Assert.That(snapshot.Skills[1].SkillId, Is.EqualTo("skill.headshot"));
             Assert.That(snapshot.Skills[1].Unlocked, Is.True);
-            Assert.That(snapshot.Skills[1].GetUpgrade("damage"), Is.EqualTo(1f));
-            Assert.That(snapshot.Skills[1].GetUpgrade("radius"), Is.EqualTo(0.1f).Within(0.001f));
+            Assert.That(snapshot.Skills[1].GetUpgrade("damage"), Is.EqualTo((float)damageNode.value));
+            Assert.That(snapshot.Skills[1].GetUpgrade("radius"), Is.EqualTo((float)radiusNode.value));
+            Assert.That(snapshot.Skills[1].GetUpgrade("count"), Is.EqualTo(damageNode.bonusCastCount + radiusNode.bonusCastCount));
 
-            UpgradeCategoryData pet = System.Array.Find(document.progression.categories,
-                value => value.id == "skill.pet_baby_dragon");
-            Assert.That(pet, Is.Not.Null);
-            Assert.That(System.Array.Exists(pet.nodes,
-                node => node != null && node.statId == "damage"), Is.True,
-                "The pet must have its own damage research.");
-            Assert.That(System.Array.Exists(pet.nodes,
-                node => node != null && node.statId == "simultaneousHits"), Is.True,
-                "The pet must have research for simultaneous target count.");
+            Assert.That(System.Array.Exists(document.progression.categories,
+                category => category.id == SkillStatUpgrade.LegacyPetId), Is.False);
         }
 
         [Test]
-        public void BabyDragonUnlockFlowsIntoTheSeventhSkillSnapshot()
+        public void SavedCompanionUnlockIsIgnoredWhileSixCombatSkillsAndTheirUpgradesSurvive()
         {
             var document = GameDataDocument.Load();
-            UpgradeCategoryData category = System.Array.Find(
-                document.progression.categories,
-                value => value.id == "skill.pet_baby_dragon");
-            Assert.That(category.nodes, Has.Length.EqualTo(5));
-            Assert.That(category.nodes[0].cost, Is.EqualTo(80));
-            Assert.That(category.nodes[0].prerequisiteNodeId,
-                Is.EqualTo("stat.attack.01"));
-            Assert.That(Build(document).skills[6].enabled, Is.False);
-
-            GameInformation purchased = Build(document,
-                new HashSet<string> { "skill.pet_baby_dragon" });
-            Assert.That(purchased.skills[6].enabled, Is.True);
-            var snapshot = purchased.ToCombatSnapshot(
-                GameInformationJson.Serialize(purchased));
-            Assert.That(snapshot.Skills[6].SkillId,
-                Is.EqualTo("skill.pet_baby_dragon"));
-            Assert.That(snapshot.Skills[6].Unlocked, Is.True);
+            GameInformation old = Build(document, new HashSet<string>
+                { SkillStatUpgrade.LegacyPetId, "skill.magic_ball", "skill.magic_ball.damage.01" });
+            System.Array.Resize(ref old.skills, 7);
+            old.skills[6] = new SkillInformation { id = SkillStatUpgrade.LegacyPetId, enabled = true };
+            string json = GameInformationJson.Serialize(old);
+            Assert.That(old.ToCombatSnapshot(json).Skills, Has.Count.EqualTo(6));
+            Assert.That(GameInformationJson.TryDeserialize(json, out var current, out string error), Is.True, error);
+            Assert.That(current.skills, Has.Length.EqualTo(6));
+            var orb = System.Array.Find(current.skills, skill => skill.id == "skill.magic_ball");
+            Assert.That(orb.enabled, Is.True);
+            Assert.That(orb.upgrades, Is.Not.Empty);
         }
 
         [Test]
@@ -274,15 +283,28 @@ namespace CursorHunter.App.Tests
         }
 
         [Test]
-        public void MissingBabyDragonUnlockIsRejected()
+        public void LegacyPetPrerequisitesMigrateWithoutDiscardingOtherCustomCosts()
         {
             var document = GameDataDocument.Load();
-            UpgradeCategoryData category = System.Array.Find(
-                document.progression.categories,
-                value => value.id == "skill.pet_baby_dragon");
-            category.nodes = System.Array.FindAll(category.nodes,
-                value => value.id != "skill.pet_baby_dragon");
-            Assert.That(document.TryValidate(out _), Is.False);
+            var growth = document.progression;
+            var orb = System.Array.Find(growth.categories, category => category.id == "skill.magic_ball").nodes[0];
+            string oldParent = orb.prerequisiteNodeId;
+            orb.cost = 3456;
+            orb.prerequisiteNodeId = SkillStatUpgrade.LegacyPetId + ".damage.01";
+            var categories = new List<UpgradeCategoryData>(growth.categories);
+            categories.Add(new UpgradeCategoryData
+            {
+                id = SkillStatUpgrade.LegacyPetId,
+                nodes = new[] {
+                    new UpgradeNodeData { id = SkillStatUpgrade.LegacyPetId, prerequisiteNodeId = oldParent },
+                    new UpgradeNodeData { id = orb.prerequisiteNodeId, prerequisiteNodeId = SkillStatUpgrade.LegacyPetId }
+                }
+            });
+            growth.categories = categories.ToArray();
+            growth.RemoveLegacyPetResearch();
+            Assert.That(document.TryValidate(out string error), Is.True, error);
+            Assert.That(orb.prerequisiteNodeId, Is.EqualTo(oldParent));
+            Assert.That(orb.cost, Is.EqualTo(3456));
         }
 
         [Test]

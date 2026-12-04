@@ -11,14 +11,14 @@ namespace CursorHunter.Combat
     public sealed class PlayerCombatStatsDefaults : MonoBehaviour
     {
         [Header("Cursor Attack Defaults")]
-        [SerializeField, Min(1)] private long attackPower = 1L;
+        [SerializeField, Min(1)] private long attackPower = 2L;
         [SerializeField, Min(GameInformation.BaseAttackRadiusWorldUnits * 0.01f)]
-        private float attackRadiusWorldUnits = GameInformation.BaseAttackRadiusWorldUnits;
+        private float attackRadiusWorldUnits = GameInformation.DefaultAttackRadiusWorldUnits;
         [SerializeField, Min(CursorCombatStatLimits.MinimumAttackCooldownSeconds)]
         private float attackCooldownSeconds = 0.8f;
         [SerializeField] private bool autoAttackEnabled = true;
-        [SerializeField, Range(0f, 100f)] private float criticalChancePercent;
-        [SerializeField, Min(1f)] private float criticalDamageMultiplier = 2f;
+        [SerializeField, Range(0f, 100f)] private float criticalChancePercent = 5f;
+        [SerializeField, Min(1f)] private float criticalDamageMultiplier = 1.5f;
         [SerializeField, Min(0.01f)] private float bossDamageMultiplier = 1f;
 
         public CursorCombatStatDefaultsSnapshot Snapshot =>

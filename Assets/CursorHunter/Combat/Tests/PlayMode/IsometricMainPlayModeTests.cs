@@ -105,9 +105,6 @@ namespace CursorHunter.Combat.Tests
             var combat = Object.FindFirstObjectByType<CombatRunController>();
             var cursor = Object.FindFirstObjectByType<MainCursorController>();
             var cursorAttack = Object.FindFirstObjectByType<CursorAttackController>();
-            var pet = Object.FindFirstObjectByType<PetSkillController>();
-            Transform petRoot = Get<Transform>(pet, "petRoot");
-            Vector3 authoredPetScale = petRoot.localScale;
             cursor.enabled = false;
             cursorAttack.enabled = false;
             Set(hunt, "playEntranceSequence", false);
@@ -136,8 +133,6 @@ namespace CursorHunter.Combat.Tests
                 {
                     combat.AdvanceTime(0.2f);
                     yield return null;
-                    Assert.That(field.Contains(petRoot.position), Is.True);
-                    Assert.That(petRoot.localScale, Is.EqualTo(authoredPetScale * field.PetScale));
                     foreach (MagicBallObject ball in Object.FindObjectsByType<MagicBallObject>(FindObjectsSortMode.None))
                     {
                         if (!ball.IsActive) continue;
@@ -175,7 +170,6 @@ namespace CursorHunter.Combat.Tests
                 Assert.That(cursor.CursorTransform.localScale.x, Is.EqualTo(2f * field.CursorScale).Within(0.0001f));
                 hunt.ReturnToMainMenu();
                 yield return null;
-                Assert.That(petRoot.localScale, Is.EqualTo(authoredPetScale));
             }
         }
 

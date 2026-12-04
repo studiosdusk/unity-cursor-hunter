@@ -3,6 +3,7 @@
   "rootNamespace": "CursorHunter.Progression.Editor",
   "references": [
     "CursorHunter.Progression",
+    "CursorHunter.Contracts",
     "CursorHunter.Data",
     "CursorHunter.App",
     "Unity.TextMeshPro",

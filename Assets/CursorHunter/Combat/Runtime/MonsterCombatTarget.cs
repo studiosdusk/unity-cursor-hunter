@@ -90,6 +90,7 @@ namespace CursorHunter.Combat
         private MonsterHealthBarView _healthBar;
         private MonsterBehaviorController _behaviorController;
         private CombatRunController _runController;
+        private SpriteRenderer _carriedRelicIcon;
         private bool _hasIsMovingParameter;
         private bool _hasLocomotionStates;
         private bool _isMoving;
@@ -103,6 +104,7 @@ namespace CursorHunter.Combat
         /// <summary>Placed by a trait card: it is hit like a monster but is not one of the field monsters.</summary>
         public bool IsTraitObject => _isTraitChest || _isTraitBomb;
         public bool IsActive => _isInitialized && _isRegistered && !_isDead;
+        internal MonsterSpawner SpawnOwner { private get; set; }
         public bool IsDead => _isDead;
         public bool IsVulnerable => _isVulnerable;
         public bool IsShielded => _isShielded;
@@ -119,6 +121,39 @@ namespace CursorHunter.Combat
         public long BonusDropAmount => _bonusDropAmount;
         public float BonusDropChancePercent => _bonusDropChancePercent;
         public MonsterBehaviorType BehaviorType => _behaviorType;
+        public string CarriedRelicId { get; private set; }
+        internal bool HasTakenDamage { get; private set; }
+
+        internal void ClearCarriedRelic()
+        {
+            CarriedRelicId = null;
+            if (_carriedRelicIcon != null) _carriedRelicIcon.gameObject.SetActive(false);
+        }
+
+        internal void CarryRelic(string id, Sprite icon)
+        {
+            CarriedRelicId = id;
+            if (icon == null) return;
+
+            if (_carriedRelicIcon == null)
+            {
+                Transform attachment = transform.Find("VisualRoot/SpawnPopup") ?? transform.Find("VisualRoot") ?? transform;
+                var heldItem = new GameObject("CarriedRelic", typeof(SpriteRenderer));
+                heldItem.transform.SetParent(attachment, false);
+                _carriedRelicIcon = heldItem.GetComponent<SpriteRenderer>();
+                _carriedRelicIcon.sortingOrder = short.MaxValue;
+            }
+
+            if (!TryGetHitEffectBounds(out Bounds body)) body = new Bounds(transform.position, Vector3.one);
+            float size = Mathf.Clamp(Mathf.Min(body.size.x, body.size.y) * 0.52f, 0.26f, 0.85f);
+            _carriedRelicIcon.sprite = icon;
+            var iconTransform = _carriedRelicIcon.transform;
+            iconTransform.position = body.center + new Vector3(body.extents.x * 0.8f, body.extents.y * 0.6f, 0f);
+            iconTransform.localScale = Vector3.one;
+            float spriteSize = Mathf.Max(icon.bounds.size.x, icon.bounds.size.y) * Mathf.Abs(iconTransform.lossyScale.x);
+            if (spriteSize > 0f) iconTransform.localScale *= size / spriteSize;
+            _carriedRelicIcon.gameObject.SetActive(true);
+        }
 
         internal void MarkAsTraitChest()
         {
@@ -176,7 +211,14 @@ namespace CursorHunter.Combat
 
         protected virtual void OnDestroy()
         {
+            DetachFromSpawner();
             RegisteredInstances.Remove(this);
+        }
+
+        private void DetachFromSpawner()
+        {
+            if (SpawnOwner != null && IsActive) SpawnOwner.ReleaseLivingMonster(_runId, _monsterId);
+            SpawnOwner = null;
         }
 
         private void ResolveHitEffectCollider()
@@ -276,6 +318,7 @@ namespace CursorHunter.Combat
             SpawnSnapshot snapshot,
             RunId runId)
         {
+            DetachFromSpawner();
             if (!runId.IsValid || !snapshot.IsValid)
             {
                 Unregister();
@@ -287,6 +330,7 @@ namespace CursorHunter.Combat
 
             _traitChestHitFeedback?.Cancel();
             _traitChestHitFeedback = null;
+            ClearCarriedRelic();
             _isTraitChest = false;
             _traitBombFeedback?.Cancel();
             _traitBombFeedback = null;
@@ -314,6 +358,7 @@ namespace CursorHunter.Combat
             _shieldDamageReduction = 0f;
             _healPulseUntil = 0f;
             _killSettlementClaimed = false;
+            HasTakenDamage = false;
             _isInitialized = true;
             _isRegistered = true;
 
@@ -486,9 +531,11 @@ namespace CursorHunter.Combat
         /// </summary>
         public void Unregister()
         {
+            DetachFromSpawner();
             _isRegistered = false;
             _isVulnerable = false;
             _destroyScheduled = false;
+            if (_carriedRelicIcon != null) _carriedRelicIcon.gameObject.SetActive(false);
             if (_behaviorController != null)
             {
                 _behaviorController.ResetSpecialPresentation();
@@ -584,7 +631,7 @@ namespace CursorHunter.Combat
                 new List<SpriteRenderer>(allRenderers.Length);
             foreach (SpriteRenderer renderer in allRenderers)
             {
-                if (renderer == null ||
+                if (renderer == null || renderer == _carriedRelicIcon ||
                     renderer.GetComponentInParent<MonsterHealthBarView>() != null)
                 {
                     continue;
@@ -674,6 +721,7 @@ namespace CursorHunter.Combat
             displayDamage = damage;
             effectiveDamage = damage < _currentHealth ? damage : _currentHealth;
             _currentHealth -= effectiveDamage;
+            HasTakenDamage = true;
             if (showHealthBar && _healthBar != null)
             {
                 _healthBar.SetHealth(_currentHealth);
@@ -686,9 +734,11 @@ namespace CursorHunter.Combat
                 {
                     _healthBar.Hide();
                 }
+                if (SpawnOwner != null) SpawnOwner.ReleaseLivingMonster(_runId, _monsterId);
                 _isDead = true;
                 _isRegistered = false;
                 _isVulnerable = false;
+                if (_carriedRelicIcon != null) _carriedRelicIcon.gameObject.SetActive(false);
                 if (_behaviorController != null)
                 {
                     _behaviorController.ResetSpecialPresentation();
@@ -934,6 +984,7 @@ namespace CursorHunter.Combat
                 return false;
             }
 
+            if (SpawnOwner != null && !SpawnOwner.TryReserveRevival(runId, _monsterId)) return false;
             _destroyScheduled = false;
             _destroyAt = 0f;
             _deathExpiresAt = 0f;
@@ -1002,7 +1053,7 @@ namespace CursorHunter.Combat
             for (int index = 0; index < discovered.Length; index++)
             {
                 SpriteRenderer renderer = discovered[index];
-                if (renderer == null ||
+                if (renderer == null || renderer == _carriedRelicIcon ||
                     renderer.GetComponentInParent<MonsterHealthBarView>() != null)
                 {
                     continue;
@@ -1148,7 +1199,7 @@ namespace CursorHunter.Combat
             Bounds bounds = default;
             foreach (SpriteRenderer renderer in renderers)
             {
-                if (renderer == null ||
+                if (renderer == null || renderer == _carriedRelicIcon ||
                     renderer.GetComponentInParent<MonsterHealthBarView>() != null)
                 {
                     continue;
