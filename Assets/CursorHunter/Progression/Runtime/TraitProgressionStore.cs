@@ -21,7 +21,7 @@ namespace CursorHunter.Progression
     public static class TraitProgressionStore
     {
         private const string SaveKey = "cursor_hunter.progression.v1";
-        private const int CurrentVersion = 14;
+        private const int CurrentVersion = 15;
         private const string LegacyBackupKey = SaveKey + ".before-v6";
         private const string ResetBuildVersion = "0.0.5";
         private const string BuildResetMarker = "cursor_hunter.first_build_reset.0.0.5";
@@ -75,6 +75,7 @@ namespace CursorHunter.Progression
             public int highestBossStageCleared;
             public List<string> settledBossRunIds = new List<string>();
             public int unlockedBossTier;
+            public PiggyBankSaveData piggyBank;
 
             internal void CaptureWallet(long garnet, IReadOnlyList<long> balances)
             {
@@ -151,6 +152,20 @@ namespace CursorHunter.Progression
         }
 
         [Serializable]
+        public sealed class PiggyBankSaveData
+        {
+            public int kills;
+            public List<PiggyBankSavedReward> savings = new List<PiggyBankSavedReward>();
+        }
+
+        [Serializable]
+        public sealed class PiggyBankSavedReward
+        {
+            public string currencyId;
+            public long amount;
+        }
+
+        [Serializable]
         public sealed class ResearchRankEntry
         {
             public string placementId;
@@ -209,6 +224,8 @@ namespace CursorHunter.Progression
                 }
                 if (loaded == null || loaded.version <= 0) return ProgressionLoadStatus.Corrupt;
                 if (loaded.version > CurrentVersion) return ProgressionLoadStatus.Unsupported;
+                if (loaded.version < 15 && loaded.hasNewTraitCardProgress && loaded.newTraitCards != null)
+                    loaded.newTraitCards.remainingRerolls = Math.Max(0, ProgressionLevelCurve.GetLevel(Math.Max(0L, loaded.experiencePoints)) - 1);
                 if (loaded.hasNewTraitCardProgress)
                 {
                     var status = ValidateSavedCards(loaded.newTraitCards);
@@ -240,6 +257,17 @@ namespace CursorHunter.Progression
                 loaded.unlockedBossTier = Math.Max(Math.Min(5, loaded.highestBossStageCleared),
                     Math.Max(0, Math.Min(5, loaded.unlockedBossTier)));
                 loaded.settledBossRunIds = loaded.settledBossRunIds ?? new List<string>();
+                if (loaded.piggyBank != null)
+                {
+                    var savings = loaded.piggyBank.savings ?? new List<PiggyBankSavedReward>();
+                    var ids = new HashSet<string>(StringComparer.Ordinal);
+                    if (loaded.piggyBank.kills < 0 || loaded.piggyBank.kills == int.MaxValue) return ProgressionLoadStatus.Corrupt;
+                    foreach (var item in savings)
+                        if (item == null || string.IsNullOrWhiteSpace(item.currencyId) ||
+                            !item.currencyId.StartsWith("gem.", StringComparison.Ordinal) || item.amount <= 0 || !ids.Add(item.currencyId))
+                            return ProgressionLoadStatus.Corrupt;
+                    loaded.piggyBank.savings = savings;
+                }
                 data = loaded;
                 return ProgressionLoadStatus.Loaded;
             }
@@ -321,6 +349,7 @@ namespace CursorHunter.Progression
                         snapshot.newTraitCards = previous.newTraitCards?.Copy();
                         snapshot.hasNewTraitCardProgress = snapshot.newTraitCards != null;
                     }
+                    if (snapshot.piggyBank == null) snapshot.piggyBank = previous.piggyBank;
                     // Callers without a connected research map must not erase its layout marker.
                     if (snapshot.researchLayoutFingerprint == null)
                         snapshot.researchLayoutFingerprint = previous.researchLayoutFingerprint;

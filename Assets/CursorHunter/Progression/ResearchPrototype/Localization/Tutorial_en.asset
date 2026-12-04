@@ -1,0 +1,104 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Tutorial_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 961ecdd33950942c5a5125da8a505657, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 242212864
+    m_Localized: Battle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795776
+    m_Localized: 'Move the cursor over monsters to attack those within its range
+      automatically.
+
+
+      Defeat monsters to earn gemstones and EXP. Rewards are
+      granted when the battle ends.
+
+
+      In raids, defeat the boss before time
+      runs out.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795777
+    m_Localized: Relics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795778
+    m_Localized: 'Defeating monsters in a normal battle has a chance to reveal a
+      relic.
+
+
+      You can obtain up to one relic per battle.
+
+
+      View collected
+      relics here. Their effects apply from your next battle.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795779
+    m_Localized: Research
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795780
+    m_Localized: 'Spend gemstones earned in battle on research.
+
+
+      Complete
+      connected prerequisite research to unlock the next nodes.
+
+
+      Research
+      strengthens your cursor and unlocks skills and monsters.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795781
+    m_Localized: Traits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795782
+    m_Localized: 'Level up with battle EXP to gain one trait point and one reroll.
+
+
+      Spend
+      points to reveal cards, then choose one of up to three. Collected traits are
+      permanent.
+
+
+      Use a reroll to draw new revealed cards.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795783
+    m_Localized: Stage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795784
+    m_Localized: 'Spend trait points to unlock stages in order.
+
+
+      Select an
+      unlocked stage to battle and raid there.
+
+
+      Trait points are also used
+      to reveal trait cards.'
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

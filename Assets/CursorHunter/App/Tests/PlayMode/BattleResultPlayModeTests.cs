@@ -61,6 +61,32 @@ namespace CursorHunter.App.Tests
         }
 
         [UnityTest]
+        public IEnumerator LuckyDiceSuccessShowsExperienceFeedbackAndMissDoesNot()
+        {
+            Object.FindFirstObjectByType<AppUiRootController>().EnterCombat();
+            Set(_view, "holdSeconds", 0f);
+            Set(_view, "reduceMotion", true);
+            Time.timeScale = 0f;
+            _view.Show(new RunResult(new RunRequest("dice-result-success", 15), RunEndReason.TimeExpired,
+                RunSettlementPolicy.Eligible, 15, 1, 5, 1, null, null, 78,
+                luckyDiceRoll: 6, luckyDiceSucceeded: true, luckyDiceMultiplier: 6));
+            yield return WaitForReady();
+            GameObject badge = Get<GameObject>(_view, "_diceBadge");
+            Assert.That(badge, Is.Not.Null);
+            Assert.That(badge.activeInHierarchy, Is.True);
+            Assert.That(badge.GetComponentInChildren<TMP_Text>().text, Is.EqualTo("6!  ×6"));
+            Assert.That(Get<TMP_Text>(_view, "experienceAmount").text, Is.EqualTo("+78"));
+            _view.Hide();
+            Assert.That(badge.activeSelf, Is.False);
+            _view.Show(new RunResult(new RunRequest("dice-result-miss", 15), RunEndReason.TimeExpired,
+                RunSettlementPolicy.Eligible, 15, 1, 5, 1, null, null, 13,
+                luckyDiceRoll: 2, luckyDiceSucceeded: false));
+            yield return WaitForReady();
+            Assert.That(badge.activeSelf, Is.False);
+            Assert.That(Get<TMP_Text>(_view, "experienceAmount").text, Is.EqualTo("+13"));
+        }
+
+        [UnityTest]
         public IEnumerator ExpiryPopsTimeoutThenRewardsAndBothButtonsNavigateOnce()
         {
             Set(_hunt, "connectTraitScreenToCombat", false);

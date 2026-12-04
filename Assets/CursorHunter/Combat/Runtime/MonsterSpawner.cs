@@ -26,7 +26,7 @@ namespace CursorHunter.Combat
             {
                 if (!_bossRun) return null;
                 foreach (var target in _spawnedTargets)
-                    if (target != null && !target.IsTraitChest) return target;
+                    if (target != null && !target.IsTraitObject) return target;
                 return null;
             }
         }
@@ -61,6 +61,7 @@ namespace CursorHunter.Combat
         private bool[] _enabledSpecies;
         private SpawnPlan _currentSpawnPlan;
         [SerializeField, Min(1)] private int globalAliveLimit = 80;
+        private const int SpacedSpawnAttempts = 128;
         private bool _isSpawning;
         private bool _spawnFailureLogged;
 
@@ -272,7 +273,17 @@ namespace CursorHunter.Combat
         }
 
         /// <summary>Spawns non-respawning trait chests with the shared monster root and authored monster data.</summary>
-        public bool SpawnTraitChests(SpawnPlanEntry entry, int count, ulong seed)
+        public bool SpawnTraitChests(SpawnPlanEntry entry, int count, ulong seed) =>
+            SpawnTraitObjects(entry, count, seed, 0f, false);
+
+        /// <summary>
+        /// Spawns non-respawning trait bombs at random spots at least the given distance apart.
+        /// A bomb with no such spot left is skipped.
+        /// </summary>
+        public bool SpawnTraitBombs(SpawnPlanEntry entry, int count, float minSpacing, ulong seed) =>
+            SpawnTraitObjects(entry, count, seed, minSpacing, true);
+
+        private bool SpawnTraitObjects(SpawnPlanEntry entry, int count, ulong seed, float minSpacing, bool bombs)
         {
             if (!_isSpawning || !_runId.IsValid || !entry.HasValidSnapshot || !entry.HasVisualPrefab ||
                 monsterRootPrefab == null || count < 1 || count > TreasureChestTraitSnapshot.MaximumChestCount) return false;
@@ -292,7 +303,14 @@ namespace CursorHunter.Combat
                 _random = new SeededRandom(seed);
                 for (int i = 0; i < count; i++)
                 {
-                    if (!TryGetSpawnPosition(out Vector3 position) || !TryInstantiateSpawnPrefab(position, out GameObject instance))
+                    if (!TryGetSpawnPosition(out Vector3 position)) return false;
+                    if (minSpacing > 0f)
+                    {
+                        for (int attempt = 1; attempt < SpacedSpawnAttempts && !IsApart(position, first, minSpacing); attempt++)
+                            if (!TryGetSpawnPosition(out position)) return false;
+                        if (!IsApart(position, first, minSpacing)) continue;
+                    }
+                    if (!TryInstantiateSpawnPrefab(position, out GameObject instance))
                         return false;
                     if (!TryInitializeTarget(instance, out MonsterCombatTarget target, isTraitChest: true))
                     {
@@ -300,7 +318,8 @@ namespace CursorHunter.Combat
                         if (instance != null) Destroy(instance);
                         return false;
                     }
-                    target.MarkAsTraitChest();
+                    if (bombs) target.MarkAsTraitBomb();
+                    else target.MarkAsTraitChest();
                     Transform pivot = target.transform.Find("VisualRoot/SpawnPopup");
                     var presentation = target.gameObject.AddComponent<MonsterSpawnPresentation>();
                     presentation.Play(pivot, target, combatRunController, _preparingEntrance, _preparingEntrance ? .1f : 0f);
@@ -318,6 +337,15 @@ namespace CursorHunter.Combat
                 _runRootPrefab = previousRoot;
                 _random = previousRandom;
             }
+        }
+
+        private bool IsApart(Vector3 position, int firstTargetIndex, float spacing)
+        {
+            for (int i = firstTargetIndex; i < _spawnedTargets.Count; i++)
+                if (_spawnedTargets[i] != null &&
+                    ((Vector2)(_spawnedTargets[i].transform.position - position)).sqrMagnitude < spacing * spacing)
+                    return false;
+            return true;
         }
 
         public void AdvanceInitialEntrance(float seconds)
@@ -362,7 +390,7 @@ namespace CursorHunter.Combat
             // Validation has finished for every entry and body before any combat state changes.
             foreach (MonsterCombatTarget target in _spawnedTargets)
             {
-                if (target == null || target.IsDead || target.IsTraitChest) continue;
+                if (target == null || target.IsDead || target.IsTraitObject) continue;
                 int index = candidateIndices[target.MonsterId];
                 target.TryApplyBalance(combatRunController.ApplyRelicMonsterHealth(plan.Entries[index].Snapshot), bounds[index], out _);
             }
@@ -434,7 +462,7 @@ namespace CursorHunter.Combat
             }
             foreach (MonsterCombatTarget target in _spawnedTargets)
             {
-                if (target == null || target.IsDead || target.IsTraitChest) continue;
+                if (target == null || target.IsDead || target.IsTraitObject) continue;
                 if (!candidateIndices.TryGetValue(target.MonsterId, out int candidateIndex))
                 {
                     error = target.MonsterId + ": 현재 개체의 종이 생성 계획에 없습니다.";
@@ -536,7 +564,7 @@ namespace CursorHunter.Combat
                     continue;
                 }
 
-                if (finishBossDeathAnimation && _bossRun && !target.IsTraitChest && target.TryContinueDeathAfterRun(_runId))
+                if (finishBossDeathAnimation && _bossRun && !target.IsTraitObject && target.TryContinueDeathAfterRun(_runId))
                 {
                     _bossDeathVisual = target;
                     continue;

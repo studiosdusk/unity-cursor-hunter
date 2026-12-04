@@ -133,15 +133,16 @@ namespace CursorHunter.App.Tests
             foreach (var category in document.progression.categories)
                 foreach (var node in category.nodes) purchased.Add(node.id);
             var result = Build(document, purchased);
-            Assert.That(result.stats.attackPower, Is.EqualTo(36));
+            Assert.That(result.stats.attackPower, Is.EqualTo(37));
             Assert.That(result.stats.bossDamageMultiplier, Is.EqualTo(2f).Within(0.001f));
             Assert.That(result.stats.normalFieldDurationSeconds, Is.EqualTo(30));
             Assert.That(result.skills[0].enabled, Is.True);
             Assert.That(result.skills, Has.Length.EqualTo(6));
-            foreach (var monster in result.monsters)
+            int[] production = { 5, 8, 8, 12, 12, 12, 16, 16, 16, 16 };
+            for (int i = 0; i < result.monsters.Length; i++)
             {
-                Assert.That(monster.enabled, Is.True);
-                Assert.That(monster.productionCount, Is.EqualTo(5));
+                Assert.That(result.monsters[i].enabled, Is.True);
+                Assert.That(result.monsters[i].productionCount, Is.EqualTo(production[i]));
             }
         }
 
@@ -151,7 +152,7 @@ namespace CursorHunter.App.Tests
             var document = GameDataDocument.Load();
             UpgradeCategoryData category = System.Array.Find(
                 document.progression.categories, value => value.id == "skill.tornado");
-            Assert.That(category.nodes, Has.Length.EqualTo(3));
+            Assert.That(category.nodes, Has.Length.EqualTo(4));
             Assert.That(category.nodes[0].id, Is.EqualTo("skill.tornado"));
             Assert.That(category.nodes[0].operation, Is.EqualTo("enable"));
             Assert.That(category.nodes[1].statId, Is.EqualTo("damage"));
@@ -159,6 +160,8 @@ namespace CursorHunter.App.Tests
             Assert.That(category.nodes[2].statId, Is.EqualTo("radius"));
             Assert.That(category.nodes[2].prerequisiteNodeId,
                 Is.EqualTo("skill.tornado.damage.01"));
+            Assert.That(category.nodes[3].statId, Is.EqualTo("damage"));
+            Assert.That(category.nodes[3].prerequisiteNodeId, Is.EqualTo("skill.tornado.radius.01"));
             Assert.That(Build(document, new HashSet<string> { "skill.tornado" })
                 .skills[0].enabled, Is.True);
         }

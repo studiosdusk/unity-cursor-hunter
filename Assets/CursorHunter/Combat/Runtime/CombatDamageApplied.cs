@@ -36,13 +36,14 @@ namespace CursorHunter.Combat
             bool critical, Vector3 worldPosition, bool hasWorldPosition,
             CombatDamageSource source, Vector3 hitEffectPosition,
             bool hasHitEffectPosition, float hitEffectSizeWorldUnits,
-            long? displayDamage = null)
+            long? displayDamage = null, float damageTextScale = 1f)
         {
             RunId = runId;
             Target = target;
             EffectiveDamage = damage;
             DisplayDamage = displayDamage ?? damage;
             IsCritical = critical;
+            DamageTextScale = damageTextScale;
             WorldPosition = worldPosition;
             HasWorldPosition = hasWorldPosition;
             Source = source;
@@ -58,6 +59,8 @@ namespace CursorHunter.Combat
         /// <summary>Damage after mitigation, before the remaining-health cap.</summary>
         public long DisplayDamage { get; }
         public bool IsCritical { get; }
+        /// <summary>Extra size of this hit's damage number; 1 for ordinary hits.</summary>
+        public float DamageTextScale { get; }
         public Vector3 WorldPosition { get; }
         public bool HasWorldPosition { get; }
         public CombatDamageSource Source { get; }

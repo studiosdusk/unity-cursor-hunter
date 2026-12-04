@@ -34,6 +34,7 @@ namespace CursorHunter.App.Tests
                 ui.GetComponent<ProgressionTopMenu>().ShowTalents(); yield return null;
                 var progression = Progression(scene);
                 Assert.That(progression.TraitCards.Points, Is.EqualTo(10));
+                Assert.That(progression.TraitCards.RemainingRerolls, Is.EqualTo(10), "Existing levels receive their rerolls once during migration.");
                 Assert.That(TraitProgressionStore.TryLoad(out var migrated), Is.True);
                 Assert.That(migrated.hasNewTraitCardProgress, Is.True);
                 Assert.That(migrated.ownedTraitCardIds, Is.EqualTo(new[] { "talent.might" }));
@@ -55,14 +56,19 @@ namespace CursorHunter.App.Tests
                 secondUi.GetComponent<ProgressionTopMenu>().ShowTalents(); yield return null;
                 progression = Progression(scene);
                 Assert.That(progression.TraitCards.Points, Is.EqualTo(9));
+                Assert.That(progression.TraitCards.RemainingRerolls, Is.EqualTo(10));
                 Assert.That(progression.TraitCards.Level, Is.Zero);
                 Assert.That(progression.TraitCards.Revealed, Is.True);
                 Assert.That(progression.TraitCards.CandidateIds, Is.EqualTo(candidates));
 
                 var request = new RunRequest("trait-persistence-" + Guid.NewGuid(), 20);
+                var piggy = new PiggyBankProgressSnapshot(37, new[] { new ResourceRewardSnapshot("gem.topaz", 123) });
+                long garnetBefore = progression.GetResearchGemstoneBalance("gem.garnet");
                 var result = new RunResult(request, RunEndReason.TimeExpired, RunSettlementPolicy.Eligible,
-                    20, 1, 0, 0, null, null, 1000);
+                    20, 1, 100, 0, new[] { new ResourceRewardSnapshot("gem.garnet", 100) }, null, 1000, piggy);
                 Assert.That(progression.GrantSettledRun(result), Is.True);
+                Assert.That(progression.GetResearchGemstoneBalance("gem.garnet"), Is.EqualTo(garnetBefore + 100));
+                Assert.That(progression.PiggyBankProgress.Kills, Is.EqualTo(37));
                 long experience = progression.ExperiencePoints;
                 long points = progression.TraitCards.Points;
                 typeof(TraitScreenController).GetMethod("LoadSavedProgress", BindingFlags.Instance | BindingFlags.NonPublic)
@@ -70,6 +76,14 @@ namespace CursorHunter.App.Tests
                 Assert.That(progression.GrantSettledRun(result), Is.True);
                 Assert.That(progression.ExperiencePoints, Is.EqualTo(experience));
                 Assert.That(progression.TraitCards.Points, Is.EqualTo(points));
+                Assert.That(progression.GetResearchGemstoneBalance("gem.garnet"), Is.EqualTo(garnetBefore + 100));
+                Assert.That(progression.PiggyBankProgress.Kills, Is.EqualTo(37));
+                Assert.That(progression.PiggyBankProgress.Savings.Single().Amount, Is.EqualTo(123));
+                var discarded = new RunResult(new RunRequest("trait-discard-" + Guid.NewGuid(), 20),
+                    RunEndReason.UserExit, RunSettlementPolicy.Discard, 1, 1, 0, 0, null, null, 0,
+                    new PiggyBankProgressSnapshot(99, null));
+                Assert.That(progression.GrantSettledRun(discarded), Is.False);
+                Assert.That(progression.PiggyBankProgress.Kills, Is.EqualTo(37));
                 TraitProgressionStore.TryLoad(out var afterRun);
                 Assert.That(afterRun.availableTraitCards, Is.EqualTo(6), "Archived points must remain unchanged.");
             }

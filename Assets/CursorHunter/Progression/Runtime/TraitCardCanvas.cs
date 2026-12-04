@@ -32,10 +32,10 @@ namespace CursorHunter.Progression
         [SerializeField] private Color revealUnaffordableColor = new Color32(255, 120, 100, 255);
         [SerializeField] private string levelTextFormat = "{0}";
         [Header("연출 시간")]
-        [SerializeField, Min(.1f)] private float revealSeconds = .65f;
         [SerializeField, Min(.1f)] private float collectionSeconds = .55f;
 
         private TraitCardSlot[] slots;
+        private TraitCardFlipGroup flipGroup;
         private readonly Dictionary<string, Image> ownedIcons = new Dictionary<string, Image>();
         private CanvasGroup arrivingIcon;
         private TraitCardOwnedIcon hoveredOwnedIcon;
@@ -49,6 +49,7 @@ namespace CursorHunter.Progression
             if (cardLayout == null || ownedLayout == null || traitIconPrefab == null || progression == null) return;
             slots = cardLayout.GetComponentsInChildren<TraitCardSlot>(true);
             foreach (var slot in slots) slot.Bind(Select);
+            flipGroup = cardLayout.GetComponent<TraitCardFlipGroup>();
             foreach (var label in new[] { pointsText, levelText, revealCostText, statusText, revealButtonText, revealButtonCostHeading, revealButtonCostValue })
                 if (label != null) label.raycastTarget = false;
             // Authored examples remain available for editing but are not owned cards.
@@ -63,6 +64,7 @@ namespace CursorHunter.Progression
             if (!initialized) return;
             progression.TraitCardStateChanged += Refresh;
             progression.TraitCardProgressReset += HandleProgressReset;
+            if (flipGroup != null) flipGroup.RevealFinished += FinishReveal;
             if (revealButton != null) revealButton.onClick.AddListener(RevealCards);
             try { available = progression.PrepareTraitCards(); }
             catch (Exception exception)
@@ -81,6 +83,7 @@ namespace CursorHunter.Progression
                 progression.TraitCardProgressReset -= HandleProgressReset;
             }
             if (revealButton != null) revealButton.onClick.RemoveListener(RevealCards);
+            if (flipGroup != null) flipGroup.RevealFinished -= FinishReveal;
             StopPresentation();
         }
 
@@ -94,6 +97,7 @@ namespace CursorHunter.Progression
         {
             HideOwnedTooltip();
             StopAllCoroutines();
+            if (flipGroup != null) flipGroup.CancelReveal();
             busy = false;
             if (flyingIcon != null) flyingIcon.gameObject.SetActive(false);
             if (arrivingIcon != null)
@@ -114,27 +118,44 @@ namespace CursorHunter.Progression
                 catch (Exception) { ShowFailure(); return; }
                 if (available) Refresh();
             }
-            if (!available || !progression.TraitCards.CanReveal) { Refresh(); return; }
+            if (!available) { Refresh(); return; }
+            var state = progression.TraitCards;
+            if (state.Revealed)
+            {
+                if (!state.CanReroll) { Refresh(); return; }
+                busy = true;
+                if (!progression.RerollTraitCards())
+                {
+                    busy = false; Refresh(); ShowFailure(); return;
+                }
+                var candidates = state.CandidateIds;
+                for (int i = 0; i < slots.Length; i++)
+                    slots[i].Display(i < candidates.Count ? progression.GetTraitCard(candidates[i]) : null, false, false);
+                RefreshCounters();
+                PlayReveal();
+                return;
+            }
+            if (!state.CanReveal) { Refresh(); return; }
             busy = true;
             if (!progression.RevealTraitCards())
             {
                 busy = false; Refresh(); ShowFailure(); return;
             }
             RefreshCounters();
-            StartCoroutine(RevealAnimation());
+            PlayReveal();
         }
 
-        private IEnumerator RevealAnimation()
+        private void PlayReveal()
         {
             foreach (var slot in slots) if (slot.CardId != null) slot.BeginReveal();
-            float elapsed = 0;
-            while (elapsed < revealSeconds)
-            {
-                elapsed += Time.unscaledDeltaTime;
-                foreach (var slot in slots)
-                    if (slot.CardId != null) slot.RevealFrame(Mathf.Clamp01(elapsed / revealSeconds));
-                yield return null;
-            }
+            if (flipGroup != null && flipGroup.PlayReveal()) return;
+            // Without an authored group the paid cards still open, just without the flip.
+            foreach (var slot in slots) slot.CompleteReveal();
+            FinishReveal();
+        }
+
+        private void FinishReveal()
+        {
             busy = false;
             Refresh();
         }
@@ -235,7 +256,7 @@ namespace CursorHunter.Progression
             if (pointsText != null) pointsText.text = state.Points.ToString(CultureInfo.InvariantCulture);
             if (levelText != null) levelText.text = string.Format(CultureInfo.InvariantCulture, levelTextFormat, state.Level);
             if (revealCostText != null) revealCostText.text = state.Complete ? "—" : state.RevealCost.ToString();
-            if (revealButton != null) revealButton.interactable = !busy && state.CanReveal;
+            if (revealButton != null) revealButton.interactable = !busy && (state.Revealed ? state.CanReroll : state.CanReveal);
             bool showCost = !state.Complete && !busy && !state.Revealed;
             bool hasCostView = revealButtonCostView != null && revealButtonCostHeading != null && revealButtonCostValue != null;
             if (hasCostView)
@@ -251,7 +272,7 @@ namespace CursorHunter.Progression
                 revealButtonText.gameObject.SetActive(!hasCostView || !showCost);
                 revealButtonText.text = state.Complete ? "모든 특성 획득" :
                     busy ? (state.Revealed ? "공개 중…" : "획득 중…") :
-                    state.Revealed ? "카드를 선택하세요" :
+                    state.Revealed ? "남은 재설정 : " + state.RemainingRerolls.ToString(CultureInfo.InvariantCulture) :
                     "특성 카드 공개\n" + state.RevealCost.ToString(CultureInfo.InvariantCulture);
             }
             if (statusText != null)
@@ -280,14 +301,15 @@ namespace CursorHunter.Progression
                     var child = view.transform.Find(childName);
                     if (child != null) child.gameObject.SetActive(false);
                 }
+                var definition = progression.GetTraitCard(id);
                 var icon = view.transform.Find("ItemIcon").GetComponent<Image>();
-                icon.sprite = progression.GetTraitCard(id).presentation.icon;
+                icon.sprite = definition.presentation.icon;
                 icon.preserveAspect = true;
                 foreach (var graphic in view.GetComponentsInChildren<Graphic>(true)) graphic.raycastTarget = false;
                 var hitArea = view.GetComponent<Image>();
                 if (hitArea != null) hitArea.raycastTarget = true;
                 var ownedIcon = view.GetComponent<TraitCardOwnedIcon>();
-                if (ownedIcon != null) ownedIcon.Bind(this, id);
+                if (ownedIcon != null) ownedIcon.Bind(this, id, definition.rank);
                 ownedIcons.Add(id, icon);
             }
         }

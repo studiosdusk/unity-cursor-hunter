@@ -1,6 +1,8 @@
+using CursorHunter.Data;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace CursorHunter.Progression
 {
@@ -10,6 +12,9 @@ namespace CursorHunter.Progression
     {
         [SerializeField, Min(1f)] private float hoverScale = 1.08f;
         [SerializeField, Min(.01f)] private float hoverDuration = .14f;
+        [Header("골드 등급")]
+        [SerializeField] private Image[] frames;
+        [SerializeField] private Sprite goldFrame;
 
         private TraitCardCanvas owner;
         private Vector3 baseScale;
@@ -18,10 +23,14 @@ namespace CursorHunter.Progression
 
         private void Awake() => baseScale = transform.localScale;
 
-        public void Bind(TraitCardCanvas canvas, string cardId)
+        /// <summary>Each instantiated icon keeps one card, so the authored frame only changes for gold.</summary>
+        public void Bind(TraitCardCanvas canvas, string cardId, TraitCardRank rank)
         {
             owner = canvas;
             CardId = cardId;
+            if (rank != TraitCardRank.Gold || goldFrame == null || frames == null) return;
+            foreach (var frame in frames)
+                if (frame != null) frame.sprite = goldFrame;
         }
 
         public void OnPointerEnter(PointerEventData eventData) { if (owner != null) owner.HoverOwnedIcon(this, true); }

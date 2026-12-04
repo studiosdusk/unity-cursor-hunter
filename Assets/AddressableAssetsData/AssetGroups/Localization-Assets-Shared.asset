@@ -21,6 +21,12 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 961ecdd33950942c5a5125da8a505657
+    m_Address: Assets/CursorHunter/Progression/ResearchPrototype/Localization/Tutorial
+      Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c2ded118033c842c8ae7c6337aa966a6
     m_Address: Assets/CursorHunter/Progression/ResearchPrototype/Localization/WorldStage
       Shared Data.asset

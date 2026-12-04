@@ -49,6 +49,8 @@ namespace CursorHunter.Combat
         private bool _isRegistered;
         private bool _isTraitChest;
         private TreasureChestHitFeedback _traitChestHitFeedback;
+        private bool _isTraitBomb;
+        private TraitBombFeedback _traitBombFeedback;
         private bool _isDead;
         private bool _isVulnerable = true;
         private bool _isShielded;
@@ -98,6 +100,9 @@ namespace CursorHunter.Combat
         public bool IsInitialized => _isInitialized;
         public bool IsRegistered => _isRegistered;
         public bool IsTraitChest => _isTraitChest;
+        public bool IsTraitBomb => _isTraitBomb;
+        /// <summary>Placed by a trait card: it is hit like a monster but is not one of the field monsters.</summary>
+        public bool IsTraitObject => _isTraitChest || _isTraitBomb;
         public bool IsActive => _isInitialized && _isRegistered && !_isDead;
         internal MonsterSpawner SpawnOwner { private get; set; }
         public bool IsDead => _isDead;
@@ -160,6 +165,22 @@ namespace CursorHunter.Combat
 
         internal bool PlayTraitChestLethalHit() =>
             _traitChestHitFeedback != null && _traitChestHitFeedback.Play(true);
+
+        internal void MarkAsTraitBomb()
+        {
+            _isTraitBomb = true;
+            _traitBombFeedback = GetComponentInChildren<TraitBombFeedback>(true);
+            if (_traitBombFeedback != null && !_traitBombFeedback.Initialize(this, _runController))
+                _traitBombFeedback = null;
+        }
+
+        internal bool IsTraitBombDangerous => _traitBombFeedback != null && _traitBombFeedback.IsDangerous;
+
+        internal Vector3 TraitBombCenter => _traitBombFeedback != null
+            ? _traitBombFeedback.Center
+            : transform.position;
+
+        internal void PlayTraitBombFuse(float seconds) => _traitBombFeedback?.PlayFuse(seconds);
 
         internal static void CollectActiveForRun(RunId runId, List<MonsterCombatTarget> results)
         {
@@ -311,6 +332,9 @@ namespace CursorHunter.Combat
             _traitChestHitFeedback = null;
             ClearCarriedRelic();
             _isTraitChest = false;
+            _traitBombFeedback?.Cancel();
+            _traitBombFeedback = null;
+            _isTraitBomb = false;
             _destroyScheduled = false;
             _deathRunId = default;
             _deathExpiresAt = 0f;
@@ -731,6 +755,7 @@ namespace CursorHunter.Combat
             CombatAudioFeedback.PlayMonsterHit(_monsterId);
             PlayHitAnimation();
             _traitChestHitFeedback?.Play(false);
+            _traitBombFeedback?.OnHit();
             return true;
         }
 
@@ -887,7 +912,7 @@ namespace CursorHunter.Combat
             for (int index = 0; index < RegisteredInstances.Count; index++)
             {
                 MonsterCombatTarget ally = RegisteredInstances[index];
-                if (ally == null || ally == source || ally.IsTraitChest || !ally.IsActive ||
+                if (ally == null || ally == source || ally.IsTraitObject || !ally.IsActive ||
                     !ally.BelongsTo(source.RunId))
                 {
                     continue;
@@ -917,7 +942,7 @@ namespace CursorHunter.Combat
             for (int index = 0; index < RegisteredInstances.Count; index++)
             {
                 MonsterCombatTarget ally = RegisteredInstances[index];
-                if (ally == null || ally == source || ally.IsTraitChest || !ally.IsDead ||
+                if (ally == null || ally == source || ally.IsTraitObject || !ally.IsDead ||
                     ally._runId != source.RunId || !ally._destroyScheduled)
                 {
                     continue;
@@ -1199,7 +1224,7 @@ namespace CursorHunter.Combat
         private void StartDeathAnimation()
         {
             _deathAnimationFinished = false;
-            if (_isTraitChest) return;
+            if (IsTraitObject) return;
             if (animator == null)
             {
                 ScheduleDeathDespawn(ReviveWindowSeconds);

@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba61984cb18943018d62b59892b6fb06, type: 3}
+  m_Name: trait_card.bomb_mark
+  m_EditorClassIdentifier: 
+  stableId: trait_card.bomb_mark
+  rank: 0
+  presentation:
+    textKey: trait_card.bomb_mark
+    icon: {fileID: 21300000, guid: d06eac58683324719b89c8d90cef4240, type: 3}
+    displayOrder: 5
+  gameplay:
+    effectKind: 5
+    rewardMultiplier:
+      chancePercent: 0
+      rewardMultiplier: 1
+    treasureChest:
+      chancePercent: 100
+      spawnCount: 1
+      monsterDefinition: {fileID: 0}
+    cursorRange:
+      intervalSeconds: 0
+      chancePercent: 0
+      durationSeconds: 0
+      rangeIncreasePercent: 0
+    normalMonsterExperience:
+      bonusPercent: 0
+    killExplosion:
+      chancePercent: 0
+      attackDamageMultiplier: 5
+      areaSize: {x: 4, y: 4}
+      delaySeconds: 0.1
+      effectPrefab: {fileID: 0}
+      effectScale: 0.35
+      effectDurationSeconds: 1
+      sortingOrder: 210
+      poolSize: 12
+    bombMark:
+      intervalSeconds: 5
+      attackDamageMultiplier: 5
+      areaSize: {x: 8, y: 8}
+      delaySeconds: 0.1
+      effectPrefab: {fileID: 100000, guid: 5e3b40b00e544d9a9af882cbeae84fcf, type: 3}
+      effectScale: 0.7
+      effectDurationSeconds: 1
+      sortingOrder: 210
+      poolSize: 4
+      markSprite: {fileID: 21300000, guid: c77c0f6b87eb5483bbf3cc473a5c2b1f, type: 3}
+      markScale: 0.5
+      markHeightOffset: 0.4
+      markPulseAmount: 0.2
+      markPulseSpeed: 2
+      markBobHeight: 0.15
+      markBobSpeed: 1.2
+      markSortingOrder: 260

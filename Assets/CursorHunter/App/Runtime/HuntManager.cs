@@ -55,8 +55,12 @@ namespace CursorHunter.App
         {
             public WorldStageDefinition stage;
             public BattlefieldArea area;
+            public bool useSkyTints;
+            public Color skyTint;
+            public Color cloudTint;
         }
         [SerializeField] private WorldMapBinding[] worldMaps = Array.Empty<WorldMapBinding>();
+        [SerializeField] private IsometricSkyBackdrop skyBackdrop;
         private WorldStageDefinition _lastWorld;
         private RunCoordinator _runCoordinator;
         private bool _coordinatorEventsSubscribed;
@@ -237,6 +241,7 @@ namespace CursorHunter.App
 #endif
             WorldStageDefinition world = null;
             BattlefieldArea worldArea = null;
+            WorldMapBinding worldBinding = default;
             if (worldMaps.Length > 0 && connectTraitScreenToCombat)
             {
                 if (progressionController == null)
@@ -246,7 +251,11 @@ namespace CursorHunter.App
                 }
                 world = progressionController.IsStageUnlocked(replayWorld) ? replayWorld : progressionController.SelectedWorldStage;
                 foreach (var binding in worldMaps)
-                    if (binding.stage == world) worldArea = binding.area;
+                    if (binding.stage == world)
+                    {
+                        worldArea = binding.area;
+                        worldBinding = binding;
+                    }
                 if (worldArea == null)
                 {
                     Debug.LogError("Missing battlefield for " + world.stableId, this);
@@ -445,6 +454,14 @@ namespace CursorHunter.App
                     failureReason,
                     this);
                 return;
+            }
+
+            if (skyBackdrop != null)
+            {
+                if (worldArea != null && worldBinding.useSkyTints)
+                    skyBackdrop.SetTints(worldBinding.skyTint, worldBinding.cloudTint);
+                else
+                    skyBackdrop.ResetTints();
             }
 
             _runUsesTraitScreen = connectTraitScreenToCombat;
@@ -794,6 +811,7 @@ namespace CursorHunter.App
                 ((result.Rewards == null || result.Rewards.Count == 0) &&
                  (result.RelicAwards == null || result.RelicAwards.Count == 0) &&
                  result.ExperienceEarned <= 0L &&
+                 result.PiggyBankProgress == null &&
                  !result.BossDefeated) ||
                 progressionController == null ||
                 _settledRunIds.Contains(result.RunId))

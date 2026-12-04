@@ -333,6 +333,7 @@ namespace CursorHunter.App.Tests
             map.beforeValue = Label("before");
             map.afterValue = Label("after");
             map.costValue = Label("cost");
+            map.costLabel = Label("cost label");
             map.effectDescription = Label("description");
             var authoredFont = UnityEditor.AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(
                 "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");

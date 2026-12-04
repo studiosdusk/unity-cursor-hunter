@@ -86,7 +86,7 @@ namespace CursorHunter.Combat.Tests
             Assert.That(snapshot.IsValid, Is.True);
 
             var invalid = new SkillCombatSnapshot("skill.flame_exhaust", true,
-                new[] { new SkillStatUpgrade("count", 1f) });
+                new[] { new SkillStatUpgrade("unknownStat", 1f) });
             Assert.That(invalid.IsValid, Is.False);
         }
 

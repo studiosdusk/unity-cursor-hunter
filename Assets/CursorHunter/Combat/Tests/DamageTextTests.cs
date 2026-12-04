@@ -142,7 +142,7 @@ namespace CursorHunter.Combat.Tests
             _manager.enabled = true;
             Assert.That(_manager.Initialize(), Is.True);
             var target = new FakeTarget { RunId = _combat.CurrentRunId };
-            ApplyHit.Invoke(_combat, new object[] { target, 0L, CombatDamageSource.CursorAttack, false });
+            ApplyHit.Invoke(_combat, new object[] { target, 0L, CombatDamageSource.CursorAttack, false, true });
             Assert.That(_manager.ActiveCount, Is.EqualTo(1));
             Assert.That(_manager.MergedCount, Is.Zero, "Duplicate subscriptions would merge the event twice.");
         }
@@ -159,7 +159,7 @@ namespace CursorHunter.Combat.Tests
             CombatDamageApplied captured = default;
             int count = 0;
             _combat.DamageApplied += hit => { captured = hit; count++; };
-            ApplyHit.Invoke(_combat, new object[] { target, 0L, CombatDamageSource.CursorAttack, false });
+            ApplyHit.Invoke(_combat, new object[] { target, 0L, CombatDamageSource.CursorAttack, false, true });
             Assert.That(count, Is.EqualTo(1));
             Assert.That(target.CurrentHealth, Is.EqualTo(2L));
             Assert.That(captured.EffectiveDamage, Is.EqualTo(10L));
@@ -167,7 +167,7 @@ namespace CursorHunter.Combat.Tests
             Assert.That(ActiveText().GetParsedText(), Is.EqualTo("10"));
             _manager.AdvancePresentation(1f);
 
-            ApplyHit.Invoke(_combat, new object[] { target, 0L, CombatDamageSource.CursorAttack, false });
+            ApplyHit.Invoke(_combat, new object[] { target, 0L, CombatDamageSource.CursorAttack, false, true });
             Assert.That(count, Is.EqualTo(2));
             Assert.That(target.CurrentHealth, Is.Zero);
             Assert.That(target.IsDead, Is.True);
@@ -178,7 +178,7 @@ namespace CursorHunter.Combat.Tests
             Assert.That(ActiveText().GetParsedText(), Is.EqualTo("10"));
             Assert.That(_combat.EffectiveDamage, Is.EqualTo(12L));
             Assert.That(_combat.DefeatedCount, Is.EqualTo(1));
-            ApplyHit.Invoke(_combat, new object[] { target, 0L, CombatDamageSource.CursorAttack, false });
+            ApplyHit.Invoke(_combat, new object[] { target, 0L, CombatDamageSource.CursorAttack, false, true });
             Assert.That(count, Is.EqualTo(2), "Dead target must not emit another number.");
         }
 
@@ -198,6 +198,28 @@ namespace CursorHunter.Combat.Tests
             Assert.That(captured.DisplayDamage, Is.EqualTo(38L), "Base critical damage rounds 25 × 1.5 to 38.");
             Assert.That(ActiveText().name, Is.EqualTo("DamageText_Critical"));
             Assert.That(ActiveText().GetParsedText(), Is.EqualTo("38"));
+        }
+
+        [Test]
+        public void CriticalBurstTriplesDamageAndKeepsItsLargerNumberSeparate()
+        {
+            _combat.TryAbortRun(RunEndReason.UserExit, default, out _);
+            Assert.That(_combat.PrepareRun(new RunRequest("critical-burst", 30f),
+                new CombatSnapshot(10L, 1f, 0.1f, 1, 100f, 1f, true, 0.1f, 2f)), Is.True);
+            Assert.That(_combat.ConfigureTraitEffects(new ITraitCombatEffectSnapshot[] {
+                new CriticalBurstTraitSnapshot("trait.burst", 100f, 3f, 1.5f) }), Is.True);
+            Assert.That(_combat.CommitStart(), Is.True);
+            CombatDamageApplied captured = default;
+            _combat.DamageApplied += hit => captured = hit;
+            var target = new FakeTarget { RunId = _combat.CurrentRunId };
+
+            ApplyHit.Invoke(_combat, new object[] { target, 0L, CombatDamageSource.CursorAttack, false, true });
+
+            // Attack 10 x critical 2 x burst 3.
+            Assert.That(captured.DisplayDamage, Is.EqualTo(60L));
+            Assert.That(captured.DamageTextScale, Is.EqualTo(1.5f));
+            Show(target, 20L, true);
+            Assert.That(_manager.ActiveCount, Is.EqualTo(2), "An ordinary critical keeps its own number.");
         }
 
         [Test]

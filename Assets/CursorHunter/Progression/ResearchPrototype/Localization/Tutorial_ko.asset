@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Tutorial_ko
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: ko
+  m_SharedData: {fileID: 11400000, guid: 961ecdd33950942c5a5125da8a505657, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 242212864
+    m_Localized: "\uC804\uD22C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795776
+    m_Localized: "\uCEE4\uC11C\uB97C \uBAAC\uC2A4\uD130\uC5D0\uAC8C \uAC00\uC838\uAC00\uBA74
+      \uACF5\uACA9 \uBC94\uC704 \uC548\uC758 \uBAAC\uC2A4\uD130\uB97C \uC790\uB3D9\uC73C\uB85C
+      \uACF5\uACA9\uD569\uB2C8\uB2E4.\n\n\uBAAC\uC2A4\uD130\uB97C \uCC98\uCE58\uD574
+      \uC82C\uC2A4\uD1A4\uACFC \uACBD\uD5D8\uCE58\uB97C \uC5BB\uC73C\uC138\uC694.
+      \uC804\uD22C\uAC00 \uB05D\uB098\uBA74 \uBCF4\uC0C1\uC744 \uBC1B\uC2B5\uB2C8\uB2E4.\n\n\uB808\uC774\uB4DC\uC5D0\uC11C\uB294
+      \uC81C\uD55C \uC2DC\uAC04 \uC548\uC5D0 \uBCF4\uC2A4\uB97C \uCC98\uCE58\uD558\uC138\uC694."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795777
+    m_Localized: "\uC720\uBB3C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795778
+    m_Localized: "\uC77C\uBC18 \uC804\uD22C\uC5D0\uC11C \uBAAC\uC2A4\uD130\uB97C
+      \uCC98\uCE58\uD558\uBA74 \uB0AE\uC740 \uD655\uB960\uB85C \uC720\uBB3C\uC744
+      \uBC1C\uACAC\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.\n\n\uC720\uBB3C\uC740 \uC804\uD22C
+      \uD55C \uBC88\uC5D0 \uCD5C\uB300 1\uAC1C\uB97C \uC5BB\uC744 \uC218 \uC788\uC2B5\uB2C8\uB2E4.\n\n\uD68D\uB4DD\uD55C
+      \uC720\uBB3C\uC740 \uC774\uACF3\uC5D0\uC11C \uD655\uC778\uD560 \uC218 \uC788\uC73C\uBA70,
+      \uD6A8\uACFC\uB294 \uB2E4\uC74C \uC804\uD22C\uBD80\uD130 \uC801\uC6A9\uB429\uB2C8\uB2E4."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795779
+    m_Localized: "\uC5F0\uAD6C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795780
+    m_Localized: "\uC804\uD22C\uC5D0\uC11C \uC5BB\uC740 \uC82C\uC2A4\uD1A4\uC73C\uB85C
+      \uC5F0\uAD6C\uB97C \uC9C4\uD589\uD558\uC138\uC694.\n\n\uC5F0\uACB0\uB41C \uC774\uC804
+      \uC5F0\uAD6C\uB97C \uC644\uB8CC\uD558\uBA74 \uB2E4\uC74C \uC5F0\uAD6C\uB97C
+      \uC5F4 \uC218 \uC788\uC2B5\uB2C8\uB2E4.\n\n\uC5F0\uAD6C\uB97C \uD1B5\uD574
+      \uCEE4\uC11C\uB97C \uAC15\uD654\uD558\uACE0 \uC2A4\uD0AC\uACFC \uBAAC\uC2A4\uD130\uB97C
+      \uD574\uAE08\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795781
+    m_Localized: "\uD2B9\uC131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795782
+    m_Localized: "\uC804\uD22C\uC5D0\uC11C \uACBD\uD5D8\uCE58\uB97C \uC5BB\uC5B4
+      \uB808\uBCA8\uC5C5\uD558\uBA74 \uD2B9\uC131 \uD3EC\uC778\uD2B8\uC640 \uC7AC\uC124\uC815
+      \uD69F\uC218\uB97C 1\uAC1C\uC529 \uC5BB\uC2B5\uB2C8\uB2E4.\n\n\uD3EC\uC778\uD2B8\uB85C
+      \uCE74\uB4DC\uB97C \uACF5\uAC1C\uD558\uACE0 \uCD5C\uB300 3\uC7A5 \uC911 1\uC7A5\uC744
+      \uC120\uD0DD\uD558\uC138\uC694. \uD68D\uB4DD\uD55C \uD2B9\uC131\uC740 \uC601\uAD6C\uC801\uC73C\uB85C
+      \uC720\uC9C0\uB429\uB2C8\uB2E4.\n\n\uC7AC\uC124\uC815 \uD69F\uC218\uB97C \uC0AC\uC6A9\uD558\uBA74
+      \uACF5\uAC1C\uB41C \uCE74\uB4DC\uB97C \uB2E4\uC2DC \uBF51\uC744 \uC218 \uC788\uC2B5\uB2C8\uB2E4."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795783
+    m_Localized: "\uC2A4\uD14C\uC774\uC9C0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795784
+    m_Localized: "\uD2B9\uC131 \uD3EC\uC778\uD2B8\uB85C \uC2A4\uD14C\uC774\uC9C0\uB97C
+      \uC21C\uC11C\uB300\uB85C \uD574\uAE08\uD558\uC138\uC694.\n\n\uD574\uAE08\uD55C
+      \uC2A4\uD14C\uC774\uC9C0\uB97C \uC120\uD0DD\uD558\uBA74 \uD574\uB2F9 \uC7A5\uC18C\uC5D0\uC11C
+      \uC804\uD22C\uC640 \uB808\uC774\uB4DC\uB97C \uC9C4\uD589\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.\n\n\uD2B9\uC131
+      \uD3EC\uC778\uD2B8\uB294 \uCE74\uB4DC \uACF5\uAC1C\uC5D0\uB3C4 \uC0AC\uC6A9\uB429\uB2C8\uB2E4."
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

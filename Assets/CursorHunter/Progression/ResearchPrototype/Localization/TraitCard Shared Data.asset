@@ -47,6 +47,86 @@ MonoBehaviour:
     m_Key: trait_card.hunting_wisdom.description
     m_Metadata:
       m_Items: []
+  - m_Id: 4349660591284224
+    m_Key: trait_card.chain_explosion.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4349660603867136
+    m_Key: trait_card.chain_explosion.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4673629387218944
+    m_Key: trait_card.bomb_mark.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4673629399801856
+    m_Key: trait_card.bomb_mark.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4680084836311040
+    m_Key: trait_card.triple_critical.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4680084840505344
+    m_Key: trait_card.triple_critical.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5475564746956800
+    m_Key: trait_card.fever_time.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5475564776316928
+    m_Key: trait_card.fever_time.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5479737580314624
+    m_Key: trait_card.flame_zone.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5479737584508928
+    m_Key: trait_card.flame_zone.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5489259841576960
+    m_Key: trait_card.boom.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5489259845771264
+    m_Key: trait_card.boom.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5799458825560064
+    m_Key: trait_card.circle_ball.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5799458829754368
+    m_Key: trait_card.circle_ball.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5834101121605632
+    m_Key: trait_card.triple_seven.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5834101129994240
+    m_Key: trait_card.triple_seven.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6113779023601664
+    m_Key: trait_card.boss_slayer.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6113779031990272
+    m_Key: trait_card.boss_slayer.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6124436003479552
+    m_Key: trait_card.piggy_bank.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6124436007673856
+    m_Key: trait_card.piggy_bank.description
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

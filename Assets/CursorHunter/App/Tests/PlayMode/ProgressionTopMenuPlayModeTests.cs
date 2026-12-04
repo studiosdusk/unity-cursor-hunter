@@ -13,11 +13,118 @@ using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.Localization.Settings;
 
 namespace CursorHunter.App.Tests
 {
     public sealed class ProgressionTopMenuPlayModeTests
     {
+        [UnityTest]
+        public IEnumerator ContentsInfoShowsSelectedMenuDefinitionAndUpdatesLanguage()
+        {
+#if UNITY_EDITOR
+            const string key = "cursor_hunter.progression.v1";
+            string backupKey = key + ".before-v6";
+            bool existed = PlayerPrefs.HasKey(key), backupExisted = PlayerPrefs.HasKey(backupKey);
+            string previous = PlayerPrefs.GetString(key), backup = PlayerPrefs.GetString(backupKey);
+            var originalLocale = LocalizationSettings.SelectedLocale;
+            Scene scene = default;
+            try
+            {
+                PlayerPrefs.DeleteKey(key);
+                scene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
+                    "Assets/CursorHunter/App/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
+                yield return null; yield return null;
+                var ui = scene.GetRootGameObjects().Single(root => root.name == "UICanvas");
+                var menu = ui.GetComponent<ProgressionTopMenu>();
+                var info = ui.transform.Find("TopMenu/Menus/Contents_Info").GetComponent<Button>();
+                var popup = ui.transform.Find("Popup_Tutorial");
+                var icon = popup.Find("Popup/TopFrame02/Icon_PopupTitle").GetComponent<Image>();
+                var title = popup.Find("Popup/TopFrame02/Text_Title").GetComponent<TMP_Text>();
+                var description = popup.Find("Popup/Text_Info").GetComponent<TMP_Text>();
+                var close = popup.Find("Button_OK").GetComponent<Button>();
+                var eventSystem = scene.GetRootGameObjects()
+                    .SelectMany(root => root.GetComponentsInChildren<EventSystem>(true)).Single();
+                LocalizationSettings.SelectedLocale = LocalizationSettings.AvailableLocales.GetLocale("ko");
+
+                var cases = new[]
+                {
+                    (action: (System.Action)menu.ShowResearch, id: "research", name: "연구"),
+                    (action: (System.Action)menu.ShowRelics, id: "relic", name: "유물"),
+                    (action: (System.Action)menu.ShowTalents, id: "trait", name: "특성"),
+                    (action: (System.Action)menu.ShowWorld, id: "stage", name: "스테이지")
+                };
+                foreach (var item in cases)
+                {
+                    item.action();
+                    Assert.That(info.gameObject.activeInHierarchy, Is.True);
+                    Canvas.ForceUpdateCanvases();
+                    var pointer = new PointerEventData(eventSystem) { button = PointerEventData.InputButton.Left,
+                        position = RectTransformUtility.WorldToScreenPoint(null, info.transform.position) };
+                    var hits = new List<RaycastResult>();
+                    eventSystem.RaycastAll(pointer, hits);
+                    Assert.That(hits, Is.Not.Empty);
+                    Assert.That(ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject), Is.EqualTo(info.gameObject));
+                    ExecuteEvents.Execute(info.gameObject, pointer, ExecuteEvents.pointerClickHandler);
+                    Assert.That(popup.gameObject.activeSelf, Is.True);
+                    var definition = Resources.Load<CursorHunter.Data.TutorialContentDefinition>("TutorialContents/tutorial." + item.id);
+                    Assert.That(icon.sprite, Is.EqualTo(definition.icon));
+                    float deadline = Time.realtimeSinceStartup + 5f;
+                    while (title.text != item.name && Time.realtimeSinceStartup < deadline) yield return null;
+                    Assert.That(title.text, Is.EqualTo(item.name));
+                    var koreanTable = LocalizationSettings.StringDatabase.GetTableAsync("Tutorial");
+                    yield return koreanTable;
+                    Assert.That(System.Text.RegularExpressions.Regex.Replace(description.text, "<[^>]+>", ""),
+                        Is.EqualTo(koreanTable.Result.GetEntry(definition.descriptionKey).Value));
+                    Assert.That(description.text, Is.Not.Empty);
+                    Assert.That(title.color, Is.EqualTo(Color.white));
+                    Assert.That(description.color, Is.EqualTo(Color.white));
+                    if (item.id == "trait" || item.id == "relic")
+                        Assert.That(description.text, Does.Contain("<color=#8CE63C>"));
+                    if (item.id == "trait")
+                    {
+                        description.ForceMeshUpdate();
+                        var characters = description.textInfo.characterInfo.Take(description.textInfo.characterCount).ToArray();
+                        Assert.That(characters.First(character => character.character == '3').color,
+                            Is.EqualTo(new Color32(140, 230, 60, 255)));
+                        Assert.That(characters.First(character => character.character == '전').color,
+                            Is.EqualTo(new Color32(255, 255, 255, 255)));
+                    }
+                    close.onClick.Invoke();
+                    Assert.That(popup.gameObject.activeSelf, Is.False);
+                }
+
+                menu.ShowResearch();
+                info.onClick.Invoke();
+                LocalizationSettings.SelectedLocale = LocalizationSettings.AvailableLocales.GetLocale("en");
+                float englishDeadline = Time.realtimeSinceStartup + 5f;
+                while (title.text != "Research" && Time.realtimeSinceStartup < englishDeadline) yield return null;
+                Assert.That(title.text, Is.EqualTo("Research"));
+                var englishTable = LocalizationSettings.StringDatabase.GetTableAsync("Tutorial");
+                yield return englishTable;
+                Assert.That(System.Text.RegularExpressions.Regex.Replace(description.text, "<[^>]+>", ""),
+                    Is.EqualTo(englishTable.Result.GetEntry("tutorial.research.description").Value));
+                Assert.That(description.text, Is.Not.Empty);
+                menu.ShowRelics();
+                Assert.That(popup.gameObject.activeSelf, Is.False, "Changing sections closes the stale popup.");
+                info.onClick.Invoke();
+                scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<AppUiRootController>(true))
+                    .Single().ShowSettings();
+                Assert.That(popup.gameObject.activeSelf, Is.False, "Leaving the menu closes the popup.");
+            }
+            finally
+            {
+                LocalizationSettings.SelectedLocale = originalLocale;
+                if (scene.IsValid() && scene.isLoaded) SceneManager.UnloadSceneAsync(scene);
+                if (existed) PlayerPrefs.SetString(key, previous); else PlayerPrefs.DeleteKey(key);
+                if (backupExisted) PlayerPrefs.SetString(backupKey, backup); else PlayerPrefs.DeleteKey(backupKey);
+                PlayerPrefs.Save();
+            }
+#else
+            yield return null;
+#endif
+        }
+
         [UnityTest]
         public IEnumerator MenuButtonsScaleOnMouseHoverAndResetWhenHidden()
         {

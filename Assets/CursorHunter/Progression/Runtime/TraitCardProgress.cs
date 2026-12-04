@@ -7,6 +7,7 @@ namespace CursorHunter.Progression
     public sealed class TraitCardProgressData
     {
         public long points;
+        public int remainingRerolls;
         public string selectedStageId;
         public List<string> purchasedStageIds = new List<string>();
         public bool revealed;
@@ -15,7 +16,7 @@ namespace CursorHunter.Progression
 
         public TraitCardProgressData Copy() => new TraitCardProgressData
         {
-            points = points, revealed = revealed, selectedStageId = selectedStageId,
+            points = points, remainingRerolls = remainingRerolls, revealed = revealed, selectedStageId = selectedStageId,
             purchasedStageIds = new List<string>(purchasedStageIds ?? new List<string>()),
             ownedIds = new List<string>(ownedIds ?? new List<string>()),
             candidateIds = new List<string>(candidateIds ?? new List<string>())
@@ -28,24 +29,31 @@ namespace CursorHunter.Progression
         private readonly List<string> catalog;
         private readonly Func<int, int> randomIndex;
         private readonly Func<TraitCardProgressData, bool> save;
+        private readonly Func<string, int> drawWeight;
         private TraitCardProgressData state;
 
         public TraitCardProgress(IEnumerable<string> ids, TraitCardProgressData initial,
-            Func<int, int> randomIndex, Func<TraitCardProgressData, bool> save)
+            Func<int, int> randomIndex, Func<TraitCardProgressData, bool> save,
+            Func<string, int> drawWeight = null)
         {
             catalog = new List<string>(ids ?? throw new ArgumentNullException(nameof(ids)));
             if (catalog.Count == 0 || !Unique(catalog)) throw new ArgumentException("Invalid trait card catalog.");
             this.randomIndex = randomIndex ?? throw new ArgumentNullException(nameof(randomIndex));
             this.save = save ?? throw new ArgumentNullException(nameof(save));
+            this.drawWeight = drawWeight ?? (_ => 1);
+            if (catalog.Exists(id => this.drawWeight(id) < 1))
+                throw new ArgumentException("Trait card draw weights must be positive.");
             Restore(initial ?? new TraitCardProgressData());
         }
 
         public long Points => state.points;
+        public int RemainingRerolls => state.remainingRerolls;
         public int Level => state.ownedIds.Count;
         public long RevealCost => (long)Level + 1;
         public bool Revealed => state.revealed;
         public bool Complete => state.ownedIds.Count == catalog.Count;
         public bool CanReveal => !Complete && !Revealed && state.candidateIds.Count > 0 && Points >= RevealCost;
+        public bool CanReroll => !Complete && Revealed && state.candidateIds.Count > 0 && RemainingRerolls > 0;
         public IReadOnlyList<string> OwnedIds => state.ownedIds.AsReadOnly();
         public IReadOnlyList<string> CandidateIds => state.candidateIds.AsReadOnly();
         public TraitCardProgressData Capture() => state.Copy();
@@ -60,7 +68,7 @@ namespace CursorHunter.Progression
 
         internal static ProgressionLoadStatus ValidateDraft(TraitCardProgressData next, ICollection<string> cardIds)
         {
-            if (next.points < 0 || !Unique(next.ownedIds) || !Unique(next.candidateIds) ||
+            if (next.points < 0 || next.remainingRerolls < 0 || !Unique(next.ownedIds) || !Unique(next.candidateIds) ||
                 next.candidateIds.Count > 3 || (next.revealed && next.candidateIds.Count == 0))
                 return ProgressionLoadStatus.Corrupt;
             foreach (string id in next.candidateIds)
@@ -77,6 +85,7 @@ namespace CursorHunter.Progression
         {
             if (levels <= 0) return;
             state.points = state.points > long.MaxValue - levels ? long.MaxValue : state.points + levels;
+            state.remainingRerolls = (int)Math.Min(int.MaxValue, (long)state.remainingRerolls + levels);
         }
 
         // Called as part of a larger saved cheat transaction; the caller rolls back on failure.
@@ -129,6 +138,35 @@ namespace CursorHunter.Progression
             return Commit(next);
         }
 
+        public bool Reroll()
+        {
+            if (!CanReroll) return false;
+            var next = state.Copy();
+            next.remainingRerolls--;
+            Deal(next);
+            return Commit(next);
+        }
+
+        internal bool GrantCardsForTesting(IEnumerable<string> ids)
+        {
+            var next = state.Copy();
+            bool changed = false;
+            foreach (string id in ids)
+            {
+                if (!catalog.Contains(id)) return false;
+                if (next.ownedIds.Contains(id)) continue;
+                next.ownedIds.Add(id);
+                changed = true;
+            }
+            if (!changed) return true;
+            if (next.candidateIds.RemoveAll(next.ownedIds.Contains) > 0)
+            {
+                FillCandidates(next);
+                if (next.candidateIds.Count == 0) next.revealed = false;
+            }
+            return Commit(next);
+        }
+
         public bool Reset()
         {
             var next = new TraitCardProgressData();
@@ -138,13 +176,23 @@ namespace CursorHunter.Progression
 
         private void Deal(TraitCardProgressData next)
         {
+            next.candidateIds.Clear();
+            FillCandidates(next);
+        }
+
+        private void FillCandidates(TraitCardProgressData next)
+        {
             var pool = new List<string>(catalog);
             pool.RemoveAll(next.ownedIds.Contains);
-            next.candidateIds.Clear();
+            pool.RemoveAll(next.candidateIds.Contains);
             while (pool.Count > 0 && next.candidateIds.Count < 3)
             {
-                int index = randomIndex(pool.Count);
-                if (index < 0 || index >= pool.Count) throw new InvalidOperationException("Invalid random index.");
+                int total = 0;
+                foreach (string id in pool) total = checked(total + drawWeight(id));
+                int roll = randomIndex(total);
+                if (roll < 0 || roll >= total) throw new InvalidOperationException("Invalid random index.");
+                int index = 0;
+                while (roll >= drawWeight(pool[index])) roll -= drawWeight(pool[index++]);
                 next.candidateIds.Add(pool[index]);
                 pool.RemoveAt(index);
             }

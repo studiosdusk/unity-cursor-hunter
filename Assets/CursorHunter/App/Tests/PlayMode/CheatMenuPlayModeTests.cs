@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using CursorHunter.Combat;
 using CursorHunter.Contracts;
+using CursorHunter.Data;
 using CursorHunter.Progression;
 using CursorHunter.Progression.ResearchPrototype;
 using NUnit.Framework;
@@ -95,7 +96,8 @@ namespace CursorHunter.App.Tests
                 ["reset_trait_cards"] = "카드·레벨·스테이지 초기화", ["reset_research"] = "연구 진행 상황 초기화",
                 ["reset_relics"] = "유물 진행 상황 초기화", ["grant_currencies"] = "모든 재화 999,999 지급",
                 ["clear_currencies"] = "모든 재화 0으로", ["increase_user_level"] = "유저 레벨 1 올리기",
-                ["reset_all_progress"] = "모든 진행도 초기화" };
+                ["reset_all_progress"] = "모든 진행도 초기화",
+                ["grant_gold_trait_cards"] = "모든 황금 특성 카드 획득" };
             foreach (var entry in requiredLabels)
                 Assert.That(authoredButtons.Single(b => b.name == "Cheat_" + entry.Key)
                     .GetComponentInChildren<TMP_Text>(true).text, Is.EqualTo(entry.Value));
@@ -192,6 +194,37 @@ namespace CursorHunter.App.Tests
         }
 
         [UnityTest]
+        public IEnumerator GrantGoldCardsPreservesPaidDraftAndPersistsWithoutDuplicates()
+        {
+            Assert.That(TraitCardDefinitionResources.TryLoad(out var definitions, out var error), Is.True, error);
+            var gold = definitions.Where(card => card.rank == TraitCardRank.Gold).Select(card => card.stableId).ToArray();
+            var normal = definitions.Where(card => card.rank == TraitCardRank.Normal).Select(card => card.stableId).ToArray();
+            Assert.That(gold, Is.Not.Empty);
+            Assert.That(normal.Length, Is.GreaterThanOrEqualTo(3));
+            var draft = progression.TraitCards.Capture();
+            draft.revealed = true;
+            draft.candidateIds = new List<string> { gold[0], normal[0], normal[1] };
+            progression.TraitCards.Restore(draft);
+            menu.Toggle();
+            Click("grant_gold_trait_cards");
+            Assert.That(root.transform.Find("CheatStatusSuccess").gameObject.activeSelf, Is.True);
+            Assert.That(progression.TraitCards.OwnedIds, Is.EquivalentTo(gold));
+            Assert.That(progression.TraitCards.Points, Is.EqualTo(draft.points));
+            Assert.That(progression.TraitCards.Revealed, Is.True);
+            Assert.That(progression.TraitCards.CandidateIds, Does.Contain(normal[0]));
+            Assert.That(progression.TraitCards.CandidateIds, Does.Contain(normal[1]));
+            Assert.That(progression.TraitCards.CandidateIds.Count, Is.EqualTo(3));
+            Assert.That(progression.TraitCards.CandidateIds.Intersect(gold), Is.Empty);
+            Click("grant_gold_trait_cards");
+            Assert.That(progression.TraitCards.OwnedIds, Is.EquivalentTo(gold));
+            yield return SceneManager.UnloadSceneAsync(scene);
+            yield return LoadMain();
+            Assert.That(progression.TraitCards.OwnedIds, Is.EquivalentTo(gold));
+            Assert.That(progression.TraitCards.Revealed, Is.True);
+            Assert.That(progression.TraitCards.CandidateIds.Intersect(gold), Is.Empty);
+        }
+
+        [UnityTest]
         public IEnumerator FailedSavesRollBackCheatsAndShowFailureUntilRetry()
         {
             menu.Toggle();
@@ -199,7 +232,7 @@ namespace CursorHunter.App.Tests
             string beforeCards = JsonUtility.ToJson(progression.TraitCards.Capture());
             long experience = progression.ExperiencePoints;
             PlayerPrefs.SetString(Key, "{\"version\":999}");
-            foreach (string id in new[] { "grant_currencies", "clear_currencies", "reset_research", "reset_relics", "reset_trait_cards", "increase_user_level" })
+            foreach (string id in new[] { "grant_currencies", "clear_currencies", "reset_research", "reset_relics", "reset_trait_cards", "increase_user_level", "grant_gold_trait_cards" })
             {
                 LogAssert.Expect(LogType.Warning, "Trait progression changed in memory but could not be saved.");
                 if (id == "reset_trait_cards")

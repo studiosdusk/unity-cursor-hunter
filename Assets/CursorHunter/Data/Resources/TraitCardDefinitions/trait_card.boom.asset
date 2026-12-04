@@ -1,0 +1,84 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba61984cb18943018d62b59892b6fb06, type: 3}
+  m_Name: trait_card.boom
+  m_EditorClassIdentifier: 
+  stableId: trait_card.boom
+  rank: 1
+  presentation:
+    textKey: trait_card.boom
+    icon: {fileID: 21300000, guid: 7ec4d55d05e22496892e99a2bc625511, type: 3}
+    displayOrder: 9
+  gameplay:
+    effectKind: 9
+    rewardMultiplier:
+      chancePercent: 0
+      rewardMultiplier: 1
+    treasureChest:
+      chancePercent: 100
+      spawnCount: 1
+      monsterDefinition: {fileID: 0}
+    cursorRange:
+      intervalSeconds: 0
+      chancePercent: 0
+      durationSeconds: 0
+      rangeIncreasePercent: 0
+    normalMonsterExperience:
+      bonusPercent: 0
+    killExplosion:
+      chancePercent: 0
+      attackDamageMultiplier: 5
+      areaSize: {x: 4, y: 4}
+      delaySeconds: 0.1
+      effectPrefab: {fileID: 0}
+      effectScale: 0.35
+      effectDurationSeconds: 1
+      sortingOrder: 210
+      poolSize: 12
+    bombMark:
+      intervalSeconds: 5
+      attackDamageMultiplier: 5
+      areaSize: {x: 8, y: 8}
+      delaySeconds: 0.1
+      effectPrefab: {fileID: 0}
+      effectScale: 0.7
+      effectDurationSeconds: 1
+      sortingOrder: 210
+      poolSize: 4
+      markSprite: {fileID: 0}
+      markScale: 0.5
+      markHeightOffset: 0.4
+      markPulseAmount: 0.2
+      markPulseSpeed: 2
+      markBobHeight: 0.15
+      markBobSpeed: 1.2
+      markSortingOrder: 260
+    criticalBurst:
+      chancePercent: 33
+      damageMultiplier: 3
+      damageTextScale: 1.5
+    feverTime:
+      durationSeconds: 5
+      rewardMultiplier: 2
+    bombField:
+      monsterDefinition: {fileID: 11400000, guid: c5886019cfd14da18c8fb8776e3fb0f9, type: 2}
+      minSpawnCount: 1
+      maxSpawnCount: 3
+      minSpacing: 7
+      healthAttackMultiplier: 5
+      attackDamageMultiplier: 10
+      areaSize: {x: 13.5, y: 13.5}
+      fuseSeconds: 1
+      effectPrefab: {fileID: 100000, guid: 614162fe2e8041609f8a95d430e5899f, type: 3}
+      effectScale: 1.5
+      effectDurationSeconds: 1.5
+      sortingOrder: 210

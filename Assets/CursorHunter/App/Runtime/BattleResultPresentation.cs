@@ -88,6 +88,10 @@ namespace CursorHunter.App
         private IReadOnlyList<string> _discoveries;
         private bool _hasCurrentResult;
         private bool _navigationFailed;
+        private GameObject _diceBadge;
+        private TMP_Text _diceBadgeText;
+        private Sequence _diceFeedbackSequence;
+        private bool _diceFeedbackPlayed;
 
         private void Awake()
         {
@@ -171,6 +175,12 @@ namespace CursorHunter.App
         public void Hide()
         {
             StopCountTickAudio();
+            _diceFeedbackSequence?.Kill(false);
+            _diceFeedbackSequence = null;
+            _diceFeedbackPlayed = false;
+            if (_diceBadge != null) _diceBadge.SetActive(false);
+            if (experienceIcon != null) experienceIcon.localScale = Vector3.one;
+            if (experienceAmount != null) experienceAmount.transform.localScale = Vector3.one;
             _phase = Phase.Hidden;
             _buttonSequence?.Kill(false);
             _buttonSequence = null;
@@ -430,6 +440,7 @@ namespace CursorHunter.App
             // The timeout must remain a distinct beat; clicks never bypass it or navigate.
             if (_phase != Phase.Rewards) return;
             RenderRewards(RevealDuration);
+            ShowLuckyDiceFeedback();
             if (_relicDiscoveryOverlay != null)
             {
                 // The result continues revealing behind the modal, but its actions
@@ -456,7 +467,55 @@ namespace CursorHunter.App
                 (_phase != Phase.Rewards && _phase != Phase.RelicDiscovery)) return;
             ClearRelicDiscovery();
             if (_phase == Phase.Rewards) RenderRewards(RevealDuration);
+            ShowLuckyDiceFeedback();
             RevealResultActions();
+        }
+
+        private void ShowLuckyDiceFeedback()
+        {
+            if (_diceFeedbackPlayed || !_currentResult.LuckyDiceSucceeded ||
+                _currentResult.SettlementPolicy != RunSettlementPolicy.Eligible || experienceIcon == null || experienceAmount == null) return;
+            _diceFeedbackPlayed = true;
+            if (_diceBadge == null)
+            {
+                _diceBadge = new GameObject("LuckyDiceSuccess", typeof(RectTransform));
+                var badgeRect = (RectTransform)_diceBadge.transform;
+                badgeRect.SetParent(experienceIcon.parent, false);
+                badgeRect.anchorMin = badgeRect.anchorMax = new Vector2(.5f, .5f);
+                badgeRect.sizeDelta = new Vector2(210f, 64f);
+                var iconObject = new GameObject("Dice", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                var iconRect = (RectTransform)iconObject.transform;
+                iconRect.SetParent(badgeRect, false);
+                iconRect.anchorMin = iconRect.anchorMax = new Vector2(0f, .5f);
+                iconRect.anchoredPosition = new Vector2(28f, 0f);
+                iconRect.sizeDelta = Vector2.one * 48f;
+                var icon = iconObject.GetComponent<Image>();
+                var card = Resources.Load<TraitCardDefinition>("TraitCardDefinitions/trait_card.lucky_settlement");
+                icon.sprite = card != null && card.presentation != null ? card.presentation.icon : null;
+                icon.preserveAspect = true;
+                icon.raycastTarget = false;
+                var labelObject = new GameObject("DiceResult", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+                var labelRect = (RectTransform)labelObject.transform;
+                labelRect.SetParent(badgeRect, false);
+                labelRect.anchorMin = Vector2.zero; labelRect.anchorMax = Vector2.one;
+                labelRect.offsetMin = new Vector2(56f, 0f); labelRect.offsetMax = Vector2.zero;
+                _diceBadgeText = labelObject.GetComponent<TMP_Text>();
+                _diceBadgeText.font = experienceAmount.font;
+                _diceBadgeText.fontSize = 38f;
+                _diceBadgeText.alignment = TextAlignmentOptions.MidlineLeft;
+                _diceBadgeText.color = new Color(1f, .83f, .3f);
+                _diceBadgeText.raycastTarget = false;
+            }
+            _diceBadgeText.text = _currentResult.LuckyDiceRoll.ToString(CultureInfo.InvariantCulture) +
+                "!  ×" + _currentResult.LuckyDiceMultiplier.ToString("0.##", CultureInfo.InvariantCulture);
+            _diceBadge.SetActive(true);
+            _diceBadge.transform.SetAsLastSibling();
+            if (reduceMotion) { _diceBadge.transform.localScale = Vector3.one; return; }
+            _diceBadge.transform.localScale = Vector3.zero;
+            _diceFeedbackSequence = DOTween.Sequence().SetUpdate(true);
+            _diceFeedbackSequence.Append(_diceBadge.transform.DOScale(1f, .3f).SetEase(Ease.OutBack));
+            _diceFeedbackSequence.Join(experienceIcon.DOPunchScale(Vector3.one * .22f, .36f, 5, .6f));
+            _diceFeedbackSequence.Join(experienceAmount.transform.DOPunchScale(Vector3.one * .18f, .36f, 5, .6f));
         }
 
         private void ClearRelicDiscovery()

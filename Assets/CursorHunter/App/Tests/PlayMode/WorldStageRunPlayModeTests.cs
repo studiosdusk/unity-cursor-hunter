@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using CursorHunter.Combat;
@@ -106,6 +107,16 @@ namespace CursorHunter.App.Tests
                 var combat = Find<CombatRunController>(scene);
                 var spawner = Find<MonsterSpawner>(scene);
                 var app = Find<AppUiRootController>(scene);
+                var backdrop = Find<IsometricSkyBackdrop>(scene);
+                var expectedTints = new Dictionary<string, (Color sky, Color clouds)>
+                {
+                    ["forest"] = (new Color(.13f, .28f, .32f, 1f), new Color(.4f, .62f, .66f, .18f)),
+                    ["desert"] = (new Color(.34f, .24f, .17f, 1f), new Color(.7f, .58f, .43f, .18f)),
+                    ["winter"] = (new Color(.19f, .25f, .32f, 1f), new Color(.58f, .68f, .78f, .18f)),
+                    ["beach"] = (new Color(.08f, .3f, .31f, 1f), new Color(.43f, .68f, .67f, .18f)),
+                    ["space"] = (new Color(.15f, .1f, .28f, 1f), new Color(.5f, .4f, .68f, .18f)),
+                    ["construction"] = (new Color(.23f, .18f, .17f, 1f), new Color(.57f, .53f, .5f, .18f))
+                };
                 typeof(HuntManager).GetField("playEntranceSequence", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(hunt, false);
                 var catalog = progress.WorldStages;
                 Assert.That(catalog.Count, Is.EqualTo(6));
@@ -128,6 +139,7 @@ namespace CursorHunter.App.Tests
                         if (boss) hunt.BeginBossRun(); else hunt.BeginPrototypeRun();
                         Assert.That(app.CurrentScreen, Is.EqualTo(UiScreenId.Combat));
                         Assert.That(combat.Battlefield.name, Is.EqualTo(stage.mapPrefab.name));
+                        AssertSkyTints(backdrop, expectedTints[stage.stableId]);
                         var active = combat.Battlefield.transform.parent.GetComponentsInChildren<BattlefieldArea>(false);
                         Assert.That(active, Is.EqualTo(new[] { combat.Battlefield }));
                         var request = (RunRequest)typeof(CombatRunController).GetField("_runRequest",
@@ -191,6 +203,7 @@ namespace CursorHunter.App.Tests
                             var replay = (RunRequest)typeof(CombatRunController).GetField("_runRequest",
                                 BindingFlags.Instance | BindingFlags.NonPublic).GetValue(combat);
                             Assert.That(replay.WorldMonsterProductionMultiplier, Is.EqualTo(boss ? 1f : expected.production));
+                            AssertSkyTints(backdrop, expectedTints["desert"]);
                             hunt.ResetPrototypeRun(); app.ShowTrait();
                             Assert.That(progress.TryChooseStage(stage, false), Is.True);
                         }
@@ -204,7 +217,15 @@ namespace CursorHunter.App.Tests
                 Assert.That(progress.TraitCards.Points, Is.Zero);
                 Assert.That(TraitProgressionStore.TryLoad(out var save), Is.True);
                 Assert.That(save.garnetBalance, Is.EqualTo(456));
-                Assert.That(save.version, Is.EqualTo(14));
+                Assert.That(save.version, Is.EqualTo(15));
+                hunt = Find<HuntManager>(scene);
+                backdrop = Find<IsometricSkyBackdrop>(scene);
+                hunt.BeginPrototypeRun();
+                Assert.That(Find<CombatRunController>(scene).Battlefield.name,
+                    Is.EqualTo(progress.SelectedWorldStage.mapPrefab.name));
+                AssertSkyTints(backdrop, expectedTints["space"]);
+                hunt.ResetPrototypeRun();
+                Find<AppUiRootController>(scene).ShowTrait();
 
                 Find<ProgressionTopMenu>(scene).ShowFields();
                 var screen = Find<WorldStageScreen>(scene);
@@ -312,6 +333,15 @@ namespace CursorHunter.App.Tests
 
         private static Scene Load() => UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
             "Assets/CursorHunter/App/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
+
+        private static void AssertSkyTints(IsometricSkyBackdrop backdrop, (Color sky, Color clouds) expected)
+        {
+            var visuals = backdrop.GetComponentsInChildren<SpriteRenderer>(true);
+            Assert.That(visuals.Length, Is.EqualTo(5));
+            Assert.That(visuals.Single(visual => visual.name == "Sky_Clouds_Teal").color, Is.EqualTo(expected.sky));
+            foreach (var cloud in visuals.Where(visual => visual.name != "Sky_Clouds_Teal"))
+                Assert.That(cloud.color, Is.EqualTo(expected.clouds), cloud.name);
+        }
 
         private static T Find<T>(Scene scene) where T : Component =>
             scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<T>(true)).Single();

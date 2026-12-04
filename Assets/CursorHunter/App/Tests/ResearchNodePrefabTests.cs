@@ -101,7 +101,7 @@ namespace CursorHunter.App.Tests
             try
             {
                 var map = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<ResearchTestMap>(true)).Single();
-                Assert.That(map.nodes.Length, Is.EqualTo(12));
+                Assert.That(map.nodes.Length, Is.EqualTo(scenePath.Contains("/App/") ? 146 : 12));
                 foreach (var node in map.nodes)
                 {
                     Assert.That(PrefabUtility.IsPartOfPrefabInstance(node), Is.True, node.name);
@@ -115,7 +115,8 @@ namespace CursorHunter.App.Tests
                         modification.target == sourceBorder && modification.propertyPath == "m_Sprite"), Is.True,
                         node.name + " must inherit the shared border sprite");
                     Assert.That(node.prerequisites.All(prerequisite => prerequisite != null && map.nodes.Contains(prerequisite)), Is.True, node.name);
-                    Assert.That(node.requiredPrerequisites == 0 || node.incomingLine != null, Is.True, node.name);
+                    Assert.That(node.requiredPrerequisites == 0 || node.incomingLine != null ||
+                        (node.incomingLines != null && node.incomingLines.Any(line => line != null)), Is.True, node.name);
                 }
             }
             finally { EditorSceneManager.ClosePreviewScene(scene); }

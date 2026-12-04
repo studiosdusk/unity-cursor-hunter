@@ -1,4 +1,5 @@
 using CursorHunter.Progression;
+using CursorHunter.Data;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Localization.Components;
@@ -23,9 +24,22 @@ namespace CursorHunter.App
         [SerializeField] private HuntManager huntManager;
         [SerializeField] private Sprite selectedSprite, normalSprite;
         private int selected, beforeWorld;
+        private Button contentsInfoButton;
+        private ContentTutorialPopup contentsPopup;
 
         private void Awake()
         {
+            var info = topMenu != null ? topMenu.transform.Find("Menus/Contents_Info") : null;
+            var popup = transform.Find("Popup_Tutorial");
+            contentsInfoButton = info != null ? info.GetComponent<Button>() : null;
+            if (contentsInfoButton != null && popup != null)
+            {
+                if (contentsInfoButton.GetComponent<MenuButtonHoverScale>() == null)
+                    contentsInfoButton.gameObject.AddComponent<MenuButtonHoverScale>();
+                contentsPopup = gameObject.AddComponent<ContentTutorialPopup>();
+                contentsPopup.Configure(popup.gameObject);
+                contentsInfoButton.onClick.AddListener(ShowContentsInfo);
+            }
             worldCanvas?.GetComponentInChildren<WorldStageScreen>(true)?.Connect(progression, this);
             if (researchButton != null) researchButton.onClick.AddListener(ShowResearch);
             if (relicButton != null) relicButton.onClick.AddListener(ShowRelics);
@@ -51,6 +65,7 @@ namespace CursorHunter.App
         private void Start() => ApplyScreen(app == null || app.CurrentScreen == UiScreenId.Trait);
         private void OnDisable()
         {
+            if (contentsPopup != null) contentsPopup.Hide();
             if (app != null) app.ScreenChanged -= OnScreenChanged;
             if (progression != null)
             {
@@ -60,6 +75,7 @@ namespace CursorHunter.App
         }
         private void OnDestroy()
         {
+            if (contentsInfoButton != null) contentsInfoButton.onClick.RemoveListener(ShowContentsInfo);
             if (researchButton != null) researchButton.onClick.RemoveListener(ShowResearch);
             if (relicButton != null) relicButton.onClick.RemoveListener(ShowRelics);
             if (talentButton != null) talentButton.onClick.RemoveListener(ShowTalents);
@@ -81,6 +97,21 @@ namespace CursorHunter.App
         public void StartBattle() { if (huntManager != null) huntManager.BeginPrototypeRun(); }
         public void StartBoss() { if (huntManager != null) huntManager.BeginBossRun(); }
 
+        private void ShowContentsInfo()
+        {
+            if (contentsPopup == null || (app != null && app.CurrentScreen != UiScreenId.Trait)) return;
+            string content = selected switch
+            {
+                0 => "research",
+                1 => "relic",
+                2 => "trait",
+                4 => "stage",
+                _ => null
+            };
+            if (content != null)
+                contentsPopup.Show(Resources.Load<TutorialContentDefinition>(TutorialContentDefinition.ResourceFolder + "/tutorial." + content));
+        }
+
         // The scene's LocalizeStringEvent supplies the name again when the language changes.
         public void ShowBattleWorldName(string localizedName) =>
             battleWorldLabel.GetComponent<TMP_Text>().text = $"[{localizedName}]";
@@ -98,6 +129,7 @@ namespace CursorHunter.App
         }
         private void Select(int section)
         {
+            if (contentsPopup != null) contentsPopup.Hide();
             if (section == 4 && selected != 4) beforeWorld = selected;
             selected = section;
             ApplyScreen(app == null || app.CurrentScreen == UiScreenId.Trait);
@@ -105,6 +137,7 @@ namespace CursorHunter.App
         private void OnScreenChanged(UiScreenId previous, UiScreenId current) => ApplyScreen(current == UiScreenId.Trait);
         private void ApplyScreen(bool visible)
         {
+            if (!visible && contentsPopup != null) contentsPopup.Hide();
             if (topMenu != null) topMenu.SetActive(visible);
             if (bottomMenu != null) bottomMenu.SetActive(visible);
             if (visible) RefreshBattleDestinations();

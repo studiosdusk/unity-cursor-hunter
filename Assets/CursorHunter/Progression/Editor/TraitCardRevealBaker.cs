@@ -12,15 +12,22 @@ namespace CursorHunter.Progression.Editor
     {
         public const string Source = "Assets/DownLoadAssets/Eric VFX Studio/Game VFX - Card Effects Collection/Prefabs/URP/FX_CardFlash_B.prefab";
         public const string Destination = "Assets/CursorHunter/Progression/Art/TraitCards/CardFlashBlue.png";
+        public const string GoldSource = "Assets/DownLoadAssets/Eric VFX Studio/Game VFX - Card Effects Collection/Prefabs/URP/FX_CardFlash_Y.prefab";
+        public const string GoldDestination = "Assets/CursorHunter/Progression/Art/TraitCards/CardFlashGold.png";
         private const int Width = 320, Height = 480, Columns = 6, Rows = 4;
 
         [MenuItem("Tools/Cursor Hunter/Trait Cards/Rebuild Reveal Effect")]
-        public static void Bake()
+        public static void Bake() => Bake(Source, Destination);
+
+        [MenuItem("Tools/Cursor Hunter/Trait Cards/Rebuild Gold Reveal Effect")]
+        public static void BakeGold() => Bake(GoldSource, GoldDestination);
+
+        private static void Bake(string source, string destination)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 throw new InvalidOperationException("Rebuilding the card flash requires a graphics device.");
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Source);
-            if (prefab == null) throw new FileNotFoundException(Source);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(source);
+            if (prefab == null) throw new FileNotFoundException(source);
             var scene = EditorSceneManager.NewPreviewScene();
             var previousTarget = RenderTexture.active;
             RenderTexture target = null;
@@ -64,10 +71,10 @@ namespace CursorHunter.Progression.Editor
                         Width, Height, frame.GetPixels());
                 }
                 atlas.Apply();
-                Directory.CreateDirectory(Path.GetDirectoryName(Destination));
-                File.WriteAllBytes(Destination, atlas.EncodeToPNG());
-                AssetDatabase.ImportAsset(Destination, ImportAssetOptions.ForceSynchronousImport);
-                var importer = (TextureImporter)AssetImporter.GetAtPath(Destination);
+                Directory.CreateDirectory(Path.GetDirectoryName(destination));
+                File.WriteAllBytes(destination, atlas.EncodeToPNG());
+                AssetDatabase.ImportAsset(destination, ImportAssetOptions.ForceSynchronousImport);
+                var importer = (TextureImporter)AssetImporter.GetAtPath(destination);
                 importer.textureType = TextureImporterType.Default;
                 importer.sRGBTexture = true;
                 importer.alphaSource = TextureImporterAlphaSource.None;
@@ -87,7 +94,7 @@ namespace CursorHunter.Progression.Editor
                 if (atlas != null) UnityEngine.Object.DestroyImmediate(atlas);
                 EditorSceneManager.ClosePreviewScene(scene);
             }
-            Debug.Log("Baked vendor card flash: " + Destination);
+            Debug.Log("Baked vendor card flash: " + destination);
         }
     }
 }
