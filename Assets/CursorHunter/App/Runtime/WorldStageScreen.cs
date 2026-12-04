@@ -31,6 +31,7 @@ namespace CursorHunter.App
         private readonly Vector3[] anchorCorners = new Vector3[4];
         private string messageKey;
         private Quaternion tooltipRotation;
+        private float minimumTooltipHeight, tooltipVerticalPadding;
         private Tween tooltipSway;
         private const float HoverResumeDelay = .08f;
         private float resumeHoverAt, lastContentX;
@@ -55,6 +56,8 @@ namespace CursorHunter.App
             home.onClick.AddListener(() => menu.ShowResearch());
             help.onClick.AddListener(() => ShowMessage(messageKey == "instructions" ? null : "instructions"));
             tooltipRotation = tooltip.localRotation;
+            minimumTooltipHeight = tooltip.rect.height;
+            tooltipVerticalPadding = minimumTooltipHeight - tooltipBody.rectTransform.rect.height;
             scroll.DragStarted += OnScroll;
             scroll.onValueChanged.AddListener(OnContentMoved);
         }
@@ -198,8 +201,30 @@ namespace CursorHunter.App
         {
             var stage = card.Stage;
             tooltipTitle.text = Text(stage.textKey + ".name");
-            tooltipBody.text = Format("monster_xp", stage.monsterExperienceMultiplier.ToString("F2", CultureInfo.InvariantCulture)) +
-                "\n" + Format("monster_hp", stage.monsterHealthMultiplier.ToString("F2", CultureInfo.InvariantCulture));
+            var effects = new List<string>(6);
+            Add("monster_xp", stage.monsterExperienceMultiplier);
+            Add("monster_production", stage.monsterProductionMultiplier);
+            Add("gemstones", stage.gemstoneMultiplier);
+            Add("monster_hp", stage.monsterHealthMultiplier);
+            Add("pet_damage", stage.petDamageMultiplier);
+            Add("skill_damage", stage.skillDamageMultiplier);
+            tooltipBody.text = string.Join("\n", effects);
+            bool hasEffects = effects.Count > 0;
+            tooltipBody.transform.parent.gameObject.SetActive(hasEffects);
+            float height = tooltipVerticalPadding;
+            if (hasEffects)
+            {
+                float textHeight = tooltipBody.GetPreferredValues(tooltipBody.text, tooltipBody.rectTransform.rect.width,
+                    Mathf.Infinity).y;
+                height = Mathf.Max(minimumTooltipHeight, tooltipVerticalPadding + Mathf.Ceil(textHeight));
+            }
+            tooltip.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+
+            void Add(string key, float multiplier)
+            {
+                if (multiplier != 1f)
+                    effects.Add(Format(key, multiplier.ToString("F2", CultureInfo.InvariantCulture)));
+            }
         }
 
         public void ShowInfo(WorldStageCard card)

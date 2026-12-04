@@ -18,8 +18,7 @@ MonoBehaviour:
     icon: {fileID: 21300000, guid: ae1ab6a3c2fd44399a945a071c1d0e8f, type: 3}
     displayOrder: 15
   gameplay:
-    sourceMonsterId: monster.08
-    dropChancePercent: 1
-    effectId: cursorAttackRadiusPercent
-    effectValue: 20
+    dropChancePercent: 0.01
+    effectId: relicDropChanceBonusPercent
+    effectValue: 0.05
     effectValue2: 0

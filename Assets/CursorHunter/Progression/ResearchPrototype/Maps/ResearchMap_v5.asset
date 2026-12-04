@@ -1,0 +1,2609 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e249d34d4c21f463b835fbdbbc112551, type: 3}
+  m_Name: ResearchMap_v5
+  m_EditorClassIdentifier: CursorHunter.Progression::CursorHunter.Progression.ResearchPrototype.ResearchMapDefinition
+  versionId: v0.0.9
+  description: 
+  isolatedTest: 0
+  useGridLayout: 0
+  nodes:
+  - id: node.e5dd90c9612a4201a85785cbc5c42803
+    definition: {fileID: 11400000, guid: f59569d5f6145cab90e7906e4f5f723d, type: 2}
+    position: {x: 0, y: 0}
+    costs:
+    - currencyId: gem.garnet
+      amount: 50
+    - currencyId: gem.garnet
+      amount: 70
+    - currencyId: gem.garnet
+      amount: 150
+    - currencyId: gem.garnet
+      amount: 200
+    - currencyId: gem.garnet
+      amount: 250
+    extraCosts: []
+    prerequisites: []
+    requiredPrerequisites: 0
+  - id: node.0263fcc14bef4cbfb1694483cfed262e
+    definition: {fileID: 11400000, guid: 5c4bebbae5a75f98a19be32c62d0d4b4, type: 2}
+    position: {x: 150, y: 0}
+    costs:
+    - currencyId: gem.garnet
+      amount: 100
+    extraCosts: []
+    prerequisites:
+    - node.e5dd90c9612a4201a85785cbc5c42803
+    requiredPrerequisites: 1
+  - id: node.bc8c5bb0bfb449bf87bd65aa5589b567
+    definition: {fileID: 11400000, guid: 222bb4e9edab57908c3db936fe2084e2, type: 2}
+    position: {x: 0, y: 150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 60
+    - currencyId: gem.garnet
+      amount: 80
+    - currencyId: gem.garnet
+      amount: 100
+    extraCosts: []
+    prerequisites:
+    - node.e5dd90c9612a4201a85785cbc5c42803
+    requiredPrerequisites: 1
+  - id: node.f55867bbc345402099d802befa197fe2
+    definition: {fileID: 11400000, guid: fac1ce405f365f0c917bdcf3bc111f2e, type: 2}
+    position: {x: -150, y: -150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 100
+    extraCosts: []
+    prerequisites:
+    - node.353cbd2290c34f8b87f21fb98f42113f
+    - node.bc18c2c04d984bcd908e9310c12e7b90
+    requiredPrerequisites: 1
+  - id: node.353cbd2290c34f8b87f21fb98f42113f
+    definition: {fileID: 11400000, guid: f577d21c939e57649499567ac6201ffc, type: 2}
+    position: {x: -150, y: 0}
+    costs:
+    - currencyId: gem.garnet
+      amount: 150
+    extraCosts: []
+    prerequisites:
+    - node.e5dd90c9612a4201a85785cbc5c42803
+    requiredPrerequisites: 1
+  - id: node.3abe250927d04d1881f6b29ed1545a8a
+    definition: {fileID: 11400000, guid: 7e57332fdb0555b88436b6cb8a6288d5, type: 2}
+    position: {x: -300, y: 150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 180
+    extraCosts: []
+    prerequisites:
+    - node.353cbd2290c34f8b87f21fb98f42113f
+    requiredPrerequisites: 1
+  - id: node.bc18c2c04d984bcd908e9310c12e7b90
+    definition: {fileID: 11400000, guid: 77ae37ff18e65e77916f517e6bd099bf, type: 2}
+    position: {x: 0, y: -150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 120
+    extraCosts: []
+    prerequisites:
+    - node.e5dd90c9612a4201a85785cbc5c42803
+    requiredPrerequisites: 1
+  - id: node.73a98809e96a47019bb12772270ea77c
+    definition: {fileID: 11400000, guid: e26b3ab47f7b5fa4bb83cc2fa92005ea, type: 2}
+    position: {x: 150, y: 150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 120
+    extraCosts: []
+    prerequisites:
+    - node.bc8c5bb0bfb449bf87bd65aa5589b567
+    - node.0263fcc14bef4cbfb1694483cfed262e
+    requiredPrerequisites: 1
+  - id: node.b875f76883264926afae6840595bf74f
+    definition: {fileID: 11400000, guid: 1f827add111558509f473a52757f2e61, type: 2}
+    position: {x: -150, y: 150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 150
+    extraCosts: []
+    prerequisites:
+    - node.bc8c5bb0bfb449bf87bd65aa5589b567
+    - node.353cbd2290c34f8b87f21fb98f42113f
+    requiredPrerequisites: 1
+  - id: node.a4a9d33d73ad4f9e8d5ff0e63013da63
+    definition: {fileID: 11400000, guid: 8415009ef45352baa6b81588dbc193f9, type: 2}
+    position: {x: -300, y: -150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 300
+    extraCosts: []
+    prerequisites:
+    - node.353cbd2290c34f8b87f21fb98f42113f
+    requiredPrerequisites: 1
+  - id: node.9df606b1161d4455bee53e90773719e6
+    definition: {fileID: 11400000, guid: f41ea0e34c9f5218b3fd7bd3814c1c30, type: 2}
+    position: {x: -450, y: 150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 300
+    extraCosts: []
+    prerequisites:
+    - node.3abe250927d04d1881f6b29ed1545a8a
+    requiredPrerequisites: 1
+  - id: node.b357a26d9203448f9422138cb8a8e936
+    definition: {fileID: 11400000, guid: 1ced39dc0e4d53809a9dca9ebf4a6c8e, type: 2}
+    position: {x: 450, y: 0}
+    costs:
+    - currencyId: gem.garnet
+      amount: 200
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 80
+    prerequisites:
+    - node.e01703351976424eaa71774d74146c2f
+    requiredPrerequisites: 1
+  - id: node.7f4e8eabc3f141f9b0826db2c0710eed
+    definition: {fileID: 11400000, guid: 20ea8e1f82ac5e5984494dc9998bc329, type: 2}
+    position: {x: 450, y: 150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 120
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 50
+    prerequisites:
+    - node.b357a26d9203448f9422138cb8a8e936
+    requiredPrerequisites: 1
+  - id: node.21e84550e1a6451caccfa50329da825f
+    definition: {fileID: 11400000, guid: e750f7b499a35fa38204b4e894343fb2, type: 2}
+    position: {x: 450, y: -150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 120
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 80
+    prerequisites:
+    - node.b357a26d9203448f9422138cb8a8e936
+    requiredPrerequisites: 1
+  - id: node.18a8131143fd411cadd4f9ebbedbeb60
+    definition: {fileID: 11400000, guid: 94f2a0c4ba6050929a07eb4abc6db490, type: 2}
+    position: {x: 600, y: 0}
+    costs:
+    - currencyId: gem.garnet
+      amount: 250
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 120
+    prerequisites:
+    - node.b357a26d9203448f9422138cb8a8e936
+    requiredPrerequisites: 1
+  - id: node.d375685d67f34c4593e33d506e577321
+    definition: {fileID: 11400000, guid: dd473d27033b52038d9dbf0bc18e7f82, type: 2}
+    position: {x: 600, y: 150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 300
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 180
+    prerequisites:
+    - node.18a8131143fd411cadd4f9ebbedbeb60
+    requiredPrerequisites: 1
+  - id: node.e477c66ac503474da3a05e160f2053d0
+    definition: {fileID: 11400000, guid: a6670fd380fa57c0a07b5c2335658b43, type: 2}
+    position: {x: 600, y: -150}
+    costs:
+    - currencyId: gem.topaz
+      amount: 250
+    extraCosts:
+    - items: []
+    prerequisites:
+    - node.18a8131143fd411cadd4f9ebbedbeb60
+    requiredPrerequisites: 1
+  - id: node.e01703351976424eaa71774d74146c2f
+    definition: {fileID: 11400000, guid: ad19e2a2cd2b0438abff45e5c95642cd, type: 2}
+    position: {x: 300, y: 0}
+    costs:
+    - currencyId: gem.garnet
+      amount: 500
+    extraCosts:
+    - items: []
+    prerequisites:
+    - node.0263fcc14bef4cbfb1694483cfed262e
+    requiredPrerequisites: 1
+  - id: node.95d1606e05bc4754bb17ad50f15ce890
+    definition: {fileID: 11400000, guid: 85190f588e2952219f07072de6c2f63b, type: 2}
+    position: {x: 300, y: 150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 100
+    - currencyId: gem.garnet
+      amount: 200
+    - currencyId: gem.garnet
+      amount: 300
+    - currencyId: gem.garnet
+      amount: 400
+    - currencyId: gem.garnet
+      amount: 500
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 30
+    - items:
+      - currencyId: gem.topaz
+        amount: 60
+    - items:
+      - currencyId: gem.topaz
+        amount: 90
+    - items:
+      - currencyId: gem.topaz
+        amount: 120
+    - items:
+      - currencyId: gem.topaz
+        amount: 150
+    prerequisites:
+    - node.e01703351976424eaa71774d74146c2f
+    requiredPrerequisites: 1
+  - id: node.e96a6c2dd22242beacfe16193424f166
+    definition: {fileID: 11400000, guid: a636ca1e05f2571a994180740ecb58e3, type: 2}
+    position: {x: 300, y: -150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 500
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 80
+    prerequisites:
+    - node.e01703351976424eaa71774d74146c2f
+    requiredPrerequisites: 1
+  - id: node.62a37f46441d480bbaf544d207fb6ba5
+    definition: {fileID: 11400000, guid: 68408f4ddbd3a4234a0c46a47b284fdf, type: 2}
+    position: {x: 0, y: 300}
+    costs:
+    - currencyId: gem.garnet
+      amount: 500
+    extraCosts: []
+    prerequisites:
+    - node.bc8c5bb0bfb449bf87bd65aa5589b567
+    requiredPrerequisites: 1
+  - id: node.2195a102e20d4e579b9413b5762802bc
+    definition: {fileID: 11400000, guid: 6d29ba72df635ebb8501f19d3eb7e551, type: 2}
+    position: {x: -150, y: 300}
+    costs:
+    - currencyId: gem.garnet
+      amount: 200
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 80
+    prerequisites:
+    - node.62a37f46441d480bbaf544d207fb6ba5
+    requiredPrerequisites: 1
+  - id: node.319eb1f873104b3385487463e92db842
+    definition: {fileID: 11400000, guid: d1fef21e7930569b8f10da3e9e4327ec, type: 2}
+    position: {x: 150, y: 300}
+    costs:
+    - currencyId: gem.garnet
+      amount: 250
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 120
+    prerequisites:
+    - node.62a37f46441d480bbaf544d207fb6ba5
+    requiredPrerequisites: 1
+  - id: node.b6ceb5a71a8748a5b3d297d550bfce5f
+    definition: {fileID: 11400000, guid: cf1a8523d7a0578ba18d2cb72000aa0e, type: 2}
+    position: {x: 0, y: 450}
+    costs:
+    - currencyId: gem.garnet
+      amount: 1000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 200
+    prerequisites:
+    - node.62a37f46441d480bbaf544d207fb6ba5
+    requiredPrerequisites: 1
+  - id: node.2056dcc5ebb54821a1b00f0750ee9472
+    definition: {fileID: 11400000, guid: 31a1e9cee5ea578787359a1c0a088d8f, type: 2}
+    position: {x: -300, y: 0}
+    costs:
+    - currencyId: gem.garnet
+      amount: 200
+    - currencyId: gem.garnet
+      amount: 400
+    - currencyId: gem.garnet
+      amount: 500
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 50
+    - items:
+      - currencyId: gem.topaz
+        amount: 80
+    - items:
+      - currencyId: gem.topaz
+        amount: 110
+    prerequisites:
+    - node.353cbd2290c34f8b87f21fb98f42113f
+    requiredPrerequisites: 1
+  - id: node.14d3722c0a5741ada64b2c2c640e730b
+    definition: {fileID: 11400000, guid: 70e6253af2d0550d9a961023f46b9ea5, type: 2}
+    position: {x: 300, y: 300}
+    costs:
+    - currencyId: gem.topaz
+      amount: 250
+    extraCosts: []
+    prerequisites:
+    - node.319eb1f873104b3385487463e92db842
+    requiredPrerequisites: 1
+  - id: node.baa3df597fec4a9b9e75e65f22817fb4
+    definition: {fileID: 11400000, guid: 991e0239119e54f39541aeb19e172010, type: 2}
+    position: {x: -300, y: 300}
+    costs:
+    - currencyId: gem.garnet
+      amount: 300
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 180
+    prerequisites:
+    - node.2195a102e20d4e579b9413b5762802bc
+    requiredPrerequisites: 1
+  - id: node.84e6c260d7094649886a09a74619680d
+    definition: {fileID: 11400000, guid: 87820faaf5db501c9587e2d09f7a41aa, type: 2}
+    position: {x: -450, y: 0}
+    costs:
+    - currencyId: gem.garnet
+      amount: 1500
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 300
+    prerequisites:
+    - node.2056dcc5ebb54821a1b00f0750ee9472
+    requiredPrerequisites: 1
+  - id: node.5c753c6aa7734ad3a90bc66f4535ac6f
+    definition: {fileID: 11400000, guid: cb9496d2078f5b12ac02221d137261c7, type: 2}
+    position: {x: -150, y: -300}
+    costs:
+    - currencyId: gem.garnet
+      amount: 2000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 800
+    prerequisites:
+    - node.f55867bbc345402099d802befa197fe2
+    requiredPrerequisites: 1
+  - id: node.c363c9fda22c41e28e60edc2c5734c41
+    definition: {fileID: 11400000, guid: 07aed208fe615a5ab0d0347b02fe87bd, type: 2}
+    position: {x: 150, y: -150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 1500
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 600
+    prerequisites:
+    - node.bc18c2c04d984bcd908e9310c12e7b90
+    requiredPrerequisites: 1
+  - id: node.e1129ac0d9f14bcd8690a377cba93db3
+    definition: {fileID: 11400000, guid: af04990caed55b43b11d590203402a12, type: 2}
+    position: {x: 300, y: -300}
+    costs:
+    - currencyId: gem.garnet
+      amount: 1000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 400
+    prerequisites:
+    - node.e96a6c2dd22242beacfe16193424f166
+    requiredPrerequisites: 1
+  - id: node.586050b122da445785064eac5bfc56bd
+    definition: {fileID: 11400000, guid: e3541f10b98b54268d5358f0bb332e7c, type: 2}
+    position: {x: 450, y: -300}
+    costs:
+    - currencyId: gem.garnet
+      amount: 3000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 1000
+    prerequisites:
+    - node.e1129ac0d9f14bcd8690a377cba93db3
+    requiredPrerequisites: 1
+  - id: node.12316d6c587b4f26a0e75aa8efac1ea3
+    definition: {fileID: 11400000, guid: 2135ecd73f1b54bd93391bc369c87971, type: 2}
+    position: {x: 0, y: -300}
+    costs:
+    - currencyId: gem.garnet
+      amount: 1600
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 800
+    prerequisites:
+    - node.bc18c2c04d984bcd908e9310c12e7b90
+    requiredPrerequisites: 1
+  - id: node.70626466172d4c0d8dcc9ceaca190d1b
+    definition: {fileID: 11400000, guid: 0f0ac780867ca4a698cd29de8f32d79d, type: 2}
+    position: {x: 750, y: 0}
+    costs:
+    - currencyId: gem.garnet
+      amount: 2800
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 1700
+    prerequisites:
+    - node.18a8131143fd411cadd4f9ebbedbeb60
+    requiredPrerequisites: 1
+  - id: node.015e40caf64d4846b9637ee9a87608d5
+    definition: {fileID: 11400000, guid: 8958b6ff310853a88d2d72f1b28d3011, type: 2}
+    position: {x: 750, y: 150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 2800
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 1700
+      - currencyId: gem.amethyst
+        amount: 30
+    prerequisites:
+    - node.70626466172d4c0d8dcc9ceaca190d1b
+    requiredPrerequisites: 1
+  - id: node.ce57c51971554a5c8b0d1ed3a1948e74
+    definition: {fileID: 11400000, guid: ebf16f70dd1f548796c3dd0104eed14e, type: 2}
+    position: {x: 750, y: -150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 2800
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 1700
+      - currencyId: gem.amethyst
+        amount: 30
+    prerequisites:
+    - node.70626466172d4c0d8dcc9ceaca190d1b
+    requiredPrerequisites: 1
+  - id: node.75efb1b0efcb46229f337981342c9f96
+    definition: {fileID: 11400000, guid: f73200d5588159b19e9f33182c1058c8, type: 2}
+    position: {x: 750, y: 300}
+    costs:
+    - currencyId: gem.garnet
+      amount: 2100
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 980
+      - currencyId: gem.amethyst
+        amount: 35
+    prerequisites:
+    - node.14d3722c0a5741ada64b2c2c640e730b
+    requiredPrerequisites: 1
+  - id: node.debfee1f855f4dd0a62e18c678fdfd36
+    definition: {fileID: 11400000, guid: 1bf5fd7d2e0b55f8ac6690c442cdf86f, type: 2}
+    position: {x: 750, y: 450}
+    costs:
+    - currencyId: gem.garnet
+      amount: 2100
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 980
+      - currencyId: gem.amethyst
+        amount: 35
+    prerequisites:
+    - node.75efb1b0efcb46229f337981342c9f96
+    requiredPrerequisites: 1
+  - id: node.22773056d0a746baa8804500cf3dfbda
+    definition: {fileID: 11400000, guid: fa8c44b7a6975e86a8c1d2f937172362, type: 2}
+    position: {x: 750, y: -300}
+    costs:
+    - currencyId: gem.garnet
+      amount: 2100
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 980
+      - currencyId: gem.amethyst
+        amount: 35
+    prerequisites:
+    - node.ce57c51971554a5c8b0d1ed3a1948e74
+    requiredPrerequisites: 1
+  - id: node.f4aa1235662249f28fe39970d4a38750
+    definition: {fileID: 11400000, guid: bf4896e1e0ca5ef2bed3724c3b4e2954, type: 2}
+    position: {x: 900, y: -300}
+    costs:
+    - currencyId: gem.garnet
+      amount: 2100
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 980
+      - currencyId: gem.amethyst
+        amount: 35
+    prerequisites:
+    - node.ce57c51971554a5c8b0d1ed3a1948e74
+    requiredPrerequisites: 1
+  - id: node.57da0c7d605745c0a15aeb0be7cab8ef
+    definition: {fileID: 11400000, guid: e76bf519c74a534ab9869638f91c5f8b, type: 2}
+    position: {x: 900, y: 0}
+    costs:
+    - currencyId: gem.garnet
+      amount: 2800
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 1400
+      - currencyId: gem.amethyst
+        amount: 20
+    prerequisites:
+    - node.70626466172d4c0d8dcc9ceaca190d1b
+    requiredPrerequisites: 1
+  - id: node.5fa6feed8ad448d7803b0052c3620e1c
+    definition: {fileID: 11400000, guid: 3a3141569d8051c391ce3d7f7ccdb9f0, type: 2}
+    position: {x: 900, y: 150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 3500
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 1800
+      - currencyId: gem.amethyst
+        amount: 55
+    prerequisites:
+    - node.57da0c7d605745c0a15aeb0be7cab8ef
+    requiredPrerequisites: 1
+  - id: node.5756692d1bf14c13b8b5e62af9c4e124
+    definition: {fileID: 11400000, guid: f152933e593b58a88055eaf8b680f77f, type: 2}
+    position: {x: 900, y: 300}
+    costs:
+    - currencyId: gem.garnet
+      amount: 5600
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 3500
+      - currencyId: gem.amethyst
+        amount: 85
+    prerequisites:
+    - node.5fa6feed8ad448d7803b0052c3620e1c
+    requiredPrerequisites: 1
+  - id: node.cf68a2080dcf4323b05db9bb7b53340e
+    definition: {fileID: 11400000, guid: e49d79f9c67e590c933d42a4287dc00c, type: 2}
+    position: {x: 1050, y: 0}
+    costs:
+    - currencyId: gem.garnet
+      amount: 2100
+    - currencyId: gem.garnet
+      amount: 2800
+    - currencyId: gem.garnet
+      amount: 3500
+    - currencyId: gem.garnet
+      amount: 4200
+    - currencyId: gem.garnet
+      amount: 4900
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 840
+      - currencyId: gem.amethyst
+        amount: 35
+    - items:
+      - currencyId: gem.topaz
+        amount: 1100
+      - currencyId: gem.amethyst
+        amount: 40
+    - items:
+      - currencyId: gem.topaz
+        amount: 1400
+      - currencyId: gem.amethyst
+        amount: 50
+    - items:
+      - currencyId: gem.topaz
+        amount: 1700
+      - currencyId: gem.amethyst
+        amount: 55
+    - items:
+      - currencyId: gem.topaz
+        amount: 2000
+      - currencyId: gem.amethyst
+        amount: 70
+    prerequisites:
+    - node.57da0c7d605745c0a15aeb0be7cab8ef
+    requiredPrerequisites: 1
+  - id: node.7588871609a54b9f9722ca9d444094a0
+    definition: {fileID: 11400000, guid: 45f36ec0e9c155d58eb8328f129984c8, type: 2}
+    position: {x: 300, y: -450}
+    costs:
+    - currencyId: gem.garnet
+      amount: 2100
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 1050
+      - currencyId: gem.amethyst
+        amount: 35
+    prerequisites:
+    - node.e1129ac0d9f14bcd8690a377cba93db3
+    requiredPrerequisites: 1
+  - id: node.e0039c3073aa4ce0829f9f8d73778ae5
+    definition: {fileID: 11400000, guid: 881fc389beae5d58882e0d36d763f443, type: 2}
+    position: {x: 300, y: -600}
+    costs:
+    - currencyId: gem.garnet
+      amount: 2100
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 1050
+      - currencyId: gem.amethyst
+        amount: 35
+    prerequisites:
+    - node.7588871609a54b9f9722ca9d444094a0
+    requiredPrerequisites: 1
+  - id: node.e7b02c4961204e38834f1131b1f14eb7
+    definition: {fileID: 11400000, guid: d955e0eaf9ff94eba9a59d0a46614cfd, type: 2}
+    position: {x: 600, y: -300}
+    costs:
+    - currencyId: gem.garnet
+      amount: 2800
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 1700
+    prerequisites:
+    - node.e477c66ac503474da3a05e160f2053d0
+    requiredPrerequisites: 1
+  - id: node.5f4f52c2ee024cc9a2e40a020b3dc7fc
+    definition: {fileID: 11400000, guid: 4f7cd33ea5735261bdefd6a2759d7e3b, type: 2}
+    position: {x: 600, y: -450}
+    costs:
+    - currencyId: gem.garnet
+      amount: 2800
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 1700
+      - currencyId: gem.amethyst
+        amount: 30
+    prerequisites:
+    - node.e7b02c4961204e38834f1131b1f14eb7
+    requiredPrerequisites: 1
+  - id: node.02a7ccceeb41445f96fae13c7d3ba640
+    definition: {fileID: 11400000, guid: e254305d67205869b79a3faa11595950, type: 2}
+    position: {x: 600, y: -600}
+    costs:
+    - currencyId: gem.garnet
+      amount: 2800
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 1700
+      - currencyId: gem.amethyst
+        amount: 30
+    prerequisites:
+    - node.5f4f52c2ee024cc9a2e40a020b3dc7fc
+    requiredPrerequisites: 1
+  - id: node.79b0fbf6287244a2aa4bc81dd3ad88d0
+    definition: {fileID: 11400000, guid: b597ad548a335e92ab2fa36232f46473, type: 2}
+    position: {x: 1050, y: 150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 7000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 2800
+      - currencyId: gem.amethyst
+        amount: 140
+    prerequisites:
+    - node.cf68a2080dcf4323b05db9bb7b53340e
+    requiredPrerequisites: 1
+  - id: node.5a18ec2b97694eeead03d5c17480ecc5
+    definition: {fileID: 11400000, guid: 87b203e277ae5b07ab34662e9e50b2e5, type: 2}
+    position: {x: 1050, y: -150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 4200
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 1700
+      - currencyId: gem.amethyst
+        amount: 70
+    prerequisites:
+    - node.cf68a2080dcf4323b05db9bb7b53340e
+    requiredPrerequisites: 1
+  - id: node.3c307033967443989ce83770b060e97a
+    definition: {fileID: 11400000, guid: e831480bb67759838c1ced97311f0627, type: 2}
+    position: {x: 750, y: -750}
+    costs:
+    - currencyId: gem.garnet
+      amount: 7000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 2800
+      - currencyId: gem.amethyst
+        amount: 140
+    prerequisites:
+    - node.74e298725d854f60afc1746985b3cf07
+    requiredPrerequisites: 1
+  - id: node.74e298725d854f60afc1746985b3cf07
+    definition: {fileID: 11400000, guid: d47d4383a321592f97dbba9f4e00f97b, type: 2}
+    position: {x: 600, y: -750}
+    costs:
+    - currencyId: gem.garnet
+      amount: 2800
+    - currencyId: gem.garnet
+      amount: 3500
+    - currencyId: gem.garnet
+      amount: 4200
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 700
+      - currencyId: gem.amethyst
+        amount: 70
+    - items:
+      - currencyId: gem.topaz
+        amount: 1400
+      - currencyId: gem.amethyst
+        amount: 140
+    - items:
+      - currencyId: gem.topaz
+        amount: 2100
+      - currencyId: gem.amethyst
+        amount: 210
+    prerequisites:
+    - node.02a7ccceeb41445f96fae13c7d3ba640
+    requiredPrerequisites: 1
+  - id: node.f83737248ba044e1a36a8b60c5cee45e
+    definition: {fileID: 11400000, guid: db1801053dc15abcb6d8ffe1842881e9, type: 2}
+    position: {x: 450, y: -750}
+    costs:
+    - currencyId: gem.garnet
+      amount: 5600
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 2200
+      - currencyId: gem.amethyst
+        amount: 140
+    prerequisites:
+    - node.74e298725d854f60afc1746985b3cf07
+    requiredPrerequisites: 1
+  - id: node.0a9fd8fc14894c1890d93c59b6ee2106
+    definition: {fileID: 11400000, guid: 22d2eb6a070c040b18dc4aa357253d5a, type: 2}
+    position: {x: 1200, y: -150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 14000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 4200
+      - currencyId: gem.amethyst
+        amount: 560
+    prerequisites:
+    - node.cf68a2080dcf4323b05db9bb7b53340e
+    requiredPrerequisites: 1
+  - id: node.4cfca5eb547f440782f4ac93e956c8f4
+    definition: {fileID: 11400000, guid: 471cd0306f3856f6ad32dee926b4e5bc, type: 2}
+    position: {x: 900, y: -150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 7000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 2800
+      - currencyId: gem.amethyst
+        amount: 140
+    prerequisites:
+    - node.5a18ec2b97694eeead03d5c17480ecc5
+    requiredPrerequisites: 1
+  - id: node.a616d1d3102a42f8a44376951f31500a
+    definition: {fileID: 11400000, guid: 7219280cd53a557f9cbd5336bac0437c, type: 2}
+    position: {x: 1350, y: -150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 14000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 4200
+      - currencyId: gem.amethyst
+        amount: 560
+      - currencyId: gem.sapphire
+        amount: 4
+    prerequisites:
+    - node.0a9fd8fc14894c1890d93c59b6ee2106
+    requiredPrerequisites: 1
+  - id: node.9f6d22115d1c4c86a978b7b7fd156c51
+    definition: {fileID: 11400000, guid: 29b1229df236b4969a58ba81fb9836d4, type: 2}
+    position: {x: 1200, y: 150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 14000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 4200
+      - currencyId: gem.amethyst
+        amount: 560
+    prerequisites:
+    - node.79b0fbf6287244a2aa4bc81dd3ad88d0
+    - node.cf68a2080dcf4323b05db9bb7b53340e
+    requiredPrerequisites: 1
+  - id: node.16c72559678e4451ac5f82e6d2fa0abd
+    definition: {fileID: 11400000, guid: 162f363a3d485c7ba7bdf920f8ecdded, type: 2}
+    position: {x: 1350, y: 150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 14000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 4200
+      - currencyId: gem.amethyst
+        amount: 560
+      - currencyId: gem.sapphire
+        amount: 4
+    prerequisites:
+    - node.9f6d22115d1c4c86a978b7b7fd156c51
+    requiredPrerequisites: 1
+  - id: node.44ddb44f2aed48f1abf9f525fafc78cb
+    definition: {fileID: 11400000, guid: db48cc5121dc51dc9b43cec3616136e1, type: 2}
+    position: {x: 1500, y: 150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 14000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 4200
+      - currencyId: gem.amethyst
+        amount: 560
+      - currencyId: gem.sapphire
+        amount: 4
+    prerequisites:
+    - node.16c72559678e4451ac5f82e6d2fa0abd
+    requiredPrerequisites: 1
+  - id: node.c792733138614cc492c3035f988c35b6
+    definition: {fileID: 11400000, guid: 70d7cf954a5f58debd714f059613c580, type: 2}
+    position: {x: 450, y: -450}
+    costs:
+    - currencyId: gem.garnet
+      amount: 4200
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 2100
+      - currencyId: gem.amethyst
+        amount: 40
+    prerequisites:
+    - node.5f4f52c2ee024cc9a2e40a020b3dc7fc
+    requiredPrerequisites: 1
+  - id: node.502bd37c11874f14bcc72f5822d67a76
+    definition: {fileID: 11400000, guid: c33ba979ffde58e4b1e6709dfb7ee3d2, type: 2}
+    position: {x: 450, y: -600}
+    costs:
+    - currencyId: gem.garnet
+      amount: 4200
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 2100
+      - currencyId: gem.amethyst
+        amount: 40
+    prerequisites:
+    - node.02a7ccceeb41445f96fae13c7d3ba640
+    requiredPrerequisites: 1
+  - id: node.24777f7db8ce497581ef849934a4394a
+    definition: {fileID: 11400000, guid: 74427b0cc4d355898fa580532fc0afca, type: 2}
+    position: {x: 900, y: -450}
+    costs:
+    - currencyId: gem.garnet
+      amount: 4200
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 2100
+      - currencyId: gem.amethyst
+        amount: 40
+    prerequisites:
+    - node.f4aa1235662249f28fe39970d4a38750
+    requiredPrerequisites: 1
+  - id: node.902b0a72b11941f1b5d94768cd7ada56
+    definition: {fileID: 11400000, guid: 44f9f87ef86259029ec303f68ec1494a, type: 2}
+    position: {x: 750, y: -450}
+    costs:
+    - currencyId: gem.garnet
+      amount: 4200
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 2100
+      - currencyId: gem.amethyst
+        amount: 40
+    prerequisites:
+    - node.22773056d0a746baa8804500cf3dfbda
+    requiredPrerequisites: 1
+  - id: node.158f762acfc44fe09019c1dadb372cb7
+    definition: {fileID: 11400000, guid: 5a00742f775254e69825bfd8def61576, type: 2}
+    position: {x: 1500, y: -150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 14000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 4200
+      - currencyId: gem.amethyst
+        amount: 560
+      - currencyId: gem.sapphire
+        amount: 4
+    prerequisites:
+    - node.a616d1d3102a42f8a44376951f31500a
+    requiredPrerequisites: 1
+  - id: node.6623d412dd534ea18955517978fafa64
+    definition: {fileID: 11400000, guid: b352ea966f5c5a97abe1793327d7862d, type: 2}
+    position: {x: 300, y: -750}
+    costs:
+    - currencyId: gem.garnet
+      amount: 4900
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 2100
+      - currencyId: gem.amethyst
+        amount: 70
+    prerequisites:
+    - node.e0039c3073aa4ce0829f9f8d73778ae5
+    requiredPrerequisites: 1
+  - id: node.f4249d93b681420681af359e009f609a
+    definition: {fileID: 11400000, guid: c1d48ecf1fab55ef99a65fa80301a8f2, type: 2}
+    position: {x: 150, y: -600}
+    costs:
+    - currencyId: gem.garnet
+      amount: 4900
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 2100
+      - currencyId: gem.amethyst
+        amount: 70
+    prerequisites:
+    - node.e0039c3073aa4ce0829f9f8d73778ae5
+    requiredPrerequisites: 1
+  - id: node.f3287219b9e842dab24060fd08c1b90d
+    definition: {fileID: 11400000, guid: 43cf66bcadbc575d8d43452ac5e3f7a8, type: 2}
+    position: {x: 900, y: 450}
+    costs:
+    - currencyId: gem.garnet
+      amount: 11000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 6300
+      - currencyId: gem.amethyst
+        amount: 210
+    prerequisites:
+    - node.5756692d1bf14c13b8b5e62af9c4e124
+    requiredPrerequisites: 1
+  - id: node.75035bab04344ee78dc9677b234a5ef8
+    definition: {fileID: 11400000, guid: 0878426c331253498874d0f473442aeb, type: 2}
+    position: {x: 1050, y: 300}
+    costs:
+    - currencyId: gem.garnet
+      amount: 11000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 6300
+      - currencyId: gem.amethyst
+        amount: 210
+    prerequisites:
+    - node.5756692d1bf14c13b8b5e62af9c4e124
+    requiredPrerequisites: 1
+  - id: node.94cbf5ef63314eb4a6bf9b5794b79be0
+    definition: {fileID: 11400000, guid: 35fb3f15666954e9b99a1d55537b18fb, type: 2}
+    position: {x: 1050, y: -300}
+    costs:
+    - currencyId: gem.garnet
+      amount: 10500
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 3200
+      - currencyId: gem.amethyst
+        amount: 420
+    prerequisites:
+    - node.5a18ec2b97694eeead03d5c17480ecc5
+    requiredPrerequisites: 1
+  - id: node.58fc87e50bc748d0b33fb12a438b3f01
+    definition: {fileID: 11400000, guid: f2ec496c05cd5a8abc736cdb64cd58cb, type: 2}
+    position: {x: 1200, y: -300}
+    costs:
+    - currencyId: gem.garnet
+      amount: 21000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 5600
+      - currencyId: gem.amethyst
+        amount: 700
+    prerequisites:
+    - node.94cbf5ef63314eb4a6bf9b5794b79be0
+    requiredPrerequisites: 1
+  - id: node.575b7bf399ed44a7ae8a5fa06d990254
+    definition: {fileID: 11400000, guid: 76e6be2fafa552b5a804adb221183db9, type: 2}
+    position: {x: 1050, y: -450}
+    costs:
+    - currencyId: gem.garnet
+      amount: 21000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 5600
+      - currencyId: gem.amethyst
+        amount: 700
+    prerequisites:
+    - node.94cbf5ef63314eb4a6bf9b5794b79be0
+    requiredPrerequisites: 1
+  - id: node.e6490e8ac00c4131a6c6ede15cba9e67
+    definition: {fileID: 11400000, guid: 61189e526f285555b29919a27f9a3d63, type: 2}
+    position: {x: 1200, y: 0}
+    costs:
+    - currencyId: gem.garnet
+      amount: 14000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 4200
+      - currencyId: gem.amethyst
+        amount: 560
+      - currencyId: gem.sapphire
+        amount: 7
+    prerequisites:
+    - node.cf68a2080dcf4323b05db9bb7b53340e
+    requiredPrerequisites: 1
+  - id: node.d2ebbb77a61441f98543590d9a053f4b
+    definition: {fileID: 11400000, guid: 7706f686920a56c89d0bcbf5c1b9b596, type: 2}
+    position: {x: 1350, y: 0}
+    costs:
+    - currencyId: gem.garnet
+      amount: 18000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 5600
+      - currencyId: gem.amethyst
+        amount: 700
+      - currencyId: gem.sapphire
+        amount: 7
+    prerequisites:
+    - node.e6490e8ac00c4131a6c6ede15cba9e67
+    requiredPrerequisites: 1
+  - id: node.c9dc1b37c84c4f4aabc032b6578a0d6c
+    definition: {fileID: 11400000, guid: 2c06172a69cc576c982654cfe06505d5, type: 2}
+    position: {x: 1500, y: 0}
+    costs:
+    - currencyId: gem.garnet
+      amount: 18000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 5600
+      - currencyId: gem.amethyst
+        amount: 700
+      - currencyId: gem.sapphire
+        amount: 7
+    prerequisites:
+    - node.d2ebbb77a61441f98543590d9a053f4b
+    requiredPrerequisites: 1
+  - id: node.554af09e382f48ec98c13ab868d34085
+    definition: {fileID: 11400000, guid: a8a5093861d2e4d0596b5b5782b1b276, type: 2}
+    position: {x: 1650, y: 150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 35000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 9800
+      - currencyId: gem.amethyst
+        amount: 1400
+      - currencyId: gem.sapphire
+        amount: 30
+    prerequisites:
+    - node.44ddb44f2aed48f1abf9f525fafc78cb
+    requiredPrerequisites: 1
+  - id: node.fb48a94e247c4aeeb87b923468bca3e5
+    definition: {fileID: 11400000, guid: 72a71697d3ceb40798cb40b77b938a52, type: 2}
+    position: {x: 1650, y: -150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 35000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 9800
+      - currencyId: gem.amethyst
+        amount: 1400
+      - currencyId: gem.sapphire
+        amount: 30
+    prerequisites:
+    - node.158f762acfc44fe09019c1dadb372cb7
+    requiredPrerequisites: 1
+  - id: node.915714c08aea4a129206dd013f99a412
+    definition: {fileID: 11400000, guid: 2735415b9b205ed48fa8b2c67a67b696, type: 2}
+    position: {x: 1350, y: 300}
+    costs:
+    - currencyId: gem.garnet
+      amount: 9800
+    - currencyId: gem.garnet
+      amount: 11000
+    - currencyId: gem.garnet
+      amount: 13000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 2100
+      - currencyId: gem.amethyst
+        amount: 280
+      - currencyId: gem.sapphire
+        amount: 4
+    - items:
+      - currencyId: gem.topaz
+        amount: 2800
+      - currencyId: gem.amethyst
+        amount: 420
+      - currencyId: gem.sapphire
+        amount: 6
+    - items:
+      - currencyId: gem.topaz
+        amount: 3500
+      - currencyId: gem.amethyst
+        amount: 560
+      - currencyId: gem.sapphire
+        amount: 7
+    prerequisites:
+    - node.9f6d22115d1c4c86a978b7b7fd156c51
+    requiredPrerequisites: 1
+  - id: node.f80feb03277b44c3b9cdd5c2f0a4ad41
+    definition: {fileID: 11400000, guid: 506d67e8e7425cdcae61abd7ac1f75de, type: 2}
+    position: {x: 1500, y: 300}
+    costs:
+    - currencyId: gem.garnet
+      amount: 14000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 4200
+      - currencyId: gem.amethyst
+        amount: 560
+      - currencyId: gem.sapphire
+        amount: 4
+    prerequisites:
+    - node.44ddb44f2aed48f1abf9f525fafc78cb
+    requiredPrerequisites: 1
+  - id: node.5515b41ab4c74e23a61221e776bbd61e
+    definition: {fileID: 11400000, guid: 5509db28bf835233bb254c69ca177b12, type: 2}
+    position: {x: 1650, y: 300}
+    costs:
+    - currencyId: gem.garnet
+      amount: 14000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 4200
+      - currencyId: gem.amethyst
+        amount: 560
+      - currencyId: gem.sapphire
+        amount: 4
+    prerequisites:
+    - node.44ddb44f2aed48f1abf9f525fafc78cb
+    requiredPrerequisites: 1
+  - id: node.9876d21cc35c44aea14a3e574e834ace
+    definition: {fileID: 11400000, guid: 33ff72a589925dfe87c8203183ce07b8, type: 2}
+    position: {x: 1200, y: 300}
+    costs:
+    - currencyId: gem.garnet
+      amount: 14000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 4200
+      - currencyId: gem.amethyst
+        amount: 560
+      - currencyId: gem.sapphire
+        amount: 7
+    prerequisites:
+    - node.9f6d22115d1c4c86a978b7b7fd156c51
+    requiredPrerequisites: 1
+  - id: node.4b264c48daf243e697444ac1ff2dfb49
+    definition: {fileID: 11400000, guid: 24867f8af06f50f88027b8ea2ae9f5bc, type: 2}
+    position: {x: 1350, y: -300}
+    costs:
+    - currencyId: gem.garnet
+      amount: 32000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 9800
+      - currencyId: gem.amethyst
+        amount: 1400
+    prerequisites:
+    - node.58fc87e50bc748d0b33fb12a438b3f01
+    requiredPrerequisites: 1
+  - id: node.8016d6b0bd2d44ad9a4c02b3d2785ee3
+    definition: {fileID: 11400000, guid: 71b302c4e62a51eda043030aff337c0a, type: 2}
+    position: {x: 1200, y: -450}
+    costs:
+    - currencyId: gem.garnet
+      amount: 32000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 9800
+      - currencyId: gem.amethyst
+        amount: 1400
+    prerequisites:
+    - node.575b7bf399ed44a7ae8a5fa06d990254
+    requiredPrerequisites: 1
+  - id: node.84fc90c36f50436c9b7d69f6fa314d8a
+    definition: {fileID: 11400000, guid: b2cac3601b4755e08f2459dce37930ae, type: 2}
+    position: {x: 1500, y: -300}
+    costs:
+    - currencyId: gem.garnet
+      amount: 14000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 4200
+      - currencyId: gem.amethyst
+        amount: 560
+      - currencyId: gem.sapphire
+        amount: 4
+    prerequisites:
+    - node.158f762acfc44fe09019c1dadb372cb7
+    requiredPrerequisites: 1
+  - id: node.e6d02f465a1442c19d30623a1bed1cc5
+    definition: {fileID: 11400000, guid: 425eab08cb465dcfb949aa06be56b49c, type: 2}
+    position: {x: 1650, y: -300}
+    costs:
+    - currencyId: gem.garnet
+      amount: 14000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 4200
+      - currencyId: gem.amethyst
+        amount: 560
+      - currencyId: gem.sapphire
+        amount: 4
+    prerequisites:
+    - node.158f762acfc44fe09019c1dadb372cb7
+    requiredPrerequisites: 1
+  - id: node.f21cbec509ff43f19863bdf8b97e63e0
+    definition: {fileID: 11400000, guid: 34358af828115e76a93a5ea014e9f65a, type: 2}
+    position: {x: 1650, y: 0}
+    costs:
+    - currencyId: gem.garnet
+      amount: 28000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 8400
+      - currencyId: gem.amethyst
+        amount: 560
+      - currencyId: gem.sapphire
+        amount: 25
+    prerequisites:
+    - node.c9dc1b37c84c4f4aabc032b6578a0d6c
+    requiredPrerequisites: 1
+  - id: node.f59342418b804cce91495e724d52029a
+    definition: {fileID: 11400000, guid: 9e98b46ab27751f9848b178e1ca51f3a, type: 2}
+    position: {x: 900, y: 600}
+    costs:
+    - currencyId: gem.garnet
+      amount: 17000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 8400
+      - currencyId: gem.amethyst
+        amount: 420
+      - currencyId: gem.sapphire
+        amount: 4
+    prerequisites:
+    - node.f3287219b9e842dab24060fd08c1b90d
+    requiredPrerequisites: 1
+  - id: node.b3cb268ab20749f1b92cb249eec784eb
+    definition: {fileID: 11400000, guid: 0d509742c65b5b958c68cc18a4ed6b05, type: 2}
+    position: {x: 1050, y: 450}
+    costs:
+    - currencyId: gem.garnet
+      amount: 17000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 8400
+      - currencyId: gem.amethyst
+        amount: 420
+      - currencyId: gem.sapphire
+        amount: 4
+    prerequisites:
+    - node.75035bab04344ee78dc9677b234a5ef8
+    requiredPrerequisites: 1
+  - id: node.05c7e0df65fa43b5b18d218976c57868
+    definition: {fileID: 11400000, guid: 215ef2966c5f5fbf94ed532252cc50e6, type: 2}
+    position: {x: 750, y: -900}
+    costs:
+    - currencyId: gem.garnet
+      amount: 7000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 3200
+      - currencyId: gem.amethyst
+        amount: 70
+      - currencyId: gem.sapphire
+        amount: 4
+    prerequisites:
+    - node.3c307033967443989ce83770b060e97a
+    requiredPrerequisites: 1
+  - id: node.dc860478371f41d99ad9b45f97d69b5b
+    definition: {fileID: 11400000, guid: afa1fc1b0edb5a6a914e4462fae7f27d, type: 2}
+    position: {x: 900, y: -750}
+    costs:
+    - currencyId: gem.garnet
+      amount: 7000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 3200
+      - currencyId: gem.amethyst
+        amount: 70
+      - currencyId: gem.sapphire
+        amount: 4
+    prerequisites:
+    - node.3c307033967443989ce83770b060e97a
+    requiredPrerequisites: 1
+  - id: node.583a4518613541619483ddfe39b1df3f
+    definition: {fileID: 11400000, guid: 08062d571fb85d29996917b18974f7ca, type: 2}
+    position: {x: 750, y: -600}
+    costs:
+    - currencyId: gem.garnet
+      amount: 7000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 3200
+      - currencyId: gem.amethyst
+        amount: 70
+      - currencyId: gem.sapphire
+        amount: 4
+    prerequisites:
+    - node.902b0a72b11941f1b5d94768cd7ada56
+    requiredPrerequisites: 1
+  - id: node.50c229e844964cc9a7dad0d5f82f08f0
+    definition: {fileID: 11400000, guid: e82ffd3cac8d536bad6c541e64efd2c9, type: 2}
+    position: {x: 900, y: -600}
+    costs:
+    - currencyId: gem.garnet
+      amount: 7000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 3200
+      - currencyId: gem.amethyst
+        amount: 70
+      - currencyId: gem.sapphire
+        amount: 4
+    prerequisites:
+    - node.24777f7db8ce497581ef849934a4394a
+    requiredPrerequisites: 1
+  - id: node.b7224c0ad6444268abc219ac57d6db54
+    definition: {fileID: 11400000, guid: d3f1643a32fd5284847aca1d7a02172d, type: 2}
+    position: {x: 1800, y: 0}
+    costs:
+    - currencyId: gem.garnet
+      amount: 28000
+    - currencyId: gem.garnet
+      amount: 35000
+    - currencyId: gem.garnet
+      amount: 42000
+    - currencyId: gem.garnet
+      amount: 49000
+    - currencyId: gem.garnet
+      amount: 56000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 8400
+      - currencyId: gem.amethyst
+        amount: 560
+      - currencyId: gem.sapphire
+        amount: 25
+    - items:
+      - currencyId: gem.topaz
+        amount: 9800
+      - currencyId: gem.amethyst
+        amount: 700
+      - currencyId: gem.sapphire
+        amount: 30
+    - items:
+      - currencyId: gem.topaz
+        amount: 11000
+      - currencyId: gem.amethyst
+        amount: 840
+      - currencyId: gem.sapphire
+        amount: 30
+    - items:
+      - currencyId: gem.topaz
+        amount: 13000
+      - currencyId: gem.amethyst
+        amount: 980
+      - currencyId: gem.sapphire
+        amount: 35
+    - items:
+      - currencyId: gem.topaz
+        amount: 14000
+      - currencyId: gem.amethyst
+        amount: 1100
+      - currencyId: gem.sapphire
+        amount: 40
+    prerequisites:
+    - node.f21cbec509ff43f19863bdf8b97e63e0
+    requiredPrerequisites: 1
+  - id: node.bfd6909c7868422a8533b4307166aaba
+    definition: {fileID: 11400000, guid: d7275e24ae865e7481eba411e214ca4d, type: 2}
+    position: {x: 1200, y: -600}
+    costs:
+    - currencyId: gem.garnet
+      amount: 42000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 14000
+      - currencyId: gem.amethyst
+        amount: 2500
+      - currencyId: gem.sapphire
+        amount: 14
+    prerequisites:
+    - node.8016d6b0bd2d44ad9a4c02b3d2785ee3
+    requiredPrerequisites: 1
+  - id: node.3085d244685f43608e344f3381479e57
+    definition: {fileID: 11400000, guid: c00641533eb853c9af125f902af9fd23, type: 2}
+    position: {x: 1350, y: -450}
+    costs:
+    - currencyId: gem.garnet
+      amount: 42000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 14000
+      - currencyId: gem.amethyst
+        amount: 2500
+      - currencyId: gem.sapphire
+        amount: 14
+    prerequisites:
+    - node.4b264c48daf243e697444ac1ff2dfb49
+    requiredPrerequisites: 1
+  - id: node.dcd5a244a8924a7684fee41912b7f218
+    definition: {fileID: 11400000, guid: 53a94389fb5d597fb03081a1cb0a8e9b, type: 2}
+    position: {x: 1800, y: 150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 49000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 13000
+      - currencyId: gem.amethyst
+        amount: 2800
+      - currencyId: gem.sapphire
+        amount: 55
+      - currencyId: gem.diamond
+        amount: 7
+    prerequisites:
+    - node.554af09e382f48ec98c13ab868d34085
+    requiredPrerequisites: 1
+  - id: node.9a68c30800cd47048de612c4874f36c3
+    definition: {fileID: 11400000, guid: 4354cc49071b5860af6b68561c065a49, type: 2}
+    position: {x: 1800, y: 300}
+    costs:
+    - currencyId: gem.garnet
+      amount: 49000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 13000
+      - currencyId: gem.amethyst
+        amount: 2800
+      - currencyId: gem.sapphire
+        amount: 55
+      - currencyId: gem.diamond
+        amount: 7
+    prerequisites:
+    - node.554af09e382f48ec98c13ab868d34085
+    requiredPrerequisites: 1
+  - id: node.5496652fdb674b20ad29972251cc8d0e
+    definition: {fileID: 11400000, guid: 86d496e5c22457baa6513c1f343d8b12, type: 2}
+    position: {x: 1800, y: -150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 49000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 13000
+      - currencyId: gem.amethyst
+        amount: 2800
+      - currencyId: gem.sapphire
+        amount: 55
+      - currencyId: gem.diamond
+        amount: 7
+    prerequisites:
+    - node.fb48a94e247c4aeeb87b923468bca3e5
+    requiredPrerequisites: 1
+  - id: node.972abbc6cb364781ac2d4bfd0bc5d1e5
+    definition: {fileID: 11400000, guid: 6d00206903d05534bd5cacc6f631db2f, type: 2}
+    position: {x: 1800, y: -300}
+    costs:
+    - currencyId: gem.garnet
+      amount: 49000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 13000
+      - currencyId: gem.amethyst
+        amount: 2800
+      - currencyId: gem.sapphire
+        amount: 55
+      - currencyId: gem.diamond
+        amount: 7
+    prerequisites:
+    - node.fb48a94e247c4aeeb87b923468bca3e5
+    requiredPrerequisites: 1
+  - id: node.a57f52c431b44ff4a6c235420a79b7e1
+    definition: {fileID: 11400000, guid: b5e15339394756f58ee8a792c5df9cf1, type: 2}
+    position: {x: 1350, y: 450}
+    costs:
+    - currencyId: gem.garnet
+      amount: 14000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 4200
+      - currencyId: gem.amethyst
+        amount: 560
+      - currencyId: gem.sapphire
+        amount: 7
+    prerequisites:
+    - node.915714c08aea4a129206dd013f99a412
+    requiredPrerequisites: 1
+  - id: node.de7e848f12844df99bec1d200d3dc18e
+    definition: {fileID: 11400000, guid: f87480417f3555eb807dae3c80f1d3cd, type: 2}
+    position: {x: 1950, y: 150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 18000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 5600
+      - currencyId: gem.amethyst
+        amount: 700
+      - currencyId: gem.sapphire
+        amount: 7
+    prerequisites:
+    - node.b7224c0ad6444268abc219ac57d6db54
+    requiredPrerequisites: 1
+  - id: node.575db3ef305b4b95af915f71cfc35109
+    definition: {fileID: 11400000, guid: daf57b86df1957ce91f442665d83a1f8, type: 2}
+    position: {x: 1950, y: -150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 18000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 5600
+      - currencyId: gem.amethyst
+        amount: 700
+      - currencyId: gem.sapphire
+        amount: 7
+    prerequisites:
+    - node.b7224c0ad6444268abc219ac57d6db54
+    requiredPrerequisites: 1
+  - id: node.bb9f3f4774664872abb2d84386695590
+    definition: {fileID: 11400000, guid: 8d14532d1d3d51e4861dce07bbc12290, type: 2}
+    position: {x: 1950, y: 0}
+    costs:
+    - currencyId: gem.garnet
+      amount: 42000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 9800
+      - currencyId: gem.amethyst
+        amount: 2500
+      - currencyId: gem.sapphire
+        amount: 55
+      - currencyId: gem.diamond
+        amount: 7
+    prerequisites:
+    - node.b7224c0ad6444268abc219ac57d6db54
+    requiredPrerequisites: 1
+  - id: node.6be4072472154cb7aaa2bd9ee0e81d05
+    definition: {fileID: 11400000, guid: e3b4caab4ea256638620633dd9edfa0d, type: 2}
+    position: {x: 1950, y: 300}
+    costs:
+    - currencyId: gem.garnet
+      amount: 28000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 8400
+      - currencyId: gem.amethyst
+        amount: 1800
+      - currencyId: gem.sapphire
+        amount: 30
+      - currencyId: gem.diamond
+        amount: 7
+    prerequisites:
+    - node.de7e848f12844df99bec1d200d3dc18e
+    requiredPrerequisites: 1
+  - id: node.751373deff934f219fedd12d79a061e4
+    definition: {fileID: 11400000, guid: f36a5f264ea256d7826e0c0fb6dd587d, type: 2}
+    position: {x: 1950, y: -300}
+    costs:
+    - currencyId: gem.garnet
+      amount: 28000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 8400
+      - currencyId: gem.amethyst
+        amount: 1800
+      - currencyId: gem.sapphire
+        amount: 30
+      - currencyId: gem.diamond
+        amount: 7
+    prerequisites:
+    - node.575db3ef305b4b95af915f71cfc35109
+    requiredPrerequisites: 1
+  - id: node.3c8e414418964bfc89e4632e2e3076f0
+    definition: {fileID: 11400000, guid: 95667aabcdcc5bc4bf457fdafa913d9e, type: 2}
+    position: {x: 1200, y: 450}
+    costs:
+    - currencyId: gem.garnet
+      amount: 14000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 4200
+      - currencyId: gem.amethyst
+        amount: 560
+      - currencyId: gem.sapphire
+        amount: 7
+    prerequisites:
+    - node.9876d21cc35c44aea14a3e574e834ace
+    requiredPrerequisites: 1
+  - id: node.c13a9dc4bc4246029559db9fd636e100
+    definition: {fileID: 11400000, guid: da86aabea8085f06ade4d1907178c8fe, type: 2}
+    position: {x: 1350, y: 600}
+    costs:
+    - currencyId: gem.garnet
+      amount: 17000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 3900
+      - currencyId: gem.amethyst
+        amount: 700
+      - currencyId: gem.sapphire
+        amount: 8
+    prerequisites:
+    - node.a57f52c431b44ff4a6c235420a79b7e1
+    - node.3c8e414418964bfc89e4632e2e3076f0
+    requiredPrerequisites: 1
+  - id: node.46f8cfac60554e8d8aa1f4b9ed5a5f48
+    definition: {fileID: 11400000, guid: df1616ef75ba583d923cde6e6ec153bb, type: 2}
+    position: {x: 2100, y: 150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 63000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 21000
+      - currencyId: gem.amethyst
+        amount: 4200
+      - currencyId: gem.sapphire
+        amount: 100
+      - currencyId: gem.diamond
+        amount: 20
+    prerequisites:
+    - node.bb9f3f4774664872abb2d84386695590
+    requiredPrerequisites: 1
+  - id: node.aeee8e74dafc4b76bcb9a4ba50c45608
+    definition: {fileID: 11400000, guid: 25f38c57b4a65e95a97d5765ba88f1f2, type: 2}
+    position: {x: 2100, y: -150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 63000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 21000
+      - currencyId: gem.amethyst
+        amount: 4200
+      - currencyId: gem.sapphire
+        amount: 100
+      - currencyId: gem.diamond
+        amount: 20
+    prerequisites:
+    - node.bb9f3f4774664872abb2d84386695590
+    requiredPrerequisites: 1
+  - id: node.3bc7acc5782c498ab454db9ef413fda6
+    definition: {fileID: 11400000, guid: abd10605a5e450dc814afd3f9a3aa839, type: 2}
+    position: {x: 1500, y: -450}
+    costs:
+    - currencyId: gem.garnet
+      amount: 17000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 5600
+      - currencyId: gem.amethyst
+        amount: 700
+      - currencyId: gem.sapphire
+        amount: 7
+      - currencyId: gem.diamond
+        amount: 4
+    prerequisites:
+    - node.84fc90c36f50436c9b7d69f6fa314d8a
+    requiredPrerequisites: 1
+  - id: node.e85b12be4d2a4228bbd7e38ef2aa38a4
+    definition: {fileID: 11400000, guid: b210636a7a065b33ae460ff21cf035fa, type: 2}
+    position: {x: 1650, y: -450}
+    costs:
+    - currencyId: gem.garnet
+      amount: 17000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 5600
+      - currencyId: gem.amethyst
+        amount: 700
+      - currencyId: gem.sapphire
+        amount: 7
+      - currencyId: gem.diamond
+        amount: 4
+    prerequisites:
+    - node.e6d02f465a1442c19d30623a1bed1cc5
+    requiredPrerequisites: 1
+  - id: node.a282a910c45e4f819876afab93565007
+    definition: {fileID: 11400000, guid: f2d6f95b0cd15c9080a7b97465469555, type: 2}
+    position: {x: 1500, y: 450}
+    costs:
+    - currencyId: gem.garnet
+      amount: 17000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 5600
+      - currencyId: gem.amethyst
+        amount: 700
+      - currencyId: gem.sapphire
+        amount: 7
+      - currencyId: gem.diamond
+        amount: 4
+    prerequisites:
+    - node.f80feb03277b44c3b9cdd5c2f0a4ad41
+    requiredPrerequisites: 1
+  - id: node.8a3fc14faabd4971a031cffbb793a82e
+    definition: {fileID: 11400000, guid: 5fc27aa57d405f59822af7a1910c5cf7, type: 2}
+    position: {x: 1650, y: 450}
+    costs:
+    - currencyId: gem.garnet
+      amount: 17000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 5600
+      - currencyId: gem.amethyst
+        amount: 700
+      - currencyId: gem.sapphire
+        amount: 7
+      - currencyId: gem.diamond
+        amount: 4
+    prerequisites:
+    - node.5515b41ab4c74e23a61221e776bbd61e
+    requiredPrerequisites: 1
+  - id: node.72dd2b6e843a421298870f59e16dfe0b
+    definition: {fileID: 11400000, guid: 1efbc86aac8555aeb2f0bcf37327f3c0, type: 2}
+    position: {x: 1800, y: 450}
+    costs:
+    - currencyId: gem.garnet
+      amount: 63000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 17000
+      - currencyId: gem.amethyst
+        amount: 4200
+      - currencyId: gem.sapphire
+        amount: 85
+      - currencyId: gem.diamond
+        amount: 14
+    prerequisites:
+    - node.9a68c30800cd47048de612c4874f36c3
+    requiredPrerequisites: 1
+  - id: node.546b0fb9a890466796bddacb8fb0ee46
+    definition: {fileID: 11400000, guid: 5b14ff9b88b75daf909c1ffb29cf9b3a, type: 2}
+    position: {x: 1950, y: 450}
+    costs:
+    - currencyId: gem.garnet
+      amount: 63000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 17000
+      - currencyId: gem.amethyst
+        amount: 4200
+      - currencyId: gem.sapphire
+        amount: 85
+      - currencyId: gem.diamond
+        amount: 14
+    prerequisites:
+    - node.9a68c30800cd47048de612c4874f36c3
+    requiredPrerequisites: 1
+  - id: node.fd043769f5e94c5690c211f649f2ff62
+    definition: {fileID: 11400000, guid: 7c6235504bff5835b09a9064699246a6, type: 2}
+    position: {x: 1800, y: -450}
+    costs:
+    - currencyId: gem.garnet
+      amount: 63000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 17000
+      - currencyId: gem.amethyst
+        amount: 4200
+      - currencyId: gem.sapphire
+        amount: 85
+      - currencyId: gem.diamond
+        amount: 14
+    prerequisites:
+    - node.972abbc6cb364781ac2d4bfd0bc5d1e5
+    requiredPrerequisites: 1
+  - id: node.ed083ec441444ab8a0e96c6b4309ae10
+    definition: {fileID: 11400000, guid: fdf6ed99fa8a5f7f898acea92d3bf294, type: 2}
+    position: {x: 1950, y: -450}
+    costs:
+    - currencyId: gem.garnet
+      amount: 63000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 17000
+      - currencyId: gem.amethyst
+        amount: 4200
+      - currencyId: gem.sapphire
+        amount: 85
+      - currencyId: gem.diamond
+        amount: 14
+    prerequisites:
+    - node.972abbc6cb364781ac2d4bfd0bc5d1e5
+    requiredPrerequisites: 1
+  - id: node.4e4d1a0278704353a49bbe02073dcee1
+    definition: {fileID: 11400000, guid: c15e21d1fd055bd4b2542b0d68699f49, type: 2}
+    position: {x: 2100, y: 0}
+    costs:
+    - currencyId: gem.garnet
+      amount: 63000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 21000
+      - currencyId: gem.amethyst
+        amount: 4200
+      - currencyId: gem.sapphire
+        amount: 100
+      - currencyId: gem.diamond
+        amount: 20
+    prerequisites:
+    - node.bb9f3f4774664872abb2d84386695590
+    requiredPrerequisites: 1
+  - id: node.5e79a4e4d9904584be09096e37477bee
+    definition: {fileID: 11400000, guid: c7b8879b4d5294be2b6dbf3a23837c01, type: 2}
+    position: {x: 2250, y: 0}
+    costs:
+    - currencyId: gem.garnet
+      amount: 140000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 56000
+      - currencyId: gem.amethyst
+        amount: 8400
+      - currencyId: gem.sapphire
+        amount: 420
+      - currencyId: gem.diamond
+        amount: 140
+    prerequisites:
+    - node.4e4d1a0278704353a49bbe02073dcee1
+    requiredPrerequisites: 1
+  - id: node.fe4910d671684af88905d9c841c5b827
+    definition: {fileID: 11400000, guid: 5024138c98fc5b92a79d6a96a746c523, type: 2}
+    position: {x: 2250, y: -150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 168000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 70000
+      - currencyId: gem.amethyst
+        amount: 10500
+      - currencyId: gem.sapphire
+        amount: 700
+      - currencyId: gem.diamond
+        amount: 280
+      - currencyId: gem.dragon
+        amount: 6
+    prerequisites:
+    - node.5e79a4e4d9904584be09096e37477bee
+    requiredPrerequisites: 1
+  - id: node.7043e3951a4346e3b6d6251087daf6f9
+    definition: {fileID: 11400000, guid: 4e2933bacff05970a3308586e1d2349d, type: 2}
+    position: {x: 2250, y: 150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 168000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 70000
+      - currencyId: gem.amethyst
+        amount: 10500
+      - currencyId: gem.sapphire
+        amount: 700
+      - currencyId: gem.diamond
+        amount: 280
+      - currencyId: gem.dragon
+        amount: 6
+    prerequisites:
+    - node.5e79a4e4d9904584be09096e37477bee
+    requiredPrerequisites: 1
+  - id: node.fb9e1bff723b44edb94182921e26d05d
+    definition: {fileID: 11400000, guid: f73c590a8cbe5ea2974f2abbaaca7b91, type: 2}
+    position: {x: 2550, y: 0}
+    costs:
+    - currencyId: gem.garnet
+      amount: 210000
+    - currencyId: gem.garnet
+      amount: 280000
+    - currencyId: gem.garnet
+      amount: 350000
+    - currencyId: gem.garnet
+      amount: 420000
+    - currencyId: gem.garnet
+      amount: 490000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 140000
+      - currencyId: gem.amethyst
+        amount: 14000
+      - currencyId: gem.sapphire
+        amount: 700
+      - currencyId: gem.diamond
+        amount: 490
+      - currencyId: gem.dragon
+        amount: 14
+    - items:
+      - currencyId: gem.topaz
+        amount: 175000
+      - currencyId: gem.amethyst
+        amount: 28000
+      - currencyId: gem.sapphire
+        amount: 1400
+      - currencyId: gem.diamond
+        amount: 1050
+      - currencyId: gem.dragon
+        amount: 20
+    - items:
+      - currencyId: gem.topaz
+        amount: 210000
+      - currencyId: gem.amethyst
+        amount: 42000
+      - currencyId: gem.sapphire
+        amount: 2100
+      - currencyId: gem.diamond
+        amount: 1400
+      - currencyId: gem.dragon
+        amount: 35
+    - items:
+      - currencyId: gem.topaz
+        amount: 245000
+      - currencyId: gem.amethyst
+        amount: 56000
+      - currencyId: gem.sapphire
+        amount: 2800
+      - currencyId: gem.diamond
+        amount: 1800
+      - currencyId: gem.dragon
+        amount: 40
+    - items:
+      - currencyId: gem.topaz
+        amount: 280000
+      - currencyId: gem.amethyst
+        amount: 70000
+      - currencyId: gem.sapphire
+        amount: 3500
+      - currencyId: gem.diamond
+        amount: 2100
+      - currencyId: gem.dragon
+        amount: 50
+    prerequisites:
+    - node.03d1bad0a4aa48ffb6d3f9b377309ffc
+    requiredPrerequisites: 1
+  - id: node.20e7b3d4b58a4c96a12c685c5af981d9
+    definition: {fileID: 11400000, guid: 82ccc768365359c18c7f8485f6f99f6b, type: 2}
+    position: {x: 2550, y: -150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 175000
+    - currencyId: gem.garnet
+      amount: 350000
+    - currencyId: gem.garnet
+      amount: 490000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 70000
+      - currencyId: gem.amethyst
+        amount: 18000
+      - currencyId: gem.sapphire
+        amount: 910
+      - currencyId: gem.diamond
+        amount: 530
+      - currencyId: gem.dragon
+        amount: 11
+    - items:
+      - currencyId: gem.topaz
+        amount: 140000
+      - currencyId: gem.amethyst
+        amount: 35000
+      - currencyId: gem.sapphire
+        amount: 1800
+      - currencyId: gem.diamond
+        amount: 1050
+      - currencyId: gem.dragon
+        amount: 25
+    - items:
+      - currencyId: gem.topaz
+        amount: 280000
+      - currencyId: gem.amethyst
+        amount: 70000
+      - currencyId: gem.sapphire
+        amount: 3500
+      - currencyId: gem.diamond
+        amount: 2100
+      - currencyId: gem.dragon
+        amount: 50
+    prerequisites:
+    - node.03d1bad0a4aa48ffb6d3f9b377309ffc
+    requiredPrerequisites: 1
+  - id: node.0eee3fae4baa4c5b89bd7e9ad8aef55c
+    definition: {fileID: 11400000, guid: fb413dc59b8258fc8beccc9ea29ab9f9, type: 2}
+    position: {x: 2550, y: 150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 490000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 280000
+      - currencyId: gem.amethyst
+        amount: 70000
+      - currencyId: gem.sapphire
+        amount: 3500
+      - currencyId: gem.diamond
+        amount: 2100
+      - currencyId: gem.dragon
+        amount: 50
+    prerequisites:
+    - node.03d1bad0a4aa48ffb6d3f9b377309ffc
+    requiredPrerequisites: 1
+  - id: node.5668ace5ac6b41ac8019f79d1e3c9301
+    definition: {fileID: 11400000, guid: 22df63fc0afd57fd84fb0f4fd8b2c5c3, type: 2}
+    position: {x: 2550, y: -300}
+    costs:
+    - currencyId: gem.garnet
+      amount: 490000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 280000
+      - currencyId: gem.amethyst
+        amount: 70000
+      - currencyId: gem.sapphire
+        amount: 3500
+      - currencyId: gem.diamond
+        amount: 2100
+      - currencyId: gem.dragon
+        amount: 50
+    prerequisites:
+    - node.03d1bad0a4aa48ffb6d3f9b377309ffc
+    requiredPrerequisites: 1
+  - id: node.9b31614bafc74d4e87f3d98ab69a2c49
+    definition: {fileID: 11400000, guid: 2a393c921ce1534a91ecb0dabb4184ae, type: 2}
+    position: {x: 1350, y: -600}
+    costs:
+    - currencyId: gem.garnet
+      amount: 49000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 13000
+      - currencyId: gem.amethyst
+        amount: 2800
+      - currencyId: gem.sapphire
+        amount: 55
+      - currencyId: gem.diamond
+        amount: 7
+    prerequisites:
+    - node.3085d244685f43608e344f3381479e57
+    - node.bfd6909c7868422a8533b4307166aaba
+    requiredPrerequisites: 1
+  - id: node.014b14f9e8814af2b97167b31a179a7e
+    definition: {fileID: 11400000, guid: 8d5d5daa6ecd54759a99b1b35460c456, type: 2}
+    position: {x: 2550, y: 300}
+    costs:
+    - currencyId: gem.garnet
+      amount: 490000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 280000
+      - currencyId: gem.amethyst
+        amount: 70000
+      - currencyId: gem.sapphire
+        amount: 3500
+      - currencyId: gem.diamond
+        amount: 2100
+      - currencyId: gem.dragon
+        amount: 50
+    prerequisites:
+    - node.03d1bad0a4aa48ffb6d3f9b377309ffc
+    requiredPrerequisites: 1
+  - id: node.9b3e659950e74495b4b4cf2818389989
+    definition: {fileID: 11400000, guid: 8174d1a243fa50ac904eb9239296fed6, type: 2}
+    position: {x: 2250, y: 300}
+    costs:
+    - currencyId: gem.garnet
+      amount: 210000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 84000
+      - currencyId: gem.amethyst
+        amount: 21000
+      - currencyId: gem.sapphire
+        amount: 1100
+      - currencyId: gem.diamond
+        amount: 560
+      - currencyId: gem.dragon
+        amount: 14
+    prerequisites:
+    - node.7043e3951a4346e3b6d6251087daf6f9
+    requiredPrerequisites: 1
+  - id: node.8d6029182bbd4ca988d377d4966b0bcc
+    definition: {fileID: 11400000, guid: 27f0699c38cb582983e12b7f30e7e726, type: 2}
+    position: {x: 2250, y: -300}
+    costs:
+    - currencyId: gem.garnet
+      amount: 210000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 84000
+      - currencyId: gem.amethyst
+        amount: 21000
+      - currencyId: gem.sapphire
+        amount: 1100
+      - currencyId: gem.diamond
+        amount: 560
+      - currencyId: gem.dragon
+        amount: 14
+    prerequisites:
+    - node.fe4910d671684af88905d9c841c5b827
+    requiredPrerequisites: 1
+  - id: node.b3aff5093ddc41bea2de9752148b2080
+    definition: {fileID: 11400000, guid: f0bf8482169b525e94258fe17c81858c, type: 2}
+    position: {x: 2250, y: 450}
+    costs:
+    - currencyId: gem.garnet
+      amount: 350000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 168000
+      - currencyId: gem.amethyst
+        amount: 42000
+      - currencyId: gem.sapphire
+        amount: 2100
+      - currencyId: gem.diamond
+        amount: 1050
+      - currencyId: gem.dragon
+        amount: 35
+    prerequisites:
+    - node.9b3e659950e74495b4b4cf2818389989
+    requiredPrerequisites: 1
+  - id: node.c9e6ac6d1d62414ea8631e16814d4aa4
+    definition: {fileID: 11400000, guid: e75977c74ab95e6e9cb4bbd3975112d9, type: 2}
+    position: {x: 2250, y: -450}
+    costs:
+    - currencyId: gem.garnet
+      amount: 350000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 168000
+      - currencyId: gem.amethyst
+        amount: 42000
+      - currencyId: gem.sapphire
+        amount: 2100
+      - currencyId: gem.diamond
+        amount: 1050
+      - currencyId: gem.dragon
+        amount: 35
+    prerequisites:
+    - node.8d6029182bbd4ca988d377d4966b0bcc
+    requiredPrerequisites: 1
+  - id: node.f397ab9b4cf94e21bf78708960293869
+    definition: {fileID: 11400000, guid: 9cf513a419e75685a3eba23565e4d45c, type: 2}
+    position: {x: 1800, y: 600}
+    costs:
+    - currencyId: gem.garnet
+      amount: 91000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 35000
+      - currencyId: gem.amethyst
+        amount: 5600
+      - currencyId: gem.sapphire
+        amount: 170
+      - currencyId: gem.diamond
+        amount: 35
+      - currencyId: gem.dragon
+        amount: 1
+    prerequisites:
+    - node.72dd2b6e843a421298870f59e16dfe0b
+    requiredPrerequisites: 1
+  - id: node.ead9ce3b11934aaab5f62d24dbd0a23b
+    definition: {fileID: 11400000, guid: dab23d4f6ff45fdfb92b6c2ae262f4dc, type: 2}
+    position: {x: 1950, y: 600}
+    costs:
+    - currencyId: gem.garnet
+      amount: 91000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 35000
+      - currencyId: gem.amethyst
+        amount: 5600
+      - currencyId: gem.sapphire
+        amount: 170
+      - currencyId: gem.diamond
+        amount: 35
+      - currencyId: gem.dragon
+        amount: 1
+    prerequisites:
+    - node.546b0fb9a890466796bddacb8fb0ee46
+    requiredPrerequisites: 1
+  - id: node.2a7e3addc72148ff882fb3ef0b29a3fa
+    definition: {fileID: 11400000, guid: 5fed8384e93454e891325fb903b2e038, type: 2}
+    position: {x: 1800, y: -600}
+    costs:
+    - currencyId: gem.garnet
+      amount: 91000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 35000
+      - currencyId: gem.amethyst
+        amount: 5600
+      - currencyId: gem.sapphire
+        amount: 170
+      - currencyId: gem.diamond
+        amount: 35
+      - currencyId: gem.dragon
+        amount: 1
+    prerequisites:
+    - node.fd043769f5e94c5690c211f649f2ff62
+    requiredPrerequisites: 1
+  - id: node.1374c1fba8e34030a5dd1101c5e37a18
+    definition: {fileID: 11400000, guid: cf0dc1b9afc958e4b1756d32f1d21807, type: 2}
+    position: {x: 1950, y: -600}
+    costs:
+    - currencyId: gem.garnet
+      amount: 91000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 35000
+      - currencyId: gem.amethyst
+        amount: 5600
+      - currencyId: gem.sapphire
+        amount: 170
+      - currencyId: gem.diamond
+        amount: 35
+      - currencyId: gem.dragon
+        amount: 1
+    prerequisites:
+    - node.ed083ec441444ab8a0e96c6b4309ae10
+    requiredPrerequisites: 1
+  - id: node.16fb71d863cc4b81b402947fdc84a86f
+    definition: {fileID: 11400000, guid: 0f4be2b6b9bf524986c900603836331a, type: 2}
+    position: {x: 2100, y: -300}
+    costs:
+    - currencyId: gem.garnet
+      amount: 98000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 31000
+      - currencyId: gem.amethyst
+        amount: 5600
+      - currencyId: gem.sapphire
+        amount: 180
+      - currencyId: gem.diamond
+        amount: 35
+    prerequisites:
+    - node.aeee8e74dafc4b76bcb9a4ba50c45608
+    requiredPrerequisites: 1
+  - id: node.381b944dda80455bbcdd0b5a072adce3
+    definition: {fileID: 11400000, guid: 5c60f29f61535e9287dc37f680d0d0aa, type: 2}
+    position: {x: 2100, y: -450}
+    costs:
+    - currencyId: gem.garnet
+      amount: 126000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 49000
+      - currencyId: gem.amethyst
+        amount: 9100
+      - currencyId: gem.sapphire
+        amount: 280
+      - currencyId: gem.diamond
+        amount: 70
+      - currencyId: gem.dragon
+        amount: 1
+    prerequisites:
+    - node.16fb71d863cc4b81b402947fdc84a86f
+    requiredPrerequisites: 1
+  - id: node.d2b689f4d6974eff97ea263c514fb940
+    definition: {fileID: 11400000, guid: c360cf6df8d0586a877a1d45d5c01f96, type: 2}
+    position: {x: 2100, y: 300}
+    costs:
+    - currencyId: gem.garnet
+      amount: 98000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 31000
+      - currencyId: gem.amethyst
+        amount: 5600
+      - currencyId: gem.sapphire
+        amount: 180
+      - currencyId: gem.diamond
+        amount: 35
+    prerequisites:
+    - node.46f8cfac60554e8d8aa1f4b9ed5a5f48
+    requiredPrerequisites: 1
+  - id: node.1d943b77aa7d458f9d9cd17abe164084
+    definition: {fileID: 11400000, guid: 60a4d115f44859d5b9b1e4bab60e0c83, type: 2}
+    position: {x: 2100, y: 450}
+    costs:
+    - currencyId: gem.garnet
+      amount: 126000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 49000
+      - currencyId: gem.amethyst
+        amount: 9100
+      - currencyId: gem.sapphire
+        amount: 280
+      - currencyId: gem.diamond
+        amount: 70
+      - currencyId: gem.dragon
+        amount: 1
+    prerequisites:
+    - node.d2b689f4d6974eff97ea263c514fb940
+    requiredPrerequisites: 1
+  - id: node.03d1bad0a4aa48ffb6d3f9b377309ffc
+    definition: {fileID: 11400000, guid: c8e9b99e18355817bdd624208896dba2, type: 2}
+    position: {x: 2400, y: 0}
+    costs:
+    - currencyId: gem.garnet
+      amount: 168000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 70000
+      - currencyId: gem.amethyst
+        amount: 10500
+      - currencyId: gem.sapphire
+        amount: 700
+      - currencyId: gem.diamond
+        amount: 280
+      - currencyId: gem.dragon
+        amount: 3
+    prerequisites:
+    - node.5e79a4e4d9904584be09096e37477bee
+    requiredPrerequisites: 1
+  - id: node.aaed1bf401d2459f84aa37a00201f352
+    definition: {fileID: 11400000, guid: b1fd936f78dd54a4aea63568651bb381, type: 2}
+    position: {x: 2400, y: 150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 210000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 84000
+      - currencyId: gem.amethyst
+        amount: 21000
+      - currencyId: gem.sapphire
+        amount: 1100
+      - currencyId: gem.diamond
+        amount: 560
+      - currencyId: gem.dragon
+        amount: 11
+    prerequisites:
+    - node.03d1bad0a4aa48ffb6d3f9b377309ffc
+    requiredPrerequisites: 1
+  - id: node.8798c8d55fe44eaabd92e3e5a7adbb75
+    definition: {fileID: 11400000, guid: 810560ebbb0552e8b4e8232dbf1968b9, type: 2}
+    position: {x: 2400, y: -150}
+    costs:
+    - currencyId: gem.garnet
+      amount: 210000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 84000
+      - currencyId: gem.amethyst
+        amount: 21000
+      - currencyId: gem.sapphire
+        amount: 1100
+      - currencyId: gem.diamond
+        amount: 560
+      - currencyId: gem.dragon
+        amount: 11
+    prerequisites:
+    - node.03d1bad0a4aa48ffb6d3f9b377309ffc
+    requiredPrerequisites: 1
+  - id: node.1cc9b7bdc04c4eea8c3531c2cab4e386
+    definition: {fileID: 11400000, guid: 6e908f6e86d15477b8a0e53420a18941, type: 2}
+    position: {x: 2400, y: -300}
+    costs:
+    - currencyId: gem.garnet
+      amount: 350000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 168000
+      - currencyId: gem.amethyst
+        amount: 42000
+      - currencyId: gem.sapphire
+        amount: 2100
+      - currencyId: gem.diamond
+        amount: 1050
+      - currencyId: gem.dragon
+        amount: 20
+    prerequisites:
+    - node.8798c8d55fe44eaabd92e3e5a7adbb75
+    requiredPrerequisites: 1
+  - id: node.3395c95a17eb46a3b20831483a125b8f
+    definition: {fileID: 11400000, guid: 24cb4c39b01d5a15bb5871f79149993f, type: 2}
+    position: {x: 2400, y: -450}
+    costs:
+    - currencyId: gem.garnet
+      amount: 490000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 280000
+      - currencyId: gem.amethyst
+        amount: 70000
+      - currencyId: gem.sapphire
+        amount: 3500
+      - currencyId: gem.diamond
+        amount: 2100
+      - currencyId: gem.dragon
+        amount: 50
+    prerequisites:
+    - node.1cc9b7bdc04c4eea8c3531c2cab4e386
+    requiredPrerequisites: 1
+  - id: node.0465abc3af5a480784a8b857763c77da
+    definition: {fileID: 11400000, guid: 2eb73412622f5d15bf2b2d4ed894969d, type: 2}
+    position: {x: 2400, y: 300}
+    costs:
+    - currencyId: gem.garnet
+      amount: 350000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 168000
+      - currencyId: gem.amethyst
+        amount: 42000
+      - currencyId: gem.sapphire
+        amount: 2100
+      - currencyId: gem.diamond
+        amount: 1050
+      - currencyId: gem.dragon
+        amount: 20
+    prerequisites:
+    - node.aaed1bf401d2459f84aa37a00201f352
+    requiredPrerequisites: 1
+  - id: node.c9e1477f9f94421a9ef2bc00fd1f1a72
+    definition: {fileID: 11400000, guid: 7a34160cb9fb57e283260adb65a0c33d, type: 2}
+    position: {x: 2400, y: 450}
+    costs:
+    - currencyId: gem.garnet
+      amount: 490000
+    extraCosts:
+    - items:
+      - currencyId: gem.topaz
+        amount: 280000
+      - currencyId: gem.amethyst
+        amount: 70000
+      - currencyId: gem.sapphire
+        amount: 3500
+      - currencyId: gem.diamond
+        amount: 2100
+      - currencyId: gem.dragon
+        amount: 50
+    prerequisites:
+    - node.0465abc3af5a480784a8b857763c77da
+    requiredPrerequisites: 1

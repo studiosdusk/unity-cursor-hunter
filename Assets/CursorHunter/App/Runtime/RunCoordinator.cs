@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using CursorHunter.Combat;
 using CursorHunter.Contracts;
+using CursorHunter.Data;
+using UnityEngine;
 
 namespace CursorHunter.App
 {
@@ -14,6 +16,7 @@ namespace CursorHunter.App
     {
         private readonly CombatRunController _combatRunController;
         private readonly MonsterSpawner _monsterSpawner;
+        private readonly Func<string, bool> _profileOwnsRelic;
         private readonly RunIdRegistry _runIdRegistry = new RunIdRegistry();
         private RunSession _session;
         private bool _disposed;
@@ -21,12 +24,14 @@ namespace CursorHunter.App
 
         public RunCoordinator(
             CombatRunController combatRunController,
-            MonsterSpawner monsterSpawner)
+            MonsterSpawner monsterSpawner,
+            Func<string, bool> profileOwnsRelic = null)
         {
             _combatRunController = combatRunController ??
                 throw new ArgumentNullException(nameof(combatRunController));
             _monsterSpawner = monsterSpawner ??
                 throw new ArgumentNullException(nameof(monsterSpawner));
+            _profileOwnsRelic = profileOwnsRelic;
 
             _combatRunController.CompletionRequested +=
                 HandleCombatCompletionRequested;
@@ -269,7 +274,7 @@ namespace CursorHunter.App
 
                 combatPrepared = true;
 
-                if (!_combatRunController.ConfigureRelics(relics, relicDropRules))
+                if (!_combatRunController.ConfigureRelics(relics, relicDropRules, ResolveRelicIcon, _profileOwnsRelic))
                 {
                     return FailStart(session,
                         "CombatRunController rejected relic preparation.",
@@ -354,6 +359,9 @@ namespace CursorHunter.App
                     out failureReason);
             }
         }
+
+        private static Sprite ResolveRelicIcon(string id) =>
+            Resources.Load<RelicDefinition>(RelicDefinitionResources.ResourcePath + "/" + id)?.presentation?.icon;
 
         public bool Complete(
             RunEndReason endReason,

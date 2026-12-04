@@ -24,7 +24,9 @@ namespace CursorHunter.Progression.ResearchPrototype
         [HideInInspector] public string legacyResearchLayoutFingerprint;
         public TextMeshProUGUI title, effectDescription, beforeValue, afterValue, costLabel, costValue, rankInfo, wallet;
         private Vector2 normalBeforePosition, normalCostPosition, normalDescriptionPosition;
-        private float normalTooltipWidth, normalCostLabelFontSize, normalCostFontSize;
+        private float normalTooltipWidth, normalTooltipHeight, normalCostLabelFontSize, normalCostFontSize;
+        private readonly List<(Image Icon, TextMeshProUGUI Value)> extraCostViews = new List<(Image, TextMeshProUGUI)>();
+        private int shownPriceCount;
         private RectTransform effectBand, separator;
         private float normalBandWidth, normalSeparatorWidth, normalDescriptionWidth, normalTitleWidth;
         private float normalDescriptionHeight;
@@ -110,6 +112,7 @@ namespace CursorHunter.Progression.ResearchPrototype
             normalCostLabelHeight = costLabel.rectTransform.sizeDelta.y;
             normalCostValueHeight = costValue.rectTransform.sizeDelta.y;
             normalTooltipWidth = tooltipPanel.sizeDelta.x;
+            normalTooltipHeight = tooltipPanel.sizeDelta.y;
             normalCostLabelFontSize = costLabel.fontSize;
             normalCostFontSize = costValue.fontSize;
             effectBand = tooltipPanel.Find("EffectBand") as RectTransform;
@@ -127,7 +130,7 @@ namespace CursorHunter.Progression.ResearchPrototype
             if (progression != null)
                 foreach (var node in nodes)
                     if (node != null && node.definition != null && node.definition.ranks != null)
-                        node.rank = Mathf.Clamp(progression.GetResearchRank(node.placementId), 0, node.definition.ranks.Length);
+                        node.rank = Mathf.Clamp(progression.GetResearchRank(node.placementId), 0, node.definition.MaxRank);
             RefreshNodes();
             RefreshWallet();
             if (tooltipRoot != null) tooltipRoot.SetActive(false);
@@ -214,11 +217,11 @@ namespace CursorHunter.Progression.ResearchPrototype
             hoveredNode = node;
             if (tooltipRoot != null) tooltipRoot.SetActive(true);
             var d = node.definition;
-            bool descriptionOnly = d.IsLiveSkillUnlock;
+            bool descriptionOnly = d.UsesUnlockPresentation;
             ConfigureDescriptionLayout(descriptionOnly);
             BindText(d.presentation.textKey);
             UpdateDescriptionText();
-            bool max = node.rank >= d.ranks.Length;
+            bool max = node.rank >= d.MaxRank;
             float current = d.GetEffectValue(node.rank);
             if (node.rank == 0 && (d.gameplay.kind == ResearchEffectKind.FieldDuration || d.gameplay.kind == ResearchEffectKind.MonsterProduction))
             {
@@ -228,31 +231,140 @@ namespace CursorHunter.Progression.ResearchPrototype
                     foreach (var monster in baseInformation.monsters)
                         if (monster != null && monster.id == d.gameplay.targetId) { current = monster.productionCount; break; }
             }
+            float next = d.GetEffectValue(node.rank + 1);
+            if (d.gameplay.kind == ResearchEffectKind.MonsterSpawnIntervalReduction)
+            {
+                baseInformation ??= GameDataDocument.Load().information;
+                var species = baseInformation.monsters.First(monster => monster.id == d.gameplay.targetId);
+                double totalReduction = nodes.Where(item => item?.definition?.gameplay?.kind == d.gameplay.kind &&
+                    item.definition.gameplay.targetId == species.id).Sum(item => (double)item.definition.GetEffectValue(item.rank));
+                current = ResearchEffectCalculator.ReducedSpawnInterval(species.spawnIntervalSeconds, totalReduction);
+                next = ResearchEffectCalculator.ReducedSpawnInterval(species.spawnIntervalSeconds, totalReduction + (max ? 0d : next));
+            }
+            if (d.gameplay.kind == ResearchEffectKind.FieldDuration && d.gameplay.templateTier > 0)
+            {
+                baseInformation ??= GameDataDocument.Load().information;
+                float baseSeconds = baseInformation.stats.normalFieldDurationSeconds;
+                float extraSeconds = 0f;
+                foreach (var item in nodes)
+                {
+                    if (item?.definition?.gameplay?.kind != ResearchEffectKind.FieldDuration || item.rank == 0) continue;
+                    float value = item.definition.GetEffectValue(item.rank);
+                    if (item.definition.gameplay.templateTier > 0) extraSeconds += value;
+                    else baseSeconds = Mathf.Max(baseSeconds, value);
+                }
+                current = Mathf.Min(30f, baseSeconds + extraSeconds);
+                next = Mathf.Min(30f, current + (max ? 0f : d.ranks[node.rank].levelDelta));
+            }
             string currentText = Format(d.presentation.valueDisplay, current);
             beforeValue.text = descriptionOnly ? string.Empty : max ? currentText :
-                $"{currentText} <color=#21A6F2>→</color> <color=#A6E8BF>{Format(d.presentation.valueDisplay, d.GetEffectValue(node.rank + 1))}</color>";
+                $"{currentText} <color=#21A6F2>→</color> <color=#A6E8BF>{Format(d.presentation.valueDisplay, next)}</color>";
             beforeValue.color = max ? new Color(.65f, .91f, .75f) : Color.white;
             if (afterValue != null) afterValue.gameObject.SetActive(false);
             if (arrow != null) arrow.SetActive(false);
-            ResearchCost cost = max ? default : node.TryGetCost(node.rank, out var shownCost) ? shownCost : default;
-            gemIcon.SetActive(!max && cost.amount > 0);
-            if (!max && gemIcon.TryGetComponent<Image>(out var costImage))
-            {
-                var catalog = GemstoneIconCatalog.LoadDefault();
-                costImage.sprite = catalog != null ? catalog.GetIcon(cost.currencyId) :
-                    cost.currencyId == "gem.garnet" ? garnetCostSprite : null;
-            }
-            costLabel.gameObject.SetActive(!max);
-            costValue.rectTransform.anchoredPosition = new Vector2(0f, normalCostPosition.y);
-            costValue.alignment = TextAlignmentOptions.Center;
-            costValue.text = max ? (descriptionOnly ? unlockedText : maxText) : cost.amount == 0 ? freeText : cost.amount.ToString("N0", Invariant);
-            costValue.color = max ? new Color(.94f, .82f, .51f) : cost.amount == 0 ? Color.white :
-                CanPurchase(node) ? new Color(.65f, .91f, .75f) : new Color(1f, .48f, .48f);
+            UpdateCostDisplay(node, max);
             ResizeCostLayout(max);
             PositionTooltip(node);
-            rankInfo.text = node.rank + " / " + d.ranks.Length;
+            rankInfo.text = node.rank + " / " + d.MaxRank;
             if (wallet != null) wallet.text = Garnet.ToString("N0", Invariant);
             if (opening) AnimateTooltip();
+        }
+        private Sprite CostIcon(string currencyId)
+        {
+            var catalog = GemstoneIconCatalog.LoadDefault();
+            return catalog != null ? catalog.GetIcon(currencyId) : currencyId == "gem.garnet" ? garnetCostSprite : null;
+        }
+
+        private void UpdateCostDisplay(ResearchTestNode node, bool max)
+        {
+            shownPriceCount = 0;
+            ResearchCost first = default;
+            bool valid = node.TryGetPrice(node.rank, out var price);
+            float discount = progression != null ? progression.ResearchDiscountPercent : 0f;
+            if (!max && valid)
+            {
+                for (int i = 0; i < price.Count; i++)
+                {
+                    if (price[i].amount == 0) continue;
+                    if (shownPriceCount == 0)
+                    {
+                        first = price[i];
+                        first.amount = TraitScreenController.ApplyResearchDiscount(first.amount, discount);
+                    }
+                    shownPriceCount++;
+                }
+            }
+            bool multiple = shownPriceCount > 1 && tooltipPanel != null;
+            for (int i = 0; i < extraCostViews.Count; i++)
+            {
+                extraCostViews[i].Icon.gameObject.SetActive(false);
+                extraCostViews[i].Value.gameObject.SetActive(false);
+            }
+            costLabel.gameObject.SetActive(!max);
+            costValue.gameObject.SetActive(!multiple);
+            if (gemIcon != null)
+            {
+                gemIcon.SetActive(shownPriceCount == 1);
+                if (shownPriceCount == 1 && gemIcon.TryGetComponent<Image>(out var image)) image.sprite = CostIcon(first.currencyId);
+            }
+            costValue.alignment = TextAlignmentOptions.Center;
+            costValue.text = max ? (node.definition.UsesUnlockPresentation ? unlockedText : maxText) :
+                !valid ? "—" : first.amount == 0 ? freeText : first.amount.ToString("N0", Invariant);
+            costValue.color = max ? new Color(.94f, .82f, .51f) : first.amount == 0 ? Color.white :
+                CanPurchase(node) ? new Color(.65f, .91f, .75f) : new Color(1f, .48f, .48f);
+            if (!multiple) return;
+            int slot = 0;
+            for (int i = 0; i < price.Count; i++)
+            {
+                ResearchCost cost = price[i];
+                if (cost.amount == 0) continue;
+                cost.amount = TraitScreenController.ApplyResearchDiscount(cost.amount, discount);
+                if (slot == extraCostViews.Count)
+                {
+                    var icon = new GameObject("CostGem", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image)).GetComponent<Image>();
+                    icon.transform.SetParent(tooltipPanel, false);
+                    icon.preserveAspect = true;
+                    icon.raycastTarget = false;
+                    var text = Instantiate(costValue, tooltipPanel);
+                    text.name = "CostAmount";
+                    text.raycastTarget = false;
+                    extraCostViews.Add((icon, text));
+                }
+                var view = extraCostViews[slot++];
+                view.Icon.sprite = CostIcon(cost.currencyId);
+                view.Icon.gameObject.SetActive(view.Icon.sprite != null);
+                view.Value.text = cost.amount.ToString("N0", Invariant);
+                view.Value.color = GetCostBalance(cost.currencyId) >= cost.amount
+                    ? new Color(.65f, .91f, .75f) : new Color(1f, .48f, .48f);
+                view.Value.gameObject.SetActive(true);
+            }
+        }
+
+        private void ArrangeMultipleCosts(float panelWidth)
+        {
+            var label = costLabel.rectTransform;
+            label.sizeDelta = new Vector2(panelWidth - 48f, label.sizeDelta.y);
+            label.anchoredPosition = new Vector2(0f, normalCostPosition.y + 4f);
+            float cellWidth = (panelWidth - 48f) * .5f;
+            for (int i = 0; i < shownPriceCount; i++)
+            {
+                var view = extraCostViews[i];
+                bool lastUnpaired = i == shownPriceCount - 1 && i % 2 == 0;
+                float x = lastUnpaired ? 0f : (i % 2 == 0 ? -.5f : .5f) * cellWidth;
+                float y = normalCostPosition.y - 31f - i / 2 * 38f;
+                var icon = view.Icon.rectTransform;
+                icon.sizeDelta = new Vector2(28f, 28f);
+                icon.anchoredPosition = new Vector2(x - cellWidth * .5f + 19f, y);
+                var amount = view.Value;
+                amount.alignment = TextAlignmentOptions.MidlineLeft;
+                amount.textWrappingMode = TextWrappingModes.NoWrap;
+                amount.overflowMode = TextOverflowModes.Ellipsis;
+                amount.enableAutoSizing = true;
+                amount.fontSizeMin = 8f;
+                amount.fontSizeMax = Mathf.Min(normalCostFontSize, 26f);
+                amount.rectTransform.sizeDelta = new Vector2(cellWidth - 46f, 36f);
+                amount.rectTransform.anchoredPosition = new Vector2(x + 19f, y);
+            }
         }
 
         private void ConfigureDescriptionLayout(bool descriptionOnly)
@@ -282,6 +394,9 @@ namespace CursorHunter.Progression.ResearchPrototype
             if (tooltipPanel == null || gemIcon == null) return;
             var icon = gemIcon.transform as RectTransform;
             if (icon == null) return;
+            bool multiple = shownPriceCount > 1;
+            float extraHeight = multiple ? 58f + ((shownPriceCount + 1) / 2 - 1) * 76f : 0f;
+            tooltipPanel.sizeDelta = new Vector2(tooltipPanel.sizeDelta.x, normalTooltipHeight + extraHeight);
             var label = costLabel.rectTransform;
             var value = costValue.rectTransform;
             costLabel.enableAutoSizing = false;
@@ -300,7 +415,9 @@ namespace CursorHunter.Progression.ResearchPrototype
             bool showIcon = !max && gemIcon.activeSelf;
             const float labelValueGap = 8f;
             const float valueIconGap = 8f;
-            if (max)
+            if (multiple)
+                width = Mathf.Min(maxPanelWidth, Mathf.Max(width, 540f));
+            else if (max)
             {
                 costLabel.gameObject.SetActive(false);
                 valueWidth = Mathf.Max(1f, costValue.GetPreferredValues(costValue.text, 0f, 0f).x + 12f);
@@ -360,6 +477,7 @@ namespace CursorHunter.Progression.ResearchPrototype
             float beforeWidth = Mathf.Max(normalBeforeWidth, beforeValue.GetPreferredValues(beforeValue.text, 0f, 0f).x + 16f);
             float effectWidth = beforeWidth + 48f;
             width = Mathf.Min(maxPanelWidth, Mathf.Max(width, effectWidth));
+            if (multiple) ArrangeMultipleCosts(width);
             float maximumValueWidth = width - 48f;
             beforeValue.enableAutoSizing = beforeWidth > maximumValueWidth;
             beforeWidth = Mathf.Min(beforeWidth, maximumValueWidth);
@@ -383,26 +501,29 @@ namespace CursorHunter.Progression.ResearchPrototype
         public bool CanPurchase(ResearchTestNode node)
         {
             if (node == null || !node.IsUnlocked || node.definition == null || node.definition.ranks == null ||
-                node.rank < 0 || node.rank >= node.definition.ranks.Length) return false;
+                node.rank < 0 || node.rank >= node.definition.MaxRank) return false;
             if (!node.definition.TryValidate(out _)) return false;
             if (!ResearchEffectCalculator.RequiredTargetUnlocked(nodes, node.definition,
                     id => { foreach (var candidate in nodes) if (candidate != null && candidate.placementId == id) return candidate.rank; return 0; })) return false;
-            if (!node.TryGetCost(node.rank, out ResearchCost cost)) return false;
-            return cost.amount >= 0 && GetCostBalance(cost.currencyId) >= cost.amount;
+            if (!node.TryGetPrice(node.rank, out ResearchPrice price)) return false;
+            float discount = progression != null ? progression.ResearchDiscountPercent : 0f;
+            for (int i = 0; i < price.Count; i++)
+                if (GetCostBalance(price[i].currencyId) < TraitScreenController.ApplyResearchDiscount(price[i].amount, discount)) return false;
+            return true;
         }
         public void Purchase(ResearchTestNode node)
         {
             if (node == null || !node.IsUnlocked || node.definition == null || node.definition.ranks == null) return;
             Select(node);
             if (!CanPurchase(node)) return;
-            if (!node.TryGetCost(node.rank, out ResearchCost cost)) return;
+            if (!node.TryGetPrice(node.rank, out ResearchPrice price)) return;
             var previouslyVisible = new HashSet<ResearchTestNode>();
             foreach (var item in nodes) if (item != null && item.gameObject.activeSelf) previouslyVisible.Add(item);
             if (progression != null)
             {
-                if (!progression.TryPurchaseResearchRank(node.placementId, node.rank, cost.currencyId, cost.amount)) return;
+                if (!progression.TryPurchaseResearchRank(node.placementId, node.rank, price)) return;
             }
-            else SpendPreview(cost);
+            else for (int i = 0; i < price.Count; i++) SpendPreview(price[i]);
             node.rank++;
             RefreshWallet();
             RefreshNodes();
@@ -583,6 +704,7 @@ namespace CursorHunter.Progression.ResearchPrototype
             switch (format)
             {
                 case ResearchValueDisplay.Number: return delta.ToString("0.##", Invariant);
+                case ResearchValueDisplay.Seconds: return delta.ToString("0.##", Invariant) + LocalizationCatalog.Get("ui.unit.seconds.suffix", "초");
                 case ResearchValueDisplay.PercentPoints: return delta.ToString("0.00", Invariant) + "%";
                 case ResearchValueDisplay.FractionPercent: return (delta * 100f).ToString("0.00", Invariant) + "%";
                 case ResearchValueDisplay.RadiusRatio: return (delta / GameInformation.BaseAttackRadiusWorldUnits).ToString("0.##", Invariant);
@@ -621,7 +743,7 @@ namespace CursorHunter.Progression.ResearchPrototype
         }
         private void UpdateDescriptionText()
         {
-            bool descriptionOnly = hoveredNode?.definition != null && hoveredNode.definition.IsLiveSkillUnlock;
+            bool descriptionOnly = hoveredNode?.definition != null && hoveredNode.definition.UsesUnlockPresentation;
             effectDescription.text = descriptionText.Length == 0 ? string.Empty : descriptionText + (descriptionOnly ? "" : " :");
         }
         private void SetLocalizedCostLabel(string value)
@@ -639,15 +761,14 @@ namespace CursorHunter.Progression.ResearchPrototype
         {
             if (hoveredNode == null || hoveredNode.definition == null) return;
             var d = hoveredNode.definition;
-            bool max = hoveredNode.rank >= d.ranks.Length;
-            if (max) costValue.text = d.IsLiveSkillUnlock ? unlockedText : maxText;
-            else if (hoveredNode.TryGetCost(hoveredNode.rank, out var cost) && cost.amount == 0) costValue.text = freeText;
+            bool max = hoveredNode.rank >= d.MaxRank;
+            UpdateCostDisplay(hoveredNode, max);
             RefreshTextLayout();
         }
         private void RefreshTextLayout()
         {
             if (hoveredNode == null || tooltipPanel == null) return;
-            ResizeCostLayout(hoveredNode.rank >= hoveredNode.definition.ranks.Length);
+            ResizeCostLayout(hoveredNode.rank >= hoveredNode.definition.MaxRank);
             PositionTooltip(hoveredNode);
         }
         private void UnbindText()

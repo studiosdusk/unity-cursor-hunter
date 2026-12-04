@@ -806,6 +806,36 @@
       "en": "Relic Collection"
     },
     {
+      "key": "ui.relic.feather.current",
+      "ko": "현재 치명타 확률 +{0}%p",
+      "en": "Current critical chance bonus +{0} pp"
+    },
+    {
+      "key": "ui.combat.relic.bag.earned",
+      "ko": "이번 전투 정산 시 특성 포인트 +{0}",
+      "en": "+{0} trait points at the end of this battle"
+    },
+    {
+      "key": "ui.combat.relic.bag.next",
+      "ko": "레벨 {0} 달성 시 특성 포인트 +{1}",
+      "en": "+{1} trait points upon reaching level {0}"
+    },
+    {
+      "key": "ui.combat.relic.bag.max",
+      "ko": "최고 레벨에 도달했습니다",
+      "en": "Maximum level reached"
+    },
+    {
+      "key": "ui.combat.relic.dice.experience",
+      "ko": "이번 전투 경험치 +{0}%",
+      "en": "+{0}% XP this battle"
+    },
+    {
+      "key": "ui.combat.relic.dice.health",
+      "ko": "이번 전투 몬스터 체력 −{0}%",
+      "en": "−{0}% monster HP this battle"
+    },
+    {
       "key": "ui.graph.skills",
       "ko": "스킬 연구",
       "en": "Skill Research"
@@ -1169,6 +1199,11 @@
       "key": "ui.monster.reward.garnet",
       "ko": "처치 보상: 가넷 {0}개",
       "en": "Defeat Reward: {0} Garnet"
+    },
+    {
+      "key": "ui.monster.reward.primary",
+      "ko": "처치 보상: {0} {1}개",
+      "en": "Defeat Reward: {1} {0}"
     },
     {
       "key": "ui.monster.reward.bonus",

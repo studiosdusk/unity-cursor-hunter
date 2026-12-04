@@ -7,7 +7,7 @@ namespace CursorHunter.Contracts
     [Serializable]
     public sealed class GameInformation
     {
-        public const int MaximumAliveMonsters = 160;
+        public const int MaximumAliveMonsters = 1200;
 
         public int schemaVersion;
         public int balanceVersion;
@@ -18,6 +18,10 @@ namespace CursorHunter.Contracts
         public SkillInformation[] skills;
         public RelicInformation[] relics;
         public RelicDropRulesInformation relicDropRules;
+
+        // Valid v4 saves can end with the retired companion after the six combat skills.
+        public int CombatSkillCount => skills.Length > 0 && skills[skills.Length - 1].id == SkillStatUpgrade.LegacyPetId
+            ? skills.Length - 1 : skills.Length;
 
         public bool TryValidate(out string error)
         {
@@ -94,38 +98,37 @@ namespace CursorHunter.Contracts
                 "relic.scales_of_judgment", "relic.treasure_chest"
             };
             string[] relicEffectIds = {
-                "cursorAttackDamagePercent", "autoSkillDamagePercent", "petDamagePercent",
-                "petMoveSpeedPercent", "petAttackIntervalReductionPercent",
+                "cursorAttackDamagePercent", "skillDamagePercent", "experienceGainPercent",
+                "petMoveSpeedPercent", "damageAgainstLowMaxHealthPercent",
                 "normalFieldDurationBonusSeconds", "areaSkillRadiusPercent",
-                "criticalDamageMultiplierBonus", "petDoubleDamageChancePercent",
-                "lowHealthExecuteChancePercent", "relicDropChanceBonusPercent",
-                "cursorAttackIntervalReductionPercent", "garnetKillRewardPercent",
-                "petAttackRadiusPercent", "monsterSpawnIntervalReductionPercent",
-                "cursorAttackRadiusPercent", "fullHealthFirstHitDamagePercent",
-                "autoSkillCooldownReductionPercent", "bossDamagePercent",
+                "criticalDamageMultiplierBonus", "randomNormalRunEffect",
+                "lowHealthExecuteChancePercent", "doubleGemRewardChancePercent",
+                "researchCostReductionPercent", "traitPointsPerFiveLevels",
+                "fieldRewardBonusPercent", "monsterSpawnIntervalReductionPercent",
+                "relicDropChanceBonusPercent", "fullHealthFirstHitDamagePercent",
+                "criticalChancePerAcquiredLevel", "bossDamageMultiplierBonus",
                 "monsterKillRewardPercent"
             };
-            var relicDropTotals = new float[monsters.Length];
+            float relicDropTotal = 0f;
             for (int i = 0; i < relics.Length; i++)
             {
                 RelicInformation relic = relics[i];
-                int sourceIndex = i / 2;
                 if (relic == null || relic.id != relicIds[i] ||
-                    relic.sourceMonsterId != "monster." + (sourceIndex + 1).ToString("00") ||
                     relic.effectId != relicEffectIds[i] ||
                     !Percent(relic.dropChancePercent) || relic.dropChancePercent <= 0f ||
                     !Finite(relic.effectValue, 0f, 1000f) ||
-                    !Finite(relic.effectValue2, 0f, 100f))
-                    return Fail("Invalid relic ID, source, drop chance or effect data.", out error);
-                relicDropTotals[sourceIndex] += relic.dropChancePercent;
-                if (i == 9 && (relic.effectValue2 <= 0f || relic.effectValue2 > 100f))
-                    return Fail("Kraken Eye needs a valid low-health threshold.", out error);
-                if (i != 9 && relic.effectValue2 != 0f)
-                    return Fail("Only Kraken Eye uses a secondary effect value.", out error);
+                    !Finite(relic.effectValue2, 0f, 100f) || relic.acquiredLevelCount < 0 ||
+                    (relic.acquiredLevelCount != 0 && (relic.id != RelicInformation.RainbowFeatherId || !relic.owned)))
+                    return Fail("Invalid relic ID, drop chance or effect data.", out error);
+                relicDropTotal += relic.dropChancePercent;
+                if (i == 4 || i == 8 || i == 9 || i == 17)
+                {
+                    if (relic.effectValue2 <= 0f) return Fail("Missing secondary relic effect value.", out error);
+                }
+                else if (relic.effectValue2 != 0f) return Fail("Unexpected secondary relic effect value.", out error);
             }
-            for (int i = 0; i < relicDropTotals.Length; i++)
-                if (relicDropTotals[i] > 100f)
-                    return Fail("A monster's individual relic drop chances cannot exceed 100%.", out error);
+            if (relicDropTotal > 100f)
+                return Fail("The combined basic relic drop chances cannot exceed 100%.", out error);
             return true;
         }
 
@@ -142,8 +145,8 @@ namespace CursorHunter.Contracts
         {
             if (!TryValidate(out string error))
                 throw new ArgumentException(error);
-            var skillSnapshots = new SkillCombatSnapshot[skills.Length];
-            for (int i = 0; i < skills.Length; i++)
+            var skillSnapshots = new SkillCombatSnapshot[CombatSkillCount];
+            for (int i = 0; i < skillSnapshots.Length; i++)
             {
                 var value = skills[i];
                 SkillStatUpgrade[] upgrades = value.upgrades == null
@@ -169,9 +172,8 @@ namespace CursorHunter.Contracts
             {
                 RelicInformation value = relics[i];
                 relicSnapshots[i] = new RelicCombatSnapshot(
-                    value.id, value.owned, value.sourceMonsterId,
-                    value.dropChancePercent, value.effectId,
-                    value.effectValue, value.effectValue2);
+                    value.id, value.owned, value.dropChancePercent, value.effectId,
+                    value.effectValue, value.effectValue2, value.acquiredLevelCount);
             }
             var combat = new CombatSnapshot(stats.attackPower,
                 stats.attackRadiusWorldUnits / BaseAttackRadiusWorldUnits,
@@ -186,7 +188,9 @@ namespace CursorHunter.Contracts
                     relicDropRules.preserveBaseChanceAfterAcquisition));
         }
 
+        // Reference radius of the authored cursor art and previously saved range multipliers.
         public const float BaseAttackRadiusWorldUnits = 1.7253809f;
+        public const float DefaultAttackRadiusWorldUnits = 1.7f;
         private static bool Finite(float value, float minimum, float maximum) =>
             value >= minimum && value <= maximum && !float.IsNaN(value) && !float.IsInfinity(value);
         private static bool Positive(float value) => value > 0f && !float.IsNaN(value) && !float.IsInfinity(value);
@@ -197,7 +201,7 @@ namespace CursorHunter.Contracts
     [Serializable]
     public sealed class CombatRulesInformation
     {
-        public float criticalDamageMultiplier = 2f;
+        public float criticalDamageMultiplier = 1.5f;
         public int globalAliveLimit = 80;
         public int perMonsterAliveLimit = 80;
         public float bossFieldDurationSeconds = 30f;
@@ -257,17 +261,23 @@ namespace CursorHunter.Contracts
     [Serializable]
     public sealed class RelicInformation
     {
+        public const string AdventurersBagId = "relic.adventurers_bag";
+        public const string AncientBookId = "relic.ancient_book";
+        public const string LuckyDiceId = "relic.lucky_dice";
+        public const string RainbowFeatherId = "relic.rainbow_feather";
         public string id;
         // True when the player has discovered this relic. Owned relic effects
         // are copied into the run snapshot; drop chances remain fixed.
         public bool owned;
-        public string sourceMonsterId;
         public float dropChancePercent;
         public string effectId;
-        // Units are defined by effectId. effectValue2 is reserved for
-        // conditional thresholds such as Kraken Eye's low-health percent.
+        // Units and the optional secondary value are defined by effectId.
         public float effectValue;
         public float effectValue2;
+        public int acquiredLevelCount;
+
+        public static float RainbowFeatherBonus(float perLevel, float maximum, int acquiredLevels) =>
+            Math.Min(maximum, perLevel * Math.Max(1, acquiredLevels));
     }
 
     [Serializable]

@@ -94,7 +94,7 @@ def validate_documents():
         assert len(info["gemstones"]) == 6 and len(info["monsters"]) == 10
         assert [skill["id"] for skill in info["skills"]] == [
             "skill.tornado", "skill.headshot", "skill.thunder", "skill.flame_exhaust",
-            "skill.magic_ball", "skill.laser", "skill.pet_baby_dragon"]
+            "skill.magic_ball", "skill.laser"]
         relic_ids = [
             "relic.red_potion", "relic.blue_potion", "relic.monster_meat",
             "relic.thief_shoes", "relic.archers_bow", "relic.warrior_armor",
@@ -111,32 +111,29 @@ def validate_documents():
             "resolution": "sumFixedChanceThenWeightedPick",
             "preserveBaseChanceAfterAcquisition": True,
         }
-        drop_totals = {}
-        for relic_index, relic in enumerate(info["relics"]):
+        for relic in info["relics"]:
             assert type(relic["owned"]) is bool
-            assert relic["sourceMonsterId"] == f"monster.{relic_index // 2 + 1:02}"
-            assert 0 < relic["dropChancePercent"] <= 100
+            assert "sourceMonsterId" not in relic
+            assert relic["dropChancePercent"] == 0.01
             assert relic["effectId"] and math.isfinite(relic["effectValue"])
             assert 0 <= relic["effectValue"] <= 1000
             assert 0 <= relic["effectValue2"] <= 100
-            drop_totals[relic["sourceMonsterId"]] = (
-                drop_totals.get(relic["sourceMonsterId"], 0) + relic["dropChancePercent"])
-        assert all(total <= 100 for total in drop_totals.values())
+        assert math.isclose(sum(relic["dropChancePercent"] for relic in info["relics"]), 0.20)
         stats, rules = info["stats"], info["rules"]
         assert 1 <= stats["attackPower"] <= 9223372036854775807
         assert stats["attackRadiusWorldUnits"] > 0 and stats["attackCooldownSeconds"] >= .05
         assert 0 <= stats["criticalChancePercent"] <= 100 and stats["bossDamageMultiplier"] > 0
         assert 15 <= stats["normalFieldDurationSeconds"] <= 30
-        assert 1 <= rules["perMonsterAliveLimit"] <= rules["globalAliveLimit"] <= 160
+        assert 1 <= rules["perMonsterAliveLimit"] <= rules["globalAliveLimit"] <= 1200
         assert rules["criticalDamageMultiplier"] >= 1 and rules["bossFieldDurationSeconds"] > 0
         entities = {entry["id"]: entry for entry in document["entities"]}
         assert len(entities) == len(document["entities"])
         for entry in document["entities"]:
             assert entry["displayName"] and entry["description"]
         categories = {entry["id"]: entry for entry in progression["categories"]}
-        assert len(categories) == len(progression["categories"]) == 23
+        assert len(categories) == len(progression["categories"]) == 22
         nodes = {n["id"]: n for c in progression["categories"] for n in c["nodes"]}
-        assert len(nodes) == sum(len(c["nodes"]) for c in categories.values()) == 113
+        assert len(nodes) == sum(len(c["nodes"]) for c in categories.values()) == 107
         assert "initialBossTier" not in progression
         for category in categories.values():
             for node in category["nodes"]:
@@ -154,11 +151,7 @@ def validate_documents():
         headshot_nodes = categories["skill.headshot"]["nodes"]
         assert headshot_nodes[1]["prerequisiteNodeId"] == "skill.headshot"
         assert headshot_nodes[2]["prerequisiteNodeId"] == "skill.headshot.damage.01"
-        pet_nodes = categories["skill.pet_baby_dragon"]["nodes"]
-        assert pet_nodes[0]["id"] == "skill.pet_baby_dragon"
-        assert any(node["id"].startswith("skill.pet_baby_dragon.damage.") for node in pet_nodes)
-        assert any(node["id"].startswith("skill.pet_baby_dragon.simultaneousHits.") for node in pet_nodes)
-        assert any(node["id"] == "skill.pet_baby_dragon.damage.03" for node in pet_nodes)
+        assert "skill.pet_baby_dragon" not in categories
         currency = {g["id"] for g in info["gemstones"]}
         ordered_nodes = set()
         for c in categories.values():
@@ -203,7 +196,7 @@ def validate_documents():
 
 def main():
     validate_documents()
-    print("PASS: English-only runtime input, Korean detailed/key-only references, separate growth configuration, 23 categories / 113 currency/prerequisite-based nodes, starter pet plus six skills, seven combat skill definitions, 20 relic definitions and fixed-drop rules, behaviorType=0, schema, references and rewards")
+    print("PASS: English-only runtime input, Korean detailed/key-only references, separate growth configuration, 22 categories / 107 currency/prerequisite-based nodes, six combat skills, 20 relic definitions and fixed-drop rules, behaviorType=0, schema, references and rewards")
     print("No Unity or game execution.")
 
 if __name__ == "__main__":

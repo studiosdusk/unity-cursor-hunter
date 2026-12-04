@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Reflection;
 using CursorHunter.Contracts;
 using NUnit.Framework;
 using UnityEngine;
@@ -7,221 +8,239 @@ namespace CursorHunter.Combat.Tests
 {
     public sealed class RelicDropResolutionTests
     {
-        [Test]
-        public void DropChanceIsSumOfFixedUnownedCandidatesForTheDefeatedMonster()
-        {
-            RelicCombatSnapshot[] relics =
-            {
-                Relic("relic.owned", true, "monster.bee", 40f),
-                Relic("relic.first", false, "monster.bee", 3f),
-                Relic("relic.second", false, "monster.bee", 2f),
-                Relic("relic.otherSource", false, "monster.stump", 30f)
-            };
+        private static readonly RelicDropRulesCombatSnapshot Rules =
+            new RelicDropRulesCombatSnapshot(1, "unownedOnly", "sumFixedChanceThenWeightedPick", true);
 
-            Assert.That(CombatRunController.SumEligibleRelicDropChance(
-                "monster.bee", relics, new HashSet<string>()), Is.EqualTo(5f));
+        [Test]
+        public void TelescopeAddsItsBonusToEachUnownedRelic()
+        {
+            var relics = new[] { Relic("first", false), Relic("second", false), Relic("owned", true) };
+            float baseChance = CombatRunController.SumEligibleRelicDropChance(relics);
+            float withTelescope = CombatRunController.SumEligibleRelicDropChance(relics, .05f);
+            Assert.That(baseChance, Is.EqualTo(.02f).Within(.00001f));
+            Assert.That(withTelescope, Is.EqualTo(.12f).Within(.00001f));
+            Assert.That(CombatRunController.PassesRelicDropRoll(withTelescope, withTelescope), Is.False);
+            Assert.That(CombatRunController.SelectRelicDropCandidate(relics, .059f, .05f), Is.EqualTo("first"));
+            Assert.That(CombatRunController.SelectRelicDropCandidate(relics, .061f, .05f), Is.EqualTo("second"));
+            relics[0] = Relic("first", true);
+            Assert.That(CombatRunController.SumEligibleRelicDropChance(relics, .05f), Is.EqualTo(.06f).Within(.00001f));
         }
 
-        [Test]
-        public void PreviouslyOwnedRelicDoesNotIncreaseTheRemainingRelicChance()
+        [TestCase(RunMode.NormalField)]
+        [TestCase(RunMode.Boss)]
+        public void SpawnedCarrierDisplaysOneRelicAndSettlesItOnlyWhenKilled(RunMode mode)
         {
-            RelicCombatSnapshot[] relics =
-            {
-                Relic("relic.first", true, "monster.bee", 3f),
-                Relic("relic.second", false, "monster.bee", 2f)
-            };
-            var awarded = new HashSet<string>();
-
-            float remainingChance = CombatRunController.SumEligibleRelicDropChance(
-                "monster.bee", relics, awarded);
-
-            Assert.That(remainingChance, Is.EqualTo(2f),
-                "The remaining item keeps its authored 2% chance; it is not normalized to 5%.");
-            Assert.That(CombatRunController.PassesRelicDropRoll(1.999f, remainingChance), Is.True);
-            Assert.That(CombatRunController.PassesRelicDropRoll(2f, remainingChance), Is.False);
-            Assert.That(CombatRunController.SelectRelicDropCandidate(
-                "monster.bee", relics, awarded, 1.999f), Is.EqualTo("relic.second"));
-        }
-
-        [Test]
-        public void SuccessfulDropSelectsAtMostOneCandidateUsingItsFixedWeight()
-        {
-            RelicCombatSnapshot[] relics =
-            {
-                Relic("relic.first", false, "monster.bee", 3f),
-                Relic("relic.second", false, "monster.bee", 2f)
-            };
-            var awarded = new HashSet<string>();
-            float totalChance = CombatRunController.SumEligibleRelicDropChance(
-                "monster.bee", relics, awarded);
-
-            Assert.That(CombatRunController.PassesRelicDropRoll(4.999f, totalChance), Is.True);
-            Assert.That(CombatRunController.PassesRelicDropRoll(5f, totalChance), Is.False);
-            Assert.That(CombatRunController.SelectRelicDropCandidate(
-                "monster.bee", relics, awarded, 2.999f), Is.EqualTo("relic.first"));
-            Assert.That(CombatRunController.SelectRelicDropCandidate(
-                "monster.bee", relics, awarded, 3f), Is.EqualTo("relic.second"));
-            Assert.That(CombatRunController.SelectRelicDropCandidate(
-                "monster.bee", relics, awarded, 4.999f), Is.EqualTo("relic.second"));
-        }
-
-        [Test]
-        public void NormalMonsterKillCarriesOneRelicAwardIntoRunResult()
-        {
-            var root = new GameObject("Relic drop integration test");
+            var root = new GameObject("Relic carrier test");
+            var texture = new Texture2D(32, 32);
+            var sprite = Sprite.Create(texture, new Rect(0, 0, 32, 32), Vector2.one * .5f, 32);
             try
             {
                 var combat = root.AddComponent<CombatRunController>();
-                var request = new RunRequest("relic-drop-integration", 30f);
-                Assert.That(combat.StartRun(request,
-                    new CombatSnapshot(1L, 1f, 0f, 1)), Is.True);
+                var request = Request(mode);
+                Assert.That(combat.PrepareRun(request, new CombatSnapshot(10L, 1f, 0f, 1)), Is.True);
+                Assert.That(combat.ConfigureRelics(GuaranteedRelics(), Rules, _ => sprite), Is.True);
 
-                var relics = new RelicCombatSnapshot[20];
-                for (int i = 0; i < relics.Length; i++)
-                {
-                    relics[i] = Relic("relic.test." + i, false,
-                        i == 0 ? "monster.bee" : "monster.other." + i,
-                        i == 0 ? 100f : 1f);
-                }
-
-                var dropRules = new RelicDropRulesCombatSnapshot(
-                    1, "unownedOnly", "sumFixedChanceThenWeightedPick", true);
-                Assert.That(combat.ConfigureRelics(relics, dropRules), Is.True);
-
-                var monsterObject = new GameObject("Bee monster");
-                monsterObject.transform.SetParent(root.transform);
-                var monster = monsterObject.AddComponent<MonsterCombatTarget>();
-                monster.Initialize(new SpawnSnapshot("monster.bee", "test.visual",
-                    1L, 1f, 1, 10, 0L), request.RunId);
-
-                Assert.That(combat.TryApplySkillDamage(request.RunId, monster, 1L), Is.True);
-                Assert.That(monster.IsDead, Is.True);
-                Assert.That(combat.TryCompleteRun(RunEndReason.UserExit,
-                    RunSettlementPolicy.Eligible, out RunResult result), Is.True);
-                Assert.That(result.DefeatedCount, Is.EqualTo(1));
-                Assert.That(result.RelicAwards.Count, Is.EqualTo(1));
-                Assert.That(result.RelicAwards[0], Is.EqualTo("relic.test.0"));
-            }
-            finally
-            {
-                Object.DestroyImmediate(root);
-            }
-        }
-
-        [TestCase(RunSettlementPolicy.Eligible)]
-        [TestCase(RunSettlementPolicy.Discard)]
-        public void ARunDropsAtMostOneRelicAndTheNextRunCanDropAnother(RunSettlementPolicy policy)
-        {
-            var root = new GameObject("Relic per-run limit test");
-            try
-            {
-                var combat = root.AddComponent<CombatRunController>();
-                var firstRun = new RunRequest("relic-limit-first-" + policy, 30f);
-                var rules = new RelicDropRulesCombatSnapshot(
-                    1, "unownedOnly", "sumFixedChanceThenWeightedPick", true);
-                RelicCombatSnapshot[] relics = GuaranteedRelics(false);
+                var carrier = Spawn(combat, root.transform, request.RunId, "monster.any_species");
+                Assert.That(carrier.CarriedRelicId, Is.EqualTo("first"));
+                var icon = carrier.transform.Find("CarriedRelic").GetComponent<SpriteRenderer>();
+                Assert.That(icon.sprite, Is.SameAs(sprite));
+                Assert.That(icon.gameObject.activeInHierarchy, Is.True);
+                var other = Spawn(combat, root.transform, request.RunId, "monster.another_species");
+                Assert.That(other.CarriedRelicId, Is.Null);
                 var rewards = new List<CombatRewardResolved>();
                 combat.RewardResolved += rewards.Add;
+                Assert.That(rewards, Is.Empty);
 
-                Assert.That(combat.StartRun(firstRun, new CombatSnapshot(1L, 1f, 0f, 1)), Is.True);
-                Assert.That(combat.ConfigureRelics(relics, rules), Is.True);
-                // Seed 0 rolls above 1% for this candidate, so a real failed roll
-                // must leave the run's relic slot available for the next kill.
-                Kill(combat, root.transform, firstRun.RunId, "monster.missed");
-                Kill(combat, root.transform, firstRun.RunId, "monster.bee");
-                Assert.That(combat.ConfigureRelics(relics, rules), Is.True,
-                    "Refreshing the current relic configuration must not reset the run limit.");
-                Kill(combat, root.transform, firstRun.RunId, "monster.stump");
+                Assert.That(combat.CommitStart(), Is.True);
+                if (mode == RunMode.NormalField)
+                {
+                    Assert.That(combat.TryApplySkillDamage(request.RunId, other, 100L), Is.True);
+                    Assert.That(rewards[0].RelicAwardId, Is.Empty);
+                }
+                Assert.That(combat.TryApplySkillDamage(request.RunId, carrier, 100L), Is.True);
+                Assert.That(rewards[^1].RelicAwardId, Is.EqualTo("first"));
+                Assert.That(carrier.CarriedRelicId, Is.Null);
+                Assert.That(icon.gameObject.activeSelf, Is.False);
+                if (mode == RunMode.NormalField)
+                {
+                    var later = Spawn(combat, root.transform, request.RunId, "monster.later");
+                    Assert.That(later.CarriedRelicId, Is.Null);
+                }
+                var end = mode == RunMode.Boss ? RunEndReason.BossDefeated : RunEndReason.TimeExpired;
+                Assert.That(combat.TryCompleteRun(end, RunSettlementPolicy.Eligible, out RunResult result), Is.True);
+                CollectionAssert.AreEqual(new[] { "first" }, result.RelicAwards);
 
-                Assert.That(rewards.Count, Is.EqualTo(3));
-                Assert.That(rewards[0].RelicAwardId, Is.Empty);
-                Assert.That(rewards[1].RelicAwardId, Is.EqualTo("relic.test.0"));
-                Assert.That(rewards[2].RelicAwardId, Is.Empty,
-                    "A different monster's guaranteed drop is blocked after the first relic.");
-                Assert.That(combat.GarnetEarned, Is.EqualTo(21L));
-                Assert.That(combat.GetResourceEarned("gem.topaz"), Is.EqualTo(9L));
-                Assert.That(combat.ExperienceEarned, Is.EqualTo(6L));
-                Assert.That(combat.TryCompleteRun(RunEndReason.UserExit, policy, out RunResult firstResult), Is.True);
-                Assert.That(firstResult.RelicAwards, Is.EqualTo(new[] { "relic.test.0" }));
-                Assert.That(firstResult.DefeatedCount, Is.EqualTo(3));
-
-                var secondRun = new RunRequest("relic-limit-second-" + policy, 30f);
-                Assert.That(combat.StartRun(secondRun, new CombatSnapshot(1L, 1f, 0f, 1)), Is.True);
-                Assert.That(combat.ConfigureRelics(GuaranteedRelics(true), rules), Is.True);
-                Kill(combat, root.transform, secondRun.RunId, "monster.stump");
-                Assert.That(combat.TryCompleteRun(RunEndReason.TimeExpired,
-                    RunSettlementPolicy.Eligible, out RunResult secondResult), Is.True);
-                Assert.That(secondResult.RelicAwards, Is.EqualTo(new[] { "relic.test.1" }));
-                Assert.That(firstResult.RelicAwards, Is.EqualTo(new[] { "relic.test.0" }),
-                    "Starting the next run cannot alter the previous result.");
+                var next = Request(mode);
+                Assert.That(combat.PrepareRun(next, new CombatSnapshot(10L, 1f, 0f, 1)), Is.True);
+                Assert.That(combat.ConfigureRelics(GuaranteedRelics("second"), Rules), Is.True);
+                Assert.That(Spawn(combat, root.transform, next.RunId, "monster.any_species").CarriedRelicId, Is.EqualTo("second"));
+                Assert.That(combat.CommitStart(), Is.True);
+                Assert.That(combat.TryCompleteRun(RunEndReason.UserExit, RunSettlementPolicy.Eligible, out var left), Is.True);
+                Assert.That(left.RelicAwards, Is.Empty, "Leaving a live carrier does not award its relic.");
             }
             finally
             {
                 Object.DestroyImmediate(root);
+                Object.DestroyImmediate(sprite);
+                Object.DestroyImmediate(texture);
             }
         }
 
-        [Test]
-        public void AReentrantKillCannotGrantASecondRelic()
+        [TestCase(RunMode.NormalField)]
+        [TestCase(RunMode.Boss)]
+        public void AcquiringACarriedRelicElsewherePreventsItsKillReward(RunMode mode)
         {
-            var root = new GameObject("Relic nested reward test");
+            var root = new GameObject("Live relic ownership test");
+            var texture = new Texture2D(8, 8);
+            var sprite = Sprite.Create(texture, new Rect(0, 0, 8, 8), Vector2.one * .5f);
             try
             {
                 var combat = root.AddComponent<CombatRunController>();
-                var run = new RunRequest("relic-limit-reentrant", 30f);
-                Assert.That(combat.StartRun(run, new CombatSnapshot(1L, 1f, 0f, 1)), Is.True);
-                Assert.That(combat.ConfigureRelics(GuaranteedRelics(false), new RelicDropRulesCombatSnapshot(
-                    1, "unownedOnly", "sumFixedChanceThenWeightedPick", true)), Is.True);
+                var owned = new HashSet<string>();
+                var request = Request(mode);
+                Assert.That(combat.PrepareRun(request, new CombatSnapshot(10, 1f, 0f, 1)), Is.True);
+                Assert.That(combat.ConfigureRelics(GuaranteedRelics(), Rules, _ => sprite, owned.Contains), Is.True);
+                var target = Spawn(combat, root.transform, request.RunId, "monster.any");
+                var icon = target.GetComponentInChildren<SpriteRenderer>();
+                Assert.That(target.CarriedRelicId, Is.EqualTo("first"));
+                Assert.That(icon.sprite, Is.SameAs(sprite));
+                Assert.That(combat.CommitStart(), Is.True);
+                owned.Add("first");
+                combat.RefreshCarriedRelicOwnership();
+                Assert.That(target.CarriedRelicId, Is.Null);
+                Assert.That(icon.gameObject.activeInHierarchy, Is.False);
+                Assert.That(Spawn(combat, root.transform, request.RunId, "monster.other").CarriedRelicId, Is.Null);
                 var rewards = new List<CombatRewardResolved>();
-                combat.RewardResolved += reward =>
-                {
-                    rewards.Add(reward);
-                    if (!string.IsNullOrEmpty(reward.RelicAwardId))
-                        Kill(combat, root.transform, run.RunId, "monster.stump");
-                };
-
-                Kill(combat, root.transform, run.RunId, "monster.bee");
-                Assert.That(rewards.Count, Is.EqualTo(2));
-                Assert.That(rewards[0].RelicAwardId, Is.EqualTo("relic.test.0"));
-                Assert.That(rewards[1].RelicAwardId, Is.Empty);
-                Assert.That(combat.TryCompleteRun(RunEndReason.TimeExpired,
-                    RunSettlementPolicy.Eligible, out RunResult result), Is.True);
-                Assert.That(result.RelicAwards, Is.EqualTo(new[] { "relic.test.0" }));
-                Assert.That(result.GarnetEarned, Is.EqualTo(14L));
+                combat.RewardResolved += rewards.Add;
+                Assert.That(combat.TryApplySkillDamage(request.RunId, target, 100), Is.True);
+                Assert.That(rewards[0].RelicAwardId, Is.Empty);
+                var end = mode == RunMode.Boss ? RunEndReason.BossDefeated : RunEndReason.TimeExpired;
+                Assert.That(combat.TryCompleteRun(end, RunSettlementPolicy.Eligible, out var result), Is.True);
+                Assert.That(result.RelicAwards, Is.Empty);
             }
             finally
             {
                 Object.DestroyImmediate(root);
+                Object.DestroyImmediate(sprite);
+                Object.DestroyImmediate(texture);
             }
         }
 
-        private static RelicCombatSnapshot[] GuaranteedRelics(bool firstOwned)
+        [TestCase(RunMode.NormalField, 26L, 12L, 132L)]
+        [TestCase(RunMode.Boss, 20L, 10L, 120L)]
+        public void CloverDoublesEveryGemstoneIncludingBossRewardsWithXpAndFieldEffects(
+            RunMode mode, long garnet, long topaz, long experience)
+        {
+            var root = new GameObject("Relic reward test");
+            try
+            {
+                var combat = root.AddComponent<CombatRunController>();
+                var request = Request(mode);
+                var relics = GuaranteedRelics();
+                relics[1] = OwnedRelic("clover", "doubleGemRewardChancePercent", 100f);
+                relics[2] = OwnedRelic("meat", "experienceGainPercent", 20f);
+                relics[3] = OwnedRelic("compass", "fieldRewardBonusPercent", 10f);
+                relics[4] = OwnedRelic("chest", "monsterKillRewardPercent", 20f);
+                Assert.That(combat.PrepareRun(request, new CombatSnapshot(10L, 1f, 0f, 1)), Is.True);
+                Assert.That(combat.ConfigureRelics(relics, Rules), Is.True);
+                var monster = Spawn(combat, root.transform, request.RunId, "monster.rewards");
+                Assert.That(combat.CommitStart(), Is.True);
+                Assert.That(combat.TryApplySkillDamage(request.RunId, monster, 100L), Is.True);
+                Assert.That(combat.GetResourceEarned("gem.garnet"), Is.EqualTo(garnet));
+                Assert.That(combat.GetResourceEarned("gem.topaz"), Is.EqualTo(topaz));
+                Assert.That(combat.ExperienceEarned, Is.EqualTo(experience));
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
+        [TestCase(99L, 39L, 33L)]
+        [TestCase(100L, 30L, 25L)]
+        public void AllSkillDamageIncludesPetAndArcherChecksMaxHpAtTheBoundary(long hp, long first, long second)
+        {
+            var root = new GameObject("Relic damage test");
+            try
+            {
+                var combat = root.AddComponent<CombatRunController>();
+                var request = Request(RunMode.NormalField);
+                var relics = GuaranteedRelics();
+                relics[1] = OwnedRelic("blue", "skillDamagePercent", 25f);
+                relics[2] = OwnedRelic("bow", "damageAgainstLowMaxHealthPercent", 30f, 100f);
+                relics[3] = OwnedRelic("stone", "fullHealthFirstHitDamagePercent", 20f);
+                Assert.That(combat.PrepareRun(request, new CombatSnapshot(20L, 1f, 0f, 1)), Is.True);
+                Assert.That(combat.ConfigureRelics(relics, Rules), Is.True);
+                Assert.That(combat.CommitStart(), Is.True);
+                var monster = Spawn(combat, root.transform, request.RunId, "monster.damage", hp);
+                Assert.That(combat.TryApplySkillDamage(request.RunId, monster, 20L), Is.True);
+                Assert.That(monster.CurrentHealth, Is.EqualTo(hp - first));
+                Assert.That(combat.TryApplyPetDamage(request.RunId, monster, 20L), Is.True);
+                Assert.That(monster.CurrentHealth, Is.EqualTo(hp - first - second));
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
+        [Test]
+        public void DiceRollsExactlyOneNormalBattleEffectAndNeverRollsForBoss()
+        {
+            var root = new GameObject("Lucky Dice test");
+            try
+            {
+                var combat = root.AddComponent<CombatRunController>();
+                var relics = GuaranteedRelics();
+                relics[1] = OwnedRelic("dice", "randomNormalRunEffect", 10f, 5f);
+                var effects = new HashSet<LuckyDiceEffect>();
+                for (ulong seed = 0; seed < 24UL; seed++)
+                {
+                    var request = Request(RunMode.NormalField, seed);
+                    Assert.That(combat.PrepareRun(request, new CombatSnapshot(20L, 1f, 0f, 1)), Is.True);
+                    Assert.That(combat.ConfigureRelics(relics, Rules), Is.True);
+                    var effect = combat.RolledLuckyDiceEffect;
+                    effects.Add(effect);
+                    var body = new SpawnSnapshot("monster.dice", "visual", 100L, 1f, 1, 10, 0L);
+                    Assert.That(combat.ApplyRelicMonsterHealth(body).MaxHealth,
+                        Is.EqualTo(effect == LuckyDiceEffect.MonsterHealth ? 95 : 100));
+                    Assert.That(combat.ConfigureRelics(relics, Rules), Is.True);
+                    Assert.That(combat.RolledLuckyDiceEffect, Is.EqualTo(effect));
+                    Assert.That(combat.CancelPreparedRun(), Is.True);
+                }
+                CollectionAssert.AreEquivalent(new[] { LuckyDiceEffect.Experience, LuckyDiceEffect.MonsterHealth }, effects);
+                Assert.That(combat.PrepareRun(Request(RunMode.Boss), new CombatSnapshot(20L, 1f, 0f, 1)), Is.True);
+                Assert.That(combat.ConfigureRelics(relics, Rules), Is.True);
+                Assert.That(combat.RolledLuckyDiceEffect, Is.EqualTo(LuckyDiceEffect.None));
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
+        private static RunRequest Request(RunMode mode, ulong seed = 0UL)
+        {
+            var rewards = new[] { new ResourceRewardSnapshot("gem.garnet", 10), new ResourceRewardSnapshot("gem.topaz", 5) };
+            return new RunRequest(RunId.Create(), 4, 5, mode, mode == RunMode.Boss ? "boss.test" : null, seed, 30f,
+                bossStage: 1, bossClearRewards: mode == RunMode.Boss ? rewards : null, bossExperienceReward: 100);
+        }
+
+        private static MonsterCombatTarget Spawn(CombatRunController combat, Transform parent, RunId runId, string monsterId, long hp = 1L)
+        {
+            var instance = new GameObject(monsterId);
+            instance.transform.SetParent(parent);
+            var monster = instance.AddComponent<MonsterCombatTarget>();
+            monster.Initialize(new SpawnSnapshot(monsterId, "test.visual", hp, 1f, 1, 10,
+                10L, "gem.topaz", 5L, 100f, experienceReward: 100L), runId);
+            combat.AssignSpawnRelic(monster);
+            return monster;
+        }
+
+        private static RelicCombatSnapshot[] GuaranteedRelics(string winner = "first")
         {
             var relics = new RelicCombatSnapshot[20];
             for (int i = 0; i < relics.Length; i++)
-                relics[i] = Relic("relic.test." + i, firstOwned && i == 0,
-                    i == 0 ? "monster.bee" : i == 1 ? "monster.stump" :
-                    i == 2 ? "monster.missed" : "monster.unused." + i,
-                    i < 2 ? 100f : 1f);
+                relics[i] = Relic(i == 0 ? winner : "filler." + i, false, i == 0 ? 100f : float.Epsilon);
             return relics;
         }
 
-        private static void Kill(CombatRunController combat, Transform parent, RunId runId, string monsterId)
-        {
-            var monsterObject = new GameObject(monsterId);
-            monsterObject.transform.SetParent(parent);
-            var monster = monsterObject.AddComponent<MonsterCombatTarget>();
-            monster.Initialize(new SpawnSnapshot(monsterId, "test.visual", 1L, 1f, 1, 10,
-                7L, "gem.topaz", 3L, 100f, experienceReward: 2L), runId);
-            Assert.That(combat.TryApplySkillDamage(runId, monster, 1L), Is.True);
-            Assert.That(monster.IsDead, Is.True);
-        }
+        private static RelicCombatSnapshot Relic(string id, bool owned,
+            float dropChance = .01f, string effect = "cursorAttackDamagePercent", float value = 0f, float other = 0f) =>
+            new RelicCombatSnapshot(id, owned, dropChance, effect, value, other);
 
-        private static RelicCombatSnapshot Relic(
-            string id, bool owned, string sourceMonsterId, float dropChancePercent)
-        {
-            return new RelicCombatSnapshot(id, owned, sourceMonsterId,
-                dropChancePercent, "cursorAttackDamagePercent", 0f, 0f);
-        }
+        private static RelicCombatSnapshot OwnedRelic(string id, string effect, float value, float other = 0f) =>
+            Relic(id, true, float.Epsilon, effect, value, other);
     }
 }

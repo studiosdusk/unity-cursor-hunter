@@ -21,7 +21,7 @@ namespace CursorHunter.App.Editor
         {
             typeof(TornadoSkillController), typeof(HeadshotSkillController),
             typeof(ThunderSkillController), typeof(FlameExhaustSkillController),
-            typeof(MagicBallSkillController), typeof(LaserSkillController), typeof(PetSkillController)
+            typeof(MagicBallSkillController), typeof(LaserSkillController)
         };
 
         [Serializable] private sealed class SavedScene
@@ -317,7 +317,7 @@ namespace CursorHunter.App.Editor
             result.Add(hunt);
             List<MonoBehaviour> controllers = FindSkills(scene);
             if (settings.Skills == null || settings.Skills.Count != controllers.Count)
-                throw new ArgumentException("7종 스킬의 전체 기본값이 필요합니다.");
+                throw new ArgumentException("전투 스킬 전체의 기본값이 필요합니다.");
             var seen = new HashSet<string>();
             foreach (MonoBehaviour component in controllers)
             {

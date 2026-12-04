@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 671b96fa4598549808b1332ba20709c6, type: 3}
+  m_Name: skill.flame_exhaust.count
+  m_EditorClassIdentifier: CursorHunter.Progression::CursorHunter.Progression.ResearchPrototype.ResearchDefinition
+  stableId: skill.flame_exhaust.count
+  usage: 1
+  presentation:
+    textKey: research.skill.flame_exhaust.count
+    icon: {fileID: 21300000, guid: d11f1df4981243d5a83f3d22dec1e698, type: 3}
+    valueDisplay: 0
+    authoredTitle: 화염 베기 개수 증가
+    authoredDescription: 한 번에 발동하는 스킬의 개수가 증가합니다.
+  gameplay:
+    kind: 2
+    targetId: skill.flame_exhaust
+    statId: "count"
+    target: 0
+    baselineValue: 0
+    ranks:
+    - levelDelta: 1
+      cost:
+        currencyId: gem.amethyst
+        amount: 5

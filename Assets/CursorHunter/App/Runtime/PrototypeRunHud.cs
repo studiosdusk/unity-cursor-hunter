@@ -2,9 +2,11 @@ using CursorHunter.Contracts;
 using CursorHunter.Combat;
 using CursorHunter.Progression;
 using System;
+using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 using TMPro;
 using CursorHunter.Data;
 
@@ -46,6 +48,13 @@ namespace CursorHunter.App
         private RunId _activeRunId;
         private bool _acceptResult;
         private CombatRunController _observedCombat;
+        private RectTransform _relicEffects;
+        private Image _bagEffectIcon;
+        private Image _diceEffectIcon;
+        private TextMeshProUGUI _relicEffectTooltip;
+        private int _bagEffectPoints;
+        private int _shownBagLevel;
+        private bool _hoveringBag;
 #if UNITY_EDITOR
         private TextMeshProUGUI _editorPlaytimeText;
         private double _editorPlaytimeElapsed;
@@ -79,6 +88,7 @@ namespace CursorHunter.App
 #if UNITY_EDITOR
             UpdateEditorPlaytimeClock();
 #endif
+            if (_hoveringBag && _observedCombat != null) RefreshBagTooltip();
             if (!_waitingForCollection || gemstoneList != null && gemstoneList.IsFinishingCollection) return;
             _waitingForCollection = false;
             DisplayResult(_pendingResult);
@@ -315,6 +325,7 @@ namespace CursorHunter.App
                         combat.GarnetEarned.ToString("N0", System.Globalization.CultureInfo.InvariantCulture));
             }
             _timerText.gameObject.SetActive(true);
+            ShowRelicEffects(combat);
 
             if (_progressionInfoButton != null)
             {
@@ -328,13 +339,14 @@ namespace CursorHunter.App
 
         }
 
-        public void ShowResult(RunResult result)
+        public void ShowResult(RunResult result, IReadOnlyList<string> discoveries = null)
         {
             _observedCombat = null;
             if (battleResult != null && (!_acceptResult || result.RunId != _activeRunId)) return;
             experiencePresenter?.ShowResult(result);
             _acceptResult = false;
             _showingRun = false;
+            HideRelicEffects();
             ShowRemainingTime(result.BossDefeated
                 ? Mathf.Max(0f, HuntManager.BossFieldDurationSeconds - result.ElapsedSeconds) : 0f,
                 result.EndReason == RunEndReason.TimeExpired);
@@ -348,7 +360,7 @@ namespace CursorHunter.App
             {
                 _waitingForCollection = false;
                 if (_progressionInfoButton != null) _progressionInfoButton.gameObject.SetActive(false);
-                battleResult.Show(result);
+                battleResult.Show(result, discoveries);
                 return;
             }
             _pendingResult = result;
@@ -485,6 +497,7 @@ namespace CursorHunter.App
             _acceptResult = false;
             _activeRunId = default;
             _waitingForCollection = false;
+            HideRelicEffects();
             battleResult?.Hide();
             gemstoneList?.Clear();
             ShowRemainingTime(0f, false);
@@ -503,6 +516,132 @@ namespace CursorHunter.App
             {
                 _progressionInfoButton.gameObject.SetActive(false);
             }
+        }
+
+        private void ShowRelicEffects(CombatRunController combat)
+        {
+            HideRelicEffects();
+            if (combat.IsBossRun || progressionController == null) return;
+
+            _bagEffectPoints = 0;
+            foreach (RelicCombatSnapshot relic in combat.RelicSnapshots)
+                if (relic.Owned && relic.RelicId == RelicInformation.AdventurersBagId)
+                    _bagEffectPoints = Mathf.FloorToInt(relic.EffectValue);
+            bool hasBag = _bagEffectPoints > 0 && progressionController.TryGetRelicIcon(
+                RelicInformation.AdventurersBagId, out _);
+            bool hasDice = combat.RolledLuckyDiceEffect != LuckyDiceEffect.None && progressionController.TryGetRelicIcon(
+                RelicInformation.LuckyDiceId, out _);
+            if (!hasBag && !hasDice) return;
+
+            if (_relicEffects == null) CreateRelicEffects();
+            SetRelicEffectIcon(_bagEffectIcon, RelicInformation.AdventurersBagId, hasBag, hasDice ? 24f : 0f);
+            SetRelicEffectIcon(_diceEffectIcon, RelicInformation.LuckyDiceId, hasDice, hasBag ? -24f : 0f);
+            _relicEffects.gameObject.SetActive(true);
+        }
+
+        private void CreateRelicEffects()
+        {
+            var row = new GameObject("RunRelicEffects", typeof(RectTransform));
+            _relicEffects = row.GetComponent<RectTransform>();
+            _relicEffects.SetParent(_timerText.rectTransform, false);
+            _relicEffects.anchorMin = _relicEffects.anchorMax = new Vector2(0.5f, 0f);
+            _relicEffects.pivot = new Vector2(0.5f, 1f);
+            _relicEffects.anchoredPosition = new Vector2(0f, -8f);
+            _relicEffects.sizeDelta = new Vector2(100f, 44f);
+
+            _bagEffectIcon = CreateRelicEffectIcon("AdventurersBag", true);
+            _diceEffectIcon = CreateRelicEffectIcon("LuckyDice", false);
+
+            var panel = new GameObject("RelicEffectTooltip", typeof(RectTransform), typeof(Image));
+            var rect = panel.GetComponent<RectTransform>();
+            rect.SetParent(_relicEffects, false);
+            rect.anchorMin = rect.anchorMax = new Vector2(1f, 0f);
+            rect.pivot = new Vector2(1f, 1f);
+            rect.anchoredPosition = new Vector2(0f, -8f);
+            rect.sizeDelta = new Vector2(344f, 62f);
+            var background = panel.GetComponent<Image>();
+            background.color = new Color(0.085f, 0.08f, 0.12f, 0.97f);
+            background.raycastTarget = false;
+            _relicEffectTooltip = CreateText("Effect", rect, Vector2.zero, Vector2.one,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(-20f, -12f), 20, TextAnchor.MiddleCenter);
+            _relicEffectTooltip.enableAutoSizing = true;
+            _relicEffectTooltip.fontSizeMin = 15f;
+            _relicEffectTooltip.fontSizeMax = 20f;
+            _relicEffectTooltip.overflowMode = TextOverflowModes.Truncate;
+            panel.SetActive(false);
+        }
+
+        private Image CreateRelicEffectIcon(string name, bool isBag)
+        {
+            var icon = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(EventTrigger));
+            var image = icon.GetComponent<Image>();
+            image.rectTransform.SetParent(_relicEffects, false);
+            image.rectTransform.sizeDelta = new Vector2(40f, 40f);
+            image.preserveAspect = true;
+            var enter = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
+            enter.callback.AddListener(_ => ShowRelicEffectTooltip(isBag));
+            var exit = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
+            exit.callback.AddListener(_ => HideRelicEffectTooltip());
+            icon.GetComponent<EventTrigger>().triggers.Add(enter);
+            icon.GetComponent<EventTrigger>().triggers.Add(exit);
+            return image;
+        }
+
+        private void SetRelicEffectIcon(Image image, string id, bool visible, float x)
+        {
+            image.gameObject.SetActive(visible);
+            image.rectTransform.anchoredPosition = new Vector2(x, 0f);
+            image.sprite = visible && progressionController.TryGetRelicIcon(id, out Sprite icon) ? icon : null;
+        }
+
+        private void ShowRelicEffectTooltip(bool isBag)
+        {
+            if (_observedCombat == null || _relicEffectTooltip == null) return;
+            _hoveringBag = isBag;
+            _shownBagLevel = 0;
+            if (isBag) RefreshBagTooltip();
+            else
+            {
+                var modifiers = _observedCombat.RelicModifiers;
+                _relicEffectTooltip.text = _observedCombat.RolledLuckyDiceEffect switch
+                {
+                    LuckyDiceEffect.Experience => LocalizationCatalog.Format("ui.combat.relic.dice.experience",
+                        "이번 전투 경험치 +{0}%", modifiers.DiceExperiencePercent),
+                    LuckyDiceEffect.MonsterHealth => LocalizationCatalog.Format("ui.combat.relic.dice.health",
+                        "이번 전투 몬스터 체력 −{0}%", modifiers.DiceMonsterHealthReductionPercent),
+                    _ => string.Empty
+                };
+            }
+            _relicEffectTooltip.transform.parent.gameObject.SetActive(true);
+        }
+
+        private void RefreshBagTooltip()
+        {
+            long before = progressionController.ExperiencePoints;
+            long earned = _observedCombat.ExperienceEarned;
+            int startLevel = ProgressionLevelCurve.GetLevel(before);
+            int projected = ProgressionLevelCurve.GetLevel(earned > long.MaxValue - before ? long.MaxValue : before + earned);
+            if (projected == _shownBagLevel) return;
+            _shownBagLevel = projected;
+            int points = (projected / 5 - startLevel / 5) * _bagEffectPoints;
+            _relicEffectTooltip.text = points > 0
+                ? LocalizationCatalog.Format("ui.combat.relic.bag.earned", "이번 전투 정산 시 특성 포인트 +{0}", points)
+                : startLevel >= ProgressionLevelCurve.MaximumLevel
+                    ? LocalizationCatalog.Get("ui.combat.relic.bag.max", "최고 레벨에 도달했습니다")
+                    : LocalizationCatalog.Format("ui.combat.relic.bag.next", "레벨 {0} 달성 시 특성 포인트 +{1}",
+                        (startLevel / 5 + 1) * 5, _bagEffectPoints);
+        }
+
+        private void HideRelicEffectTooltip()
+        {
+            _hoveringBag = false;
+            if (_relicEffectTooltip != null) _relicEffectTooltip.transform.parent.gameObject.SetActive(false);
+        }
+
+        private void HideRelicEffects()
+        {
+            HideRelicEffectTooltip();
+            if (_relicEffects != null) _relicEffects.gameObject.SetActive(false);
         }
 
         private void ShowRemainingTime(float seconds, bool showWarning = true)

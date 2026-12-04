@@ -219,7 +219,7 @@ namespace CursorHunter.App.Tests
             long startingBalance = Get<long>(_trait, "_garnetBalance");
             string[] starterPurchases = { "stat.attack.01", "stat.radius.01", "stat.cooldown.01",
                 "stat.critical.01", "stat.fieldDuration.01", "stat.attack.02", "stat.radius.02",
-                "skill.pet_baby_dragon", "monster.01" };
+                "monster.01" };
             long expectedGarnetSpend = starterPurchases.Sum(id =>
                 ResearchCurrency(id) == "gem.garnet" ? ResearchCost(id) : 0L);
             var hunt = FindInScene<HuntManager>();
@@ -254,8 +254,8 @@ namespace CursorHunter.App.Tests
             Assert.That(stump.MonsterId, Is.EqualTo("monster.01"));
             Assert.That(stump.PackSize, Is.EqualTo(2));
             Assert.That(stump.SpawnIntervalSeconds, Is.EqualTo(.75f));
-            yield return null; // Pet presentation starts in LateUpdate after run commit.
-            Assert.That(FindInScene<PetSkillController>().IsPetVisible, Is.True);
+            yield return null;
+            Assert.That(Object.FindFirstObjectByType<PetSkillController>(), Is.Null);
             yield return CaptureCurrentFrame("starter-combat");
             yield return new WaitForSecondsRealtime(.8f);
             AssertAmbientMusic(false);
@@ -323,7 +323,7 @@ namespace CursorHunter.App.Tests
         {
             RightClick("stat.attack.01");
             yield return null;
-            string[] allSkills = { "skill.pet_baby_dragon", "skill.tornado", "skill.thunder",
+            string[] allSkills = { "skill.tornado", "skill.thunder",
                 "skill.headshot", "skill.flame_exhaust", "skill.magic_ball", "skill.laser" };
             var balances = new long[] { 100000, 100000, 100000, 100000, 100000, 100000 };
             var positionsAtTierZero = new Dictionary<string, Vector2>();
@@ -462,6 +462,58 @@ namespace CursorHunter.App.Tests
         }
 
         [UnityTest]
+        public IEnumerator NormalBattleShowsOwnedBagAndCurrentDiceEffectBelowTheTimer()
+        {
+            Assert.That(_trait.GrantRunRewards(null,
+                new[] { RelicInformation.AdventurersBagId, RelicInformation.LuckyDiceId }), Is.True);
+            var hunt = FindInScene<HuntManager>();
+            Set(hunt, "_ignoreFocusPauseForAutomatedPlayModeTest", true);
+            hunt.BeginPrototypeRun();
+            yield return null;
+
+            var combat = FindInScene<CombatRunController>();
+            Assert.That(combat.IsRunActive, Is.True);
+            var hud = FindInScene<PrototypeRunHud>();
+            var timer = Get<TextMeshProUGUI>(hud, "timerText");
+            var relics = timer.transform.Find("RunRelicEffects");
+            Assert.That(relics, Is.Not.Null);
+            var bag = relics.Find("AdventurersBag").GetComponent<Image>();
+            var dice = relics.Find("LuckyDice").GetComponent<Image>();
+            Assert.That(bag.gameObject.activeInHierarchy && dice.gameObject.activeInHierarchy, Is.True);
+            Assert.That(bag.sprite, Is.EqualTo(_trait.RelicCatalog.FindById(RelicInformation.AdventurersBagId).Icon));
+            var panel = relics.Find("RelicEffectTooltip");
+            var label = panel.GetComponentInChildren<TextMeshProUGUI>(true);
+            Canvas.ForceUpdateCanvases();
+            var canvas = bag.GetComponentInParent<Canvas>().rootCanvas;
+            var camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+            var center = bag.rectTransform.TransformPoint(bag.rectTransform.rect.center);
+            Assert.That(timer.rectTransform.InverseTransformPoint(center).y, Is.LessThan(timer.rectTransform.rect.yMin));
+            var pointer = new PointerEventData(_events)
+            {
+                position = RectTransformUtility.WorldToScreenPoint(camera, center)
+            };
+            var hits = new List<RaycastResult>();
+            _events.RaycastAll(pointer, hits);
+            Assert.That(hits, Is.Not.Empty);
+            Assert.That(ExecuteEvents.GetEventHandler<IPointerEnterHandler>(hits[0].gameObject), Is.SameAs(bag.gameObject));
+            ExecuteEvents.Execute(bag.gameObject, pointer, ExecuteEvents.pointerEnterHandler);
+            Assert.That(panel.gameObject.activeInHierarchy, Is.True);
+            Assert.That(label.text, Does.Contain("5").And.Contain("1"));
+            ExecuteEvents.Execute(bag.gameObject, pointer, ExecuteEvents.pointerExitHandler);
+            Assert.That(panel.gameObject.activeSelf, Is.False);
+            ExecuteEvents.Execute(dice.gameObject, pointer, ExecuteEvents.pointerEnterHandler);
+            string value = combat.RolledLuckyDiceEffect switch
+            {
+                LuckyDiceEffect.Experience => "10%",
+                LuckyDiceEffect.MonsterHealth => "5%",
+                _ => throw new System.InvalidOperationException("Dice effect was not rolled.")
+            };
+            Assert.That(label.text, Does.Contain(value));
+            hunt.EndPrototypeRun();
+            Assert.That(relics.gameObject.activeSelf, Is.False);
+        }
+
+        [UnityTest]
         public IEnumerator AllTwentyRelicsShowNewUntilTheirCardIsOpened()
         {
             Call(_trait, "ShowRelicCollection", false);
@@ -514,7 +566,7 @@ namespace CursorHunter.App.Tests
             Assert.That(combat.RelicSnapshots.Count(relic => relic.Owned), Is.EqualTo(20));
             Assert.That(combat.CombatSnapshot, Is.EqualTo(modifiers.ApplyTo(expected.Combat)),
                 "Owned relics must modify the actual combat snapshot once.");
-            Assert.That(combat.RelicModifiers.PetDamageMultiplier, Is.GreaterThan(1f));
+            Assert.That(combat.RelicModifiers.SkillDamageMultiplier, Is.EqualTo(1.25f));
             Assert.That(combat.RelicModifiers.CursorAttackDamageMultiplier, Is.GreaterThan(1f));
             hunt.ReturnToMainMenu();
         }
@@ -783,6 +835,34 @@ namespace CursorHunter.App.Tests
             Assert.That(TraitProgressionStore.TryLoad(out var save), Is.True);
             Assert.That(save.garnetBalance, Is.EqualTo(1000L));
             Assert.That(save.gemstoneBalances[1], Is.EqualTo(0L));
+        }
+
+        [UnityTest]
+        public IEnumerator RelicOwnershipFollowsIdsWhenCollectionSlotsChangeOrder()
+        {
+            const string owned = "relic.red_potion";
+            const string pending = "relic.blue_potion";
+            Assert.That(_trait.GrantRunRewards(null, new[] { owned }), Is.True);
+            var slots = Get<IList>(_trait, "relicEntries");
+            var original = slots.Cast<object>().ToArray();
+            try
+            {
+                slots.Clear();
+                foreach (object slot in original.Reverse()) slots.Add(slot);
+                Assert.That(_trait.CreateCombatSnapshot().Relics.Single(relic => relic.Owned).RelicId, Is.EqualTo(owned));
+                Assert.That(_trait.TryGetRelicView(owned, out var view) && view.IsOwned, Is.True);
+                var discoveries = new List<string>();
+                Assert.That(_trait.GrantRunRewards(null, new[] { owned, pending }, discoveries: discoveries), Is.True);
+                CollectionAssert.AreEqual(new[] { pending }, discoveries);
+                Assert.That(TraitProgressionStore.TryLoad(out var saved), Is.True);
+                CollectionAssert.AreEquivalent(new[] { owned, pending }, saved.ownedRelicIds);
+            }
+            finally
+            {
+                slots.Clear();
+                foreach (object slot in original) slots.Add(slot);
+            }
+            yield return null;
         }
 
         [UnityTest]

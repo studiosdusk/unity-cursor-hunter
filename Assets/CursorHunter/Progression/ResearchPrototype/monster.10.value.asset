@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 671b96fa4598549808b1332ba20709c6, type: 3}
+  m_Name: monster.10.value
+  m_EditorClassIdentifier: CursorHunter.Progression::CursorHunter.Progression.ResearchPrototype.ResearchDefinition
+  stableId: monster.10.value
+  usage: 1
+  presentation:
+    textKey: research.monster.10.value
+    icon: {fileID: 21300000, guid: 9ed7185891b014c4a8a16be35bb06d34, type: 3}
+    valueDisplay: 0
+    authoredTitle: 판도라 가치 증가
+    authoredDescription: 처치할 때 받는 드래곤 스톤 수량이 증가합니다.
+  gameplay:
+    kind: 7
+    targetId: monster.10
+    statId: ""
+    target: 0
+    baselineValue: 0
+    ranks:
+    - levelDelta: 1
+      cost:
+        currencyId: gem.dragon
+        amount: 2

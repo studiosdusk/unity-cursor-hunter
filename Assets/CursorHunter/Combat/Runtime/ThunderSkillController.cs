@@ -34,7 +34,7 @@ namespace CursorHunter.Combat
             FirstCastDelaySeconds = 0f,
             ImpactDelaySeconds = 0.1f,
             EffectDurationSeconds = 0.5f,
-            DamageMultiplier = 9f,
+            DamageMultiplier = 30f,
             RadiusWorldUnits = 1.5f,
             RadiusMultiplier = 1f
         };
@@ -195,7 +195,7 @@ namespace CursorHunter.Combat
             if (_runtime.RadiusWorldUnits <= 0f || !IsCurrentRun(runId)) return;
 
             Vector2 center = target.transform.position;
-            float radius = _runtime.RadiusWorldUnits * SpatialScale;
+            float radius = _runtime.RadiusWorldUnits * SpatialScale * _combat.AreaSkillRadiusMultiplier;
             float radiusSquared = radius * radius;
             MonsterCombatTarget.CollectActiveForRun(_runId, _eligibleTargets);
             _uniqueSplashTargets.Clear();

@@ -66,8 +66,8 @@ def main():
           "Expected all 10 monster research categories")
     check([s["id"] for s in example["skills"]] ==
           ["skill.tornado", "skill.headshot", "skill.thunder", "skill.flame_exhaust",
-           "skill.magic_ball", "skill.laser", "skill.pet_baby_dragon"],
-          "Expected seven skill IDs")
+           "skill.magic_ball", "skill.laser"],
+          "Expected six skill IDs")
     check(data["normalFieldDurationSeconds"] == [15, 20, 25, 30], "Normal duration must stop at 30")
     check(all(finite_positive(v) and v >= .05 for v in data["attackCooldownSeconds"]), "Invalid cooldown")
     check(all(data["attackCooldownSeconds"][i] > data["attackCooldownSeconds"][i+1] for i in range(4)), "Cooldown upgrades must decrease")
@@ -78,22 +78,20 @@ def main():
     }
     paid_costs = [node["cost"] for node in progression_nodes.values() if node.get("cost", 0) > 0]
     free_costs = [node["cost"] for node in progression_nodes.values() if node.get("cost", 0) == 0]
-    check(len(paid_costs) == 107 and len(free_costs) == 6,
-          "Expected 113 researches: 107 paid and six free starting researches")
+    check(len(paid_costs) == 101 and len(free_costs) == 6,
+          "Expected 107 researches: 101 paid and six free starting researches")
     check(all(cost % 20 == 0 for cost in paid_costs),
           "Paid research costs must remain exactly doubled from the 10-gem baseline increments")
     check(all(progression_nodes.get(node_id, {}).get("cost") == expected for node_id, expected in {
         "stat.attack.02": 160,
         "stat.radius.02": 160,
-        "skill.pet_baby_dragon": 160,
         "skill.magic_ball": 240,
         "skill.tornado": 320,
         "monster.02": 180,
         "monster.02.production.01": 100,
     }.items()), "Representative research costs do not match the 2x balance")
     expected_skill_roots = {
-        "skill.pet_baby_dragon": ("gem.garnet", "stat.attack.01"),
-        "skill.magic_ball": ("gem.topaz", "skill.pet_baby_dragon.damage.01"),
+        "skill.magic_ball": ("gem.topaz", "stat.attack.01"),
         "skill.tornado": ("gem.amethyst", "skill.magic_ball"),
         "skill.headshot": ("gem.amethyst", "skill.magic_ball"),
         "skill.thunder": ("gem.sapphire", "skill.headshot.damage.01"),
@@ -103,18 +101,17 @@ def main():
     skill_category_order = [category["id"] for category in document["progression"]["categories"]
                             if category["id"].startswith("skill.")]
     check(skill_category_order == list(expected_skill_roots),
-          "Skill categories must follow the five-phase pet-first progression")
+          "Skill categories must follow the six-skill research progression")
     for skill_id, (currency_id, prerequisite_id) in expected_skill_roots.items():
         root = categories.get(skill_id, {}).get("nodes", [{}])[0]
         check(root.get("currencyId") == currency_id and
               root.get("prerequisiteNodeId") == prerequisite_id,
               f"Wrong phase prerequisite or currency: {skill_id}")
-    check(next((monster["hitPoints"] for monster in example["monsters"]
-                if monster["id"] == "monster.02"), None) == 15,
-          "Queen Bee baseline HP must be 15")
+    expected_health = [10, 23, 30, 45, 68, 90, 128, 150, 180, 270]
+    check({monster["id"]: monster["hitPoints"] for monster in example["monsters"]} ==
+          {f"monster.{i:02d}": hp for i, hp in enumerate(expected_health, 1)},
+          "Normal monster base HP must match the ten species in the combat roster")
     skill_damage_baselines = (
-        ("skill.pet_baby_dragon", "PetSkillController.cs", "PetSkillController.prefab",
-         "DamageMultiplier", 3),
         ("skill.magic_ball", "MagicBallSkillController.cs", "MagicBallSkillController.prefab",
          "DamageMultiplier", 5),
         ("skill.tornado", "TornadoSkillController.cs", "TornadoSkillController.prefab",
@@ -343,17 +340,17 @@ def main():
                         check(f"--- !u!1 &{match[1]}\n" in source.read_text(), f"Prefab root fileID missing: {expected_id}")
     check(known_currencies == set(gems), "Some currencies have no attainable monster source")
     expected_progression_skills = {
-        "skill.pet_baby_dragon", "skill.tornado", "skill.thunder", "skill.headshot",
+        "skill.tornado", "skill.thunder", "skill.headshot",
         "skill.flame_exhaust", "skill.magic_ball", "skill.laser",
     }
     check({skill["id"] for skill in data["skills"]} == expected_progression_skills,
-          "Progression skill categories must contain the starter pet and six skills")
+          "Progression skill categories must contain the six combat skills")
     for skill in data["skills"]:
         check(skill["currencyId"] in known_currencies, "Unattainable skill currency")
     check(all(skill_id in categories and categories[skill_id].get("nodes")
               for skill_id in expected_progression_skills),
           "Each skill must have a purchase node")
-    for skill_id in expected_progression_skills - {"skill.pet_baby_dragon"}:
+    for skill_id in expected_progression_skills:
         skill_nodes = categories.get(skill_id, {}).get("nodes", [])
         check(any(node.get("id", "").startswith(skill_id + ".damage.")
                   for node in skill_nodes),
@@ -364,13 +361,7 @@ def main():
         check(any(node.get("id", "").startswith(skill_id + ".radius.")
                   for node in skill_nodes),
               f"Missing independent radius research: {skill_id}")
-    pet_nodes = categories.get("skill.pet_baby_dragon", {}).get("nodes", [])
-    check(any(node.get("id", "").startswith("skill.pet_baby_dragon.damage.")
-              for node in pet_nodes), "Pet needs independent damage research")
-    check(any(node.get("id") == "skill.pet_baby_dragon.damage.03"
-              for node in pet_nodes), "Pet needs its third damage research")
-    check(any(node.get("id", "").startswith("skill.pet_baby_dragon.simultaneousHits.")
-              for node in pet_nodes), "Pet needs simultaneous-hit research")
+    check("skill.pet_baby_dragon" not in categories, "Retired pet is still in research")
 
     # Keep the early-field supply path explicit: GameData stores the resolved
     # per-wave count, while the authored MonsterDefinition keeps one base
@@ -469,28 +460,10 @@ def main():
                             laser_controller_guid + r", type: 3\}", scene_text),
                   f"Laser controller is not under the combat manager in {relative}")
 
-    pet_controller = BASE / "Combat/Prefabs/Skills/PetSkillController.prefab"
-    pet_effect = ROOT / "Assets/DownLoadAssets/Casual_VFX/Cartoon Casual VFX Pack/Prefabs/Explosion/Explosion_Effect_Blue.prefab"
-    pet_scene = (BASE / "App/Scenes/Main.unity").read_text()
-    for path in (pet_controller, pet_effect):
-        check(path.exists(), f"Missing BabyDragon skill asset: {path}")
-    if pet_controller.exists() and pet_effect.exists():
-        pet_guid = pet_controller.with_suffix(".prefab.meta").read_text().split("guid: ")[1].splitlines()[0]
-        effect_guid = pet_effect.with_suffix(".prefab.meta").read_text().split("guid: ")[1].splitlines()[0]
-        check(effect_guid in pet_controller.read_text(), "BabyDragon skill does not reference the blue impact effect")
-        check(re.search(r"m_TransformParent: \{fileID: 2188000105\}[\s\S]*?"
-                        r"m_SourcePrefab: \{fileID: 100100000, guid: " + pet_guid +
-                        r", type: 3\}", pet_scene),
-              "BabyDragon skill controller is not under Main CombatManager")
-        check("propertyPath: petRoot" in pet_scene and
-              "objectReference: {fileID: 2127624400}" in pet_scene and
-              "propertyPath: groundRing" in pet_scene and
-              "objectReference: {fileID: 1999272709}" in pet_scene and
-              "propertyPath: worldCamera" in pet_scene and
-              "objectReference: {fileID: 1273511514}" in pet_scene,
-              "BabyDragon skill scene references are missing")
-        check("m_SourcePrefab: {fileID: 100100000, guid: 5110becfdecf74563833b775b9ce1677, type: 3}" in pet_scene,
-              "BabyDragon's child ally ring is missing from Main")
+    pet_prefab = BASE / "Combat/Prefabs/Skills/PetSkillController.prefab.meta"
+    pet_guid = re.search(r"^guid: (\w+)$", pet_prefab.read_text(), re.MULTILINE)[1]
+    check(pet_guid not in (BASE / "App/Scenes/Main.unity").read_text(),
+          "Main still contains the retired pet controller")
 
     controller = (BASE / "Progression/Runtime/TraitScreenController.cs").read_text()
     check("CreateGameInformationJson" in controller and "SourceJson" in controller, "Summary must use captured JSON")
@@ -529,7 +502,7 @@ def main():
                         errors.append(f"C# syntax: {path.relative_to(ROOT)}:{node.start_point.row+1} {node.type}")
                     stack.extend(node.children)
     if errors: raise SystemExit("\n".join(errors))
-    print("PASS: JSON sections, MonsterDefinition baselines, Stump production, starter hit count, mixed currency reachability and skill and monster progression, 10 monsters, seven skill IDs, 20 combat relic definitions, currency reachability, prefab IDs, TMP, scene and render settings" + (", C# syntax" if args.syntax else ""))
+    print("PASS: JSON sections, MonsterDefinition baselines, Stump production, starter hit count, mixed currency reachability and skill and monster progression, 10 monsters, six skill IDs, 20 combat relic definitions, currency reachability, prefab IDs, TMP, scene and render settings" + (", C# syntax" if args.syntax else ""))
     print("Unity import, semantic compilation and gameplay were NOT run.")
 
 if __name__ == "__main__":

@@ -117,6 +117,8 @@ namespace CursorHunter.Progression
 
             if (collectionCount != null)
                 collectionCount.SetText("보유 {0:00} / {1:00}", ownedCount, validCount);
+            if (_hoveredSlot != null && progression.TryGetRelicView(_hoveredSlot.RelicId, out RelicViewState hovered))
+                RefreshTooltipText(hovered);
         }
 
         internal void Hover(ArtifactRelicSlot slot, bool entered)
@@ -139,13 +141,7 @@ namespace CursorHunter.Progression
 
             bool opening = tooltipRoot != null && (!tooltipRoot.activeSelf || _hoveredSlot != slot);
             _hoveredSlot = slot;
-            SetTooltipText(tooltipTitle,
-                view.IsOwned ? view.Presentation.TextKey + ".title" : null,
-                view.IsOwned ? string.Empty : "미획득 유물");
-            SetTooltipText(tooltipDescription,
-                view.IsOwned ? view.Presentation.TextKey + ".description" : null,
-                view.IsOwned ? string.Empty : "???");
-
+            RefreshTooltipText(view);
             PositionTooltip(slot.transform as RectTransform);
             if (tooltipRoot != null)
             {
@@ -160,6 +156,14 @@ namespace CursorHunter.Progression
                 progression.MarkRelicSeen(slot.RelicId);
                 slot.Apply(view.Presentation.Icon, true, false);
             }
+        }
+
+        private void RefreshTooltipText(RelicViewState view)
+        {
+            SetTooltipText(tooltipTitle, view.IsOwned ? view.Presentation.TextKey + ".title" : null,
+                view.IsOwned ? string.Empty : "미획득 유물");
+            SetTooltipText(tooltipDescription, view.IsOwned ? view.Presentation.TextKey + ".description" : null,
+                view.IsOwned ? string.Empty : "???", view.IsOwned ? progression.RelicEffectStatus(view.Presentation.Id) : null);
         }
 
         private void PositionTooltip(RectTransform slotRect)
@@ -196,7 +200,7 @@ namespace CursorHunter.Progression
                 tooltipRoot.SetActive(false);
         }
 
-        private static void SetTooltipText(TextMeshProUGUI label, string key, string fallback)
+        private static void SetTooltipText(TextMeshProUGUI label, string key, string fallback, string suffix = null)
         {
             if (label == null)
                 return;
@@ -212,7 +216,7 @@ namespace CursorHunter.Progression
                 return;
             }
 
-            localized.Bind(key);
+            localized.Bind(key, suffix);
         }
 
         private void AnimateTooltip()

@@ -48,6 +48,14 @@ namespace CursorHunter.Combat
         private SpawnSnapshot _spawnSnapshot;
         private GameObject _spawnVisualPrefab;
         private SeededRandom _random;
+        private SeededRandom _packRoundingRandom;
+        private decimal _productionMultiplier;
+        private readonly Dictionary<string, decimal> _packRemainders = new();
+        private readonly Dictionary<string, int> _livingBySpecies = new();
+        private readonly List<(string Id, double Rate, int Target, int Wave)> _spawnReserves = new();
+        private bool _shareMonsterCapacity;
+        private int _fairShareLimit;
+        private bool _boostedWavesFit;
         private IReadOnlyList<SpawnPlanEntry> _entries;
         private float[] _nextSpawnTimes;
         private bool[] _enabledSpecies;
@@ -66,24 +74,7 @@ namespace CursorHunter.Combat
             return false;
         }
 
-        public int ActiveSpawnedCount
-        {
-            get
-            {
-                PruneDestroyedTargets();
-
-                int count = 0;
-                foreach (MonsterCombatTarget target in _spawnedTargets)
-                {
-                    if (target != null && !target.IsDead && !target.IsTraitChest)
-                    {
-                        count++;
-                    }
-                }
-
-                return count;
-            }
-        }
+        public int ActiveSpawnedCount { get; private set; }
 
         private void Awake()
         {
@@ -138,11 +129,13 @@ namespace CursorHunter.Combat
 
             if (_bossRun) return; // One boss per attempt, never respawn it.
             float elapsedSeconds = combatRunController.ElapsedSeconds;
+            bool hadSpawnOpportunity = false;
             // Bounded work: at most one spawn opportunity per species per frame.
             for (int i = 0; i < _entries.Count; i++)
             {
                 if (!_enabledSpecies[i]) continue;
                 if (elapsedSeconds < _nextSpawnTimes[i]) continue;
+                hadSpawnOpportunity = true;
                 _spawnSnapshot = _entries[i].Snapshot;
                 _spawnVisualPrefab = _entries[i].VisualPrefab;
                 if (ActiveSpawnedCount < globalAliveLimit && !SpawnPack(out _))
@@ -152,6 +145,8 @@ namespace CursorHunter.Combat
                 }
                 _nextSpawnTimes[i] = elapsedSeconds + _spawnSnapshot.SpawnIntervalSeconds;
             }
+            if (hadSpawnOpportunity && _spawnedTargets.Count > ActiveSpawnedCount)
+                _spawnedTargets.RemoveAll(target => target == null);
         }
 
         public SpawnStartResult StartRun(
@@ -234,6 +229,11 @@ namespace CursorHunter.Combat
             _enabledSpecies = enabledSpecies;
             _nextSpawnTimes = new float[_entries.Count];
             _random = new SeededRandom(request.Seed);
+            _productionMultiplier = System.Math.Min((decimal)request.WorldMonsterProductionMultiplier, int.MaxValue);
+            _shareMonsterCapacity = request.ShareMonsterCapacity;
+            _packRemainders.Clear();
+            _packRoundingRandom = new SeededRandom(request.Seed ^ 0x5041434BUL);
+            RefreshSpawnLimits();
             _spawnFailureLogged = false;
             _isSpawning = true;
             _preparingEntrance = prepareEntrance;
@@ -275,7 +275,7 @@ namespace CursorHunter.Combat
         public bool SpawnTraitChests(SpawnPlanEntry entry, int count, ulong seed)
         {
             if (!_isSpawning || !_runId.IsValid || !entry.HasValidSnapshot || !entry.HasVisualPrefab ||
-                monsterRootPrefab == null || count < 1 || count > GameInformation.MaximumAliveMonsters) return false;
+                monsterRootPrefab == null || count < 1 || count > TreasureChestTraitSnapshot.MaximumChestCount) return false;
             foreach (var existing in _entries)
                 if (existing.Snapshot.MonsterId == entry.Snapshot.MonsterId) return false;
 
@@ -294,7 +294,7 @@ namespace CursorHunter.Combat
                 {
                     if (!TryGetSpawnPosition(out Vector3 position) || !TryInstantiateSpawnPrefab(position, out GameObject instance))
                         return false;
-                    if (!TryInitializeTarget(instance, out MonsterCombatTarget target))
+                    if (!TryInitializeTarget(instance, out MonsterCombatTarget target, isTraitChest: true))
                     {
                         if (target != null) target.Unregister();
                         if (instance != null) Destroy(instance);
@@ -364,13 +364,14 @@ namespace CursorHunter.Combat
             {
                 if (target == null || target.IsDead || target.IsTraitChest) continue;
                 int index = candidateIndices[target.MonsterId];
-                target.TryApplyBalance(plan.Entries[index].Snapshot, bounds[index], out _);
+                target.TryApplyBalance(combatRunController.ApplyRelicMonsterHealth(plan.Entries[index].Snapshot), bounds[index], out _);
             }
             globalAliveLimit = plan.GlobalAliveLimit;
             _currentSpawnPlan = plan;
             _entries = plan.Entries;
             _enabledSpecies = enabledSpecies;
             _nextSpawnTimes = nextSpawnTimes;
+            RefreshSpawnLimits();
             error = string.Empty;
             return true;
         }
@@ -545,6 +546,10 @@ namespace CursorHunter.Combat
             }
 
             _spawnedTargets.Clear();
+            _livingBySpecies.Clear();
+            ActiveSpawnedCount = 0;
+            _spawnReserves.Clear();
+            _packRemainders.Clear();
             _runId = default;
             _spawnVisualPrefab = null;
             _entries = null;
@@ -561,22 +566,28 @@ namespace CursorHunter.Combat
             _bossDeathVisual = null;
         }
 
+        private int GetWaveSize(SpawnSnapshot species, int capacity)
+        {
+            if (_productionMultiplier == 1m) return Mathf.Min(species.PackSize, capacity);
+            decimal quota = species.PackSize * _productionMultiplier;
+            if (quota != decimal.Truncate(quota))
+            {
+                // A seeded starting fraction gives short hunts their share of bonus spawns.
+                // Carry it per species so research or a different spawn order cannot discard it.
+                if (!_packRemainders.TryGetValue(species.MonsterId, out decimal remainder))
+                    remainder = (_packRoundingRandom.NextUInt64() % 1000000UL) / 1000000m;
+                quota += remainder;
+                _packRemainders[species.MonsterId] = quota - decimal.Floor(quota);
+            }
+            return (int)System.Math.Min(quota, capacity);
+        }
+
         private bool SpawnPack(out SpawnStartStatus failureStatus)
         {
             failureStatus = SpawnStartStatus.Started;
 
-            int speciesCount = 0;
-            foreach (var target in _spawnedTargets)
-                if (target != null && !target.IsDead && target.MonsterId == _spawnSnapshot.MonsterId) speciesCount++;
-            int activeSpeciesCount = GetEnabledSpeciesCount();
-            int fairShareLimit = Mathf.CeilToInt(
-                Mathf.Max(1, globalAliveLimit) / (float)Mathf.Max(1, activeSpeciesCount));
-            int speciesAliveLimit = Mathf.Min(_spawnSnapshot.AliveLimit, fairShareLimit);
-            int remainingCapacity = Mathf.Min(speciesAliveLimit - speciesCount,
-                Mathf.Max(1, globalAliveLimit) - ActiveSpawnedCount);
-            int spawnCount = Mathf.Min(
-                _spawnSnapshot.PackSize,
-                Mathf.Max(0, remainingCapacity));
+            int waveSize = GetWaveSize(_spawnSnapshot, _spawnSnapshot.AliveLimit);
+            int spawnCount = Mathf.Min(waveSize, AvailableSpawnSlots(_spawnSnapshot, waveSize));
             int firstNewTargetIndex = _spawnedTargets.Count;
 
             for (int index = 0; index < spawnCount; index++)
@@ -618,37 +629,119 @@ namespace CursorHunter.Combat
                     return false;
                 }
 
+                combatRunController.AssignSpawnRelic(target);
                 Transform pivot = target.transform.Find("VisualRoot/SpawnPopup");
                 MonsterSpawnPresentation presentation = target.gameObject.AddComponent<MonsterSpawnPresentation>();
                 presentation.Play(pivot, target, combatRunController, _preparingEntrance,
                     _preparingEntrance ? 0.1f : 0f);
                 if (_preparingEntrance) _initialPresentations.Add(presentation);
                 _spawnedTargets.Add(target);
+                target.SpawnOwner = this;
+                AddLivingMonster(target.MonsterId);
             }
 
             return spawnCount == 0 ||
                    _spawnedTargets.Count - firstNewTargetIndex == spawnCount;
         }
 
-        private int GetEnabledSpeciesCount()
+        private void RefreshSpawnLimits()
         {
-            if (_enabledSpecies == null)
-            {
-                return _entries == null ? 0 : _entries.Count;
-            }
-
+            _spawnReserves.Clear();
             int count = 0;
+            long oneWaveOfEach = 0;
+            double totalRate = 0;
             for (int index = 0; index < _enabledSpecies.Length; index++)
             {
-                if (_enabledSpecies[index]) count++;
+                if (!_enabledSpecies[index]) continue;
+                count++;
+                var species = _entries[index].Snapshot;
+                totalRate += species.PackSize / (double)species.SpawnIntervalSeconds;
+                decimal wave = decimal.Ceiling(species.PackSize * _productionMultiplier);
+                oneWaveOfEach += (int)System.Math.Min(wave, species.AliveLimit);
             }
+            _fairShareLimit = Mathf.CeilToInt(globalAliveLimit / (float)Mathf.Max(1, count));
+            // Allow one whole boosted pack when the field can fit a wave of every species.
+            _boostedWavesFit = _productionMultiplier > 1m && oneWaveOfEach <= globalAliveLimit;
+            if (!_shareMonsterCapacity || count == 0) return;
 
-            return count;
+            int minimum = globalAliveLimit >= count ? 1 : 0;
+            int remaining = globalAliveLimit - minimum * count;
+            for (int index = 0; index < _entries.Count; index++)
+            {
+                if (!_enabledSpecies[index]) continue;
+                var species = _entries[index].Snapshot;
+                double rate = species.PackSize / (double)species.SpawnIntervalSeconds;
+                int target = Mathf.Min(species.AliveLimit, minimum + (int)(remaining * rate / totalRate));
+                int wave = (int)System.Math.Min(species.AliveLimit, decimal.Ceiling(species.PackSize * _productionMultiplier));
+                _spawnReserves.Add((species.MonsterId, rate, target, wave));
+            }
+            // When only a few slots are left, serve the least frequently produced species first.
+            _spawnReserves.Sort((a, b) => a.Rate == b.Rate
+                ? string.CompareOrdinal(a.Id, b.Id) : a.Rate.CompareTo(b.Rate));
+        }
+
+        private int AvailableSpawnSlots(SpawnSnapshot species, int waveSize)
+        {
+            int free = globalAliveLimit - ActiveSpawnedCount;
+            if (free <= 0) return 0;
+            int speciesLimit = species.AliveLimit;
+            if (_shareMonsterCapacity)
+            {
+                // Protect at most the next pack of each underrepresented species.
+                // Everything else is available to whichever species is due now.
+                int reservedForThisSpecies = 0;
+                foreach (var reserve in _spawnReserves)
+                {
+                    int deficit = Mathf.Max(0, reserve.Target - LivingCount(reserve.Id));
+                    int held = System.Math.Min(free, System.Math.Min(reserve.Wave, deficit));
+                    free -= held;
+                    if (reserve.Id == species.MonsterId) reservedForThisSpecies = held;
+                    if (free == 0) break;
+                }
+                free += reservedForThisSpecies;
+            }
+            else
+            {
+                int share = _boostedWavesFit ? Mathf.Max(_fairShareLimit, waveSize) : _fairShareLimit;
+                speciesLimit = Mathf.Min(speciesLimit, share);
+            }
+            return Mathf.Min(free, Mathf.Max(0, speciesLimit - LivingCount(species.MonsterId)));
+        }
+
+        private int LivingCount(string monsterId) =>
+            _livingBySpecies.TryGetValue(monsterId, out int count) ? count : 0;
+
+        private void AddLivingMonster(string monsterId)
+        {
+            _livingBySpecies[monsterId] = LivingCount(monsterId) + 1;
+            ActiveSpawnedCount++;
+        }
+
+        internal void ReleaseLivingMonster(RunId runId, string monsterId)
+        {
+            if (runId != _runId) return;
+            _livingBySpecies[monsterId]--;
+            ActiveSpawnedCount--;
+        }
+
+        internal bool TryReserveRevival(RunId runId, string monsterId)
+        {
+            if (!_isSpawning || runId != _runId || ActiveSpawnedCount >= globalAliveLimit) return false;
+            for (int i = 0; i < _entries.Count; i++)
+            {
+                var species = _entries[i].Snapshot;
+                if (species.MonsterId != monsterId || !_enabledSpecies[i]) continue;
+                if (AvailableSpawnSlots(species, 1) == 0) return false;
+                AddLivingMonster(monsterId);
+                return true;
+            }
+            return false;
         }
 
         private bool TryInitializeTarget(
             GameObject instance,
-            out MonsterCombatTarget target)
+            out MonsterCombatTarget target,
+            bool isTraitChest = false)
         {
             target = null;
 
@@ -660,8 +753,9 @@ namespace CursorHunter.Combat
                     target = instance.AddComponent<MonsterCombatTarget>();
                 }
 
+                SpawnSnapshot snapshot = isTraitChest ? _spawnSnapshot : combatRunController.ApplyRelicMonsterHealth(_spawnSnapshot);
                 target.SetBattlefield(combatRunController.Battlefield);
-                target.Initialize(_spawnSnapshot, _runId);
+                target.Initialize(snapshot, _runId);
                 if (!target.IsActive)
                 {
                     return false;
@@ -676,7 +770,7 @@ namespace CursorHunter.Combat
                 }
 
                 return target.ConfigureMovement(
-                    _spawnSnapshot,
+                    snapshot,
                     combatRunController,
                     movementBounds,
                     _random.NextUInt64());
@@ -912,17 +1006,6 @@ namespace CursorHunter.Combat
                     worldMaxY - worldMinY,
                     0f));
             return worldMaxX > worldMinX && worldMaxY > worldMinY;
-        }
-
-        private void PruneDestroyedTargets()
-        {
-            for (int index = _spawnedTargets.Count - 1; index >= 0; index--)
-            {
-                if (_spawnedTargets[index] == null)
-                {
-                    _spawnedTargets.RemoveAt(index);
-                }
-            }
         }
 
         private void OnDisable()

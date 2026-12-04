@@ -75,7 +75,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 430956556
-    m_Localized: "Monster XP  \xD7{0}"
+    m_Localized: "XP gained  \xD7{0}"
     m_Metadata:
       m_Items: []
   - m_Id: 430956557
@@ -133,6 +133,22 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 16992860889088
     m_Localized: '[Stage {0}]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5382585352970240
+    m_Localized: "Monsters per wave  \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5382585352970241
+    m_Localized: "All gemstones  \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5382585352970242
+    m_Localized: "Pet damage  \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5382585352970243
+    m_Localized: "Skill damage  \xD7{0}"
     m_Metadata:
       m_Items: []
   references:

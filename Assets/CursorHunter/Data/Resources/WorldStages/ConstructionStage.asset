@@ -13,12 +13,16 @@ MonoBehaviour:
   m_Name: ConstructionStage
   m_EditorClassIdentifier:
   stableId: construction
-  displayOrder: 6
+  displayOrder: 5
   textKey: stage.construction
   mapPrefab: {fileID: 9162987810015929550, guid: 6d53f7ad4a77428dbd3476aa371a75be, type: 3}
   preview: {fileID: 21300000, guid: 80ee9810f5724a8d96a157f1d41438cd, type: 3}
   initiallyUnlocked: 0
-  prerequisite: {fileID: 11400000, guid: 8955575cde94412fa6d2c25374d64529, type: 2}
+  prerequisite: {fileID: 11400000, guid: d15dab6856814ad89dda7c9433c6bae0, type: 2}
   pointCost: 3
-  monsterExperienceMultiplier: 1
-  monsterHealthMultiplier: 1
+  monsterExperienceMultiplier: 1.5
+  monsterProductionMultiplier: 6
+  gemstoneMultiplier: 1.5
+  monsterHealthMultiplier: 1.3
+  petDamageMultiplier: 2
+  skillDamageMultiplier: 1

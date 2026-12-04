@@ -18,8 +18,7 @@ MonoBehaviour:
     icon: {fileID: 21300000, guid: 38a8311eeb6114df7a9bd458e196e082, type: 3}
     displayOrder: 6
   gameplay:
-    sourceMonsterId: monster.04
-    dropChancePercent: 2.5
+    dropChancePercent: 0.01
     effectId: areaSkillRadiusPercent
-    effectValue: 16
+    effectValue: 20
     effectValue2: 0

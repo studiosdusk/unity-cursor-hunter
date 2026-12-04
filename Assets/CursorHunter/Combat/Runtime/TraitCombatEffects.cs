@@ -46,15 +46,17 @@ namespace CursorHunter.Combat
 
         public bool HasNormalExperienceEffect => experience.Count > 0;
 
-        public bool TryScaleNormalExperience(long amount, float fieldMultiplier, ref decimal remainder, out long result)
+        public bool TryScaleExperience(long amount, decimal fieldMultiplier, bool includeNormalMonsterTraits,
+            ref decimal remainder, out long result)
         {
             result = 0L;
             if (amount <= 0L) return true;
             try
             {
                 decimal multiplier = 1m;
-                foreach (var effect in experience) multiplier += (decimal)effect.BonusPercent / 100m;
-                decimal total = amount * (decimal)fieldMultiplier * multiplier + remainder;
+                if (includeNormalMonsterTraits)
+                    foreach (var effect in experience) multiplier += (decimal)effect.BonusPercent / 100m;
+                decimal total = amount * fieldMultiplier * multiplier + remainder;
                 if (total < 0m || total > long.MaxValue) return false;
                 result = (long)decimal.Floor(total);
                 remainder = total - result;

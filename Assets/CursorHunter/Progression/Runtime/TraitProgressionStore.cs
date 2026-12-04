@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CursorHunter.Contracts;
 using CursorHunter.Data;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -20,7 +21,7 @@ namespace CursorHunter.Progression
     public static class TraitProgressionStore
     {
         private const string SaveKey = "cursor_hunter.progression.v1";
-        private const int CurrentVersion = 13;
+        private const int CurrentVersion = 14;
         private const string LegacyBackupKey = SaveKey + ".before-v6";
         private const string ResetBuildVersion = "0.0.5";
         private const string BuildResetMarker = "cursor_hunter.first_build_reset.0.0.5";
@@ -60,6 +61,7 @@ namespace CursorHunter.Progression
             public string researchLayoutFingerprint;
             public List<string> ownedRelicIds = new List<string>();
             public List<string> unseenRelicIds = new List<string>();
+            public int rainbowFeatherLevelCount;
             public long experiencePoints;
             public int availableTraitCards;
             public int traitCardDrawCount;
@@ -120,10 +122,12 @@ namespace CursorHunter.Progression
                 }
             }
 
-            internal void CaptureRelics(IEnumerable<string> owned, IEnumerable<string> unseen)
+            internal void CaptureRelics(IEnumerable<string> owned, IEnumerable<string> unseen,
+                int featherLevels = 0)
             {
                 ownedRelicIds = CopyIds(owned);
                 unseenRelicIds = CopyIds(unseen);
+                rainbowFeatherLevelCount = featherLevels;
             }
 
             internal void CaptureTraits(long experience, TraitCardProgressData cards, int legacyAvailableCards,
@@ -219,6 +223,8 @@ namespace CursorHunter.Progression
                 loaded.ownedRelicIds = loaded.ownedRelicIds ??
                     new List<string>();
                 loaded.unseenRelicIds = loaded.unseenRelicIds ?? new List<string>();
+                loaded.rainbowFeatherLevelCount = loaded.ownedRelicIds.Contains(RelicInformation.RainbowFeatherId)
+                    ? Math.Max(1, loaded.rainbowFeatherLevelCount) : 0;
                 loaded.experiencePoints = Math.Max(0L, loaded.experiencePoints);
                 loaded.availableTraitCards = Math.Max(0, loaded.availableTraitCards);
                 loaded.traitCardDrawCount = Math.Max(0, loaded.traitCardDrawCount);
@@ -318,6 +324,9 @@ namespace CursorHunter.Progression
                     // Callers without a connected research map must not erase its layout marker.
                     if (snapshot.researchLayoutFingerprint == null)
                         snapshot.researchLayoutFingerprint = previous.researchLayoutFingerprint;
+                    if (snapshot.rainbowFeatherLevelCount == 0 &&
+                        snapshot.ownedRelicIds.Contains(RelicInformation.RainbowFeatherId))
+                        snapshot.rainbowFeatherLevelCount = previous.rainbowFeatherLevelCount;
                     if (previous.version < CurrentVersion && !PlayerPrefs.HasKey(LegacyBackupKey))
                     {
                         PlayerPrefs.SetString(LegacyBackupKey, previousJson);

@@ -18,8 +18,7 @@ MonoBehaviour:
     icon: {fileID: 21300000, guid: 5fb5c6b85663f44e2abe89863eb73bd6, type: 3}
     displayOrder: 14
   gameplay:
-    sourceMonsterId: monster.08
-    dropChancePercent: 2.5
+    dropChancePercent: 0.01
     effectId: monsterSpawnIntervalReductionPercent
     effectValue: 10
     effectValue2: 0

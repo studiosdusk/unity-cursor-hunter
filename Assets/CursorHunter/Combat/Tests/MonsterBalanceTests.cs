@@ -155,6 +155,29 @@ namespace CursorHunter.Combat.Tests
         }
 
         [Test]
+        public void ResurrectionUsesAvailablePopulationSlots()
+        {
+            var species = new SpawnSnapshot("monster.a", "visual", 10, 1f, 2, 2, 0);
+            var plan = new SpawnPlan(new[] { new SpawnPlanEntry(species, _visualPrefab) }, 2);
+            Assert.That(_spawner.StartRun(_request, plan).Succeeded, Is.True);
+            var firstWave = _root.GetComponentsInChildren<MonsterCombatTarget>();
+            var defeated = firstWave[0];
+            var source = firstWave[1];
+            Assert.That(defeated.ApplyDamage(_request.RunId, 10, out _, out bool killed) && killed, Is.True);
+            SpawnPack();
+            MonsterCombatTarget.ReviveNearbyAllies(source, 1000f, .5f);
+            Assert.That(defeated.IsDead, Is.True);
+            Assert.That(_spawner.ActiveSpawnedCount, Is.EqualTo(2));
+
+            foreach (var target in _root.GetComponentsInChildren<MonsterCombatTarget>())
+                if (target != defeated && target != source) target.Unregister();
+            Assert.That(_spawner.ActiveSpawnedCount, Is.EqualTo(1));
+            MonsterCombatTarget.ReviveNearbyAllies(source, 1000f, .5f);
+            Assert.That(defeated.IsActive, Is.True);
+            Assert.That(_spawner.ActiveSpawnedCount, Is.EqualTo(2));
+        }
+
+        [Test]
         public void InvalidLaterSpeciesDoesNotPartiallyChangeLivingMonsterOrPlan()
         {
             SpawnPlan initial = Plan(Snapshot("monster.a", 100L), Snapshot("monster.b", 50L));
