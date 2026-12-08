@@ -1,5 +1,6 @@
 using System;
 using CursorHunter.Data;
+using CursorHunter.Audio;
 using DG.Tweening;
 using UnityEngine;
 
@@ -96,11 +97,12 @@ namespace CursorHunter.Progression
         }
 
         /// <summary>Returns a paused sequence so a group can place it on its own timeline.</summary>
-        public Sequence CreateRevealSequence()
+        public Sequence CreateRevealSequence(UnityEngine.Object soundOwner = null)
         {
             if (!IsRevealPending) PrepareReveal();
             // The project default ease is OutQuad, which would distort the timeline of a sequence.
             Sequence sequence = DOTween.Sequence().SetEase(Ease.Linear).Pause();
+            UnityEngine.Object audioOwner = soundOwner != null ? soundOwner : this;
             bool diamond = revealRank == TraitCardRank.Diamond;
             bool gold = revealRank == TraitCardRank.Gold;
             float anticipation = diamond ? diamondAnticipationSeconds : anticipationSeconds;
@@ -109,6 +111,7 @@ namespace CursorHunter.Progression
             float settleDuration = diamond ? diamondSettleSeconds : settleSeconds;
             float targetScale = diamond ? diamondRevealScale : gold ? goldRevealScale : revealScale;
 
+            sequence.AppendCallback(() => SoundEffects.Play(SoundCue.TraitCardFlip, 0.4f, owner: audioOwner));
             float tilt = 0;
             sequence.Append(DOTween.To(() => tilt, value => { tilt = value; Tilt(value); }, 1f, anticipation)
                 .SetEase(Ease.Linear));
@@ -124,6 +127,8 @@ namespace CursorHunter.Progression
             {
                 ShowFace(faceRevealed);
                 Turn(90);
+                if (gold) SoundEffects.Play(SoundCue.TraitCardGold, 0.34f, owner: audioOwner);
+                else if (diamond) SoundEffects.Play(SoundCue.TraitCardDiamond, 0.38f, owner: audioOwner);
             });
             float faceTime = sequence.Duration(false);
 
@@ -212,6 +217,6 @@ namespace CursorHunter.Progression
             if (revealGlow != null) revealGlow.transform.localScale = glowScale;
         }
 
-        private void OnDisable() => CompleteReveal();
+        private void OnDisable() { SoundEffects.StopOwner(this); CompleteReveal(); }
     }
 }

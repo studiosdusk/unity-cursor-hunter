@@ -36,24 +36,13 @@
 2026-10-28 젬 수집은 Main의 `GemstoneCollectionController`가
 [GemstoneFlyView.prefab](../../Assets/CursorHunter/App/Prefabs/GemstoneFlyView.prefab)을 미리 풀링하고
 기존 `GemstoneIconCatalog`의 Sprite를 종류별로 지정한다. 소/중/대는 1/5/10을 나타내며
-착점은 각 수량 TMP 중심이다. 공급사 원본 대신 App 소유 프리팹과
-[기본 수집음](../../Assets/CursorHunter/App/Audio/GemCollect.wav)·
-[추가 젬 수집음](../../Assets/CursorHunter/App/Audio/GemCollectBonus.wav)을 사용한다.
-두 수집음은 짧은 합성 톤이며 Inspector에서 Clip·Mixer·음량을 교체/조절할 수 있다.
-설정 및 검수 방법은 [젬 수집 구현 기준](../gemstone-collection-presentation-design.md)을 따른다.
+착점은 각 수량 TMP 중심이다. 설정 및 검수 방법은 [젬 수집 구현 기준](../gemstone-collection-presentation-design.md)을 따른다.
 
-전투 중 획득 유물은 Main의 `UICanvas/InGameObjects/GemStoneLists/RunRelicCollection`에
-표시한다. 가넷과 같은 행에서 타이머 전까지 배치되며, 해당 오브젝트 Inspector의
-`Icon Size`와 `Icon Spacing`으로 조정한다. 기본 크기는 40이다.
+전투 중 획득 유물은 Main의 `UICanvas/InGameObjects/GemStoneLists/RunRelicCollection`에 표시한다. 가넷과 같은 행에서 타이머 전까지 배치되며, `Icon Size`와 `Icon Spacing`으로 조정한다. 기본 크기는 40이다.
 
-기본 버튼 클릭음·연구/강화·유물 발견음은 `Progression/Runtime/TraitAudioFeedback`에서
-런타임 합성한다. App의 화면 버튼과 Trait의 런타임 생성 버튼이 클릭음을 재생한다.
-토네이도는 `Combat/Runtime/TornadoAudioFeedback`의 0.95초 발동 돌풍과 2초 스테레오
-회전음 루프를 사용한다. 피격·처치음 풀과 분리된 전용 채널 2개를 재사용하며,
-`TornadoSkillController`의 Cast Sound Volume / Wind Sound Volume으로 음량을 조절한다.
-`App/Resources/Audio/PeacefulFantasyLoop.wav`는 로비·특성·필드 선택용으로 만든
-오리지널 21초 스테레오 루프다. 부드러운 현악 아르페지오와 플루트 선율을 사용하며,
-App 화면 전환에서 자동 재생/페이드 정지한다. Combat 화면에서는 재생하지 않는다.
+현재 효과음은 공통 SoundCatalog와 공유 풀을 사용한다. 특성 및 1차 전투 효과음의 재생 시점과 음원은 [효과음 연결과 재생](sound-effects.md)에 기록한다. 기존 합성음과 젬 수집음은 제거했다.
+
+기존 비전투 배경음악은 제거했다. 배경음악은 빈 MusicCatalog의 강화·일반 전투·보스 전투 슬롯으로 연결하며, 새 곡을 등록하기 전에는 재생되지 않는다. 상세 내용은 [배경음악 연결과 재생](music.md)을 따른다.
 
 원본 Assets/DownLoadAssets는 기본적으로 보존한다. 각 모듈 소유 폴더에 Variant 또는 시각 래퍼를 만든다. GUID는 원본 추적용이며 런타임 로더 구현이 아니다.
 2026-10-30 전투 몬스터의 `MonsterDefinition.visualPrefab`과 특성 화면의

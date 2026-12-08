@@ -1,7 +1,6 @@
 using System;
 using DG.Tweening;
 using UnityEngine;
-using UnityEngine.Audio;
 
 namespace CursorHunter.App
 {
@@ -71,13 +70,9 @@ namespace CursorHunter.App
         }
         [Serializable] public sealed class SoundOptions
         {
-            public AudioClip commonClip;
-            public AudioClip bonusClip;
-            public AudioMixerGroup mixer;
             [Range(0f, 1f)] public float volume = 0.22f;
             public Vector2 pitch = new Vector2(0.96f, 1.12f);
             [Min(0.05f)] public float minimumInterval = 0.1f;
-            [Range(1, 16)] public int voices = 8;
         }
         [Serializable] public sealed class BudgetOptions
         {

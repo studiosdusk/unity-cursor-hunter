@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using CursorHunter.Audio;
 using CursorHunter.Combat;
 using CursorHunter.Contracts;
 using CursorHunter.Data;
@@ -60,6 +61,74 @@ namespace CursorHunter.App.Tests
             LocalizationCatalog.SetLanguage(_language);
             if (_hadProfile) PlayerPrefs.SetString(ProfileKey, _profile); else PlayerPrefs.DeleteKey(ProfileKey);
             PlayerPrefs.Save();
+        }
+
+        [UnityTest]
+        public IEnumerator EmptyMusicSlotsStaySilentDuringBossAndUpgradeScreens()
+        {
+            var catalog = Resources.Load<MusicCatalog>("Audio/MusicCatalog");
+            Assert.That(catalog.upgrade, Is.Null);
+            Assert.That(catalog.normalCombat, Is.Null);
+            Assert.That(catalog.bossCombat, Is.Null);
+            BackgroundMusic.Stop();
+            _hunt.BeginBossRun();
+            Assert.That(_combat.IsBossRun, Is.True);
+            var root = GameObject.Find("CursorHunter_BackgroundMusic");
+            Assert.That(root == null || root.GetComponent<AudioSource>().clip == null, Is.True);
+            _hunt.ReturnToMainMenu();
+            root = GameObject.Find("CursorHunter_BackgroundMusic");
+            Assert.That(root == null || root.GetComponent<AudioSource>().clip == null, Is.True);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator MusicRoutesBetweenUpgradeNormalAndBossRuns()
+        {
+            var catalog = Resources.Load<MusicCatalog>("Audio/MusicCatalog");
+            var oldUpgrade = catalog.upgrade;
+            var oldNormal = catalog.normalCombat;
+            var oldBoss = catalog.bossCombat;
+            var upgrade = AudioClip.Create("upgrade-routing-test", 441000, 1, 44100, false);
+            var normal = AudioClip.Create("normal-routing-test", 441000, 1, 44100, false);
+            var boss = AudioClip.Create("boss-routing-test", 441000, 1, 44100, false);
+            try
+            {
+                catalog.upgrade = upgrade;
+                catalog.normalCombat = normal;
+                catalog.bossCombat = boss;
+                BackgroundMusic.SetCue(MusicCue.Upgrade);
+                BackgroundMusic.Tick(10f);
+                var source = GameObject.Find("CursorHunter_BackgroundMusic").GetComponent<AudioSource>();
+                Assert.That(source.clip, Is.SameAs(upgrade));
+
+                _hunt.BeginBossRun();
+                Assert.That(_combat.IsBossRun, Is.True);
+                BackgroundMusic.Tick(10f);
+                Assert.That(source.clip, Is.SameAs(boss));
+                _hunt.ReturnToMainMenu();
+                BackgroundMusic.Tick(10f);
+                Assert.That(source.clip, Is.SameAs(upgrade));
+
+                CombatBalanceSettings settings = _hunt.CaptureCombatBalanceSettings();
+                settings.UsePlayerProgression = false;
+                foreach (var monster in settings.Monsters) monster.Enabled = monster.MonsterId == "monster.01";
+                Assert.That(_hunt.TrySetCombatBalanceSettings(settings, out string error), Is.True, error);
+                _hunt.BeginPrototypeRun();
+                Assert.That(_combat.IsRunActive && !_combat.IsBossRun, Is.True);
+                BackgroundMusic.Tick(10f);
+                Assert.That(source.clip, Is.SameAs(normal));
+                yield return null;
+            }
+            finally
+            {
+                BackgroundMusic.Stop();
+                catalog.upgrade = oldUpgrade;
+                catalog.normalCombat = oldNormal;
+                catalog.bossCombat = oldBoss;
+                Object.Destroy(upgrade);
+                Object.Destroy(normal);
+                Object.Destroy(boss);
+            }
         }
 
         [UnityTest]

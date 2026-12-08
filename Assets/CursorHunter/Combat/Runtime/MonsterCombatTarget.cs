@@ -697,6 +697,16 @@ namespace CursorHunter.Combat
             out bool killed,
             out long displayDamage)
         {
+            return ApplyDamage(runId, damage, bypassShield, false,
+                _runController != null && _runController.IsBossTarget(_monsterId), false, _runController,
+                out effectiveDamage, out killed, out displayDamage);
+        }
+
+        internal bool ApplyDamage(
+            RunId runId, long damage, bool bypassShield, bool critical, bool boss, bool cursorAttack,
+            UnityEngine.Object audioOwner, out long effectiveDamage, out bool killed,
+            out long displayDamage)
+        {
             effectiveDamage = 0;
             killed = false;
             displayDamage = 0;
@@ -747,12 +757,14 @@ namespace CursorHunter.Combat
                 SetMoving(false);
                 _deathRunId = _runId;
                 killed = true;
-                CombatAudioFeedback.PlayMonsterDeath(_monsterId);
+                if (cursorAttack || critical)
+                    CombatAudioFeedback.PlayMonsterHit(critical && !cursorAttack, audioOwner);
+                CombatAudioFeedback.PlayMonsterDeath(boss, audioOwner);
                 StartDeathAnimation();
                 return true;
             }
 
-            CombatAudioFeedback.PlayMonsterHit(_monsterId);
+            CombatAudioFeedback.PlayMonsterHit(critical && !cursorAttack, audioOwner);
             PlayHitAnimation();
             _traitChestHitFeedback?.Play(false);
             _traitBombFeedback?.OnHit();

@@ -1,5 +1,6 @@
 using System;
 using CursorHunter.Data;
+using CursorHunter.Audio;
 using DG.Tweening;
 using UnityEngine;
 
@@ -30,7 +31,7 @@ namespace CursorHunter.Progression
                 if (!card.IsRevealPending) continue;
                 // Unscaled time: the reveal must run even while the game is paused.
                 if (sequence == null) sequence = DOTween.Sequence().SetUpdate(true).SetEase(Ease.Linear).Pause();
-                Sequence cardSequence = card.CreateRevealSequence();
+                Sequence cardSequence = card.CreateRevealSequence(this);
                 float duration = cardSequence.Duration(false);
                 sequence.Insert(startTime, cardSequence);
                 // A diamond gets the stage until its slower flip and flash are complete.
@@ -49,6 +50,7 @@ namespace CursorHunter.Progression
         {
             revealSequence?.Kill();
             revealSequence = null;
+            SoundEffects.StopOwner(this);
             CompleteCards();
             IsRevealing = false;
         }

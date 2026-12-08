@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CursorHunter.Contracts;
+using CursorHunter.Audio;
 using UnityEngine;
 
 namespace CursorHunter.Combat
@@ -129,6 +130,8 @@ namespace CursorHunter.Combat
         public long EffectiveDamage => _effectiveDamage;
         public LayerMask EnemyLayers => enemyLayers;
         public bool IsBossRun => _isRunning && _runRequest.Mode == RunMode.Boss;
+        internal bool IsBossTarget(string monsterId) => IsBossRun &&
+            !string.IsNullOrEmpty(monsterId) && monsterId == _runRequest.BossId;
         public IReadOnlyList<ResourceRewardSnapshot> BossClearRewards => _runRequest.BossClearRewards;
         public CombatSnapshot CombatSnapshot => playerCombatStatsRuntime != null
             ? playerCombatStatsRuntime.Snapshot
@@ -309,6 +312,7 @@ namespace CursorHunter.Combat
             }
 
             _runRequest = request;
+            SoundEffects.StopOwner(this);
             _durationSeconds = request.DurationSeconds;
             StopAllSkills();
             ClearTraitExplosions();
@@ -420,6 +424,7 @@ namespace CursorHunter.Combat
             }
 
             _isPaused = true;
+            SoundEffects.PauseOwner(this, true);
             HideTraitCircleBallsForPause();
             ResetAttackPath();
             return true;
@@ -433,6 +438,7 @@ namespace CursorHunter.Combat
             }
 
             _isPaused = false;
+            SoundEffects.PauseOwner(this, false);
             return true;
         }
 
@@ -941,6 +947,7 @@ namespace CursorHunter.Combat
             }
 
             _isRunning = false;
+            SoundEffects.StopOwner(this);
             _isPaused = false;
             _isEntering = false;
             _completionRequested = false;
@@ -1074,7 +1081,9 @@ namespace CursorHunter.Combat
             if (target is MonsterCombatTarget damageTarget)
             {
                 applied = damageTarget.ApplyDamage(
-                    _runRequest.RunId, hitDamage, execute,
+                    _runRequest.RunId, hitDamage, execute, wasCritical,
+                    IsBossTarget(damageTarget.MonsterId),
+                    source == CombatDamageSource.CursorAttack, this,
                     out effectiveDamage, out killed, out displayDamage);
             }
             else

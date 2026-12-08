@@ -1,6 +1,7 @@
 {
   "name": "CursorHunter.App.PlayModeTests",
   "references": [
+    "CursorHunter.Audio",
     "CursorHunter.App",
     "CursorHunter.Combat",
     "CursorHunter.Contracts",

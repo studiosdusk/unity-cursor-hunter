@@ -3,6 +3,7 @@
   "references": [
     "CursorHunter.App",
     "CursorHunter.Combat",
+    "CursorHunter.Audio",
     "CursorHunter.Contracts",
     "Unity.TextMeshPro",
     "spine-unity",

@@ -1,13 +1,13 @@
 fileFormatVersion: 2
-guid: 2a7d86cbbb4447d387810c5c9396f733
+guid: e811a332b445495f9c72f414dc9818c1
 AudioImporter:
   externalObjects: {}
   serializedVersion: 7
   defaultSettings:
     serializedVersion: 2
     loadType: 0
-    sampleRateSetting: 2
-    sampleRateOverride: 22050
+    sampleRateSetting: 0
+    sampleRateOverride: 44100
     compressionFormat: 0
     quality: 1
     conversionMode: 0
@@ -18,6 +18,6 @@ AudioImporter:
   ambisonic: 0
   loadInBackground: 0
   legacy3D: 0
-  userData:
-  assetBundleName:
-  assetBundleVariant:
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

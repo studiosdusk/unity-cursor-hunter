@@ -177,7 +177,6 @@ namespace CursorHunter.Combat
             _nextCastAt = now + _combat.ResolveAutoSkillCooldown(
                 _runtime.CooldownSeconds);
             _hasCast = true;
-            CombatAudioFeedback.PlaySkill(SkillId);
         }
 
         internal bool IsCurrentRun(RunId runId) =>
@@ -191,6 +190,7 @@ namespace CursorHunter.Combat
                 !target.IsActive || !target.IsRegistered)
                 return;
 
+            CombatAudioFeedback.PlaySkill(SkillId, _combat);
             _combat.TryApplySkillDamage(runId, target, _runtime.Damage);
             if (_runtime.RadiusWorldUnits <= 0f || !IsCurrentRun(runId)) return;
 

@@ -1,3 +1,4 @@
+using CursorHunter.Audio;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -82,8 +83,7 @@ namespace CursorHunter.App
         private Sequence _relicDiscoverySequence;
         private Sequence _relicDiscoveryIntroSequence;
         private GameObject _relicDiscoveryOverlay;
-        private AudioSource _countTickSource;
-        private AudioClip _countTickClip;
+        private int _countTickToken;
         private RunResult _currentResult;
         private IReadOnlyList<string> _discoveries;
         private bool _hasCurrentResult;
@@ -101,7 +101,6 @@ namespace CursorHunter.App
             resultSkipButton.onClick.AddListener(CompleteReveal);
             if (progression == null)
                 progression = FindFirstObjectByType<TraitScreenController>(FindObjectsInactive.Include);
-            CreateCountTickAudio();
             Hide();
         }
 
@@ -121,7 +120,6 @@ namespace CursorHunter.App
         private void OnDestroy()
         {
             StopCountTickAudio();
-            if (_countTickClip != null) Destroy(_countTickClip);
             if (upgradeButton != null) upgradeButton.onClick.RemoveListener(OpenUpgrades);
             if (retryButton != null) retryButton.onClick.RemoveListener(Retry);
             if (skipButton != null) skipButton.onClick.RemoveListener(CompleteReveal);
@@ -175,6 +173,7 @@ namespace CursorHunter.App
         public void Hide()
         {
             StopCountTickAudio();
+            SoundEffects.StopOwner(this);
             _diceFeedbackSequence?.Kill(false);
             _diceFeedbackSequence = null;
             _diceFeedbackPlayed = false;
@@ -391,48 +390,16 @@ namespace CursorHunter.App
             SetExperienceAmount(InterpolateAmount(_currentResult.ExperienceEarned, easedProgress));
         }
 
-        private void CreateCountTickAudio()
-        {
-            GameObject audioObject = new GameObject("RewardCountTickAudio");
-            audioObject.transform.SetParent(transform, false);
-            _countTickSource = audioObject.AddComponent<AudioSource>();
-            _countTickSource.playOnAwake = false;
-            _countTickSource.loop = true;
-            _countTickSource.spatialBlend = 0f;
-            _countTickSource.ignoreListenerPause = false;
-            _countTickSource.volume = 0f;
-
-            const int sampleRate = 22050;
-            const float duration = 0.09f;
-            int sampleCount = Mathf.CeilToInt(sampleRate * duration);
-            var samples = new float[sampleCount];
-            for (int i = 0; i < sampleCount; i++)
-            {
-                float time = i / (float)sampleRate;
-                float envelope = Mathf.Exp(-time * 58f) * Mathf.Clamp01(time / 0.002f);
-                float tone = Mathf.Sin(2f * Mathf.PI * (920f - 210f * time) * time);
-                float overtone = Mathf.Sin(2f * Mathf.PI * 1480f * time) * 0.2f;
-                samples[i] = (tone * 0.42f + overtone) * envelope;
-            }
-
-            _countTickClip = AudioClip.Create("Reward_Count_Tick", sampleCount, 1, sampleRate, false);
-            _countTickClip.SetData(samples, 0);
-            _countTickClip.hideFlags = HideFlags.HideAndDontSave;
-            _countTickSource.clip = _countTickClip;
-        }
-
         private void StartCountTickAudio()
         {
-            if (_countTickSource == null || _countTickSource.isPlaying) return;
-            _countTickSource.volume = countTickVolume;
-            _countTickSource.Play();
+            if (!SoundEffects.IsPlaying(_countTickToken))
+                _countTickToken = SoundEffects.Play(SoundCue.RewardCount, countTickVolume, owner: this, loop: true);
         }
 
         private void StopCountTickAudio()
         {
-            if (_countTickSource == null) return;
-            if (_countTickSource.isPlaying) _countTickSource.Stop();
-            _countTickSource.volume = 0f;
+            SoundEffects.Stop(_countTickToken);
+            _countTickToken = 0;
         }
 
         public void CompleteReveal()
@@ -456,9 +423,13 @@ namespace CursorHunter.App
 
         private void BeginRelicDiscovery()
         {
-            if (_phase != Phase.Rewards || !HasRelicDiscovery()) return;
+            if (_phase != Phase.Rewards || !HasRelicDiscovery() || _relicDiscoveryOverlay != null) return;
             CreateRelicDiscoveryOverlay();
-            if (_relicDiscoveryOverlay != null) hint.gameObject.SetActive(false);
+            if (_relicDiscoveryOverlay != null)
+            {
+                hint.gameObject.SetActive(false);
+                SoundEffects.Play(SoundCue.RelicReveal, 0.34f, owner: this);
+            }
         }
 
         private void DismissRelicDiscovery()

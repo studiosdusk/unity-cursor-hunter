@@ -52486,13 +52486,9 @@ MonoBehaviour:
       riseEase: 9
       returnEase: 6
     sound:
-      commonClip: {fileID: 8300000, guid: 83d9c49bd72448308d11411b10df2904, type: 3}
-      bonusClip: {fileID: 8300000, guid: cd6b424c3bd54bb4ade5f8eb50956b63, type: 3}
-      mixer: {fileID: 0}
       volume: 0.22
       pitch: {x: 0.96, y: 1.12}
       minimumInterval: 0.1
-      voices: 8
     budget:
       poolSize: 256
       maxActive: 256

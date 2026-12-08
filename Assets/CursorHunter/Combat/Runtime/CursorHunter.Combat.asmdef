@@ -2,6 +2,7 @@
   "name": "CursorHunter.Combat",
   "rootNamespace": "CursorHunter.Combat",
   "references": [
+    "CursorHunter.Audio",
     "CursorHunter.Contracts",
     "Unity.TextMeshPro",
     "UnityEngine.UI",

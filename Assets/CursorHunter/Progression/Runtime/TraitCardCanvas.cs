@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using CursorHunter.Data;
+using CursorHunter.Audio;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -96,6 +97,7 @@ namespace CursorHunter.Progression
         private void StopPresentation()
         {
             HideOwnedTooltip();
+            SoundEffects.StopOwner(this);
             StopAllCoroutines();
             if (flipGroup != null) flipGroup.CancelReveal();
             busy = false;
@@ -115,7 +117,7 @@ namespace CursorHunter.Progression
             if (!available)
             {
                 try { available = progression.PrepareTraitCards(); }
-                catch (Exception) { ShowFailure(); return; }
+                catch (Exception) { ShowFailure(true); return; }
                 if (available) Refresh();
             }
             if (!available) { Refresh(); return; }
@@ -126,12 +128,13 @@ namespace CursorHunter.Progression
                 busy = true;
                 if (!progression.RerollTraitCards())
                 {
-                    busy = false; Refresh(); ShowFailure(); return;
+                    busy = false; Refresh(); ShowFailure(true); return;
                 }
                 var candidates = state.CandidateIds;
                 for (int i = 0; i < slots.Length; i++)
                     slots[i].Display(i < candidates.Count ? progression.GetTraitCard(candidates[i]) : null, false, false);
                 RefreshCounters();
+                SoundEffects.Play(SoundCue.TraitCardReroll, 0.30f, owner: this);
                 PlayReveal();
                 return;
             }
@@ -139,7 +142,7 @@ namespace CursorHunter.Progression
             busy = true;
             if (!progression.RevealTraitCards())
             {
-                busy = false; Refresh(); ShowFailure(); return;
+                busy = false; Refresh(); ShowFailure(true); return;
             }
             RefreshCounters();
             PlayReveal();
@@ -170,10 +173,11 @@ namespace CursorHunter.Progression
             busy = true;
             if (!progression.SelectTraitCard(id))
             {
-                busy = false; Refresh(); ShowFailure(); return;
+                busy = false; Refresh(); ShowFailure(true); return;
             }
             RefreshCounters();
             RefreshOwned();
+            SoundEffects.Play(SoundCue.TraitCardSelect, 0.42f, owner: this);
             StartCoroutine(CollectionAnimation(selected, ownedIcons[id], sprite, source, sourceSize));
         }
 
@@ -346,8 +350,9 @@ namespace CursorHunter.Progression
             return false;
         }
 
-        private void ShowFailure()
+        private void ShowFailure(bool playSound = false)
         {
+            if (playSound) SoundEffects.Play(SoundCue.TraitCardError, 0.28f, owner: this);
             if (statusText != null) statusText.text = "특성 정보를 저장하거나 불러오지 못했습니다. 다시 시도해주세요.";
         }
     }
