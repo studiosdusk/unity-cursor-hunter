@@ -895,13 +895,20 @@ namespace CursorHunter.Combat
         public bool TryApplyPetDamage(RunId runId, ICombatTarget target, long rawDamage)
             => TryApplyAbilityDamage(runId, target, rawDamage, petAttack: true);
 
-        private bool TryApplyAbilityDamage(RunId runId, ICombatTarget target, long rawDamage, bool petAttack)
+        internal bool TryApplySkillDamageWithHitSound(RunId runId, ICombatTarget target, long rawDamage, SoundCue cue)
+            => TryApplyAbilityDamage(runId, target, rawDamage, petAttack: false, hitSound: cue);
+
+        internal bool TryApplyPetDamageWithHitSound(RunId runId, ICombatTarget target, long rawDamage, SoundCue cue)
+            => TryApplyAbilityDamage(runId, target, rawDamage, petAttack: true, hitSound: cue);
+
+        private bool TryApplyAbilityDamage(RunId runId, ICombatTarget target, long rawDamage,
+            bool petAttack, SoundCue? hitSound = null)
         {
             return IsRunning && _elapsedSeconds < _durationSeconds &&
                    runId == _runRequest.RunId && target != null &&
                    target.RunId == runId && target.IsActive && target.IsRegistered &&
                    rawDamage > 0L &&
-                   ApplyBundle(target, rawDamage, CombatDamageSource.Skill, petAttack);
+                   ApplyBundleWithHitSound(target, rawDamage, CombatDamageSource.Skill, petAttack, true, hitSound);
         }
 
         public bool TryCompleteRun(
@@ -1030,6 +1037,10 @@ namespace CursorHunter.Combat
             CombatDamageSource source = CombatDamageSource.CursorAttack,
             bool isPetDamage = false,
             bool canTriggerKillExplosion = true)
+            => ApplyBundleWithHitSound(target, skillDamage, source, isPetDamage, canTriggerKillExplosion, null);
+
+        private bool ApplyBundleWithHitSound(ICombatTarget target, long skillDamage,
+            CombatDamageSource source, bool isPetDamage, bool canTriggerKillExplosion, SoundCue? hitSound)
         {
             bool wasCritical = RollCriticalHit();
             bool execute = TryRollLowHealthExecute(target);
@@ -1083,7 +1094,7 @@ namespace CursorHunter.Combat
                 applied = damageTarget.ApplyDamage(
                     _runRequest.RunId, hitDamage, execute, wasCritical,
                     IsBossTarget(damageTarget.MonsterId),
-                    source == CombatDamageSource.CursorAttack, this,
+                    source == CombatDamageSource.CursorAttack, this, hitSound,
                     out effectiveDamage, out killed, out displayDamage);
             }
             else

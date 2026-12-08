@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Reflection;
+using CursorHunter.Audio;
 using CursorHunter.Contracts;
 using NUnit.Framework;
 using Spine;
@@ -231,6 +232,7 @@ namespace CursorHunter.Combat.Tests
         public IEnumerator AttackLocksPositionUntilSpineCompletesThenClearsAttackPose()
         {
 #if UNITY_EDITOR
+            SkillAudioTestUtil.Reset();
             Vector3 spawn = new Vector3(30f, 0f, 0f);
             CreateIsolatedPet(spawn, true);
             MonsterCombatTarget target = CreateTarget(spawn + Vector3.right);
@@ -245,6 +247,8 @@ namespace CursorHunter.Combat.Tests
             // The combat timer has ended, but the actual Spine motion has not.
             yield return Tick(0.6f);
             Assert.That(attack.IsComplete, Is.False);
+            Assert.That(SkillAudioTestUtil.WasAssigned(SoundCue.Pet), Is.False,
+                "An attack whose target left range must not play impact audio.");
             Assert.That(_pet.transform.position, Is.EqualTo(spawn));
             Assert.That(animation.AnimationState.GetTrack(0), Is.SameAs(attack));
 
@@ -269,6 +273,7 @@ namespace CursorHunter.Combat.Tests
         public IEnumerator FastConsecutiveAttacksRestartSpineAndApplyOneHitEach()
         {
 #if UNITY_EDITOR
+            SkillAudioTestUtil.Reset();
             Vector3 spawn = new Vector3(30f, 0f, 0f);
             CreateIsolatedPet(spawn, true);
             SkillBalanceSettings settings = _skill.CaptureBalanceSettings();
@@ -283,12 +288,18 @@ namespace CursorHunter.Combat.Tests
                 "Pet damage is its own authored stat; player attack power must not multiply it.");
             MonsterCombatTarget target = CreateTarget(spawn + Vector3.right);
             yield return Tick(0.01f);
+            Assert.That(SkillAudioTestUtil.WasAssigned(SoundCue.Pet), Is.False,
+                "Starting the attack animation must not play the impact yet.");
             SkeletonAnimation animation = _pet.GetComponent<SkeletonAnimation>();
             animation.timeScale = 0f;
             TrackEntry first = animation.AnimationState.GetTrack(0);
             first.TrackTime = 0.2f;
             yield return Tick(0.2f);
             Assert.That(target.CurrentHealth, Is.EqualTo(target.MaxHealth - 3L));
+            Assert.That(SkillAudioTestUtil.WasAssigned(SoundCue.Pet), Is.True,
+                "A successful pet hit should request its own sound.");
+            Assert.That(SkillAudioTestUtil.WasAssigned(SoundCue.CombatHit), Is.False,
+                "The pet sound replaces the ordinary noncritical hit sound.");
             first.TrackTime = first.AnimationEnd;
             yield return Tick(0.31f);
             yield return Tick(0.01f);

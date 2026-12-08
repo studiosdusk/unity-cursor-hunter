@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using CursorHunter.Contracts;
+using CursorHunter.Audio;
 using UnityEngine;
 
 namespace CursorHunter.Combat
@@ -165,7 +166,6 @@ namespace CursorHunter.Combat
             float now = _combat.ElapsedSeconds;
             if (!TryGetFieldBounds(out Rect fieldBounds)) return;
             if (now < _castAt) return;
-            bool spawned = false;
             for (int i = 0; i < _castCount; i++)
             {
                 MagicBallObject ball = _balls[i];
@@ -173,11 +173,10 @@ namespace CursorHunter.Combat
                 int directionIndex = (int)(_random.NextUInt64() % 8UL);
                 Vector2 spawnFraction = new Vector2(
                     _random.NextFloat(0f, 1f), _random.NextFloat(0f, 1f));
-                spawned |= ball.Activate(this, _runId, fieldBounds, spawnFraction,
+                ball.Activate(this, _runId, fieldBounds, spawnFraction,
                     spawnPlaneZ, startingDirections[directionIndex].normalized,
                     now, EffectiveSizeMultiplier);
             }
-            if (spawned) CombatAudioFeedback.PlaySkill(SkillId);
             Physics2D.SyncTransforms();
             RunId runId = _runId;
             for (int i = 0; i < _castCount; i++)
@@ -217,7 +216,7 @@ namespace CursorHunter.Combat
         internal bool Hit(RunId runId, MonsterCombatTarget target)
         {
             return IsCurrentRun(runId) && target != null &&
-                _combat.TryApplySkillDamage(runId, target, _runtime.Damage);
+                _combat.TryApplySkillDamageWithHitSound(runId, target, _runtime.Damage, SoundCue.MagicBall);
         }
 
         private MagicBallBaseStat BalanceBasis => _balance == null ? baseStat :

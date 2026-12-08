@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Reflection;
+using CursorHunter.Audio;
 using CursorHunter.Contracts;
 using NUnit.Framework;
 using UnityEngine;
@@ -23,6 +24,7 @@ namespace CursorHunter.Combat.Tests
         public IEnumerator OneBallSweepsTargetsBouncesAndStopsWithRun()
         {
 #if UNITY_EDITOR
+            SkillAudioTestUtil.Reset();
             _sandboxScene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
                 "Assets/CursorHunter/Combat/Scenes/CombatSandbox.unity",
                 new LoadSceneParameters(LoadSceneMode.Additive));
@@ -45,6 +47,8 @@ namespace CursorHunter.Combat.Tests
             for (int i = 1; i < targets.Length; i++)
                 targets[i].gameObject.SetActive(false);
             targets[0].enabled = false;
+            targets[0].transform.position = new Vector3(100f, 100f, 0f);
+            SkillAudioTestUtil.Reset();
             Assert.That(combat.ConfigureSkills(new[]
             {
                 new SkillCombatSnapshot(MagicBallSkillController.SkillId, true)
@@ -61,6 +65,8 @@ namespace CursorHunter.Combat.Tests
             MagicBallObject ball = controller.GetComponentInChildren<MagicBallObject>(true);
             Assert.That(ball, Is.Not.Null);
             Assert.That(ball.IsActive, Is.True);
+            Assert.That(SkillAudioTestUtil.WasAssigned(SoundCue.MagicBall), Is.False,
+                "Spawning the orb must not play its impact sound.");
             CircleCollider2D boundaryCollider = ball.GetComponent<CircleCollider2D>();
             CircleCollider2D attackHitbox = GetField<CircleCollider2D>(ball, "hitbox");
             Assert.That(boundaryCollider.isTrigger, Is.True);
@@ -98,6 +104,10 @@ namespace CursorHunter.Combat.Tests
             combat.AdvanceTime(0.35f);
             yield return null;
             Assert.That(hits, Is.EqualTo(1));
+            Assert.That(SkillAudioTestUtil.WasAssigned(SoundCue.MagicBall), Is.True,
+                "A successful orb hit should request its own sound.");
+            Assert.That(SkillAudioTestUtil.WasAssigned(SoundCue.CombatHit), Is.False,
+                "The orb's sound replaces the ordinary noncritical hit sound.");
             combat.AdvanceTime(0.01f);
             yield return null;
             Assert.That(hits, Is.EqualTo(1));

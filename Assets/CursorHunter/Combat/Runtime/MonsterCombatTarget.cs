@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CursorHunter.Audio;
 using CursorHunter.Contracts;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -698,13 +699,13 @@ namespace CursorHunter.Combat
             out long displayDamage)
         {
             return ApplyDamage(runId, damage, bypassShield, false,
-                _runController != null && _runController.IsBossTarget(_monsterId), false, _runController,
+                _runController != null && _runController.IsBossTarget(_monsterId), false, _runController, null,
                 out effectiveDamage, out killed, out displayDamage);
         }
 
         internal bool ApplyDamage(
             RunId runId, long damage, bool bypassShield, bool critical, bool boss, bool cursorAttack,
-            UnityEngine.Object audioOwner, out long effectiveDamage, out bool killed,
+            UnityEngine.Object audioOwner, SoundCue? hitSound, out long effectiveDamage, out bool killed,
             out long displayDamage)
         {
             effectiveDamage = 0;
@@ -757,14 +758,14 @@ namespace CursorHunter.Combat
                 SetMoving(false);
                 _deathRunId = _runId;
                 killed = true;
-                if (cursorAttack || critical)
-                    CombatAudioFeedback.PlayMonsterHit(critical && !cursorAttack, audioOwner);
+                if (cursorAttack || critical || hitSound.HasValue && SoundEffects.HasClip(hitSound.Value))
+                    CombatAudioFeedback.PlayMonsterHit(critical && !cursorAttack, audioOwner, hitSound);
                 CombatAudioFeedback.PlayMonsterDeath(boss, audioOwner);
                 StartDeathAnimation();
                 return true;
             }
 
-            CombatAudioFeedback.PlayMonsterHit(critical && !cursorAttack, audioOwner);
+            CombatAudioFeedback.PlayMonsterHit(critical && !cursorAttack, audioOwner, hitSound);
             PlayHitAnimation();
             _traitChestHitFeedback?.Play(false);
             _traitBombFeedback?.OnHit();

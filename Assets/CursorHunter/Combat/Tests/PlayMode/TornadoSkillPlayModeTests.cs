@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Reflection;
+using CursorHunter.Audio;
 using CursorHunter.Contracts;
 using NUnit.Framework;
 using UnityEngine;
@@ -18,6 +19,7 @@ namespace CursorHunter.Combat.Tests
         {
             _listenerVolume = AudioListener.volume;
             AudioListener.volume = 0f;
+            SkillAudioTestUtil.Reset();
             yield return null;
         }
 
@@ -26,6 +28,7 @@ namespace CursorHunter.Combat.Tests
         {
             if (_sandboxScene.IsValid() && _sandboxScene.isLoaded)
                 yield return SceneManager.UnloadSceneAsync(_sandboxScene);
+            SkillAudioTestUtil.Reset();
             AudioListener.volume = _listenerVolume;
         }
 
@@ -53,6 +56,9 @@ namespace CursorHunter.Combat.Tests
             combat.AdvanceTime(1.05f);
             yield return null;
             Assert.That(controller.ActiveObjectCount, Is.EqualTo(3));
+            Assert.That(SkillAudioTestUtil.PlayingCount(SoundCue.TornadoCast), Is.EqualTo(1),
+                "One cast sound is shared by simultaneous tornadoes.");
+            Assert.That(SoundEffects.HasClip(SoundCue.TornadoWind), Is.False);
             combat.ConfigureSkills(null);
             combat.AdvanceTime(1.05f);
             yield return null;

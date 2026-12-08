@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Reflection;
+using CursorHunter.Audio;
 using CursorHunter.Contracts;
 using NUnit.Framework;
 using UnityEngine;
@@ -23,6 +24,7 @@ namespace CursorHunter.Combat.Tests
         public IEnumerator EditorUnlockFollowsTargetPausesAndHitsOnce()
         {
 #if UNITY_EDITOR
+            SkillAudioTestUtil.Reset();
             _sandboxScene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
                 "Assets/CursorHunter/Combat/Scenes/CombatSandbox.unity",
                 new LoadSceneParameters(LoadSceneMode.Additive));
@@ -45,6 +47,8 @@ namespace CursorHunter.Combat.Tests
             combat.AdvanceTime(0.01f);
             yield return null;
             Assert.That(controller.ActiveEffectCount, Is.EqualTo(1));
+            Assert.That(SkillAudioTestUtil.WasAssigned(SoundCue.Headshot), Is.False,
+                "Headshot audio must wait for the explosion, not target selection.");
 
             HeadshotEffect effect = null;
             foreach (HeadshotEffect candidate in controller.GetComponentsInChildren<HeadshotEffect>(true))
@@ -83,6 +87,8 @@ namespace CursorHunter.Combat.Tests
             combat.AdvanceTime(0.35f);
             yield return null;
             Assert.That(primaryHits, Is.EqualTo(1));
+            Assert.That(SkillAudioTestUtil.WasAssigned(SoundCue.Headshot), Is.True,
+                "The explosion should request its sound once.");
             Assert.That(secondaryHits, Is.EqualTo(1));
             Assert.That(primary.IsDead, Is.True);
             Assert.That(combat.DefeatedCount, Is.GreaterThanOrEqualTo(1));
@@ -159,11 +165,14 @@ namespace CursorHunter.Combat.Tests
             combat.AdvanceTime(0.3f);
             yield return null;
             Assert.That(controller.ActiveEffectCount, Is.EqualTo(1));
+            SkillAudioTestUtil.Reset();
             Assert.That(combat.TryAbortRun(RunEndReason.UserExit, default, out _), Is.True);
             combat.AdvanceTime(1f);
             yield return null;
             Assert.That(controller.ActiveEffectCount, Is.Zero);
             Assert.That(secondaryHits, Is.EqualTo(1));
+            Assert.That(SkillAudioTestUtil.WasAssigned(SoundCue.Headshot), Is.False,
+                "A cancelled pending explosion must not play its sound.");
 #else
             Assert.Ignore("The sandbox scene is loaded through the Editor PlayMode runner.");
             yield break;

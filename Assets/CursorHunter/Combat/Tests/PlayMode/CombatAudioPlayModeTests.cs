@@ -36,14 +36,26 @@ namespace CursorHunter.Combat.Tests
         }
 
         [UnityTest]
-        public IEnumerator CatalogHasSixDistinctCombatClipsAndNoNormalDefeatClip()
+        public IEnumerator FiveSkillClipsArePresentAndTornadoLoopIsEmpty()
         {
-            var cues = new[] { SoundCue.CombatHit, SoundCue.CombatCritical,
-                SoundCue.CombatBossDeath, SoundCue.GemCommon,
+            var cues = new[] { SoundCue.TornadoCast, SoundCue.Headshot,
+                SoundCue.FlameExhaust, SoundCue.MagicBall, SoundCue.Pet };
+            var clips = cues.Select(Clip).ToArray();
+            Assert.That(clips.All(clip => clip != null && clip.length > 0f), Is.True);
+            Assert.That(clips.Distinct().Count(), Is.EqualTo(5));
+            Assert.That(Clip(SoundCue.TornadoWind), Is.Null);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator CatalogHasFiveDistinctCombatClipsAndNoCriticalOrNormalDefeatClip()
+        {
+            var cues = new[] { SoundCue.CombatHit, SoundCue.CombatBossDeath, SoundCue.GemCommon,
                 SoundCue.Thunder, SoundCue.Laser };
             var clips = cues.Select(Clip).ToArray();
             Assert.That(clips.All(clip => clip != null && clip.length > 0f), Is.True);
-            Assert.That(clips.Distinct().Count(), Is.EqualTo(6));
+            Assert.That(clips.Distinct().Count(), Is.EqualTo(5));
+            Assert.That(Clip(SoundCue.CombatCritical), Is.Null);
             Assert.That(Clip(SoundCue.CombatDeath), Is.Null);
             Assert.That(Clip(SoundCue.GemBonus), Is.SameAs(Clip(SoundCue.GemCommon)));
             yield return null;
@@ -118,18 +130,35 @@ namespace CursorHunter.Combat.Tests
         }
 
         [UnityTest]
-        public IEnumerator CriticalAndDeathDoNotPlayTheNormalHit()
+        public IEnumerator SkillCriticalHitsIncludingLethalHitsUseTheNormalHitClip()
         {
             var combat = Start(RunMode.NormalField, "", 100f, out var request);
             var first = Target(request.RunId, "monster.01");
             var second = Target(request.RunId, "monster.02");
             Assert.That(combat.TryApplySkillDamage(request.RunId, first, 1), Is.True);
-            Assert.That(Playing(SoundCue.CombatCritical), Is.EqualTo(1));
-            Assert.That(Playing(SoundCue.CombatHit), Is.Zero);
+            Assert.That(Playing(SoundCue.CombatCritical), Is.Zero);
+            Assert.That(Playing(SoundCue.CombatHit), Is.EqualTo(1));
+            SoundEffects.StopOwner(combat);
+            yield return new WaitForSecondsRealtime(0.12f);
             Assert.That(combat.TryApplySkillDamage(request.RunId, second, 10000), Is.True);
+            Assert.That(second.IsDead, Is.True);
             Assert.That(Playing(SoundCue.CombatDeath), Is.Zero);
             Assert.That(Playing(SoundCue.CombatBossDeath), Is.Zero);
-            Assert.That(Playing(SoundCue.CombatHit), Is.Zero);
+            Assert.That(Playing(SoundCue.CombatHit), Is.EqualTo(1));
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator CriticalSkillWithDedicatedImpactAlsoPlaysTheNormalHitClip()
+        {
+            var combat = Start(RunMode.NormalField, "", 100f, out var request);
+            var target = Target(request.RunId, "monster.01");
+            var method = typeof(CombatRunController).GetMethod("TryApplySkillDamageWithHitSound",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method.Invoke(combat, new object[] { request.RunId, target, 1L, SoundCue.MagicBall }), Is.True);
+            Assert.That(Playing(SoundCue.MagicBall), Is.EqualTo(1));
+            Assert.That(Playing(SoundCue.CombatHit), Is.EqualTo(1));
+            Assert.That(Playing(SoundCue.CombatCritical), Is.Zero);
             yield return null;
         }
 
