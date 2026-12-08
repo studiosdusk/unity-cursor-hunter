@@ -12,9 +12,11 @@ namespace CursorHunter.Progression
     {
         [SerializeField, Min(1f)] private float hoverScale = 1.08f;
         [SerializeField, Min(.01f)] private float hoverDuration = .14f;
-        [Header("골드 등급")]
+        [Header("골드·다이아 등급")]
         [SerializeField] private Image[] frames;
         [SerializeField] private Sprite goldFrame;
+        [SerializeField] private Sprite diamondFrame;
+        [SerializeField] private Color diamondFrameColor = new Color32(151, 237, 246, 255);
 
         private TraitCardCanvas owner;
         private Vector3 baseScale;
@@ -23,14 +25,20 @@ namespace CursorHunter.Progression
 
         private void Awake() => baseScale = transform.localScale;
 
-        /// <summary>Each instantiated icon keeps one card, so the authored frame only changes for gold.</summary>
+        /// <summary>Each instantiated icon keeps one card and its corresponding rank frame.</summary>
         public void Bind(TraitCardCanvas canvas, string cardId, TraitCardRank rank)
         {
             owner = canvas;
             CardId = cardId;
-            if (rank != TraitCardRank.Gold || goldFrame == null || frames == null) return;
+            Sprite frameSprite = rank == TraitCardRank.Diamond ? diamondFrame :
+                rank == TraitCardRank.Gold ? goldFrame : null;
+            if (frameSprite == null || frames == null) return;
             foreach (var frame in frames)
-                if (frame != null) frame.sprite = goldFrame;
+                if (frame != null)
+                {
+                    frame.sprite = frameSprite;
+                    if (rank == TraitCardRank.Diamond) frame.color = diamondFrameColor;
+                }
         }
 
         public void OnPointerEnter(PointerEventData eventData) { if (owner != null) owner.HoverOwnedIcon(this, true); }

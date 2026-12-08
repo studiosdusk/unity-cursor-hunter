@@ -30,7 +30,8 @@ namespace CursorHunter.App.Tests
                     ["reset_relics"] = "유물 진행 상황 초기화", ["grant_currencies"] = "모든 재화 999,999 지급",
                     ["clear_currencies"] = "모든 재화 0으로", ["increase_user_level"] = "유저 레벨 1 올리기",
                     ["reset_all_progress"] = "모든 진행도 초기화",
-                    ["grant_gold_trait_cards"] = "모든 황금 특성 카드 획득" };
+                    ["grant_gold_trait_cards"] = "모든 황금 특성 카드 획득",
+                    ["guarantee_diamond_next_reroll"] = "다음 특성카드 재설정 시 다이아 카드 등장!" };
                 foreach (var entry in expected)
                 {
                     var button = buttons.Single(b => b.name == "Cheat_" + entry.Key);
@@ -40,6 +41,7 @@ namespace CursorHunter.App.Tests
                 Assert.That(cheat.Find("CheatStatusSuccess").GetComponent<TMP_Text>().text, Is.EqualTo("적용 완료"));
                 Assert.That(cheat.Find("CheatStatusFailure").GetComponent<TMP_Text>().text, Does.Contain("실패"));
                 Assert.That(cheat.Find("CheatStatusMaxLevel").GetComponent<TMP_Text>().text, Does.Contain("최대 레벨"));
+                Assert.That(cheat.Find("CheatStatusNoDiamond").GetComponent<TMP_Text>().text, Does.Contain("다이아 카드"));
 
                 var controller = new SerializedObject(ui.GetComponent<CheatMenuController>());
                 var bindings = controller.FindProperty("buttonBindings");

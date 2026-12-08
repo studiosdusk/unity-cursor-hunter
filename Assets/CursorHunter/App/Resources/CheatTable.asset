@@ -45,3 +45,7 @@ MonoBehaviour:
     action: 7
     amount: 0
     enabled: 1
+  - id: guarantee_diamond_next_reroll
+    action: 8
+    amount: 0
+    enabled: 1

@@ -816,6 +816,8 @@ namespace CursorHunter.Combat
             ClearTraitFlameZones();
             ClearTraitCircleBalls();
             _traitEffects = effects;
+            // Apply run-long range bonuses before the first combat frame or entrance preview.
+            playerCombatStatsRuntime.SetTraitRangeMultiplier(effects.CursorRangeMultiplier);
             _piggySavings.Clear();
             _piggyPaid.Clear();
             _piggyKills = 0;

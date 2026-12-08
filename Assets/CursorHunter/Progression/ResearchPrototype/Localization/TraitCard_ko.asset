@@ -143,6 +143,14 @@ MonoBehaviour:
       \uC2DC, \uC7AC\uD654 \uBCF4\uC0C1"
     m_Metadata:
       m_Items: []
+  - m_Id: 7999760450445312
+    m_Localized: "\uCC9C\uB9AC\uC548"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7999764615389184
+    m_Localized: "\uCEE4\uC11C \uACF5\uACA9 \uBC94\uC704 +{bonus}%"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

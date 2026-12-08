@@ -64,7 +64,9 @@ namespace CursorHunter.App.Tests
             Assert.That(progression.GrantRunRewards(null, null, 250), Is.True);
             Assert.That(progression.TraitCards.Points, Is.EqualTo(1), "Level two awards one fresh point.");
             canvas.RevealCards();
-            yield return new WaitForSecondsRealtime(1.3f);
+            float revealDeadline = Time.realtimeSinceStartup + 5f;
+            while (canvas.IsAnimating && Time.realtimeSinceStartup < revealDeadline) yield return null;
+            Assert.That(canvas.IsAnimating, Is.False);
             var selected = slots.First(slot => slot.IsSelectable);
             selected.OnPointerClick(new PointerEventData(Find<EventSystem>()) { button = PointerEventData.InputButton.Left });
             Assert.That(progression.TraitCards.Level, Is.EqualTo(1));

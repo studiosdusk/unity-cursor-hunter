@@ -62,6 +62,18 @@ namespace CursorHunter.App.Tests
         }
 
         [Test]
+        public void ExpandingACatalogKeepsExistingOwnershipAndOffersTheNewCard()
+        {
+            var previous = new TraitCardProgressData { points = 4, ownedIds = new List<string> { "a", "b", "c" } };
+            var progress = new TraitCardProgress(Ids, previous, _ => 0, _ => true);
+            Assert.That(progress.Complete, Is.False);
+            Assert.That(progress.Prepare(), Is.True);
+            Assert.That(progress.OwnedIds, Is.EquivalentTo(new[] { "a", "b", "c" }));
+            Assert.That(progress.CandidateIds, Is.EqualTo(new[] { "d" }));
+            Assert.That(progress.RevealCost, Is.EqualTo(4));
+        }
+
+        [Test]
         public void FailedSaveLeavesBothRevealAndSelectionUnchanged()
         {
             bool fail = true;

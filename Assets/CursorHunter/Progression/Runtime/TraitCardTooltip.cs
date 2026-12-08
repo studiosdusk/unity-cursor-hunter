@@ -16,6 +16,7 @@ namespace CursorHunter.Progression
         [SerializeField] private TextMeshProUGUI title;
         [SerializeField] private TextMeshProUGUI description;
         [SerializeField] private Color goldTitleColor = new Color32(255, 214, 90, 255);
+        [SerializeField] private Color diamondTitleColor = new Color32(123, 239, 249, 255);
 
         private RectTransform canvasRect;
         private Canvas parentCanvas;
@@ -41,7 +42,8 @@ namespace CursorHunter.Progression
             Hide();
             definition = card;
             if (normalTitleColor == null) normalTitleColor = title.color;
-            title.color = card.rank == TraitCardRank.Gold ? goldTitleColor : normalTitleColor.Value;
+            title.color = card.rank == TraitCardRank.Diamond ? diamondTitleColor :
+                card.rank == TraitCardRank.Gold ? goldTitleColor : normalTitleColor.Value;
             title.text = description.text = string.Empty;
             tooltipRoot.transform.SetAsLastSibling();
             tooltipRoot.SetActive(true);

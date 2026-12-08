@@ -19,12 +19,13 @@ namespace CursorHunter.App.Tests
         public void AuthoredDefinitionsExposeValidEffectsAndIcons()
         {
             Assert.That(TraitCardDefinitionResources.TryLoad(out var cards, out string error), Is.True, error);
-            Assert.That(cards.Length, Is.EqualTo(13));
+            Assert.That(cards.Length, Is.EqualTo(14));
             Assert.That(cards.Select(x => x.stableId), Is.EqualTo(new[] {
                 "trait_card.lucky_settlement", "trait_card.treasure_chest",
                 "trait_card.expanding_focus", "trait_card.hunting_wisdom", "trait_card.chain_explosion",
                 "trait_card.bomb_mark", "trait_card.triple_critical", "trait_card.fever_time",
-                "trait_card.flame_zone", "trait_card.boom", "trait_card.triple_seven", "trait_card.boss_slayer", "trait_card.piggy_bank" }));
+                "trait_card.flame_zone", "trait_card.boom", "trait_card.triple_seven", "trait_card.boss_slayer", "trait_card.piggy_bank",
+                "trait_card.farsight" }));
             foreach (var card in cards)
             {
                 Assert.That(card.TryValidate(out error), Is.True, error);
@@ -49,6 +50,9 @@ namespace CursorHunter.App.Tests
             Assert.That(cards[2].gameplay.cursorRange.rangeIncreasePercent, Is.GreaterThanOrEqualTo(0f));
             Assert.That(cards[3].gameplay.effectKind, Is.EqualTo(TraitCardEffectKind.NormalMonsterExperienceBonus));
             Assert.That(cards[3].gameplay.normalMonsterExperience.bonusPercent, Is.GreaterThanOrEqualTo(0f));
+            Assert.That(cards[13].gameplay.effectKind, Is.EqualTo(TraitCardEffectKind.PermanentCursorRangeBonus));
+            Assert.That(cards[13].gameplay.permanentCursorRange.rangeIncreasePercent, Is.EqualTo(100f));
+            Assert.That(AssetDatabase.GetAssetPath(cards[13].presentation.icon), Is.EqualTo(IconFolder + "Item_Eye_01.png"));
             Assert.That(cards[4].gameplay.effectKind, Is.EqualTo(TraitCardEffectKind.NormalMonsterKillExplosion));
             var explosion = cards[4].gameplay.killExplosion;
             var effect = explosion.effectPrefab.GetComponent<CursorHunter.Combat.KillExplosionEffect>();
@@ -180,14 +184,23 @@ namespace CursorHunter.App.Tests
         }
 
         [Test]
-        public void EagleEyeBoomAndTripleSevenAreTheGoldCardsAndRankIsValidated()
+        public void DiamondAndGoldCardsHaveTheirOwnValidatedWeights()
         {
             Assert.That(TraitCardDefinitionResources.TryLoad(out var cards, out string error), Is.True, error);
             foreach (var card in cards)
-                Assert.That(card.rank, Is.EqualTo(
+                Assert.That(card.rank, Is.EqualTo(card.stableId == "trait_card.farsight" ? TraitCardRank.Diamond :
                     card.stableId == "trait_card.expanding_focus" || card.stableId == "trait_card.boom" ||
                     card.stableId == "trait_card.triple_seven" || card.stableId == "trait_card.piggy_bank"
                         ? TraitCardRank.Gold : TraitCardRank.Normal), card.stableId);
+
+            var weights = cards.ToDictionary(card => card.stableId, card => card.DrawWeight);
+            int firstRollTotal = 0;
+            var draft = new TraitCardProgress(cards.Select(card => card.stableId), new TraitCardProgressData(),
+                total => { if (firstRollTotal == 0) firstRollTotal = total; return total - 1; }, _ => true,
+                id => weights[id]);
+            Assert.That(draft.Prepare(), Is.True);
+            Assert.That(firstRollTotal, Is.EqualTo(161));
+            Assert.That(draft.CandidateIds[0], Is.EqualTo("trait_card.farsight"));
 
             var modified = Object.Instantiate(cards[0]);
             try
@@ -197,6 +210,11 @@ namespace CursorHunter.App.Tests
                 Assert.That(modified.DrawWeight, Is.EqualTo(TraitCardDefinition.GoldDrawWeight));
                 modified.rank = TraitCardRank.Normal;
                 Assert.That(modified.DrawWeight, Is.EqualTo(TraitCardDefinition.NormalDrawWeight));
+                modified.rank = TraitCardRank.Diamond;
+                Assert.That(modified.TryValidate(out error), Is.True, error);
+                Assert.That(modified.DrawWeight, Is.EqualTo(TraitCardDefinition.DiamondDrawWeight));
+                Assert.That(TraitCardDefinition.NormalDrawWeight, Is.EqualTo(TraitCardDefinition.GoldDrawWeight * 4));
+                Assert.That(TraitCardDefinition.GoldDrawWeight, Is.EqualTo(TraitCardDefinition.DiamondDrawWeight * 4));
                 modified.rank = (TraitCardRank)(-1);
                 Assert.That(modified.TryValidate(out error), Is.False);
             }
@@ -208,7 +226,7 @@ namespace CursorHunter.App.Tests
         {
             var list = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/CursorHunter/App/Prefabs/List.prefab");
             var slot = new SerializedObject(list.GetComponent<TraitCardSlot>());
-            foreach (string path in new[] { "flip", "revealGlow", "cardFrame", "gold.frame", "gold.revealBurst", "gold.decoration" })
+            foreach (string path in new[] { "flip", "revealGlow", "cardFrame", "gold.frame", "gold.revealBurst", "gold.decoration", "diamond.frame", "diamond.revealBurst" })
                 Assert.That(slot.FindProperty(path).objectReferenceValue, Is.Not.Null, path);
             var sparkles = list.GetComponentInChildren<TraitCardSparkles>(true);
             Assert.That(sparkles, Is.Not.Null);
@@ -221,6 +239,7 @@ namespace CursorHunter.App.Tests
             var icon = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/CursorHunter/App/Prefabs/TraitIcon.prefab");
             var owned = new SerializedObject(icon.GetComponent<TraitCardOwnedIcon>());
             Assert.That(owned.FindProperty("goldFrame").objectReferenceValue, Is.Not.Null);
+            Assert.That(owned.FindProperty("diamondFrame").objectReferenceValue, Is.Not.Null);
             var frames = owned.FindProperty("frames");
             Assert.That(frames.arraySize, Is.EqualTo(2));
             for (int i = 0; i < frames.arraySize; i++)
@@ -242,6 +261,13 @@ namespace CursorHunter.App.Tests
             Assert.That(Reference("lockedImage"), Is.EqualTo(back.Find("LockedImage")));
             Assert.That(Reference("revealedView"), Is.EqualTo(front.gameObject));
             Assert.That(Reference("revealGlow"), Is.EqualTo(glow.GetComponent<CanvasGroup>()));
+            var burst = list.transform.Find("DiamondRevealBurst").GetComponent<TraitDiamondRevealBurst>();
+            Assert.That(Reference("diamondBurst"), Is.EqualTo(burst));
+            Assert.That(burst.enabled, Is.False);
+            Assert.That(burst.raycastTarget, Is.False);
+            Assert.That(burst.GetComponent<Canvas>().overrideSorting, Is.True);
+            var flare = new SerializedObject(burst).FindProperty("flareSprite").objectReferenceValue;
+            Assert.That(AssetDatabase.GetAssetPath(flare), Does.EndWith("light2_white.png"));
             Assert.That(front.gameObject.activeSelf, Is.False);
             Assert.That(glow.gameObject.activeSelf, Is.False);
 
@@ -259,7 +285,9 @@ namespace CursorHunter.App.Tests
         {
             Assert.That(TraitCardDefinitionResources.TryLoad(out var cards, out string error), Is.True, error);
             var rows = TraitCardTextWorkbook.ReadRows(TraitCardTextWorkbook.Path).ToDictionary(x => x.Key);
-            Assert.That(rows.Count, Is.EqualTo(28));
+            Assert.That(rows.Count, Is.EqualTo(30));
+            Assert.That(TraitCardTextFormatter.Format(rows["trait_card.farsight.description"].Values["ko"], cards[13].gameplay),
+                Is.EqualTo("커서 공격 범위 +100%"));
             Assert.That(TraitCardTextFormatter.Format(rows["trait_card.triple_seven.description"].Values["ko"], cards[10].gameplay),
                 Does.Contain("7.77%"));
             Assert.That(TraitCardTextFormatter.Format(rows["trait_card.triple_seven.description"].Values["en"], cards[10].gameplay),

@@ -26,6 +26,8 @@ namespace CursorHunter.Progression
                         .Replace("{chance}", Percent(gameplay.cursorRange.chancePercent))
                         .Replace("{duration}", Number(gameplay.cursorRange.durationSeconds))
                         .Replace("{bonus}", Percent(gameplay.cursorRange.rangeIncreasePercent));
+                case TraitCardEffectKind.PermanentCursorRangeBonus when gameplay.permanentCursorRange != null:
+                    return template.Replace("{bonus}", Number(gameplay.permanentCursorRange.rangeIncreasePercent));
                 case TraitCardEffectKind.NormalMonsterExperienceBonus when gameplay.normalMonsterExperience != null:
                     return template.Replace("{bonus}", Percent(gameplay.normalMonsterExperience.bonusPercent));
                 case TraitCardEffectKind.NormalMonsterKillExplosion when gameplay.killExplosion != null:
@@ -64,6 +66,7 @@ namespace CursorHunter.Progression
                 TraitCardEffectKind.BattleRewardMultiplier => new[] { "{face}", "{multiplier}" },
                 TraitCardEffectKind.TreasureChestAtBattleStart => new[] { "{chance}", "{count}" },
                 TraitCardEffectKind.PeriodicCursorRangeBoost => new[] { "{interval}", "{chance}", "{duration}", "{bonus}" },
+                TraitCardEffectKind.PermanentCursorRangeBonus => new[] { "{bonus}" },
                 TraitCardEffectKind.NormalMonsterExperienceBonus => new[] { "{bonus}" },
                 TraitCardEffectKind.NormalMonsterKillExplosion => new[] { "{chance}" },
                 TraitCardEffectKind.PeriodicMonsterBombMark => new[] { "{interval}" },

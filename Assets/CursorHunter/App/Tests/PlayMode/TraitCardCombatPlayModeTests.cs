@@ -22,6 +22,92 @@ namespace CursorHunter.App.Tests
             "trait_card.expanding_focus", "trait_card.hunting_wisdom" };
 
         [UnityTest]
+        public IEnumerator FarsightIsCapturedAtRunStartAndStacksWithEagleEye()
+        {
+#if UNITY_EDITOR
+            string[] keys = { Key, Key + ".before-v6", Key + ".before-v12" };
+            var previous = keys.Select(k => PlayerPrefs.HasKey(k) ? PlayerPrefs.GetString(k) : null).ToArray();
+            Scene scene = default;
+            GameObject root = null;
+            HuntManager hunt = null;
+            TraitCardDefinition farsight = null, eagle = null;
+            float originalBonus = 0, originalChance = 0;
+            try
+            {
+                foreach (string key in keys) PlayerPrefs.DeleteKey(key);
+                Assert.That(TraitProgressionStore.Save(25, new long[] { 25 }, Array.Empty<string>(), null, null,
+                    newTraitCards: new TraitCardProgressData { ownedIds = new List<string> {
+                        "trait_card.farsight", "trait_card.expanding_focus" } }), Is.True);
+                scene = LoadMain(); yield return null; yield return null;
+                var progression = Find<TraitScreenController>(scene);
+                farsight = progression.GetTraitCard("trait_card.farsight");
+                eagle = progression.GetTraitCard("trait_card.expanding_focus");
+                originalBonus = farsight.gameplay.permanentCursorRange.rangeIncreasePercent;
+                originalChance = eagle.gameplay.cursorRange.chancePercent;
+                eagle.gameplay.cursorRange.chancePercent = 100f;
+                var loadout = TraitCardCombatLoadout.Capture(progression);
+                Assert.That(loadout.Effects.OfType<PermanentCursorRangeTraitSnapshot>().Single().IncreasePercent, Is.EqualTo(100));
+
+                // Exercise the actual Main run path and cursor hit area as well as the isolated combat controller.
+                hunt = Find<HuntManager>(scene);
+                SetField(hunt, "playEntranceSequence", false);
+                SetField(hunt, "_ignoreFocusPauseForAutomatedPlayModeTest", true);
+                hunt.BeginPrototypeRun();
+                var mainCombat = Find<CombatRunController>(scene);
+                Assert.That(mainCombat.IsRunning, Is.True);
+                var stats = mainCombat.PlayerCombatStatsRuntime;
+                float mainBaseRadius = (float)Field(stats, "attackRadiusWorldUnits");
+                Assert.That(stats.AttackRadiusWorldUnits, Is.EqualTo(mainBaseRadius * 2).Within(.0001f));
+                yield return null;
+                var cursor = Find<MainCursorController>(scene);
+                Assert.That(cursor.RangeMultiplier, Is.EqualTo(stats.AttackRangeMultiplier).Within(.0001f));
+                Assert.That(cursor.CursorTransform.GetComponent<CircleCollider2D>(), Is.Not.Null);
+                float initialCursorScale = cursor.CursorTransform.localScale.x;
+                mainCombat.AdvanceTime(10f);
+                yield return null;
+                Assert.That(stats.AttackRadiusWorldUnits, Is.EqualTo(mainBaseRadius * 3).Within(.0001f));
+                Assert.That(cursor.RangeMultiplier, Is.EqualTo(stats.AttackRangeMultiplier).Within(.0001f));
+                Assert.That(cursor.CursorTransform.localScale.x, Is.EqualTo(initialCursorScale * 1.5f).Within(.0001f));
+                hunt.ResetPrototypeRun();
+                hunt = null;
+                farsight.gameplay.permanentCursorRange.rangeIncreasePercent = 200f;
+
+                root = new GameObject("FarsightCombat");
+                var combat = root.AddComponent<CombatRunController>();
+                foreach (var mode in new[] { RunMode.NormalField, RunMode.Boss })
+                {
+                    var request = new RunRequest(RunId.Create(), 1, 1, mode,
+                        mode == RunMode.Boss ? "boss.test" : string.Empty, 1, 30);
+                    Assert.That(combat.PrepareRun(request, new CombatSnapshot(10, 1.4f, 1, 1)), Is.True);
+                    float original = combat.PlayerCombatStatsRuntime.AttackRadiusWorldUnits;
+                    Assert.That(combat.ConfigureTraitEffects(loadout.Effects), Is.True);
+                    Assert.That(combat.PlayerCombatStatsRuntime.AttackRadiusWorldUnits, Is.EqualTo(original * 2).Within(.0001f));
+                    Assert.That(combat.CommitStart(), Is.True);
+                    Assert.That(combat.PlayerCombatStatsRuntime.AttackRadiusWorldUnits, Is.EqualTo(original * 2).Within(.0001f));
+                    combat.AdvanceTime(10f);
+                    Assert.That(combat.PlayerCombatStatsRuntime.AttackRadiusWorldUnits, Is.EqualTo(original * 3).Within(.0001f));
+                    combat.AdvanceTime(5f);
+                    Assert.That(combat.PlayerCombatStatsRuntime.AttackRadiusWorldUnits, Is.EqualTo(original * 2).Within(.0001f));
+                    Assert.That(combat.TryAbortRun(RunEndReason.UserExit, default, out _), Is.True);
+                    Assert.That(combat.PlayerCombatStatsRuntime.AttackRadiusWorldUnits, Is.EqualTo(original).Within(.0001f));
+                }
+            }
+            finally
+            {
+                if (hunt != null) hunt.ResetPrototypeRun();
+                if (farsight != null) farsight.gameplay.permanentCursorRange.rangeIncreasePercent = originalBonus;
+                if (eagle != null) eagle.gameplay.cursorRange.chancePercent = originalChance;
+                if (root != null) Object.Destroy(root);
+                if (scene.IsValid() && scene.isLoaded) SceneManager.UnloadSceneAsync(scene);
+                for (int i = 0; i < keys.Length; i++)
+                    if (previous[i] == null) PlayerPrefs.DeleteKey(keys[i]); else PlayerPrefs.SetString(keys[i], previous[i]);
+                PlayerPrefs.Save();
+            }
+#endif
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator PiggyBankUsesSoThresholdForCombat()
         {
 #if UNITY_EDITOR

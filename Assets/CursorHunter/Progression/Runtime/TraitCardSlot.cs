@@ -30,6 +30,20 @@ namespace CursorHunter.Progression
         [Header("골드 등급 (일반 카드는 프리팹의 원래 모습을 그대로 사용)")]
         [SerializeField] private UnityEngine.UI.Image cardFrame;
         [SerializeField] private GoldStyle gold = new GoldStyle();
+        [SerializeField] private DiamondStyle diamond = new DiamondStyle();
+
+        [Serializable]
+        public sealed class DiamondStyle
+        {
+            public Sprite frame;
+            public Color frameColor = new Color32(196, 242, 247, 255);
+            public Color titleColor = new Color32(10, 48, 66, 255);
+            public Color descriptionColor = new Color32(14, 61, 77, 255);
+            public Color numberColor = new Color32(0, 110, 130, 255);
+            public Color revealGlowColor = new Color32(125, 244, 255, 255);
+            public Color sparkleColor = new Color32(41, 210, 226, 255);
+            public Texture revealBurst;
+        }
 
         [Serializable]
         public sealed class GoldStyle
@@ -62,7 +76,7 @@ namespace CursorHunter.Progression
         private Coroutine hoverAnimation;
         private bool hasNormalStyle;
         private Sprite normalFrame;
-        private Color normalTitleColor, normalDescriptionColor, normalGlowColor;
+        private Color normalFrameColor, normalTitleColor, normalDescriptionColor, normalGlowColor;
         private Texture normalBurst;
         private static readonly Regex Words = new Regex(@"\S+");
         public string CardId => definition == null ? null : definition.stableId;
@@ -71,6 +85,7 @@ namespace CursorHunter.Progression
         public bool IsLocked => definition != null && flip != null && flip.IsShowingBack;
         /// <summary>False for a locked card. While flipping, the gold front stays hidden until the face swap.</summary>
         public bool ShowsGold { get; private set; }
+        public bool ShowsDiamond { get; private set; }
         public string DisplayedTitle => title.text;
         public string DisplayedDescription => description.text;
 
@@ -98,7 +113,7 @@ namespace CursorHunter.Progression
             title.raycastTarget = description.raycastTarget = visuals.icon.raycastTarget = false;
             flip.Present(card != null && revealed);
             ResetHover();
-            ApplyRank(card != null && revealed && card.rank == TraitCardRank.Gold);
+            ApplyRank(card != null && revealed ? card.rank : TraitCardRank.Normal);
             SetBurst(1);
             if (card == null || !revealed) return;
             titleString = new LocalizedString("TraitCard", card.presentation.textKey + ".title");
@@ -110,7 +125,7 @@ namespace CursorHunter.Progression
         /// <summary>Turns the card face down so a flip can bring the front back.</summary>
         public void BeginReveal()
         {
-            flip.PrepareReveal();
+            flip.PrepareReveal(definition != null ? definition.rank : TraitCardRank.Normal, SetBurst);
             Display(definition, true, false);
         }
 
@@ -149,25 +164,38 @@ namespace CursorHunter.Progression
         }
 
         // Slots are reused, so every Display writes the complete style for either rank.
-        private void ApplyRank(bool showGold)
+        private void ApplyRank(TraitCardRank rank)
         {
             if (!hasNormalStyle)
             {
-                if (cardFrame != null) normalFrame = cardFrame.sprite;
+                if (cardFrame != null) { normalFrame = cardFrame.sprite; normalFrameColor = cardFrame.color; }
                 normalTitleColor = title.color;
                 normalDescriptionColor = description.color;
                 if (revealBurst != null) normalBurst = revealBurst.texture;
                 if (revealGlow != null) normalGlowColor = revealGlow.color;
                 hasNormalStyle = true;
             }
-            ShowsGold = showGold;
-            if (cardFrame != null) cardFrame.sprite = showGold && gold.frame != null ? gold.frame : normalFrame;
-            title.color = showGold ? gold.titleColor : normalTitleColor;
-            description.color = showGold ? gold.descriptionColor : normalDescriptionColor;
+            ShowsGold = rank == TraitCardRank.Gold;
+            ShowsDiamond = rank == TraitCardRank.Diamond;
+            if (cardFrame != null)
+            {
+                cardFrame.sprite = ShowsDiamond && diamond.frame != null ? diamond.frame :
+                    ShowsGold && gold.frame != null ? gold.frame : normalFrame;
+                cardFrame.color = ShowsDiamond ? diamond.frameColor : normalFrameColor;
+            }
+            title.color = ShowsDiamond ? diamond.titleColor : ShowsGold ? gold.titleColor : normalTitleColor;
+            description.color = ShowsDiamond ? diamond.descriptionColor : ShowsGold ? gold.descriptionColor : normalDescriptionColor;
             if (revealBurst != null)
-                revealBurst.texture = showGold && gold.revealBurst != null ? gold.revealBurst : normalBurst;
-            if (revealGlow != null) revealGlow.color = showGold ? gold.revealGlowColor : normalGlowColor;
-            if (gold.decoration != null) gold.decoration.SetActive(showGold);
+                revealBurst.texture = ShowsDiamond && diamond.revealBurst != null ? diamond.revealBurst :
+                    ShowsGold && gold.revealBurst != null ? gold.revealBurst : normalBurst;
+            if (revealGlow != null)
+                revealGlow.color = ShowsDiamond ? diamond.revealGlowColor : ShowsGold ? gold.revealGlowColor : normalGlowColor;
+            if (gold.decoration != null)
+            {
+                var sparkles = gold.decoration.GetComponent<TraitCardSparkles>();
+                if (sparkles != null) sparkles.SetTint(ShowsDiamond ? diamond.sparkleColor : (Color?)null);
+                gold.decoration.SetActive(ShowsGold || ShowsDiamond);
+            }
         }
 
         private void RememberScale()
@@ -214,7 +242,8 @@ namespace CursorHunter.Progression
             if (description != null && definition != null)
                 // Preserve whole Korean words locally, without changing the project's TMP settings.
                 description.text = Words.Replace(TraitCardTextFormatter.HighlightNumbers(
-                    TraitCardTextFormatter.Format(text, definition.gameplay), ColorUtility.ToHtmlStringRGB(ShowsGold ? gold.numberColor : numberColor)),
+                    TraitCardTextFormatter.Format(text, definition.gameplay),
+                    ColorUtility.ToHtmlStringRGB(ShowsDiamond ? diamond.numberColor : ShowsGold ? gold.numberColor : numberColor)),
                     "<nobr>$0</nobr>");
         }
         private void Unsubscribe()

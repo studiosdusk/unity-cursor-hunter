@@ -8,7 +8,8 @@ namespace CursorHunter.Data
     public enum TraitCardRank
     {
         [InspectorName("일반")] Normal = 0,
-        [InspectorName("골드")] Gold = 1
+        [InspectorName("골드")] Gold = 1,
+        [InspectorName("다이아")] Diamond = 2
     }
 
     public enum TraitCardEffectKind
@@ -26,7 +27,8 @@ namespace CursorHunter.Data
         BattleStartCircleBalls = 10,
         BattleCriticalGuarantee = 11,
         BossCriticalMultiplierBonus = 12,
-        PiggyBank = 13
+        PiggyBank = 13,
+        PermanentCursorRangeBonus = 14
     }
 
     [Serializable]
@@ -68,6 +70,13 @@ namespace CursorHunter.Data
         [Min(0f)] public float durationSeconds;
         [Min(0f), Tooltip("커서 범위의 증가율입니다. 예: 50은 +50%입니다.")]
         public float rangeIncreasePercent;
+    }
+
+    [Serializable]
+    public sealed class TraitCardPermanentCursorRangeEffect
+    {
+        [Min(0f), Tooltip("전투 시작부터 끝까지 커서 공격 반경에 적용할 증가율 (%).")]
+        public float rangeIncreasePercent = 100f;
     }
 
     [Serializable]
@@ -315,6 +324,7 @@ namespace CursorHunter.Data
         public TraitCardRewardMultiplierEffect rewardMultiplier = new TraitCardRewardMultiplierEffect();
         public TraitCardTreasureChestEffect treasureChest = new TraitCardTreasureChestEffect();
         public TraitCardCursorRangeEffect cursorRange = new TraitCardCursorRangeEffect();
+        public TraitCardPermanentCursorRangeEffect permanentCursorRange = new TraitCardPermanentCursorRangeEffect();
         public TraitCardExperienceEffect normalMonsterExperience = new TraitCardExperienceEffect();
         public TraitCardKillExplosionEffect killExplosion = new TraitCardKillExplosionEffect();
         public TraitCardBombMarkEffect bombMark = new TraitCardBombMarkEffect();
@@ -333,15 +343,17 @@ namespace CursorHunter.Data
     public sealed class TraitCardDefinition : ScriptableObject
     {
         public string stableId;
-        [Tooltip("카드 등급입니다. 골드 카드는 일반 카드의 승급이 아니라 별도의 카드로 만듭니다.")]
+        [Tooltip("카드 등급입니다. 각 등급의 카드는 승급이 아닌 별도의 카드입니다.")]
         public TraitCardRank rank = TraitCardRank.Normal;
         public TraitCardPresentationDefinition presentation = new TraitCardPresentationDefinition();
         public TraitCardGameplayDefinition gameplay = new TraitCardGameplayDefinition();
 
-        public const int NormalDrawWeight = 4;
-        public const int GoldDrawWeight = 1;
-        /// <summary>Relative chance of being drawn as a candidate; gold cards appear less often.</summary>
-        public int DrawWeight => rank == TraitCardRank.Gold ? GoldDrawWeight : NormalDrawWeight;
+        public const int NormalDrawWeight = 16;
+        public const int GoldDrawWeight = 4;
+        public const int DiamondDrawWeight = 1;
+        /// <summary>Per-card candidate weights; normal:gold:diamond is 16:4:1.</summary>
+        public int DrawWeight => rank == TraitCardRank.Diamond ? DiamondDrawWeight :
+            rank == TraitCardRank.Gold ? GoldDrawWeight : NormalDrawWeight;
 
         public bool TryValidate(out string error)
         {
@@ -380,6 +392,11 @@ namespace CursorHunter.Data
                     if (range == null || !IsPositive(range.intervalSeconds) || !IsPercent(range.chancePercent) ||
                         !IsPositive(range.durationSeconds) || !IsNonNegative(range.rangeIncreasePercent))
                     { error = "Periodic cursor range effect is invalid."; return false; }
+                    break;
+                case TraitCardEffectKind.PermanentCursorRangeBonus:
+                    if (gameplay.permanentCursorRange == null ||
+                        !IsNonNegative(gameplay.permanentCursorRange.rangeIncreasePercent))
+                    { error = "Permanent cursor range effect is invalid."; return false; }
                     break;
                 case TraitCardEffectKind.NormalMonsterExperienceBonus:
                     if (gameplay.normalMonsterExperience == null || !IsNonNegative(gameplay.normalMonsterExperience.bonusPercent))

@@ -44,6 +44,21 @@ namespace CursorHunter.Combat.Tests
         }
 
         [Test]
+        public void PermanentRangeStacksAdditivelyWithTimedRangeAndRejectsInvalidSnapshots()
+        {
+            Assert.That(TraitCombatEffects.TryCreate(new ITraitCombatEffectSnapshot[] {
+                new PermanentCursorRangeTraitSnapshot("trait.farsight", 100),
+                new CursorRangeTraitSnapshot("trait.eagle", 10, 100, 5, 100) }, 9, out var effects), Is.True);
+            Assert.That(effects.CursorRangeMultiplier, Is.EqualTo(2f));
+            effects.Advance(10f, 30f);
+            Assert.That(effects.CursorRangeMultiplier, Is.EqualTo(3f));
+            effects.Advance(15f, 30f);
+            Assert.That(effects.CursorRangeMultiplier, Is.EqualTo(2f));
+            Assert.That(new PermanentCursorRangeTraitSnapshot("trait.farsight", -1).IsValid, Is.False);
+            Assert.That(new PermanentCursorRangeTraitSnapshot("trait.farsight", float.NaN).IsValid, Is.False);
+        }
+
+        [Test]
         public void KillExplosionRollsOnlyWhenOwnedAndRejectsInvalidValues()
         {
             Assert.That(TraitCombatEffects.TryCreate(null, 3, out var effects), Is.True);

@@ -314,6 +314,7 @@ RectTransform:
   - {fileID: 900500002}
   - {fileID: 900500032}
   - {fileID: 900300002}
+  - {fileID: 900600002}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -661,6 +662,15 @@ MonoBehaviour:
     revealGlowColor: {r: 1, g: 0.8039216, b: 0.3137255, a: 1}
     revealBurst: {fileID: 2800000, guid: 7b815c44b3b646d0ba755d8b9dc1991f, type: 3}
     decoration: {fileID: 900400001}
+  diamond:
+    frame: {fileID: 21300000, guid: 3f304b3d27c24478fa74d2dc01c6be4c, type: 3}
+    frameColor: {r: 0.76862746, g: 0.9490196, b: 0.96862745, a: 1}
+    titleColor: {r: 0.039215688, g: 0.1882353, b: 0.25882354, a: 1}
+    descriptionColor: {r: 0.05490196, g: 0.23921569, b: 0.3019608, a: 1}
+    numberColor: {r: 0, g: 0.43137255, b: 0.50980395, a: 1}
+    revealGlowColor: {r: 0.49019608, g: 0.95686275, b: 1, a: 1}
+    sparkleColor: {r: 0.16078432, g: 0.8235294, b: 0.8862745, a: 1}
+    revealBurst: {fileID: 2800000, guid: 1ec76b4172cd64ce48b5de25212c6841, type: 3}
 --- !u!1 &900300001
 GameObject:
   m_ObjectHideFlags: 0
@@ -1456,6 +1466,7 @@ MonoBehaviour:
   lockedImage: {fileID: 900100009}
   revealedView: {fileID: 900500011}
   revealGlow: {fileID: 900500035}
+  diamondBurst: {fileID: 900600004}
   anticipationSeconds: 0.12
   lockTiltDegrees: 3
   turnOutSeconds: 0.18
@@ -1465,6 +1476,114 @@ MonoBehaviour:
   revealScale: 1.025
   glowOpacity: 0.18
   glowSeconds: 0.24
+  goldGlowOpacity: 0.46
+  goldGlowSeconds: 0.38
+  goldFlashSeconds: 0.65
+  goldRevealScale: 1.06
+  diamondAnticipationSeconds: 0.32
+  diamondTurnOutSeconds: 0.5
+  diamondEdgeHoldSeconds: 0.18
+  diamondTurnInSeconds: 0.52
+  diamondSettleSeconds: 0.24
+  diamondWindupGlow: 0.3
+  diamondGlowOpacity: 0.76
+  diamondGlowSeconds: 0.7
+  diamondFlashSeconds: 1.05
+  diamondBurstSeconds: 0.85
+  diamondRevealScale: 1.08
+--- !u!1 &900600001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 900600002}
+  - component: {fileID: 900600003}
+  - component: {fileID: 900600005}
+  - component: {fileID: 900600004}
+  m_Layer: 5
+  m_Name: DiamondRevealBurst
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &900600002
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 900600001}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8323139213276968247}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &900600003
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 900600001}
+  m_CullTransparentMesh: 1
+--- !u!223 &900600005
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 900600001}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 0
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 0
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 1
+  m_TargetDisplay: 0
+--- !u!114 &900600004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 900600001}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f1d8293b28e4a408042904e460be446, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: CursorHunter.Progression::CursorHunter.Progression.TraitDiamondRevealBurst
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  flareSprite: {fileID: 21300000, guid: cc52a672b11d24c8c95bc2f5a5fc47e6, type: 3}
+  rayCount: 16
+  reach: 1.35
+  intensity: 0.9
 --- !u!1 &900500031
 GameObject:
   m_ObjectHideFlags: 0
