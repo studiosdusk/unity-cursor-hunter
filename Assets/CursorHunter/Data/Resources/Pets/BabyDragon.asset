@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15786de845d84604924945ea2baee6e1, type: 3}
+  m_Name: BabyDragon
+  m_EditorClassIdentifier:
+  stableId: pet.baby_dragon
+  order: 7
+  koreanName: "\ubca0\uc774\ube44 \ub4dc\ub798\uace4"
+  englishName: Baby Dragon
+  portrait: {fileID: 21300000, guid: 55c6e7b9e287cc04bb9ebd189f1424c6, type: 3}
+  skeleton: {fileID: 11400000, guid: 1397bd6bf2c8fb24987114547a28b61f, type: 2}
+  damage: 28
+  attackInterval: 1.2
+  price:
+  eggIcon: {fileID: 21300000, guid: db8500508f94e446ebbf721cd60979f0, type: 3}

@@ -17,7 +17,8 @@ namespace CursorHunter.App
         [SerializeField] private GameObject artifactCanvas;
         [SerializeField] private GameObject traitCardCanvas;
         [SerializeField] private GameObject worldCanvas;
-        [SerializeField] private Button researchButton, relicButton, talentButton, fieldButton, worldButton;
+        [SerializeField] private Button researchButton, relicButton, talentButton, fieldButton, petButton, worldButton;
+        [SerializeField] private PetCollectionScreen petCanvas;
         [SerializeField] private Button stageActionButton, battleActionButton;
         [SerializeField] private Button bossButton, huntButton, bottomStageButton, bottomBattleButton;
         [SerializeField] private LocalizeStringEvent raidStageLabel, battleWorldLabel;
@@ -45,6 +46,10 @@ namespace CursorHunter.App
             if (relicButton != null) relicButton.onClick.AddListener(ShowRelics);
             if (talentButton != null) talentButton.onClick.AddListener(ShowTalents);
             if (fieldButton != null) fieldButton.onClick.AddListener(ShowFields);
+            if (petButton != null) petButton.onClick.AddListener(ShowPets);
+            if (petCanvas != null) petCanvas.EggResearchRequested += ShowEggResearch;
+            if (petButton != null)
+                petButton.GetComponentInChildren<TextMeshProUGUI>(true).gameObject.AddComponent<LocalizedTmpLabel>().Bind("ui.pets.tab", "펫");
             if (worldButton != null) worldButton.onClick.AddListener(ShowWorld);
             if (stageActionButton != null) stageActionButton.onClick.AddListener(ShowFields);
             if (battleActionButton != null) battleActionButton.onClick.AddListener(StartBattle);
@@ -80,6 +85,8 @@ namespace CursorHunter.App
             if (relicButton != null) relicButton.onClick.RemoveListener(ShowRelics);
             if (talentButton != null) talentButton.onClick.RemoveListener(ShowTalents);
             if (fieldButton != null) fieldButton.onClick.RemoveListener(ShowFields);
+            if (petButton != null) petButton.onClick.RemoveListener(ShowPets);
+            if (petCanvas != null) petCanvas.EggResearchRequested -= ShowEggResearch;
             if (worldButton != null) worldButton.onClick.RemoveListener(ShowWorld);
             if (stageActionButton != null) stageActionButton.onClick.RemoveListener(ShowFields);
             if (battleActionButton != null) battleActionButton.onClick.RemoveListener(StartBattle);
@@ -91,6 +98,12 @@ namespace CursorHunter.App
         public void ShowResearch() => Select(0);
         public void ShowRelics() => Select(1);
         public void ShowTalents() => Select(2);
+        public void ShowPets() => Select(3);
+        private void ShowEggResearch()
+        {
+            ShowResearch();
+            researchMap.GetComponent<CursorHunter.Progression.ResearchPrototype.ResearchTestMap>().FocusDragonEgg();
+        }
         public void ShowFields() => ShowWorld();
         public void LeaveWorld() => Select(beforeWorld);
         public void ShowWorld() => Select(4);
@@ -145,12 +158,14 @@ namespace CursorHunter.App
             if (artifactCanvas != null) artifactCanvas.SetActive(visible && selected == 1);
             if (traitCardCanvas != null) traitCardCanvas.SetActive(visible && selected == 2);
             if (worldCanvas != null) worldCanvas.SetActive(visible && selected == 4);
+            if (petCanvas != null) petCanvas.gameObject.SetActive(visible && selected == 3);
+            if (contentsInfoButton != null) contentsInfoButton.gameObject.SetActive(selected != 3);
             if (visible && progression != null)
-                progression.SetExternalMenuSection(selected == 1 || (selected == 2 && traitCardCanvas != null) || selected == 4 ? 0 : selected);
+                progression.SetExternalMenuSection(selected == 1 || (selected == 2 && traitCardCanvas != null) || selected == 3 || selected == 4 ? 0 : selected);
             SetSelected(researchButton, selected == 0);
             SetSelected(relicButton, selected == 1);
             SetSelected(talentButton, selected == 2);
-            SetSelected(fieldButton, selected == 3);
+            SetSelected(petButton, selected == 3);
             SetSelected(worldButton, selected == 4);
         }
         private void SetSelected(Button button, bool isSelected)

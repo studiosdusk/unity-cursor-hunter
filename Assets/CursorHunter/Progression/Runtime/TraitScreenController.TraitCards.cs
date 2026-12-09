@@ -70,7 +70,7 @@ namespace CursorHunter.Progression
         public bool TryGrantGoldTraitCardsForTesting()
         {
             EnsureProgressionState();
-            if (!CanPersistTestingChanges() || !useNewTraitCardSystem) return false;
+            if (!CanPersistProfile() || !useNewTraitCardSystem) return false;
             var cards = TraitCards;
             if (!cards.GrantCardsForTesting(_newTraitDefinitions
                     .Where(card => card.rank == TraitCardRank.Gold).Select(card => card.stableId))) return false;

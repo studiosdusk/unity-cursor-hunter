@@ -3,7 +3,8 @@
   "rootNamespace": "CursorHunter.Data",
   "references": [
     "CursorHunter.Contracts",
-    "Unity.TextMeshPro"
+    "Unity.TextMeshPro",
+    "spine-unity"
   ],
   "autoReferenced": false,
   "noEngineReferences": false

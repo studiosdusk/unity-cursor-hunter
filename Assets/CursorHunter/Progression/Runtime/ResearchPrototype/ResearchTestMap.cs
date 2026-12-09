@@ -158,11 +158,31 @@ namespace CursorHunter.Progression.ResearchPrototype
                 lastBalances[i] = balance;
                 if (progression == null) continue;
                 if (gemstoneValues == null || i >= gemstoneValues.Length || gemstoneValues[i] == null) continue;
-                gemstoneValues[i].text = balance.ToString("N0", Invariant);
-                bool visible = balance > 0 || progression.IsGemstoneAvailable(i);
-                gemstoneValues[i].transform.parent.gameObject.SetActive(visible);
+                SetWalletRow(gemstoneValues[i], i, balance);
             }
         }
+        public TextMeshProUGUI[] CopyWallet(Transform parent)
+        {
+            var source = gemstoneValues[0].transform.parent.parent;
+            var copy = Instantiate(source, parent, false);
+            var values = new TextMeshProUGUI[gemstoneValues.Length];
+            for (int i = 0; i < values.Length; i++)
+                values[i] = copy.GetChild(gemstoneValues[i].transform.parent.GetSiblingIndex()).GetComponentInChildren<TextMeshProUGUI>(true);
+            return values;
+        }
+
+        public void RefreshWalletCopy(TextMeshProUGUI[] values)
+        {
+            for (int i = 0; i < values.Length; i++)
+                SetWalletRow(values[i], i, progression.GetResearchGemstoneBalance(i));
+        }
+
+        private void SetWalletRow(TextMeshProUGUI label, int index, long balance)
+        {
+            label.text = balance.ToString("N0", Invariant);
+            label.transform.parent.gameObject.SetActive(balance > 0 || progression.IsGemstoneAvailable(index));
+        }
+
         private long GetCostBalance(string currencyId)
         {
             if (progression != null) return progression.GetResearchGemstoneBalance(currencyId);
@@ -181,10 +201,30 @@ namespace CursorHunter.Progression.ResearchPrototype
                 if (ids[i] == cost.currencyId && testOtherGemstones != null && i < testOtherGemstones.Length)
                 { testOtherGemstones[i] -= cost.amount; return; }
         }
+        private DragonEggResearchNode dragonEggNode;
+
+        private void RefreshDragonEgg()
+        {
+            if (progression == null) return;
+            bool visible = progression.EggResearched || progression.AllResearchMastered;
+            if (visible && dragonEggNode == null) dragonEggNode = DragonEggResearchNode.Create(this);
+            if (dragonEggNode == null) return;
+            dragonEggNode.gameObject.SetActive(visible);
+            if (visible) dragonEggNode.Refresh();
+        }
+
+        public void FocusDragonEgg()
+        {
+            RefreshDragonEgg();
+            if (dragonEggNode != null && dragonEggNode.gameObject.activeSelf)
+                navigation.Focus((RectTransform)dragonEggNode.transform);
+        }
+
         public void RefreshNodes()
         {
             if (nodes == null) return;
             foreach (var node in nodes) if (node != null) node.Refresh();
+            RefreshDragonEgg();
         }
 
         /// <summary>Button callback: reset the currently displayed map's research ranks.</summary>
@@ -645,7 +685,7 @@ namespace CursorHunter.Progression.ResearchPrototype
             animations[node] = node.transform.DOScale(basis * (hovered ? hoverScale : 1f), hoverDuration)
                 .SetEase(Ease.OutCubic).SetUpdate(true).SetRecyclable(false);
         }
-        private Vector3 GetBaseScale(ResearchTestNode node)
+        internal Vector3 GetBaseScale(ResearchTestNode node)
         {
             if (!baseScales.TryGetValue(node, out Vector3 basis))
             {
