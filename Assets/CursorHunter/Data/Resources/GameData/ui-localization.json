@@ -1,6 +1,81 @@
 {
   "entries": [
     {
+      "key": "ui.pets.tab",
+      "ko": "펫",
+      "en": "Pets"
+    },
+    {
+      "key": "ui.pets.stats",
+      "ko": "펫 능력치",
+      "en": "Pet stats"
+    },
+    {
+      "key": "ui.pets.attack",
+      "ko": "공격력",
+      "en": "Attack"
+    },
+    {
+      "key": "ui.pets.speed",
+      "ko": "공격 속도",
+      "en": "Attack speed"
+    },
+    {
+      "key": "ui.pets.interval",
+      "ko": "{0}초마다",
+      "en": "Every {0}s"
+    },
+    {
+      "key": "ui.pets.owned",
+      "ko": "보유 중",
+      "en": "Owned"
+    },
+    {
+      "key": "ui.pets.equipped",
+      "ko": "동행 중",
+      "en": "Equipped"
+    },
+    {
+      "key": "ui.pets.equip",
+      "ko": "동행하기",
+      "en": "Equip"
+    },
+    {
+      "key": "ui.pets.egg_in_field",
+      "ko": "일반 필드에서 알을 깨세요",
+      "en": "Break the egg in a field"
+    },
+    {
+      "key": "ui.pets.egg_condition",
+      "ko": "모든 연구를 마치면 알이 열립니다",
+      "en": "Master all research to reveal the egg"
+    },
+    {
+      "key": "ui.pets.egg_research",
+      "ko": "알 연구 보기",
+      "en": "View egg research"
+    },
+    {
+      "key": "ui.pets.previous",
+      "ko": "{0} 먼저 영입",
+      "en": "Recruit {0} first"
+    },
+    {
+      "key": "ui.pets.short",
+      "ko": "잼스톤 부족",
+      "en": "Not enough gems"
+    },
+    {
+      "key": "ui.pets.egg_done",
+      "ko": "용의 알 · 연구 완료",
+      "en": "Dragon egg \u00b7 Researched"
+    },
+    {
+      "key": "ui.pets.egg_node",
+      "ko": "용의 알 연구",
+      "en": "Dragon egg research"
+    },
+    {
       "key": "ui.profile.load_error",
       "ko": "진행도를 불러올 수 없어요",
       "en": "Could not load your progress"

@@ -12,7 +12,7 @@ namespace CursorHunter.Progression
         {
             if (_retiredProfile) return true;
             EnsureProgressionState();
-            if (!CanPersistTestingChanges() || !TraitProgressionStore.TryClearEntireProfile()) return false;
+            if (!CanPersistProfile() || !TraitProgressionStore.TryClearEntireProfile()) return false;
             _retiredProfile = true;
             _pendingResearchLayoutSave = false;
             return true;
@@ -22,7 +22,7 @@ namespace CursorHunter.Progression
         public bool TryIncreaseUserLevelForTesting()
         {
             EnsureProgressionState();
-            if (!CanPersistTestingChanges() || !useNewTraitCardSystem) return false;
+            if (!CanPersistProfile() || !useNewTraitCardSystem) return false;
             int level = ProgressionLevelCurve.GetLevel(_experiencePoints);
             if (level >= ProgressionLevelCurve.MaximumLevel) return false;
             long required = ProgressionLevelCurve.TotalExperienceForLevel(level + 1) - _experiencePoints;
@@ -33,7 +33,7 @@ namespace CursorHunter.Progression
         public bool TryResetRelicsForTesting()
         {
             EnsureProgressionState();
-            if (!CanPersistTestingChanges()) return false;
+            if (!CanPersistProfile()) return false;
             EnsureRelicEntries();
             int previousFeatherLevels = _rainbowFeatherLevelCount;
             var previousOwned = new bool[relicEntries.Count];
@@ -65,7 +65,7 @@ namespace CursorHunter.Progression
         public bool TryChangeCurrenciesForTesting(long amount, bool clear)
         {
             EnsureProgressionState();
-            if (!CanPersistTestingChanges() || amount < 0) return false;
+            if (!CanPersistProfile() || amount < 0) return false;
             EnsureGemstoneBalanceCapacity();
             var cards = TraitCards;
             var previousCards = cards.Capture();
@@ -88,7 +88,7 @@ namespace CursorHunter.Progression
             return true;
         }
 
-        private bool CanPersistTestingChanges() => !_retiredProfile && loadSavedProgress && _document != null &&
+        private bool CanPersistProfile() => !_retiredProfile && loadSavedProgress && _document != null &&
             _document.progression != null && _document.progression.savedProgressPolicy != "fileOnly";
     }
 }

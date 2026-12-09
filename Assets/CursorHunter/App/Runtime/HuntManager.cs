@@ -155,6 +155,11 @@ namespace CursorHunter.App
             ResolveReferences();
             EnsureRunCoordinator();
             SubscribeToCoordinator();
+            if (combatRunController != null)
+            {
+                combatRunController.DragonEggBroken += OnDragonEggBroken;
+                combatRunController.PresentationReset += ClearCompanion;
+            }
             RefreshRetireButton();
             if (uiRootController != null) uiRootController.ScreenChanged += HandleEntranceScreenChanged;
             if (progressionController != null && combatRunController != null)
@@ -476,6 +481,7 @@ namespace CursorHunter.App
             if (_runUsesTraitScreen && progressionController != null)
             {
                 progressionController.SetActiveRunSnapshot(progressionSnapshot);
+                StartPets(runRequest);
             }
 
             if (uiRootController != null)
@@ -694,6 +700,7 @@ namespace CursorHunter.App
 
         private void Update()
         {
+            UpdateHatch();
             if (runHud != null)
                 runHud.SetTraitConnectionEnabled(connectTraitScreenToCombat);
             ReconcileInspectionPause();
@@ -839,6 +846,7 @@ namespace CursorHunter.App
         /// <summary>Keep the result available until its currency and relic payout is saved.</summary>
         public bool TrySavePendingRunRewards()
         {
+            if (!TrySaveHatch()) return false;
             if (!_pendingRunSettlement.RunId.IsValid) return true;
             SettleRunRewards(_pendingRunSettlement);
             return !_pendingRunSettlement.RunId.IsValid;
@@ -846,6 +854,13 @@ namespace CursorHunter.App
 
         private void OnDisable()
         {
+            TrySaveHatch();
+            ClearCompanion();
+            if (combatRunController != null)
+            {
+                combatRunController.DragonEggBroken -= OnDragonEggBroken;
+                combatRunController.PresentationReset -= ClearCompanion;
+            }
             CancelEntrancePresentation();
             if (uiRootController != null) uiRootController.ScreenChanged -= HandleEntranceScreenChanged;
             if (progressionController != null && combatRunController != null)

@@ -60,7 +60,7 @@ namespace CursorHunter.App.Tests
             Assert.That(TraitProgressionStore.Save(8, new long[] { 8 }, null, null, null,
                 ownedRelicIds: new[] { RelicInformation.RainbowFeatherId }), Is.True);
             Assert.That(TraitProgressionStore.Load(out var after), Is.EqualTo(ProgressionLoadStatus.Loaded));
-            Assert.That(after.version, Is.EqualTo(15));
+            Assert.That(after.version, Is.EqualTo(16));
             Assert.That(after.rainbowFeatherLevelCount, Is.EqualTo(7));
             Assert.That(after.piggyBank.kills, Is.EqualTo(42));
             Assert.That(after.piggyBank.savings.Single().amount, Is.EqualTo(123));
@@ -89,7 +89,7 @@ namespace CursorHunter.App.Tests
             Assert.That(TraitProgressionStore.Save(0, null, null, null, null,
                 experiencePoints: experience, newTraitCards: old.newTraitCards), Is.True);
             Assert.That(TraitProgressionStore.Load(out var saved), Is.EqualTo(ProgressionLoadStatus.Loaded));
-            Assert.That(saved.version, Is.EqualTo(15));
+            Assert.That(saved.version, Is.EqualTo(16));
             Assert.That(saved.newTraitCards.remainingRerolls, Is.EqualTo(2));
         }
 
@@ -101,7 +101,7 @@ namespace CursorHunter.App.Tests
             Assert.That(before.piggyBank.kills, Is.EqualTo(99));
             Assert.That(TraitProgressionStore.Save(8, new long[] { 8 }, new string[0], null, null), Is.True);
             Assert.That(TraitProgressionStore.Load(out var after), Is.EqualTo(ProgressionLoadStatus.Loaded));
-            Assert.That(after.version, Is.EqualTo(15));
+            Assert.That(after.version, Is.EqualTo(16));
             Assert.That(after.piggyBank.kills, Is.EqualTo(99));
             Assert.That(after.piggyBank.savings.Select(x => (x.currencyId, x.amount)),
                 Is.EqualTo(new[] { ("gem.garnet", 123L), ("gem.topaz", 9L) }));
@@ -435,7 +435,7 @@ namespace CursorHunter.App.Tests
             Assert.That(TraitProgressionStore.Save(42, new long[] { 42 }, null, null, null,
                 settledBossRunIds: receipts, ownedTraitCardIds: stackedTalents), Is.True);
             Assert.That(TraitProgressionStore.Load(out var data), Is.EqualTo(ProgressionLoadStatus.Loaded));
-            Assert.That(data.version, Is.EqualTo(15));
+            Assert.That(data.version, Is.EqualTo(16));
             Assert.That(data.settledBossRunIds, Is.EqualTo(unique));
             Assert.That(data.ownedTraitCardIds, Is.EqualTo(stackedTalents));
         }

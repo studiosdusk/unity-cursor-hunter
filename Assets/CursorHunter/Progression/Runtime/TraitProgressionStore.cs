@@ -21,7 +21,7 @@ namespace CursorHunter.Progression
     public static class TraitProgressionStore
     {
         private const string SaveKey = "cursor_hunter.progression.v1";
-        private const int CurrentVersion = 15;
+        private const int CurrentVersion = 16;
         private const string LegacyBackupKey = SaveKey + ".before-v6";
         private const string ResetBuildVersion = "0.0.5";
         private const string BuildResetMarker = "cursor_hunter.first_build_reset.0.0.5";
@@ -76,6 +76,9 @@ namespace CursorHunter.Progression
             public List<string> settledBossRunIds = new List<string>();
             public int unlockedBossTier;
             public PiggyBankSaveData piggyBank;
+            public List<string> ownedPets;
+            public string equippedPet;
+            public bool eggResearched;
 
             internal void CaptureWallet(long garnet, IReadOnlyList<long> balances)
             {
@@ -350,6 +353,12 @@ namespace CursorHunter.Progression
                         snapshot.hasNewTraitCardProgress = snapshot.newTraitCards != null;
                     }
                     if (snapshot.piggyBank == null) snapshot.piggyBank = previous.piggyBank;
+                    if (snapshot.ownedPets == null)
+                    {
+                        snapshot.ownedPets = previous.ownedPets;
+                        snapshot.equippedPet = previous.equippedPet;
+                        snapshot.eggResearched = previous.eggResearched;
+                    }
                     // Callers without a connected research map must not erase its layout marker.
                     if (snapshot.researchLayoutFingerprint == null)
                         snapshot.researchLayoutFingerprint = previous.researchLayoutFingerprint;

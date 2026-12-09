@@ -70,6 +70,14 @@ namespace CursorHunter.Progression.ResearchPrototype
             if (map != null) map.RefreshTooltipAfterNavigation();
         }
 
+        public void Focus(RectTransform node)
+        {
+            if (node == null || viewport == null || board == null) return;
+            Vector2 current = viewport.InverseTransformPoint(node.TransformPoint(node.rect.center));
+            board.localPosition = ClampPosition(board.localPosition + (Vector3)(viewport.rect.center - current));
+            map?.DismissTooltipForNavigation();
+        }
+
         private Vector3 ClampPosition(Vector3 position)
         {
             Rect visible = viewport.rect;

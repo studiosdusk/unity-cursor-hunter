@@ -217,7 +217,7 @@ namespace CursorHunter.App.Tests
                 Assert.That(progress.TraitCards.Points, Is.Zero);
                 Assert.That(TraitProgressionStore.TryLoad(out var save), Is.True);
                 Assert.That(save.garnetBalance, Is.EqualTo(456));
-                Assert.That(save.version, Is.EqualTo(15));
+                Assert.That(save.version, Is.EqualTo(16));
                 hunt = Find<HuntManager>(scene);
                 backdrop = Find<IsometricSkyBackdrop>(scene);
                 hunt.BeginPrototypeRun();

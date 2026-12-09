@@ -1126,6 +1126,14 @@ namespace CursorHunter.Combat
                 return true;
             }
 
+            if (fieldEgg != null && ReferenceEquals(target, fieldEgg))
+            {
+                Vector3 hatchPosition = fieldEgg.transform.position;
+                ClearFieldEgg();
+                DragonEggBroken?.Invoke(_runRequest.RunId, hatchPosition);
+                return true;
+            }
+
             // Marked monsters explode even when they cannot be settled again.
             var monsterTarget = target as MonsterCombatTarget;
             if (monsterTarget != null) TriggerBombMarks(monsterTarget, explosionPosition);

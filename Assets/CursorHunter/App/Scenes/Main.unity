@@ -45396,6 +45396,165 @@ MonoBehaviour:
   m_EditorClassIdentifier: CursorHunter.App::CursorHunter.App.MenuButtonHoverScale
   hoverScale: 1.08
   hoverDuration: 0.14
+--- !u!1001 &2191320000
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 8768451428186067789}
+    m_Modifications:
+    - target: {fileID: 2590494281859506063, guid: 0c3c3d111e4da4dd3a2e397ed4d626b1, type: 3}
+      propertyPath: m_Sprite
+      value:
+      objectReference: {fileID: 21300000, guid: a969dfc83298f324d81206d06ed5bd2f, type: 3}
+    - target: {fileID: 2836729847572407917, guid: 0c3c3d111e4da4dd3a2e397ed4d626b1, type: 3}
+      propertyPath: m_text
+      value: "\ud3ab"
+      objectReference: {fileID: 0}
+    - target: {fileID: 2836729847572407917, guid: 0c3c3d111e4da4dd3a2e397ed4d626b1, type: 3}
+      propertyPath: m_fontSize
+      value: 140
+      objectReference: {fileID: 0}
+    - target: {fileID: 2836729847572407917, guid: 0c3c3d111e4da4dd3a2e397ed4d626b1, type: 3}
+      propertyPath: m_fontAsset
+      value:
+      objectReference: {fileID: 11400000, guid: 6f56c350ea67a447ca2ab60c5e70a292, type: 2}
+    - target: {fileID: 2836729847572407917, guid: 0c3c3d111e4da4dd3a2e397ed4d626b1, type: 3}
+      propertyPath: m_sharedMaterial
+      value:
+      objectReference: {fileID: 3010788078219775069, guid: 6f56c350ea67a447ca2ab60c5e70a292, type: 2}
+    - target: {fileID: 2836729847572407917, guid: 0c3c3d111e4da4dd3a2e397ed4d626b1, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3064520459410214126, guid: 0c3c3d111e4da4dd3a2e397ed4d626b1, type: 3}
+      propertyPath: m_Sprite
+      value:
+      objectReference: {fileID: 21300000, guid: b0989503601bd4b619166a3e9bdf9ee2, type: 3}
+    - target: {fileID: 4609494224028954668, guid: 0c3c3d111e4da4dd3a2e397ed4d626b1, type: 3}
+      propertyPath: m_Name
+      value: Button_Pets
+      objectReference: {fileID: 0}
+    - target: {fileID: 4609494224028954668, guid: 0c3c3d111e4da4dd3a2e397ed4d626b1, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6511714132625835990, guid: 0c3c3d111e4da4dd3a2e397ed4d626b1, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6511714132625835990, guid: 0c3c3d111e4da4dd3a2e397ed4d626b1, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6511714132625835990, guid: 0c3c3d111e4da4dd3a2e397ed4d626b1, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6511714132625835990, guid: 0c3c3d111e4da4dd3a2e397ed4d626b1, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6511714132625835990, guid: 0c3c3d111e4da4dd3a2e397ed4d626b1, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6511714132625835990, guid: 0c3c3d111e4da4dd3a2e397ed4d626b1, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6511714132625835990, guid: 0c3c3d111e4da4dd3a2e397ed4d626b1, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6511714132625835990, guid: 0c3c3d111e4da4dd3a2e397ed4d626b1, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6511714132625835990, guid: 0c3c3d111e4da4dd3a2e397ed4d626b1, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6511714132625835990, guid: 0c3c3d111e4da4dd3a2e397ed4d626b1, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6511714132625835990, guid: 0c3c3d111e4da4dd3a2e397ed4d626b1, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6511714132625835990, guid: 0c3c3d111e4da4dd3a2e397ed4d626b1, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6511714132625835990, guid: 0c3c3d111e4da4dd3a2e397ed4d626b1, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6511714132625835990, guid: 0c3c3d111e4da4dd3a2e397ed4d626b1, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 1379.4883
+      objectReference: {fileID: 0}
+    - target: {fileID: 6511714132625835990, guid: 0c3c3d111e4da4dd3a2e397ed4d626b1, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -154.93756
+      objectReference: {fileID: 0}
+    - target: {fileID: 6511714132625835990, guid: 0c3c3d111e4da4dd3a2e397ed4d626b1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6511714132625835990, guid: 0c3c3d111e4da4dd3a2e397ed4d626b1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6511714132625835990, guid: 0c3c3d111e4da4dd3a2e397ed4d626b1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4609494224028954668, guid: 0c3c3d111e4da4dd3a2e397ed4d626b1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2191320004}
+  m_SourcePrefab: {fileID: 100100000, guid: 0c3c3d111e4da4dd3a2e397ed4d626b1, type: 3}
+--- !u!224 &2191320001 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 6511714132625835990, guid: 0c3c3d111e4da4dd3a2e397ed4d626b1, type: 3}
+  m_PrefabInstance: {fileID: 2191320000}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2191320002 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4258614743102697338, guid: 0c3c3d111e4da4dd3a2e397ed4d626b1, type: 3}
+  m_PrefabInstance: {fileID: 2191320000}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2191320003}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!1 &2191320003 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4609494224028954668, guid: 0c3c3d111e4da4dd3a2e397ed4d626b1, type: 3}
+  m_PrefabInstance: {fileID: 2191320000}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2191320004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2191320003}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b70b0ef768541f0acc1338a7cf43e1c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: CursorHunter.App::CursorHunter.App.MenuButtonHoverScale
+  hoverScale: 1.08
+  hoverDuration: 0.14
 --- !u!1001 &816434490
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -98886,6 +99045,7 @@ RectTransform:
   - {fileID: 1335936661}
   - {fileID: 1375849007}
   - {fileID: 987600101}
+  - {fileID: 2191310001}
   - {fileID: 1183871818}
   - {fileID: 1239553614}
   - {fileID: 833903472}
@@ -98937,6 +99097,8 @@ MonoBehaviour:
   relicButton: {fileID: 341688088}
   talentButton: {fileID: 111486910}
   fieldButton: {fileID: 816220620}
+  petButton: {fileID: 2191320002}
+  petCanvas: {fileID: 2191310002}
   worldButton: {fileID: 1734132234}
   stageActionButton: {fileID: 8768451427716171024}
   battleActionButton: {fileID: 8768451427945345355}
@@ -117338,6 +117500,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c1e6b4b8a0b4b4aa4a31a2d6c7e9f09, type: 3}
   m_Name: HuntManager
   m_EditorClassIdentifier: CursorHunter.App::CursorHunter.App.HuntManager
+  companionPrefab: {fileID: 100002, guid: 3be6ee6328fa4db0afd3f8b88c6eca64, type: 3}
   bosses:
   - {fileID: 11400000, guid: cf157485e14440a3a178273fe088447a, type: 2}
   - {fileID: 11400000, guid: ad2dfdcb7b0646e38a97b8030a26390a, type: 2}
@@ -130215,6 +130378,7 @@ RectTransform:
   - {fileID: 8768451427173767873}
   - {fileID: 341688087}
   - {fileID: 111486909}
+  - {fileID: 2191320001}
   - {fileID: 1734132233}
   - {fileID: 816220619}
   m_Father: {fileID: 8768451428397669293}
@@ -131116,6 +131280,62 @@ Transform:
   m_Children: []
   m_Father: {fileID: 603742185294599784}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2191310000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2191310001}
+  - component: {fileID: 2191310002}
+  m_Layer: 0
+  m_Name: Pet_Canvas
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!224 &2191310001
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2191310000}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1836197416}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &2191310002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2191310000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69e137f513234f6e8281535af26ca1ba, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: CursorHunter.Progression::CursorHunter.Progression.PetCollectionScreen
+  progression: {fileID: 760100001}
+  research: {fileID: 1335936662}
+  backdrop: {fileID: 7001000000000000001, guid: a02b432bbc2c4104ad2b72ce1ef97a01, type: 3}
+  font: {fileID: 11400000, guid: 6f56c350ea67a447ca2ab60c5e70a292, type: 2}
+  panelFrame: {fileID: 21300000, guid: 0a9d11f27a22e4652b713dfcb3c1f0e9, type: 3}
+  actionFrame: {fileID: 21300000, guid: a32adc99db6104fdebad0ae11907ea82, type: 3}
+  shadowSprite: {fileID: 21300000, guid: bdbe3a6c54d9f3142bf92ab1352e991b, type: 3}
+  spineMaterial: {fileID: 2100000, guid: b66cf7a186d13054989b33a5c90044e4, type: 2}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
