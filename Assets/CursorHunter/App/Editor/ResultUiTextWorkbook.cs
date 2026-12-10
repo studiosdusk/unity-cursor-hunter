@@ -154,13 +154,15 @@ namespace CursorHunter.App.Editor
             LocalizationEditorSettings.AddLocale(locale);
             return locale;
         }
-        public static Row[] ReadRows(string path)
+        public static Row[] ReadRows(string path) => ReadRows(path, "결과창 표시 정보");
+
+        public static Row[] ReadRows(string path, string sheetName)
         {
             using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
             using var zip = new ZipArchive(file, ZipArchiveMode.Read);
             var book = Xml(zip, "xl/workbook.xml");
-            var sheet = book.Descendants(Ns + "sheet").SingleOrDefault(x => (string)x.Attribute("name") == "결과창 표시 정보");
-            if (sheet == null) throw new InvalidDataException("'결과창 표시 정보' 시트가 없습니다.");
+            var sheet = book.Descendants(Ns + "sheet").SingleOrDefault(x => (string)x.Attribute("name") == sheetName);
+            if (sheet == null) throw new InvalidDataException("'" + sheetName + "' 시트가 없습니다.");
             XNamespace rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
             string id = (string)sheet.Attribute(rel + "id");
             var link = Xml(zip, "xl/_rels/workbook.xml.rels").Root.Elements().SingleOrDefault(x => (string)x.Attribute("Id") == id);

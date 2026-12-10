@@ -4,6 +4,7 @@ using CursorHunter.Audio;
 using CursorHunter.Data;
 using CursorHunter.Progression;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -39,7 +40,9 @@ namespace CursorHunter.App
         private readonly Dictionary<UiScreenId, UiScreenBinding> _bindings =
             new Dictionary<UiScreenId, UiScreenBinding>();
         private UiScreenId _currentScreen = UiScreenId.Trait;
+        private UiScreenId _screenBeforeSettings = UiScreenId.Trait;
         private bool _hasCurrentScreen;
+        private bool _hasScreenBeforeSettings;
         private bool _bindingsInitialized;
         public event Action<UiScreenId, UiScreenId> ScreenChanged;
         public UiScreenId CurrentScreen => _hasCurrentScreen ? _currentScreen : initialScreen;
@@ -59,7 +62,13 @@ namespace CursorHunter.App
             if (_hasCurrentScreen) SetMusicForScreen(_currentScreen);
         }
 
-        private void Update() => BackgroundMusic.Tick(Time.unscaledDeltaTime);
+        private void Update()
+        {
+            BackgroundMusic.Tick(Time.unscaledDeltaTime);
+            if (CurrentScreen == UiScreenId.Settings || Keyboard.current == null ||
+                !Keyboard.current.escapeKey.wasPressedThisFrame) return;
+            ShowSettings();
+        }
         private void OnDisable() => BackgroundMusic.Stop();
 
         // Kept as compatibility entry points for older scene buttons. The menu is no longer a destination.
@@ -72,7 +81,12 @@ namespace CursorHunter.App
         public void CloseFieldSelect() => ShowTrait();
         public void CloseBossSelect() => ShowTrait();
         public void CloseTrait() => ShowTrait();
-        public void CloseSettings() => ShowTrait();
+        public void CloseSettings()
+        {
+            UiScreenId returnScreen = _hasScreenBeforeSettings ? _screenBeforeSettings : UiScreenId.Trait;
+            _hasScreenBeforeSettings = false;
+            ShowScreen(returnScreen);
+        }
 
         // Retry through the same startup and migration path after an update or save restoration.
         public void RetryProfileLoad()
@@ -98,6 +112,11 @@ namespace CursorHunter.App
                 }
             }
             UiScreenId previous = CurrentScreen;
+            if (screenId == UiScreenId.Settings && previous != UiScreenId.Settings)
+            {
+                _screenBeforeSettings = previous;
+                _hasScreenBeforeSettings = true;
+            }
             foreach (UiScreenBinding binding in _bindings.Values)
                 if (binding != target) binding.SetVisible(false);
             if (screenId == UiScreenId.ProfileLoadError && profileErrorMessage != null)
@@ -108,8 +127,6 @@ namespace CursorHunter.App
                     _ => "ui.profile.corrupt"
                 }, string.Empty);
             target.SetVisible(true);
-            if (screenId == UiScreenId.Settings)
-                LanguageSelectorController.EnsureRuntime().AttachSettingsUi(target.Root);
             SetMusicForScreen(screenId);
             if (screenId != UiScreenId.Trait) InstallButtonAudio(target.Root);
             bool changed = !_hasCurrentScreen || previous != screenId;

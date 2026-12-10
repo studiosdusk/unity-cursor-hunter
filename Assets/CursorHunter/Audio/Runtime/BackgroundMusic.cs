@@ -10,6 +10,7 @@ namespace CursorHunter.Audio
         private static bool _catalogLoaded;
         private static AudioSource _source;
         private static AudioClip _desiredClip;
+        private static float _masterVolume = 1f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
@@ -18,7 +19,10 @@ namespace CursorHunter.Audio
             _catalogLoaded = false;
             _source = null;
             _desiredClip = null;
+            _masterVolume = 1f;
         }
+
+        public static void SetMasterVolume(float volume) => _masterVolume = Mathf.Clamp01(volume);
 
         public static void SetCue(MusicCue cue)
         {
@@ -52,7 +56,7 @@ namespace CursorHunter.Audio
         public static void Tick(float deltaTime)
         {
             if (_source == null || _catalog == null) return;
-            float target = Mathf.Clamp01(_catalog.volume);
+            float target = Mathf.Clamp01(_catalog.volume * _masterVolume);
             float step = Mathf.Max(0f, deltaTime) * Mathf.Max(0.01f, target, _source.volume) /
                 Mathf.Max(0.01f, _catalog.fadeSeconds);
             if (_source.clip != _desiredClip)

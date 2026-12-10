@@ -15,14 +15,74 @@ MonoBehaviour:
   m_GroupName: Localization-Locales
   m_GUID: a73d6a190b044466791c88caa98d6d16
   m_SerializeEntries:
+  - m_GUID: 067fb1686a85746b19e9b704dbd855ac
+    m_Address: Locale-pt-br
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 089521ff35bd5461a8d302121bb748aa
+    m_Address: Locale-ru
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1a875beddce8b405e9695244cacfe373
     m_Address: Locale-ko
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2679c69a2cfa84d88a18a021c1a1f3f4
+    m_Address: Locale-ja
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 418645dea599446eabc6e1862368b094
+    m_Address: Locale-it
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7a7e25d6d9edc46ffabe17c5cdfcf650
     m_Address: Locale-en
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 80638339e24bc4dda8222f597a1f65d7
+    m_Address: Locale-es
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9104239656b744612b41de6687e13f7c
+    m_Address: Locale-zh-hans
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 99260316e604a4b598c4c19f96ec741d
+    m_Address: Locale-fr
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a23c04e5535f243d4905bb8d5f0ecc86
+    m_Address: Locale-ar
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c1c310695b04d427b9cbd111e75e4101
+    m_Address: Locale-de
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e2166ed4b23ae40f5a8bba7987e18c77
+    m_Address: Locale-zh-hant
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale

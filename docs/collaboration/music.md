@@ -2,6 +2,8 @@
 
 기존 비전투 배경음악 `PeacefulFantasyLoop.wav`와 전용 재생 진입점은 폐기했다. 게임 전용 음악 슬롯은 모두 비어 있으며 빈 슬롯은 음원을 로드하거나 AudioSource를 만들지 않는다. 효과음 풀과 배경음악은 별도다.
 
+설정창의 배경음악 Slider는 `GameSettingsStore.MusicVolume`을 카탈로그 공통 `volume`에 곱하는 전역 배율로 적용한다. 기본값은 1이며 0은 음소거다. 값은 `CursorHunter.Settings.MusicVolume` PlayerPrefs에 저장되므로 진행도 초기화 때도 유지한다. 현재 세 MusicCatalog 슬롯이 비어 있어 재생할 곡은 없다.
+
 `Assets/CursorHunter/Audio/Resources/Audio/MusicCatalog.asset` Inspector에서 새 음악을 연결한다.
 
 | 슬롯 | 재생 화면 |
