@@ -21,4 +21,4 @@ MonoBehaviour:
   damage: 28
   attackInterval: 1.2
   price:
-  eggIcon: {fileID: 21300000, guid: db8500508f94e446ebbf721cd60979f0, type: 3}
+  eggIcon: {fileID: 21300000, guid: 89bb94bff3c0941c68d7c5b201275290, type: 3}

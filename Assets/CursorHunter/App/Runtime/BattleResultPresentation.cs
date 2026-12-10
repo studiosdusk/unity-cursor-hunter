@@ -79,9 +79,7 @@ namespace CursorHunter.App
         private int _visibleRewardCount;
         private long _displayedExperience = -1;
         private Sequence _buttonSequence;
-        private Sequence _relicDiscoverySequence;
-        private Sequence _relicDiscoveryIntroSequence;
-        private GameObject _relicDiscoveryOverlay;
+        private DiscoveryCelebration _relicDiscoveryOverlay;
         private AudioSource _countTickSource;
         private AudioClip _countTickClip;
         private RunResult _currentResult;
@@ -520,15 +518,7 @@ namespace CursorHunter.App
 
         private void ClearRelicDiscovery()
         {
-            _relicDiscoverySequence?.Kill(false);
-            _relicDiscoverySequence = null;
-            _relicDiscoveryIntroSequence?.Kill(false);
-            _relicDiscoveryIntroSequence = null;
-            if (_relicDiscoveryOverlay != null)
-            {
-                _relicDiscoveryOverlay.SetActive(false);
-                Destroy(_relicDiscoveryOverlay);
-            }
+            _relicDiscoveryOverlay?.Close();
             _relicDiscoveryOverlay = null;
         }
 
@@ -559,87 +549,22 @@ namespace CursorHunter.App
             RectTransform parent = overlay.transform as RectTransform;
             if (parent == null) return;
 
-            GameObject root = new GameObject("RelicDiscoveryCelebration",
-                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(CanvasGroup));
-            _relicDiscoveryOverlay = root;
-            RectTransform rootRect = root.transform as RectTransform;
-            rootRect.SetParent(parent, false);
-            rootRect.anchorMin = Vector2.zero;
-            rootRect.anchorMax = Vector2.one;
-            rootRect.offsetMin = Vector2.zero;
-            rootRect.offsetMax = Vector2.zero;
-            rootRect.SetAsLastSibling();
-            Image inputBlocker = root.GetComponent<Image>();
-            inputBlocker.color = new Color(0f, 0f, 0f, 0.72f);
-            inputBlocker.raycastTarget = true;
-            CanvasGroup group = root.GetComponent<CanvasGroup>();
-            group.alpha = 0f;
-            group.interactable = true;
-            group.blocksRaycasts = true;
-
-            float panelWidth = Mathf.Min(1000f, Mathf.Max(1f, parent.rect.width - 56f));
-            float panelHeight = Mathf.Min(720f, Mathf.Max(1f, parent.rect.height - 48f));
-            RectTransform panel = CreateCelebrationRect("RelicDiscoveryPanel", rootRect,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero,
-                new Vector2(panelWidth, panelHeight), new Vector2(0.5f, 0.5f));
-
-            float raySize = Mathf.Min(panelWidth * 1.2f, panelHeight * 1.8f);
-            RectTransform rays = CreateCelebrationRect("RelicDiscoveryRays", panel,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0f, panelHeight * 0.08f), new Vector2(raySize, raySize),
-                new Vector2(0.5f, 0.5f));
-            RelicDiscoveryRays rayGraphic = rays.gameObject.AddComponent<RelicDiscoveryRays>();
-            rayGraphic.color = new Color(1f, 0.75f, 0.28f, 0.18f);
-            rayGraphic.raycastTarget = false;
-
-            Sprite glowSprite = null;
-            Sprite sparkleSprite = null;
-            if (progression != null)
-                progression.GetRelicDiscoveryEffectSprites(out glowSprite, out sparkleSprite, out _);
-
-            _relicDiscoverySequence?.Kill(false);
-            _relicDiscoverySequence = null;
-            if (!reduceMotion)
-            {
-                _relicDiscoverySequence = DOTween.Sequence().SetUpdate(true)
-                    .Join(rays.DOLocalRotate(new Vector3(0f, 0f, 8f), 3.2f).SetEase(Ease.InOutSine))
-                    .SetLoops(-1, LoopType.Yoyo);
-            }
-            if (sparkleSprite != null)
-            {
-                for (int i = 0; i < 8; i++)
-                {
-                    float angle = (i * 45f + 15f) * Mathf.Deg2Rad;
-                    Vector2 position = new Vector2(Mathf.Cos(angle) * panelWidth * 0.36f,
-                        Mathf.Sin(angle) * panelHeight * 0.34f + panelHeight * 0.08f);
-                    float size = i % 2 == 0 ? 30f : 20f;
-                    RectTransform sparkle = CreateCelebrationImage("Sparkle_" + i, panel, sparkleSprite,
-                        new Color(1f, 0.88f, 0.52f, 0.4f), position, new Vector2(size, size));
-                    if (_relicDiscoverySequence != null)
-                    {
-                        Image sparkleImage = sparkle.GetComponent<Image>();
-                        _relicDiscoverySequence.Join(DOTween.To(() => sparkleImage.color.a, alpha =>
-                        {
-                            Color tint = sparkleImage.color;
-                            tint.a = alpha;
-                            sparkleImage.color = tint;
-                        }, 0.9f, 2.4f).SetTarget(sparkleImage));
-                    }
-                }
-            }
-
-            float viewportHeight = panelHeight * 0.66f;
-            RectTransform viewport = CreateCelebrationRect("RelicAwardViewport", panel,
-                new Vector2(0.05f, 0.5f), new Vector2(0.95f, 0.5f),
-                new Vector2(0f, panelHeight * 0.04f), new Vector2(0f, viewportHeight), new Vector2(0.5f, 0.5f));
+            var font = relicDiscoveryFont != null ? relicDiscoveryFont : title?.font;
+            _relicDiscoveryOverlay = new DiscoveryCelebration(parent, "RelicDiscovery", progression, font, reduceMotion);
+            var panel = _relicDiscoveryOverlay.Panel;
+            float panelWidth = panel.sizeDelta.x;
+            float panelHeight = panel.sizeDelta.y;
+            float viewportHeight = panelHeight * .66f;
+            RectTransform viewport = DiscoveryCelebration.Place("RelicAwardViewport", panel,
+                Vector2.up * (panelHeight * .04f), new Vector2(0f, viewportHeight));
+            viewport.anchorMin = new Vector2(.05f, .5f);
+            viewport.anchorMax = new Vector2(.95f, .5f);
             Image viewportImage = viewport.gameObject.AddComponent<Image>();
             viewportImage.color = new Color(0f, 0f, 0f, 0.01f);
             viewportImage.raycastTarget = true;
             viewport.gameObject.AddComponent<RectMask2D>();
 
-            RectTransform content = CreateCelebrationRect("RelicAwardContent", viewport,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, Vector2.zero, new Vector2(0.5f, 0.5f));
+            RectTransform content = DiscoveryCelebration.Place("RelicAwardContent", viewport, Vector2.zero, Vector2.zero);
             HorizontalLayoutGroup row = content.gameObject.AddComponent<HorizontalLayoutGroup>();
             row.spacing = 18f;
             row.padding = new RectOffset(12, 12, 8, 8);
@@ -665,47 +590,20 @@ namespace CursorHunter.App
             float visibleItems = count > 3 ? 3.35f : Mathf.Max(1, count);
             float itemWidth = Mathf.Clamp(panelWidth * 0.86f / visibleItems, 200f, 760f);
             for (int i = 0; i < count; i++)
-                CreateRelicAwardCard(content, awards[i], itemWidth, viewportHeight, glowSprite, count);
+                CreateRelicAwardCard(content, awards[i], itemWidth, viewportHeight, count);
             Canvas.ForceUpdateCanvases();
             scroller.horizontalNormalizedPosition = 0f;
 
-            TMP_Text heading = CreateCelebrationText("RelicDiscoveryTitle", panel, "유물 발견!", 112f,
-                Color.white, new Vector2(0f, panelHeight * 0.16f),
-                new Vector2(panelWidth * 0.9f, panelHeight * 0.21f), true);
-            if (relicDiscoveryFont != null) heading.font = relicDiscoveryFont;
-            heading.enableAutoSizing = true;
-            heading.fontSizeMin = 30f;
-            heading.fontSizeMax = 112f;
+            TMP_Text heading = _relicDiscoveryOverlay.AddText("RelicDiscoveryTitle", panel, "유물 발견!",
+                Vector2.up * (panelHeight * .16f), new Vector2(panelWidth * .9f, panelHeight * .21f), 112f, 30f);
             SetLocalizedText(heading, "ui.result.relic.discovery", "유물 발견!");
-            LocalizedTypography.ApplyOutline(heading);
-
             if (count > 3)
             {
-                TMP_Text scrollHint = CreateCelebrationText("RelicScrollHint", panel, "↔", 34f,
-                    new Color(1f, 1f, 1f, 0.8f), new Vector2(0f, -panelHeight * 0.29f),
-                    new Vector2(100f, 42f), true);
-                LocalizedTypography.ApplyOutline(scrollHint);
+                TMP_Text scrollHint = _relicDiscoveryOverlay.AddText("RelicScrollHint", panel, "↔",
+                    Vector2.down * (panelHeight * .29f), new Vector2(100f, 42f), 34f);
+                scrollHint.color = new Color(1f, 1f, 1f, .8f);
             }
-
-            Button confirm = CreateCelebrationButton("RelicDiscoveryConfirm", panel,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0f, -panelHeight * 0.39f),
-                new Vector2(Mathf.Min(480f, panelWidth * 0.72f), Mathf.Min(88f, panelHeight * 0.14f)),
-                "OK");
-            confirm.onClick.AddListener(DismissRelicDiscovery);
-            confirm.transform.localScale = Vector3.one;
-
-            group.alpha = reduceMotion ? 1f : 0f;
-            if (!reduceMotion)
-            {
-                panel.localScale = Vector3.one * 0.88f;
-                rays.localScale = Vector3.one * 0.35f;
-                _relicDiscoveryIntroSequence = DOTween.Sequence().SetUpdate(true)
-                    .Append(DOTween.To(() => group.alpha, value => group.alpha = value, 1f, 0.20f)
-                        .SetTarget(group))
-                    .Join(panel.DOScale(Vector3.one, 0.34f).SetEase(Ease.OutCubic))
-                    .Join(rays.DOScale(Vector3.one, 0.5f).SetEase(Ease.OutCubic));
-            }
+            _relicDiscoveryOverlay.AddConfirm("RelicDiscoveryConfirm", upgradeButton.image?.sprite, "OK", DismissRelicDiscovery);
         }
 
         private void CreateRelicAwardCard(
@@ -713,7 +611,6 @@ namespace CursorHunter.App
             string relicId,
             float itemWidth,
             float itemHeight,
-            Sprite glowSprite,
             int awardCount)
         {
             GameObject itemObject = new GameObject(
@@ -732,105 +629,17 @@ namespace CursorHunter.App
                 progression.TryGetRelicPresentation(relicId, out textKey, out icon);
 
             float iconSize = Mathf.Min(itemWidth * 0.78f, itemHeight * 0.82f, 360f);
-            if (glowSprite != null)
-            {
-                RectTransform halo = CreateCelebrationImage("RelicHalo", item, glowSprite,
-                    new Color(1f, 0.66f, 0.27f, 0.42f),
-                    new Vector2(0f, itemHeight * 0.12f), new Vector2(iconSize * 1.55f, iconSize * 1.55f));
-                if (_relicDiscoverySequence != null)
-                    _relicDiscoverySequence.Join(halo.DOScale(Vector3.one * 1.08f, 2.4f)
-                        .SetEase(Ease.InOutSine));
-            }
-            if (icon != null)
-            {
-                RectTransform relicIcon = CreateCelebrationImage("Icon", item, icon,
-                    Color.white, new Vector2(0f, itemHeight * 0.12f), new Vector2(iconSize, iconSize));
-                relicIcon.GetComponent<Image>().preserveAspect = true;
-            }
-            TMP_Text name = CreateCelebrationText("Name", item,
-                string.IsNullOrWhiteSpace(textKey) ? relicId : string.Empty, awardCount == 1 ? 80f : 44f,
-                Color.white, new Vector2(0f, -itemHeight * 0.19f),
-                new Vector2(itemWidth - 24f, itemHeight * 0.22f), true);
-            if (relicDiscoveryFont != null) name.font = relicDiscoveryFont;
-            name.enableAutoSizing = true;
-            name.fontSizeMin = 20f;
-            name.fontSizeMax = awardCount == 1 ? 80f : 44f;
-            LocalizedTypography.ApplyOutline(name);
+            var center = Vector2.up * (itemHeight * .12f);
+            _relicDiscoveryOverlay.AddHalo("RelicHalo", item, center, iconSize);
+            if (icon != null) DiscoveryCelebration.AddImage("Icon", item, icon, center, iconSize);
+            TMP_Text name = _relicDiscoveryOverlay.AddText("Name", item,
+                string.IsNullOrWhiteSpace(textKey) ? relicId : string.Empty, Vector2.down * (itemHeight * .19f),
+                new Vector2(itemWidth - 24f, itemHeight * .22f), awardCount == 1 ? 80f : 44f);
             if (!string.IsNullOrWhiteSpace(textKey))
             {
                 RelicLocalizedLabel localized = name.gameObject.AddComponent<RelicLocalizedLabel>();
                 localized.Bind(textKey + ".title");
             }
-        }
-
-        private RectTransform CreateCelebrationImage(string name, Transform parent, Sprite sprite,
-            Color tint, Vector2 position, Vector2 size)
-        {
-            RectTransform rect = CreateCelebrationRect(name, parent,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), position, size,
-                new Vector2(0.5f, 0.5f));
-            Image image = rect.gameObject.AddComponent<Image>();
-            image.sprite = sprite;
-            image.color = tint;
-            image.preserveAspect = true;
-            image.raycastTarget = false;
-            return rect;
-        }
-
-        private TMP_Text CreateCelebrationText(string name, Transform parent, string value,
-            float size, Color color, Vector2 position, Vector2 dimensions, bool bold)
-        {
-            RectTransform rect = CreateCelebrationRect(name, parent,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), position,
-                dimensions, new Vector2(0.5f, 0.5f));
-            TextMeshProUGUI text = rect.gameObject.AddComponent<TextMeshProUGUI>();
-            text.font = title != null && title.font != null ? title.font : LocalizedTypography.GetFont(null);
-            text.fontSize = size;
-            text.fontStyle = bold ? FontStyles.Bold : FontStyles.Normal;
-            text.color = color;
-            text.alignment = TextAlignmentOptions.Center;
-            text.textWrappingMode = TextWrappingModes.Normal;
-            text.overflowMode = TextOverflowModes.Ellipsis;
-            text.text = value ?? string.Empty;
-            text.raycastTarget = false;
-            return text;
-        }
-
-        private Button CreateCelebrationButton(string name, Transform parent,
-            Vector2 anchorMin, Vector2 anchorMax, Vector2 position, Vector2 size, string label)
-        {
-            RectTransform rect = CreateCelebrationRect(name, parent, anchorMin, anchorMax,
-                position, size, new Vector2(0.5f, 0.5f));
-            Image image = rect.gameObject.AddComponent<Image>();
-            Image actionImage = upgradeButton != null ? upgradeButton.image : null;
-            image.sprite = actionImage != null ? actionImage.sprite : null;
-            image.type = image.sprite != null ? Image.Type.Sliced : Image.Type.Simple;
-            image.color = Color.white;
-            image.pixelsPerUnitMultiplier = 2f;
-            image.raycastTarget = true;
-            Button button = rect.gameObject.AddComponent<Button>();
-            button.targetGraphic = image;
-            button.transition = Selectable.Transition.ColorTint;
-            TMP_Text buttonLabel = CreateCelebrationText("Label", rect, label, 46f, Color.white,
-                Vector2.zero, size - new Vector2(22f, 12f), true);
-            buttonLabel.enableAutoSizing = true;
-            buttonLabel.fontSizeMin = 20f;
-            buttonLabel.fontSizeMax = 46f;
-            return button;
-        }
-
-        private static RectTransform CreateCelebrationRect(string name, Transform parent,
-            Vector2 anchorMin, Vector2 anchorMax, Vector2 position, Vector2 size, Vector2 pivot)
-        {
-            GameObject child = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer));
-            RectTransform rect = child.transform as RectTransform;
-            rect.SetParent(parent, false);
-            rect.anchorMin = anchorMin;
-            rect.anchorMax = anchorMax;
-            rect.pivot = pivot;
-            rect.anchoredPosition = position;
-            rect.sizeDelta = size;
-            return rect;
         }
 
         private void FinishButtonReveal()
