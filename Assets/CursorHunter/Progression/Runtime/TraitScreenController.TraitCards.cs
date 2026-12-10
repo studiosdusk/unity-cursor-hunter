@@ -94,7 +94,7 @@ namespace CursorHunter.Progression
         public bool TryGuaranteeDiamondTraitCardOnNextRerollForTesting()
         {
             EnsureProgressionState();
-            if (!CanPersistTestingChanges() || !useNewTraitCardSystem || !HasUnownedDiamondTraitCardForTesting()) return false;
+            if (!CanPersistProfile() || !useNewTraitCardSystem || !HasUnownedDiamondTraitCardForTesting()) return false;
             _guaranteeDiamondOnNextReroll = true;
             return true;
         }
