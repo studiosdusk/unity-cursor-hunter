@@ -29,6 +29,10 @@ namespace CursorHunter.Progression.ResearchPrototype
         private int shownPriceCount;
         private RectTransform effectBand, separator;
         private float normalBandWidth, normalSeparatorWidth, normalDescriptionWidth, normalTitleWidth;
+        private float normalBandY, normalSeparatorY, normalRankY;
+        private const float PriceRowHeight = 44f;
+        private const float PriceIconSize = 30f;
+        private const float PriceIconGap = 6f;
         private float normalDescriptionHeight;
         private float normalCostLabelHeight, normalCostValueHeight;
         private TextWrappingModes normalDescriptionWrapping;
@@ -117,8 +121,17 @@ namespace CursorHunter.Progression.ResearchPrototype
             normalCostFontSize = costValue.fontSize;
             effectBand = tooltipPanel.Find("EffectBand") as RectTransform;
             separator = tooltipPanel.Find("Separator") as RectTransform;
-            if (effectBand != null) normalBandWidth = effectBand.sizeDelta.x;
-            if (separator != null) normalSeparatorWidth = separator.sizeDelta.x;
+            normalRankY = rankInfo.rectTransform.anchoredPosition.y;
+            if (effectBand != null)
+            {
+                normalBandWidth = effectBand.sizeDelta.x;
+                normalBandY = effectBand.anchoredPosition.y;
+            }
+            if (separator != null)
+            {
+                normalSeparatorWidth = separator.sizeDelta.x;
+                normalSeparatorY = separator.anchoredPosition.y;
+            }
             normalDescriptionWidth = effectDescription.rectTransform.sizeDelta.x;
             normalDescriptionHeight = effectDescription.rectTransform.sizeDelta.y;
             normalDescriptionPosition = effectDescription.rectTransform.anchoredPosition;
@@ -202,6 +215,7 @@ namespace CursorHunter.Progression.ResearchPrototype
                 { testOtherGemstones[i] -= cost.amount; return; }
         }
         private DragonEggResearchNode dragonEggNode;
+        internal Rect VisibleNodeCenters { get; private set; }
 
         private void RefreshDragonEgg()
         {
@@ -223,8 +237,22 @@ namespace CursorHunter.Progression.ResearchPrototype
         public void RefreshNodes()
         {
             if (nodes == null) return;
-            foreach (var node in nodes) if (node != null) node.Refresh();
+            Vector2 min = Vector2.zero, max = Vector2.zero;
+            void Include(Transform item)
+            {
+                if (!item.gameObject.activeSelf) return;
+                min = Vector2.Min(min, item.localPosition);
+                max = Vector2.Max(max, item.localPosition);
+            }
+            foreach (var node in nodes)
+            {
+                if (node == null) continue;
+                node.Refresh();
+                Include(node.transform);
+            }
             RefreshDragonEgg();
+            if (dragonEggNode != null) Include(dragonEggNode.transform);
+            VisibleNodeCenters = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
         }
 
         /// <summary>Button callback: reset the currently displayed map's research ranks.</summary>
@@ -262,43 +290,15 @@ namespace CursorHunter.Progression.ResearchPrototype
             BindText(d.presentation.textKey);
             UpdateDescriptionText();
             bool max = node.rank >= d.MaxRank;
-            float current = d.GetEffectValue(node.rank);
-            if (node.rank == 0 && (d.gameplay.kind == ResearchEffectKind.FieldDuration || d.gameplay.kind == ResearchEffectKind.MonsterProduction))
+            beforeValue.text = string.Empty;
+            if (!descriptionOnly)
             {
-                if (baseInformation == null) baseInformation = GameDataDocument.Load().information;
-                if (d.gameplay.kind == ResearchEffectKind.FieldDuration) current = baseInformation.stats.normalFieldDurationSeconds;
-                else if (baseInformation.monsters != null)
-                    foreach (var monster in baseInformation.monsters)
-                        if (monster != null && monster.id == d.gameplay.targetId) { current = monster.productionCount; break; }
+                var values = progression != null ? progression.PreviewResearch(nodes, node) :
+                    ResearchEffectCalculator.Preview(nodes, node, baseInformation ??= GameDataDocument.Load().information);
+                string current = Format(d.presentation.valueDisplay, values.current);
+                beforeValue.text = max ? current :
+                    $"{current} <color=#21A6F2>→</color> <color=#A6E8BF>{Format(d.presentation.valueDisplay, values.next)}</color>";
             }
-            float next = d.GetEffectValue(node.rank + 1);
-            if (d.gameplay.kind == ResearchEffectKind.MonsterSpawnIntervalReduction)
-            {
-                baseInformation ??= GameDataDocument.Load().information;
-                var species = baseInformation.monsters.First(monster => monster.id == d.gameplay.targetId);
-                double totalReduction = nodes.Where(item => item?.definition?.gameplay?.kind == d.gameplay.kind &&
-                    item.definition.gameplay.targetId == species.id).Sum(item => (double)item.definition.GetEffectValue(item.rank));
-                current = ResearchEffectCalculator.ReducedSpawnInterval(species.spawnIntervalSeconds, totalReduction);
-                next = ResearchEffectCalculator.ReducedSpawnInterval(species.spawnIntervalSeconds, totalReduction + (max ? 0d : next));
-            }
-            if (d.gameplay.kind == ResearchEffectKind.FieldDuration && d.gameplay.templateTier > 0)
-            {
-                baseInformation ??= GameDataDocument.Load().information;
-                float baseSeconds = baseInformation.stats.normalFieldDurationSeconds;
-                float extraSeconds = 0f;
-                foreach (var item in nodes)
-                {
-                    if (item?.definition?.gameplay?.kind != ResearchEffectKind.FieldDuration || item.rank == 0) continue;
-                    float value = item.definition.GetEffectValue(item.rank);
-                    if (item.definition.gameplay.templateTier > 0) extraSeconds += value;
-                    else baseSeconds = Mathf.Max(baseSeconds, value);
-                }
-                current = Mathf.Min(30f, baseSeconds + extraSeconds);
-                next = Mathf.Min(30f, current + (max ? 0f : d.ranks[node.rank].levelDelta));
-            }
-            string currentText = Format(d.presentation.valueDisplay, current);
-            beforeValue.text = descriptionOnly ? string.Empty : max ? currentText :
-                $"{currentText} <color=#21A6F2>→</color> <color=#A6E8BF>{Format(d.presentation.valueDisplay, next)}</color>";
             beforeValue.color = max ? new Color(.65f, .91f, .75f) : Color.white;
             if (afterValue != null) afterValue.gameObject.SetActive(false);
             if (arrow != null) arrow.SetActive(false);
@@ -380,30 +380,47 @@ namespace CursorHunter.Progression.ResearchPrototype
             }
         }
 
-        private void ArrangeMultipleCosts(float panelWidth)
+        private int PriceColumns(float width)
         {
-            var label = costLabel.rectTransform;
-            label.sizeDelta = new Vector2(panelWidth - 48f, label.sizeDelta.y);
-            label.anchoredPosition = new Vector2(0f, normalCostPosition.y + 4f);
-            float cellWidth = (panelWidth - 48f) * .5f;
+            if (shownPriceCount <= 1) return 1;
+            int columns = shownPriceCount == 4 ? 2 : Math.Min(3, shownPriceCount);
+            float widest = 0f;
             for (int i = 0; i < shownPriceCount; i++)
             {
-                var view = extraCostViews[i];
-                bool lastUnpaired = i == shownPriceCount - 1 && i % 2 == 0;
-                float x = lastUnpaired ? 0f : (i % 2 == 0 ? -.5f : .5f) * cellWidth;
-                float y = normalCostPosition.y - 31f - i / 2 * 38f;
-                var icon = view.Icon.rectTransform;
-                icon.sizeDelta = new Vector2(28f, 28f);
-                icon.anchoredPosition = new Vector2(x - cellWidth * .5f + 19f, y);
-                var amount = view.Value;
-                amount.alignment = TextAlignmentOptions.MidlineLeft;
+                var amount = extraCostViews[i].Value;
+                amount.enableAutoSizing = false;
+                amount.fontSize = Mathf.Min(normalCostFontSize, 26f);
                 amount.textWrappingMode = TextWrappingModes.NoWrap;
-                amount.overflowMode = TextOverflowModes.Ellipsis;
-                amount.enableAutoSizing = true;
+                float textWidth = amount.GetPreferredValues(amount.text, 0f, 0f).x + 6f;
+                widest = Mathf.Max(widest, PriceIconSize + PriceIconGap + textWidth);
+            }
+            return columns == 3 && 3 * widest + 32f > width - 48f ? 2 : columns;
+        }
+
+        private void ArrangeMultipleCosts(float panelWidth, int columns, float labelY)
+        {
+            var label = costLabel.rectTransform;
+            label.sizeDelta = new Vector2(panelWidth - 48f, normalCostLabelHeight);
+            label.anchoredPosition = new Vector2(0f, labelY);
+            float cellWidth = (panelWidth - 48f) / columns;
+            for (int i = 0; i < shownPriceCount; i++)
+            {
+                var (icon, amount) = extraCostViews[i];
+                int row = i / columns;
+                int inRow = Math.Min(columns, shownPriceCount - row * columns);
+                float center = (i % columns - (inRow - 1) * .5f) * cellWidth;
+                float y = labelY - (row + 1) * PriceRowHeight;
+                float textWidth = Mathf.Min(cellWidth - PriceIconSize - PriceIconGap - 10f,
+                    amount.GetPreferredValues(amount.text, 0f, 0f).x + 6f);
+                icon.rectTransform.sizeDelta = Vector2.one * PriceIconSize;
+                icon.rectTransform.anchoredPosition = new Vector2(center - (textWidth + PriceIconGap) * .5f, y);
+                amount.alignment = TextAlignmentOptions.MidlineLeft;
+                amount.overflowMode = TextOverflowModes.Overflow;
                 amount.fontSizeMin = 8f;
-                amount.fontSizeMax = Mathf.Min(normalCostFontSize, 26f);
-                amount.rectTransform.sizeDelta = new Vector2(cellWidth - 46f, 36f);
-                amount.rectTransform.anchoredPosition = new Vector2(x + 19f, y);
+                amount.fontSizeMax = amount.fontSize;
+                amount.enableAutoSizing = true;
+                amount.rectTransform.sizeDelta = new Vector2(textWidth, PriceRowHeight - 6f);
+                amount.rectTransform.anchoredPosition = new Vector2(center + (PriceIconSize + PriceIconGap) * .5f, y);
             }
         }
 
@@ -418,9 +435,6 @@ namespace CursorHunter.Progression.ResearchPrototype
             costRect.sizeDelta = new Vector2(costRect.sizeDelta.x,
                 descriptionOnly ? Mathf.Max(normalCostValueHeight, 60f) : normalCostValueHeight);
             var description = effectDescription.rectTransform;
-            description.anchoredPosition = descriptionOnly
-                ? new Vector2(normalDescriptionPosition.x, (normalDescriptionPosition.y + normalBeforePosition.y) * .5f)
-                : normalDescriptionPosition;
             float height = descriptionOnly
                 ? normalDescriptionHeight + Mathf.Abs(normalDescriptionPosition.y - normalBeforePosition.y)
                 : normalDescriptionHeight;
@@ -435,8 +449,6 @@ namespace CursorHunter.Progression.ResearchPrototype
             var icon = gemIcon.transform as RectTransform;
             if (icon == null) return;
             bool multiple = shownPriceCount > 1;
-            float extraHeight = multiple ? 58f + ((shownPriceCount + 1) / 2 - 1) * 76f : 0f;
-            tooltipPanel.sizeDelta = new Vector2(tooltipPanel.sizeDelta.x, normalTooltipHeight + extraHeight);
             var label = costLabel.rectTransform;
             var value = costValue.rectTransform;
             costLabel.enableAutoSizing = false;
@@ -517,17 +529,36 @@ namespace CursorHunter.Progression.ResearchPrototype
             float beforeWidth = Mathf.Max(normalBeforeWidth, beforeValue.GetPreferredValues(beforeValue.text, 0f, 0f).x + 16f);
             float effectWidth = beforeWidth + 48f;
             width = Mathf.Min(maxPanelWidth, Mathf.Max(width, effectWidth));
-            if (multiple) ArrangeMultipleCosts(width);
+            // The header is top-anchored. Keep the effect and price label at the same
+            // distance from it, and reserve a separate footer below the final price row.
+            int columns = PriceColumns(width);
+            int rows = multiple ? (shownPriceCount + columns - 1) / columns : 0;
+            float extraHeight = rows * PriceRowHeight;
+            float shift = extraHeight * .5f;
+            if (multiple) ArrangeMultipleCosts(width, columns, normalCostPosition.y + shift);
+            rankInfo.rectTransform.anchoredPosition = new Vector2(0f, normalRankY - shift);
             float maximumValueWidth = width - 48f;
             beforeValue.enableAutoSizing = beforeWidth > maximumValueWidth;
             beforeWidth = Mathf.Min(beforeWidth, maximumValueWidth);
             beforeValue.rectTransform.sizeDelta = new Vector2(beforeWidth, beforeValue.rectTransform.sizeDelta.y);
-            beforeValue.rectTransform.anchoredPosition = new Vector2(0f, normalBeforePosition.y);
+            beforeValue.rectTransform.anchoredPosition = new Vector2(0f, normalBeforePosition.y + shift);
             float expansion = width - normalTooltipWidth;
-            tooltipPanel.sizeDelta = new Vector2(width, tooltipPanel.sizeDelta.y);
-            if (effectBand != null) effectBand.sizeDelta = new Vector2(normalBandWidth + expansion, effectBand.sizeDelta.y);
-            if (separator != null) separator.sizeDelta = new Vector2(normalSeparatorWidth + expansion, separator.sizeDelta.y);
-            effectDescription.rectTransform.sizeDelta = new Vector2(normalDescriptionWidth + expansion, effectDescription.rectTransform.sizeDelta.y);
+            tooltipPanel.sizeDelta = new Vector2(width, normalTooltipHeight + extraHeight);
+            if (effectBand != null)
+            {
+                effectBand.sizeDelta = new Vector2(normalBandWidth + expansion, effectBand.sizeDelta.y);
+                effectBand.anchoredPosition = new Vector2(0f, normalBandY + shift);
+            }
+            if (separator != null)
+            {
+                separator.sizeDelta = new Vector2(normalSeparatorWidth + expansion, separator.sizeDelta.y);
+                separator.anchoredPosition = new Vector2(0f, normalSeparatorY + shift);
+            }
+            var description = effectDescription.rectTransform;
+            float descriptionY = beforeValue.gameObject.activeSelf ? normalDescriptionPosition.y :
+                (normalDescriptionPosition.y + normalBeforePosition.y) * .5f;
+            description.anchoredPosition = new Vector2(normalDescriptionPosition.x, descriptionY + shift);
+            description.sizeDelta = new Vector2(normalDescriptionWidth + expansion, description.sizeDelta.y);
             title.rectTransform.sizeDelta = new Vector2(normalTitleWidth + expansion, title.rectTransform.sizeDelta.y);
         }
         private float GetMaximumTooltipWidth()
@@ -744,7 +775,9 @@ namespace CursorHunter.Progression.ResearchPrototype
             switch (format)
             {
                 case ResearchValueDisplay.Number: return delta.ToString("0.##", Invariant);
-                case ResearchValueDisplay.Seconds: return delta.ToString("0.##", Invariant) + LocalizationCatalog.Get("ui.unit.seconds.suffix", "초");
+                case ResearchValueDisplay.Seconds:
+                    string unit = LocalizationCatalog.Get("ui.unit.seconds.suffix", "초");
+                    return delta.ToString("0.##", Invariant) + (unit.Trim() == "초" ? "초" : unit);
                 case ResearchValueDisplay.PercentPoints: return delta.ToString("0.00", Invariant) + "%";
                 case ResearchValueDisplay.FractionPercent: return (delta * 100f).ToString("0.00", Invariant) + "%";
                 case ResearchValueDisplay.RadiusRatio: return (delta / GameInformation.BaseAttackRadiusWorldUnits).ToString("0.##", Invariant);
@@ -774,7 +807,15 @@ namespace CursorHunter.Progression.ResearchPrototype
         }
         private static LocalizedString NewTooltipString(string key) =>
             new LocalizedString("Research", "research.tooltip." + key) { FallbackState = FallbackBehavior.UseFallback };
-        private void SetLocalizedTitle(string value) { title.text = value; RefreshTextLayout(); }
+        private void SetLocalizedTitle(string value)
+        {
+            string name = (value ?? string.Empty).Trim();
+            // The full-width Roman numeral already supplies its own side bearings.
+            if (name.Length > 1 && name[^1] >= 'Ⅰ' && name[^1] <= 'Ⅻ')
+                name = name[..^1].TrimEnd() + name[^1];
+            title.text = name;
+            RefreshTextLayout();
+        }
         private void SetLocalizedDescription(string value)
         {
             descriptionText = (value ?? string.Empty).Trim().TrimEnd('.', ':', '：').TrimEnd();

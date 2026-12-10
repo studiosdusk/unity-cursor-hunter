@@ -1259,6 +1259,13 @@ namespace CursorHunter.Progression
             return GetGemstoneBalance(index);
         }
 
+        internal (float current, float next) PreviewResearch(ResearchTestNode[] nodes, ResearchTestNode selected)
+        {
+            EnsureProgressionState();
+            return ResearchEffectCalculator.Preview(nodes, selected, _document.information, _cursorCombatStatDefaults,
+                useNewTraitCardSystem ? 0 : GetOwnedTalentStackCount("talent.might"));
+        }
+
         public int GetResearchRank(string placementId)
         {
             EnsureProgressionState();

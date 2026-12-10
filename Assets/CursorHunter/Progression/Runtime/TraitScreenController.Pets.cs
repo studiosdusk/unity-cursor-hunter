@@ -14,7 +14,18 @@ namespace CursorHunter.Progression
         public PetDefinition EquippedPet { get { EnsureProgressionState(); return PetDefinition.Find(equippedPetId); } }
         public bool OwnsPet(string id) { EnsureProgressionState(); return ownedPets.Contains(id); }
         public bool EggResearched { get { EnsureProgressionState(); return eggResearched; } }
-        public bool HasFieldEgg => EggResearched && !OwnsPet(PetDefinition.DragonId);
+        public bool HasFieldEgg => EggResearched && !OwnsPet(PetDefinition.DragonId) && AllShopPetsOwned;
+
+        public bool AllShopPetsOwned
+        {
+            get
+            {
+                EnsureProgressionState();
+                foreach (var pet in PetDefinition.Catalog)
+                    if (!pet.IsDragon && !ownedPets.Contains(pet.stableId)) return false;
+                return true;
+            }
+        }
 
         public bool AllResearchMastered
         {
@@ -76,7 +87,7 @@ namespace CursorHunter.Progression
 
         public bool TryResearchDragonEgg()
         {
-            if (EggResearched || !AllResearchMastered || !CanPersistProfile()) return false;
+            if (EggResearched || !AllShopPetsOwned || !AllResearchMastered || !CanPersistProfile()) return false;
             eggResearched = true;
             if (!SaveProgressionState()) { eggResearched = false; return false; }
             PetStateChanged?.Invoke();
@@ -86,7 +97,7 @@ namespace CursorHunter.Progression
         public bool TryHatchDragonEgg()
         {
             if (OwnsPet(PetDefinition.DragonId)) return true;
-            if (!eggResearched || !CanPersistProfile()) return false;
+            if (!HasFieldEgg || !CanPersistProfile()) return false;
             string previous = equippedPetId;
             ownedPets.Add(PetDefinition.DragonId);
             equippedPetId = PetDefinition.DragonId;

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using CursorHunter.Data;
 using CursorHunter.Progression.ResearchPrototype;
@@ -17,6 +18,8 @@ namespace CursorHunter.Progression
         [SerializeField] private TMP_FontAsset font;
         [SerializeField] private Sprite panelFrame;
         [SerializeField] private Sprite actionFrame;
+        [SerializeField] private Sprite discoveryConfirmFrame;
+        [SerializeField] private Sprite lockIcon;
         [SerializeField] private Sprite shadowSprite;
         [SerializeField] private Material spineMaterial;
 
@@ -25,8 +28,11 @@ namespace CursorHunter.Progression
         private readonly RectTransform[] priceRows = new RectTransform[2];
         private readonly RectTransform[] costs = new RectTransform[PetDefinition.Currencies.Count];
         private readonly TextMeshProUGUI[] amounts = new TextMeshProUGUI[PetDefinition.Currencies.Count];
+        private readonly Dictionary<SkeletonDataAsset, Rect> idleBounds = new Dictionary<SkeletonDataAsset, Rect>();
         private Button previous, next, action;
-        private RectTransform stage;
+        private RectTransform gallery, stage, details, stats, padlock;
+        private DiscoveryCelebration purchase;
+        private TMP_Text purchaseName;
         private SkeletonGraphic model;
         private Image shadow;
         private PetDefinition displayed;
@@ -43,26 +49,29 @@ namespace CursorHunter.Progression
         {
             Instantiate(backdrop, transform, false);
             wallet = research.CopyWallet(transform);
-            var gallery = Area("Pet gallery", transform, .29f, .17f, .695f, .77f);
-            shadow = Box("Ground shadow", gallery, .33f, .075f, .67f, .17f, shadowSprite, Color.black, false).GetComponent<Image>();
+            gallery = Area("Pet gallery", transform, .29f, .17f, .695f, .77f);
+            shadow = Box("Ground shadow", gallery, .5f, .145f, .5f, .145f, shadowSprite, Color.black, false).GetComponent<Image>();
             shadow.preserveAspect = false;
-            stage = Area("Preview", gallery, .12f, .12f, .88f, .85f);
-            title = Text("Name", gallery, .07f, .84f, .93f, .98f, 46, Color.white);
+            // Reserve a separate name row above the full range of the idle animation.
+            stage = Area("Preview", gallery, .12f, .12f, .88f, .835f);
+            title = Text("Name", gallery, .07f, .91f, .93f, 1.03f, 46, Color.white);
             previous = MakeArrow("Previous pet", gallery, .01f, .14f, "◀");
             next = MakeArrow("Next pet", gallery, .86f, .99f, "▶");
             previous.onClick.AddListener(() => Browse(-1));
             next.onClick.AddListener(() => Browse(1));
 
-            var panel = Box("Pet details", transform, .71f, .30f, .976f, .74f, panelFrame, Navy);
-            statsTitle = Text("Stats heading", panel, .06f, .84f, .94f, .97f, 35, Color.white);
-            atkLabel = Text("Attack label", panel, .07f, .73f, .53f, .83f, 29, Muted);
-            speedLabel = Text("Speed label", panel, .07f, .62f, .53f, .72f, 29, Muted);
-            atk = Text("Attack", panel, .54f, .73f, .94f, .83f, 35, Color.white);
-            speed = Text("Attack speed", panel, .53f, .62f, .94f, .72f, 29, Color.white);
-            status = Text("Status", panel, .06f, .50f, .94f, .60f, 29, Color.white);
+            details = Box("Pet details", transform, .71f, .30f, .976f, .74f, panelFrame, Navy);
+            padlock = Box("Icon_Lock", details, .30f, .30f, .70f, .70f, lockIcon, Color.white, false);
+            stats = Area("Stats", details, 0f, .58f, 1f, 1f);
+            statsTitle = Text("Stats heading", stats, .06f, .62f, .94f, .93f, 35, Color.white);
+            atkLabel = Text("Attack label", stats, .07f, .36f, .53f, .60f, 29, Muted);
+            speedLabel = Text("Speed label", stats, .07f, .095f, .53f, .335f, 29, Muted);
+            atk = Text("Attack", stats, .54f, .36f, .94f, .60f, 35, Color.white);
+            speed = Text("Attack speed", stats, .53f, .095f, .94f, .335f, 29, Color.white);
+            status = Text("Status", details, .06f, .50f, .94f, .60f, 29, Color.white);
             atkLabel.alignment = speedLabel.alignment = TextAlignmentOptions.MidlineLeft;
             atk.alignment = speed.alignment = TextAlignmentOptions.MidlineRight;
-            BuildAction(panel);
+            BuildAction(details);
         }
 
         private void BuildAction(Transform panel)
@@ -120,6 +129,7 @@ namespace CursorHunter.Progression
 
         private void OnDisable()
         {
+            ClosePurchase();
             progression.PetStateChanged -= Refresh;
             progression.TraitCardStateChanged -= Refresh;
             LocalizationCatalog.Changed -= Refresh;
@@ -127,6 +137,7 @@ namespace CursorHunter.Progression
 
         private void Browse(int step)
         {
+            if (purchase != null) return;
             index = Mathf.Clamp(index + step, 0, PetDefinition.Catalog.Count - 1);
             var pet = PetDefinition.Catalog[index];
             if (progression.OwnsPet(pet.stableId)) progression.TryEquipPet(pet);
@@ -135,70 +146,129 @@ namespace CursorHunter.Progression
 
         private void Activate()
         {
+            if (purchase != null || !action.isActiveAndEnabled || !action.interactable) return;
             var pet = PetDefinition.Catalog[index];
-            if (progression.OwnsPet(pet.stableId)) progression.TryEquipPet(pet);
-            else if (pet.IsDragon) EggResearchRequested?.Invoke();
-            else progression.TryPurchasePet(pet);
+            if (pet.IsDragon) EggResearchRequested?.Invoke();
+            else if (progression.TryPurchasePet(pet)) ShowPurchase(pet);
             Refresh();
+        }
+
+        private void ShowPurchase(PetDefinition pet)
+        {
+            // The tabs and battle buttons are siblings of the pet screen. Cover them as well.
+            purchase = new DiscoveryCelebration((RectTransform)transform.parent, "PetDiscovery", progression, font,
+                awardCenterY: -.065f);
+            gallery.gameObject.SetActive(false);
+            var panel = purchase.Panel;
+            Vector2 size = panel.sizeDelta;
+            Vector2 center = purchase.AwardCenter;
+            float diameter = Mathf.Min(size.x * .68f, size.y * .54f);
+            purchase.AddHalo("PetHalo", panel, center, diameter);
+            var holder = DiscoveryCelebration.Place("PetAward", panel, center, Vector2.one * diameter);
+            var awarded = CreateModel(pet, holder);
+            awarded.color = Color.white;
+            FitModel(awarded, pet, holder.sizeDelta);
+
+            var heading = purchase.AddText("PetDiscoveryTitle", panel, string.Empty, Vector2.up * (size.y * .40f),
+                new Vector2(size.x * .9f, size.y * .16f), 90f);
+            heading.gameObject.AddComponent<LocalizedTmpLabel>().Bind("ui.pets.obtained", "펫 획득!");
+            purchaseName = purchase.AddText("Name", panel, pet.DisplayName, Vector2.up * (size.y * .245f),
+                new Vector2(size.x * .9f, size.y * .12f), 64f);
+            var confirm = purchase.AddConfirm("PetDiscoveryConfirm", discoveryConfirmFrame, string.Empty, ClosePurchase);
+            confirm.GetComponentInChildren<TMP_Text>().gameObject.AddComponent<LocalizedTmpLabel>().Bind("ui.result.confirm", "확인");
+            confirm.navigation = new Navigation { mode = Navigation.Mode.None };
+            confirm.Select();
+        }
+
+        private void ClosePurchase()
+        {
+            if (purchase == null) return;
+            purchase.Close();
+            purchase = null;
+            purchaseName = null;
+            gallery.gameObject.SetActive(true);
         }
 
         private void Refresh()
         {
             var pet = PetDefinition.Catalog[index];
             bool owned = progression.OwnsPet(pet.stableId);
-            bool equipped = progression.EquippedPet == pet;
-            bool available = !owned && progression.CanPurchasePet(pet);
-            title.text = pet.DisplayName;
+            // Browsing an earlier companion must not move the shop's unlock boundary.
+            bool locked = !owned && (pet.IsDragon ? !progression.AllShopPetsOwned :
+                index > 0 && !progression.OwnsPet(PetDefinition.Catalog[index - 1].stableId));
+            title.text = locked ? "XXX" : pet.DisplayName;
+            if (purchaseName != null) purchaseName.text = pet.DisplayName;
+            previous.interactable = index > 0;
+            next.interactable = index + 1 < PetDefinition.Catalog.Count;
+            research.RefreshWalletCopy(wallet);
+            if (displayed != pet) CreatePreview(pet);
+            model.color = owned ? Color.white : Color.black;
+
+            details.anchorMin = new Vector2(.71f, owned ? .41f : .30f);
+            details.anchorMax = new Vector2(.976f, owned ? .63f : .74f);
+            stats.anchorMin = new Vector2(0f, owned ? 0f : .58f);
+            padlock.gameObject.SetActive(locked);
+            stats.gameObject.SetActive(!locked);
+            status.gameObject.SetActive(!owned && !locked);
+            action.gameObject.SetActive(!owned && !locked);
+            if (locked || owned) action.interactable = false;
+            if (locked) return;
+
             statsTitle.text = L("stats", "펫 능력치");
             atkLabel.text = L("attack", "공격력");
             speedLabel.text = L("speed", "공격 속도");
             atk.text = pet.damage.ToString();
             speed.text = string.Format(L("interval", "{0}초마다"), pet.attackInterval.ToString("0.##", CultureInfo.InvariantCulture));
-            previous.interactable = index > 0;
-            next.interactable = index + 1 < PetDefinition.Catalog.Count;
-            if (owned)
+            if (owned) return;
+
+            if (pet.IsDragon)
             {
-                status.text = L("owned", "보유 중");
-                actionLabel.text = equipped ? L("equipped", "동행 중") : L("equip", "동행하기");
-                action.interactable = !equipped;
-            }
-            else if (pet.IsDragon)
-            {
-                status.text = progression.HasFieldEgg ? L("egg_in_field", "일반 필드에서 알을 깨세요") :
-                    L("egg_condition", "모든 연구를 마치면 알이 열립니다");
+                if (progression.HasFieldEgg) status.text = L("egg_in_field", "일반 필드에서 알을 깨세요");
+                else if (!progression.AllResearchMastered) status.text = L("egg_condition", "모든 일반 연구를 완료하세요");
+                else status.text = L("egg_node", "용의 알 연구");
                 actionLabel.text = L("egg_research", "알 연구 보기");
-                action.interactable = !progression.HasFieldEgg && progression.AllResearchMastered;
+                action.interactable = !progression.HasFieldEgg && (progression.EggResearched || progression.AllResearchMastered);
             }
             else
             {
-                bool needsPrevious = index > 0 && !progression.OwnsPet(PetDefinition.Catalog[index - 1].stableId);
-                status.text = needsPrevious ? string.Format(L("previous", "{0} 먼저 영입"), PetDefinition.Catalog[index - 1].DisplayName) :
-                    available ? string.Empty : L("short", "잼스톤 부족");
-                action.interactable = available;
+                action.interactable = progression.CanPurchasePet(pet);
+                status.text = action.interactable ? string.Empty : L("short", "잼스톤 부족");
             }
-            RefreshPrice(pet, owned);
-            research.RefreshWalletCopy(wallet);
-            if (displayed != pet) CreatePreview(pet);
-            model.color = owned ? Color.white : Color.black;
+            RefreshPrice(pet);
         }
 
         private void CreatePreview(PetDefinition pet)
         {
             displayed = pet;
             if (model != null) { model.gameObject.SetActive(false); Destroy(model.gameObject); }
-            var visual = SkeletonGraphic.NewSkeletonGraphicGameObject(pet.skeleton, stage, spineMaterial);
-            model = visual.skeletonRenderer;
-            model.raycastTarget = false;
-            visual.skeletonAnimation.AnimationState.SetAnimation(0, "Idle", true);
-            // The preview casts its shadow on the ground, independently of the floating rig.
-            var shadowSlot = model.Skeleton.FindSlot("Shadow");
-            if (shadowSlot != null) shadowSlot.Pose.Attachment = null;
+            model = CreateModel(pet, stage);
             lastSize = Vector2.zero;
         }
 
-        private void RefreshPrice(PetDefinition pet, bool owned)
+        private SkeletonGraphic CreateModel(PetDefinition pet, RectTransform parent)
         {
-            int count = owned || pet.IsDragon ? 0 : pet.price.Length;
+            var visual = SkeletonGraphic.NewSkeletonGraphicGameObject(pet.skeleton, parent, spineMaterial);
+            var graphic = visual.skeletonRenderer;
+            graphic.raycastTarget = false;
+            visual.skeletonAnimation.UnscaledTime = true;
+            // Finish pose changes before Spine builds the UI mesh, even on a tab switch.
+            visual.skeletonAnimation.UpdateTiming = UpdateTiming.InLateUpdate;
+            visual.skeletonAnimation.AnimationState.SetAnimation(0, "Idle", true);
+            graphic.UpdateComplete += HideRigShadow;
+            HideRigShadow(graphic);
+            return graphic;
+        }
+
+        // Spine can restore the setup pose after the tab is reopened or the rig is rebuilt.
+        private static void HideRigShadow(ISkeletonRenderer renderer)
+        {
+            var slot = renderer.Skeleton.FindSlot("Shadow");
+            if (slot != null) slot.AppliedPose.Attachment = null;
+        }
+
+        private void RefreshPrice(PetDefinition pet)
+        {
+            int count = pet.IsDragon ? 0 : pet.price.Length;
             int columns = count > 3 ? (count + 1) / 2 : 3;
             action.image.rectTransform.anchorMax = new Vector2(.94f, count > 3 ? .42f : .36f);
             actionLabel.gameObject.SetActive(count == 0);
@@ -221,25 +291,63 @@ namespace CursorHunter.Progression
             }
         }
 
+        // Some idle poses (especially the opening spellbook) extend beyond the exported setup pose.
+        // Measure once per pet so the animation keeps a stable scale throughout its loop.
+        private Rect GetIdleBounds(SkeletonDataAsset asset)
+        {
+            if (idleBounds.TryGetValue(asset, out var bounds)) return bounds;
+            var data = asset.GetSkeletonData(false);
+            var pose = new Spine.Skeleton(data);
+            var idle = data.FindAnimation("Idle");
+            var min = new Vector2(data.X, data.Y) * asset.scale;
+            var max = min + new Vector2(data.Width, data.Height) * asset.scale;
+            var shadowSlot = pose.FindSlot("Shadow");
+            float[] vertices = null;
+            const int samples = 32;
+            for (int i = 0; i < samples; ++i)
+            {
+                idle.Apply(pose, 0f, idle.Duration * i / samples, false, null, 1f, Spine.MixFrom.Setup, false, false, false);
+                pose.UpdateWorldTransform(Spine.Physics.None);
+                if (shadowSlot != null) shadowSlot.AppliedPose.Attachment = null;
+                pose.GetBounds(out float x, out float y, out float width, out float height, ref vertices);
+                min = Vector2.Min(min, new Vector2(x, y));
+                max = Vector2.Max(max, new Vector2(x + width, y + height));
+            }
+            return idleBounds[asset] = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+        }
+
+        private float FitModel(SkeletonGraphic graphic, PetDefinition pet, Vector2 size)
+        {
+            Rect bounds = GetIdleBounds(pet.skeleton);
+            float fit = Mathf.Min(size.x / bounds.width, size.y / bounds.height) * .85f;
+            graphic.rectTransform.localScale = Vector3.one * (fit / graphic.canvas.referencePixelsPerUnit);
+            graphic.rectTransform.anchoredPosition = -bounds.center * fit;
+            return bounds.width * fit;
+        }
+
         private void LateUpdate()
         {
-            if (model == null) return;
+            if (model == null || purchase != null) return;
             Vector2 size = stage.rect.size;
             if (size != lastSize && size.x > 0 && size.y > 0)
             {
                 lastSize = size;
-                var data = displayed.skeleton.GetSkeletonData(false);
-                float fit = Mathf.Min(size.x / data.Width, size.y / data.Height) * .85f;
-                float ppu = model.canvas.referencePixelsPerUnit;
-                model.rectTransform.localScale = Vector3.one * (fit / (displayed.skeleton.scale * ppu));
-                modelCenter = -new Vector2(data.X + data.Width * .5f, data.Y + data.Height * .5f) * fit;
+                float width = FitModel(model, displayed, size);
+                modelCenter = model.rectTransform.anchoredPosition;
+                shadow.rectTransform.sizeDelta = new Vector2(1.06f, .17f) * width;
             }
             const float period = 2.4f;
             float wave = Mathf.Sin(Time.unscaledTime * (2f * Mathf.PI / period));
-            float lift = (wave + 1f) * .5f;
-            model.rectTransform.anchoredPosition = modelCenter + Vector2.up * (wave * size.y * .065f);
-            shadow.rectTransform.localScale = Vector3.one * Mathf.Lerp(1f, .72f, lift);
-            shadow.color = new Color(0, 0, 0, Mathf.Lerp(.28f, .12f, lift));
+            model.rectTransform.anchoredPosition = modelCenter + Vector2.up * (wave * size.y * .055f);
+
+            // Include the pet's own idle movement in its distance from the fixed ground plane.
+            var mesh = model.GetCurrentMesh();
+            if (mesh == null || mesh.vertexCount == 0) return;
+            float bottom = model.rectTransform.localPosition.y + mesh.bounds.min.y * model.rectTransform.localScale.y;
+            float gap = stage.localPosition.y + bottom - shadow.rectTransform.localPosition.y;
+            float lift = Mathf.InverseLerp(size.y * .05f, size.y * .31f, gap);
+            shadow.rectTransform.localScale = Vector3.one * Mathf.Lerp(1f, .79f, lift);
+            shadow.color = new Color(.025f, .06f, .13f, Mathf.Lerp(.35f, .13f, lift));
         }
 
         private static RectTransform Area(string name, Transform parent, float x, float y, float right, float top)

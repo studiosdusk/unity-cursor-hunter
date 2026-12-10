@@ -5,6 +5,7 @@ using System.Reflection;
 using CursorHunter.Combat;
 using CursorHunter.Contracts;
 using CursorHunter.Data;
+using CursorHunter.Progression;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
@@ -619,8 +620,10 @@ namespace CursorHunter.App.Tests
             yield return WaitFor(() => Get<CanvasGroup>(_view, "resultUI").gameObject.activeSelf);
             celebration = overlay.transform.Find("RelicDiscoveryCelebration");
             Assert.That(celebration.GetComponent<CanvasGroup>().alpha, Is.EqualTo(1f));
-            Assert.That(Get<object>(_view, "_relicDiscoverySequence"), Is.Null,
-                "Reduced motion must leave the rays static.");
+            Transform staticRays = celebration.Find("RelicDiscoveryPanel/RelicDiscoveryRays");
+            yield return new WaitForSecondsRealtime(.2f);
+            Assert.That(staticRays.localRotation, Is.EqualTo(Quaternion.identity), "Reduced motion must leave the rays static.");
+            Assert.That(staticRays.localScale, Is.EqualTo(Vector3.one));
             _view.Hide();
             Assert.That(celebration.gameObject.activeSelf, Is.False, "Hiding must disable the modal immediately.");
 

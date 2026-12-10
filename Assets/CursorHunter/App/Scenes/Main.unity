@@ -131334,8 +131334,10 @@ MonoBehaviour:
   font: {fileID: 11400000, guid: 6f56c350ea67a447ca2ab60c5e70a292, type: 2}
   panelFrame: {fileID: 21300000, guid: 0a9d11f27a22e4652b713dfcb3c1f0e9, type: 3}
   actionFrame: {fileID: 21300000, guid: a32adc99db6104fdebad0ae11907ea82, type: 3}
-  shadowSprite: {fileID: 21300000, guid: bdbe3a6c54d9f3142bf92ab1352e991b, type: 3}
-  spineMaterial: {fileID: 2100000, guid: b66cf7a186d13054989b33a5c90044e4, type: 2}
+  discoveryConfirmFrame: {fileID: 21300000, guid: 211fbaf7fa0004e158870d1ecb769fd2, type: 3}
+  lockIcon: {fileID: 21300000, guid: a7049829faeb146b3ae38ec032a186a7, type: 3}
+  shadowSprite: {fileID: 21300000, guid: 2f28b60e2eac043879e62211e0155c2e, type: 3}
+  spineMaterial: {fileID: 2100000, guid: 67a16dd58eb14cd6b82b5ce4a9041fb0, type: 2}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -11,7 +11,9 @@
     "UnityEngine.TestRunner",
     "Unity.InputSystem",
     "Unity.Localization",
-    "Unity.ResourceManager"
+    "Unity.ResourceManager",
+    "spine-unity",
+    "spine-csharp"
   ],
   "overrideReferences": true,
   "precompiledReferences": [

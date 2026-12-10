@@ -6,6 +6,11 @@
       "en": "Pets"
     },
     {
+      "key": "ui.pets.obtained",
+      "ko": "펫 획득!",
+      "en": "Pet Acquired!"
+    },
+    {
       "key": "ui.pets.stats",
       "ko": "펫 능력치",
       "en": "Pet stats"
@@ -26,39 +31,19 @@
       "en": "Every {0}s"
     },
     {
-      "key": "ui.pets.owned",
-      "ko": "보유 중",
-      "en": "Owned"
-    },
-    {
-      "key": "ui.pets.equipped",
-      "ko": "동행 중",
-      "en": "Equipped"
-    },
-    {
-      "key": "ui.pets.equip",
-      "ko": "동행하기",
-      "en": "Equip"
-    },
-    {
       "key": "ui.pets.egg_in_field",
       "ko": "일반 필드에서 알을 깨세요",
       "en": "Break the egg in a field"
     },
     {
       "key": "ui.pets.egg_condition",
-      "ko": "모든 연구를 마치면 알이 열립니다",
-      "en": "Master all research to reveal the egg"
+      "ko": "모든 일반 연구를 완료하세요",
+      "en": "Complete all regular research"
     },
     {
       "key": "ui.pets.egg_research",
       "ko": "알 연구 보기",
       "en": "View egg research"
-    },
-    {
-      "key": "ui.pets.previous",
-      "ko": "{0} 먼저 영입",
-      "en": "Recruit {0} first"
     },
     {
       "key": "ui.pets.short",
