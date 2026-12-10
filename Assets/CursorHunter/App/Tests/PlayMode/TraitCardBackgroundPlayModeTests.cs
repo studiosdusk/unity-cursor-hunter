@@ -35,6 +35,7 @@ namespace CursorHunter.App.Tests
                 var research = canvas.transform.Find("ResearchPrototype_Canvas");
                 var artifact = canvas.transform.Find("Artifact_Canvas");
                 var trait = canvas.transform.Find("TraitCard_Canvas");
+                var world = canvas.transform.Find("World_Canvas");
                 Assert.That(trait, Is.Not.Null);
                 Assert.That(trait.gameObject.activeSelf, Is.False);
                 Assert.That(trait.Find("TraitListLayout"), Is.Not.Null);
@@ -98,7 +99,7 @@ namespace CursorHunter.App.Tests
                 Assert.That(trait.gameObject.activeSelf, Is.False);
                 fieldButton.onClick.Invoke();
                 yield return null;
-                Assert.That(runtime.gameObject.activeInHierarchy, Is.True);
+                Assert.That(world.gameObject.activeInHierarchy, Is.True);
                 Assert.That(trait.gameObject.activeSelf, Is.False);
                 traitButton.onClick.Invoke();
                 yield return null;

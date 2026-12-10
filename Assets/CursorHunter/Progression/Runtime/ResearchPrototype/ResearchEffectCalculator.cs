@@ -157,6 +157,84 @@ namespace CursorHunter.Progression.ResearchPrototype
                     (information.monsters != null && information.monsters.Any(x => x != null && x.enabled && x.gemstoneId == gem.id &&
                         x.gemstoneAmount > 0 && x.gemstoneChancePercent > 0));
         }
+        // Preview a single purchase without changing the live ranks, wallet or save.
+        internal static (float current, float next) Preview(ResearchTestNode[] nodes, ResearchTestNode selected,
+            GameInformation basis, CursorCombatStatDefaultsSnapshot? cursor = null, int extraAttack = 0)
+        {
+            var definition = selected.definition;
+            var effect = definition.gameplay;
+            var monster = effect.IsMonster
+                ? basis.monsters.FirstOrDefault(item => item.id == effect.targetId) : null;
+            float fieldSeconds = basis.stats.normalFieldDurationSeconds;
+            float production = monster?.productionCount ?? 0;
+            float skillBase = effect.statId == "count" ? 1f : 0f;
+            double otherRanks = 0;
+            foreach (var node in nodes)
+            {
+                var game = node?.definition?.gameplay;
+                if (game == null || game.kind != effect.kind) continue;
+                if (game.kind == ResearchEffectKind.CursorStat && game.target != effect.target) continue;
+                if (game.IsMonster && game.targetId != effect.targetId) continue;
+                if (game.kind == ResearchEffectKind.SkillStat)
+                {
+                    if (game.targetId != effect.targetId || game.statId != effect.statId) continue;
+                    // Higher tiers store the previous tier's target, not the skill's starting stat.
+                    if (game.templateTier == 1) skillBase = game.baselineValue;
+                }
+                if (node == selected || node.rank <= 0) continue;
+                float value = node.definition.GetEffectValue(node.rank);
+                if (game.kind == ResearchEffectKind.FieldDuration && game.templateTier == 0)
+                    fieldSeconds = Math.Max(fieldSeconds, value);
+                else if (game.kind == ResearchEffectKind.MonsterProduction)
+                    production = Math.Max(production, value);
+                else otherRanks += value;
+            }
+
+            float Resolve(int rank)
+            {
+                float local = definition.GetEffectValue(rank);
+                double total = otherRanks + local;
+                switch (effect.kind)
+                {
+                    case ResearchEffectKind.CursorStat:
+                        float delta = (float)total;
+                        var stats = basis.stats;
+                        switch (effect.target)
+                        {
+                            case ResearchStat.Attack: return (cursor?.AttackPower ?? stats.attackPower) + (float)extraAttack + delta;
+                            case ResearchStat.Radius: return (cursor?.AttackRadiusWorldUnits ?? stats.attackRadiusWorldUnits) + delta;
+                            case ResearchStat.Interval: return Math.Max(CursorCombatStatLimits.MinimumAttackCooldownSeconds,
+                                (cursor?.AttackCooldownSeconds ?? stats.attackCooldownSeconds) + delta);
+                            case ResearchStat.CriticalChance: return Math.Clamp((cursor?.CriticalChancePercent ?? stats.criticalChancePercent) + delta,
+                                0f, CursorCombatStatLimits.MaximumCriticalChancePercent);
+                            case ResearchStat.CriticalDamage: return (cursor?.CriticalDamageMultiplier ?? basis.rules.criticalDamageMultiplier) + delta;
+                            case ResearchStat.BossDamage: return (cursor?.BossDamageMultiplier ?? stats.bossDamageMultiplier) + delta;
+                        }
+                        break;
+                    case ResearchEffectKind.MonsterSpawnIntervalReduction:
+                        return ReducedSpawnInterval(monster?.spawnIntervalSeconds ?? effect.baselineValue, total);
+                    case ResearchEffectKind.MonsterProduction:
+                        return Math.Max(production, local);
+                    case ResearchEffectKind.MonsterValue:
+                        long reward = monster == null ? 0 : monster.gemstoneId == "gem.garnet" ? monster.garnetReward : monster.gemstoneAmount;
+                        return reward + (float)total;
+                    case ResearchEffectKind.FieldDuration:
+                        float duration = effect.templateTier == 0 ? Math.Max(fieldSeconds, local) : fieldSeconds;
+                        float bonus = (float)(effect.templateTier == 0 ? otherRanks : total);
+                        return bonus > 0f ? Math.Min(30f, duration + bonus) : duration;
+                    case ResearchEffectKind.SkillStat:
+                        var skill = basis.skills.FirstOrDefault(item => item.id == effect.targetId);
+                        float upgrade = skill?.upgrades?.FirstOrDefault(item => item.statId == effect.statId)?.delta ?? 0f;
+                        float result = skillBase + upgrade + (float)total;
+                        return effect.statId == "count" ? Math.Min(5f, result) : result;
+                }
+                return local;
+            }
+
+            float current = Resolve(selected.rank);
+            return (current, selected.rank >= definition.MaxRank ? current : Resolve(selected.rank + 1));
+        }
+
         public static float ReducedSpawnInterval(float intervalSeconds, double reductionSeconds) =>
             Math.Max(.1f, (float)(intervalSeconds - reductionSeconds));
 

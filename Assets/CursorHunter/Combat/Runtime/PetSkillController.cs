@@ -9,7 +9,7 @@ using UnityEngine.Rendering;
 namespace CursorHunter.Combat
 {
     /// <summary>
-    /// Standalone BabyDragon prototype for the combat sandbox.
+    /// Melee companion movement and attacks, also used by the original combat sandbox.
     /// </summary>
     [DefaultExecutionOrder(1000)]
     [DisallowMultipleComponent]
@@ -160,6 +160,24 @@ namespace CursorHunter.Combat
                 GameObject instance = Instantiate(attackEffectPrefab, transform);
                 _freeEffects.Push(new ImpactEffect(instance));
             }
+            return true;
+        }
+
+        public bool StartCompanion(CombatRunController combat, RunId run, ulong seed,
+            SkeletonDataAsset species, int damage, float interval, Vector3? hatchPosition = null)
+        {
+            if (species == null || combat == null || !run.IsValid || damage <= 0 || interval < .5f) return false;
+            var model = SkeletonAnimation.NewSkeletonAnimationGameObject(species);
+            petRoot = model.skeletonRenderer.transform;
+            petRoot.SetParent(transform, false);
+            var setup = species.GetSkeletonData(false);
+            petRoot.localScale = Vector3.one * (1.6f / Mathf.Max(.1f, setup.Height * species.scale));
+            baseStat.SimultaneousHits = 1;
+            baseStat.DamageMultiplier = damage;
+            baseStat.AttackIntervalSeconds = interval;
+            petRoot.gameObject.SetActive(false);
+            if (!ConfigureForRun(combat, run, seed)) return false;
+            if (hatchPosition.HasValue) _spawnPosition = hatchPosition.Value;
             return true;
         }
 

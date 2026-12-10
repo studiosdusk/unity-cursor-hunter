@@ -8,7 +8,9 @@
     "UnityEngine.UI",
     "Unity.TextMeshPro",
     "Unity.InputSystem",
-    "Unity.Localization"
+    "Unity.Localization",
+    "spine-unity",
+    "spine-csharp"
   ],
   "autoReferenced": false,
   "noEngineReferences": false

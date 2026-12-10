@@ -1259,6 +1259,13 @@ namespace CursorHunter.Progression
             return GetGemstoneBalance(index);
         }
 
+        internal (float current, float next) PreviewResearch(ResearchTestNode[] nodes, ResearchTestNode selected)
+        {
+            EnsureProgressionState();
+            return ResearchEffectCalculator.Preview(nodes, selected, _document.information, _cursorCombatStatDefaults,
+                useNewTraitCardSystem ? 0 : GetOwnedTalentStackCount("talent.might"));
+        }
+
         public int GetResearchRank(string placementId)
         {
             EnsureProgressionState();
@@ -1478,6 +1485,9 @@ namespace CursorHunter.Progression
             // A new or reset research profile starts at the available central
             // core. Nothing is purchased until the player activates it.
             _purchased.Clear();
+            ownedPets.Clear();
+            equippedPetId = null;
+            eggResearched = false;
             _researchRanks.Clear();
             _researchLayoutFingerprint = useNewResearchSystem && researchMap != null &&
                 researchMap.TryGetLayoutFingerprint(out string layout) ? layout : null;
@@ -1511,6 +1521,10 @@ namespace CursorHunter.Progression
             if (_profileLoadStatus != ProgressionLoadStatus.Loaded) return;
 
             _researchRanks.Clear();
+            ownedPets.Clear();
+            if (data.ownedPets != null) ownedPets.UnionWith(data.ownedPets);
+            equippedPetId = data.equippedPet != null && ownedPets.Contains(data.equippedPet) ? data.equippedPet : null;
+            eggResearched = data.eggResearched || ownedPets.Contains(PetDefinition.DragonId);
             string savedLayout = data.researchLayoutFingerprint;
             if (string.IsNullOrEmpty(savedLayout) && researchMap != null)
                 savedLayout = researchMap.legacyResearchLayoutFingerprint;
@@ -1715,6 +1729,9 @@ namespace CursorHunter.Progression
         {
             var snapshot = new TraitProgressionStore.SaveData();
             snapshot.piggyBank = CapturePiggyBank();
+            snapshot.ownedPets = new List<string>(ownedPets);
+            snapshot.equippedPet = equippedPetId;
+            snapshot.eggResearched = eggResearched;
             snapshot.CaptureWallet(_garnetBalance, _gemstoneBalances);
             snapshot.CaptureResearch(_researchRanks, _researchLayoutFingerprint);
             snapshot.CaptureLegacyPurchases(_purchased, _spentByNode, _spentCurrencyByNode, _spentNodeCosts);

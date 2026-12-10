@@ -1,9 +1,9 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace CursorHunter.App
+namespace CursorHunter.Progression
 {
-    /// <summary>Soft radial wedges rendered behind the relic discovery UI.</summary>
+    /// <summary>Soft light rays behind discoveries in battle results and the pet shop.</summary>
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class RelicDiscoveryRays : MaskableGraphic
     {

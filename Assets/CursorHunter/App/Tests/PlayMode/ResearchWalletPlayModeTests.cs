@@ -52,6 +52,53 @@ namespace CursorHunter.App.Tests
         }
 
         [UnityTest]
+        public IEnumerator TooltipKeepsMultiGemPricesClearAndPreviewsTheNextPurchase()
+        {
+            var funds = Enumerable.Repeat(1000000L, 6).ToArray();
+            Assert.That(TraitProgressionStore.Save(funds[0], funds, null, null, null), Is.True);
+            yield return LoadMain();
+            var map = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<ResearchTestMap>(true)).Single();
+            var attack = map.nodes.First(n => n.definition.gameplay.kind == ResearchEffectKind.CursorStat &&
+                n.definition.gameplay.target == ResearchStat.Attack && n.IsUnlocked && n.definition.MaxRank > 1);
+            var start = map.progression.CreateCombatSnapshot().Combat.AttackPower;
+            map.Select(attack);
+            float initialHeight = map.tooltipPanel.rect.height;
+            map.beforeValue.ForceMeshUpdate();
+            string preview = map.beforeValue.GetParsedText();
+            map.Purchase(attack);
+            var upgraded = map.progression.CreateCombatSnapshot().Combat.AttackPower;
+            Assert.That(upgraded, Is.GreaterThan(start));
+            Assert.That(preview, Is.EqualTo($"{start} → {upgraded}"));
+            map.beforeValue.ForceMeshUpdate();
+            Assert.That(map.beforeValue.GetParsedText(), Does.StartWith(upgraded + " → "));
+
+            // Vary the placement price without modifying any shared definition or buying another rank.
+            for (int count = 6; count >= 1; count--)
+            {
+                var costs = PetDefinition.Currencies.Take(count).Select((id, i) =>
+                    new ResearchCost { currencyId = id, amount = 123456 - i }).ToArray();
+                attack.usePlacementCosts = true;
+                attack.placementCosts = Enumerable.Repeat(costs[0], attack.definition.MaxRank).ToArray();
+                attack.placementExtraCosts = new ResearchRankExtraCosts[attack.definition.MaxRank];
+                attack.placementExtraCosts[attack.rank].items = costs.Skip(1).ToArray();
+                map.Select(attack);
+                Canvas.ForceUpdateCanvases();
+                var amounts = map.tooltipPanel.GetComponentsInChildren<TMPro.TextMeshProUGUI>()
+                    .Where(t => t.name == "CostAmount").ToArray();
+                Assert.That(amounts.Length, Is.EqualTo(count > 1 ? count : 0));
+                var footer = map.rankInfo.rectTransform;
+                foreach (var amount in amounts)
+                {
+                    var rect = amount.rectTransform;
+                    Assert.That(rect.anchoredPosition.y + rect.rect.yMin, Is.GreaterThan(footer.anchoredPosition.y + footer.rect.yMax));
+                    Assert.That(amount.isTextOverflowing, Is.False, amount.text);
+                }
+            }
+            Assert.That(map.tooltipPanel.rect.height, Is.EqualTo(initialHeight));
+            Assert.That(attack.rank, Is.EqualTo(1));
+        }
+
+        [UnityTest]
         public IEnumerator SavedLiveResearchChangesOnlyThePurchasedCombatStats()
         {
 #if UNITY_EDITOR

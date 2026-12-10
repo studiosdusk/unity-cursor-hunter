@@ -70,6 +70,14 @@ namespace CursorHunter.Progression.ResearchPrototype
             if (map != null) map.RefreshTooltipAfterNavigation();
         }
 
+        public void Focus(RectTransform node)
+        {
+            if (node == null || viewport == null || board == null) return;
+            Vector2 current = viewport.InverseTransformPoint(node.TransformPoint(node.rect.center));
+            board.localPosition = ClampPosition(board.localPosition + (Vector3)(viewport.rect.center - current));
+            map?.DismissTooltipForNavigation();
+        }
+
         private Vector3 ClampPosition(Vector3 position)
         {
             Rect visible = viewport.rect;
@@ -80,6 +88,16 @@ namespace CursorHunter.Progression.ResearchPrototype
             float maxX = visible.xMax - marginX - bounds.xMin * board.localScale.x;
             float minY = visible.yMin + marginY - bounds.yMax * board.localScale.y;
             float maxY = visible.yMax - marginY - bounds.yMin * board.localScale.y;
+            // Placed research and the dragon egg can extend past the authored board.
+            // Allow their centres to reach the viewport centre at any zoom level.
+            if (map != null)
+            {
+                Rect centers = map.VisibleNodeCenters;
+                minX = Mathf.Min(minX, visible.center.x - centers.xMax * board.localScale.x);
+                maxX = Mathf.Max(maxX, visible.center.x - centers.xMin * board.localScale.x);
+                minY = Mathf.Min(minY, visible.center.y - centers.yMax * board.localScale.y);
+                maxY = Mathf.Max(maxY, visible.center.y - centers.yMin * board.localScale.y);
+            }
             position.x = minX <= maxX ? Mathf.Clamp(position.x, minX, maxX) : (minX + maxX) * .5f;
             position.y = minY <= maxY ? Mathf.Clamp(position.y, minY, maxY) : (minY + maxY) * .5f;
             return position;
