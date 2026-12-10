@@ -89,7 +89,7 @@ namespace CursorHunter.Combat
                 _hasFired = true;
                 _phase = LaserEffectPhase.Firing;
                 _beamVisual.FirePulse(now);
-                CombatAudioFeedback.PlaySkill(LaserSkillController.SkillId);
+                CombatAudioFeedback.PlaySkill(LaserSkillController.SkillId, _owner.AudioOwner);
             }
             // Even a long frame crossing the whole firing phase resolves one shot.
             // The owner checks run expiry first, so a finished run can never be hit.

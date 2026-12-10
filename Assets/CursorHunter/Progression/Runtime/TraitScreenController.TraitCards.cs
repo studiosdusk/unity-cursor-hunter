@@ -14,6 +14,7 @@ namespace CursorHunter.Progression
         private TraitCardProgressData _newTraitCardData = new TraitCardProgressData();
         private TraitCardProgress _newTraitCards;
         private TraitCardDefinition[] _newTraitDefinitions;
+        private bool _guaranteeDiamondOnNextReroll;
         private PiggyBankProgressSnapshot _piggyBankProgress = new PiggyBankProgressSnapshot(0, null);
         public PiggyBankProgressSnapshot PiggyBankProgress
         {
@@ -64,8 +65,39 @@ namespace CursorHunter.Progression
 
         public bool PrepareTraitCards() => NotifyTraitCardChange(TraitCards.Prepare());
         public bool RevealTraitCards() => NotifyTraitCardChange(TraitCards.Reveal());
-        public bool RerollTraitCards() => NotifyTraitCardChange(TraitCards.Reroll());
+        public bool RerollTraitCards()
+        {
+            var cards = TraitCards;
+            if (!_guaranteeDiamondOnNextReroll) return NotifyTraitCardChange(cards.Reroll());
+            var eligible = _newTraitDefinitions.Where(card => card.rank == TraitCardRank.Diamond &&
+                !cards.OwnedIds.Contains(card.stableId)).Select(card => card.stableId).ToArray();
+            if (eligible.Length == 0)
+            {
+                // A diamond may have been acquired after the cheat was scheduled.
+                _guaranteeDiamondOnNextReroll = false;
+                return NotifyTraitCardChange(cards.Reroll());
+            }
+            bool saved = cards.RerollWithGuaranteedCandidateForTesting(eligible);
+            if (saved) _guaranteeDiamondOnNextReroll = false;
+            return NotifyTraitCardChange(saved);
+        }
         public bool SelectTraitCard(string id) => NotifyTraitCardChange(TraitCards.Select(id));
+
+        public bool HasUnownedDiamondTraitCardForTesting()
+        {
+            var cards = TraitCards;
+            return _newTraitDefinitions.Any(card => card.rank == TraitCardRank.Diamond &&
+                !cards.OwnedIds.Contains(card.stableId));
+        }
+
+        /// <summary>Guarantees one unowned diamond on the next successful reroll in this session.</summary>
+        public bool TryGuaranteeDiamondTraitCardOnNextRerollForTesting()
+        {
+            EnsureProgressionState();
+            if (!CanPersistProfile() || !useNewTraitCardSystem || !HasUnownedDiamondTraitCardForTesting()) return false;
+            _guaranteeDiamondOnNextReroll = true;
+            return true;
+        }
 
         public bool TryGrantGoldTraitCardsForTesting()
         {

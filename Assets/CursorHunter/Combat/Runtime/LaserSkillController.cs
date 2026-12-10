@@ -50,6 +50,7 @@ namespace CursorHunter.Combat
         private readonly Stack<LaserEffect> _free = new Stack<LaserEffect>(2);
         private readonly List<MonsterCombatTarget> _candidates = new List<MonsterCombatTarget>(128);
         private CombatRunController _combat;
+        internal CombatRunController AudioOwner => _combat;
         internal BattlefieldArea Battlefield => _combat != null ? _combat.Battlefield : null;
         internal float SpatialScale => _combat != null ? _combat.SpatialSkillScale : 1f;
         internal float EffectiveSizeMultiplier => _runtime.SizeMultiplier *
@@ -200,7 +201,7 @@ namespace CursorHunter.Combat
                     next.Activate(this, _runId, fieldBounds,
                         _random.NextFloat(0f, 1f), spawnPlaneZ, now,
                         _runtime.EffectDurationSeconds, EffectiveSizeMultiplier);
-                    if (i == 0) CombatAudioFeedback.PlaySkill(SkillId);
+                    if (i == 0) CombatAudioFeedback.PlaySkill(SkillId, _combat);
                 }
                 _active.Add(next);
                 Physics2D.SyncTransforms();

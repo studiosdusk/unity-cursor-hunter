@@ -97,7 +97,8 @@ namespace CursorHunter.App.Tests
                 ["reset_relics"] = "유물 진행 상황 초기화", ["grant_currencies"] = "모든 재화 999,999 지급",
                 ["clear_currencies"] = "모든 재화 0으로", ["increase_user_level"] = "유저 레벨 1 올리기",
                 ["reset_all_progress"] = "모든 진행도 초기화",
-                ["grant_gold_trait_cards"] = "모든 황금 특성 카드 획득" };
+                ["grant_gold_trait_cards"] = "모든 황금 특성 카드 획득",
+                ["guarantee_diamond_next_reroll"] = "다음 특성카드 재설정 시 다이아 카드 등장!" };
             foreach (var entry in requiredLabels)
                 Assert.That(authoredButtons.Single(b => b.name == "Cheat_" + entry.Key)
                     .GetComponentInChildren<TMP_Text>(true).text, Is.EqualTo(entry.Value));
@@ -222,6 +223,117 @@ namespace CursorHunter.App.Tests
             Assert.That(progression.TraitCards.OwnedIds, Is.EquivalentTo(gold));
             Assert.That(progression.TraitCards.Revealed, Is.True);
             Assert.That(progression.TraitCards.CandidateIds.Intersect(gold), Is.Empty);
+        }
+
+        [UnityTest]
+        public IEnumerator DiamondCheatOnlyAffectsTheNextSuccessfulReroll()
+        {
+            const string diamond = "trait_card.farsight";
+            Assert.That(TraitCardDefinitionResources.TryLoad(out var definitions, out string error), Is.True, error);
+            var draft = progression.TraitCards.Capture();
+            draft.revealed = false;
+            draft.remainingRerolls = 2;
+            draft.candidateIds = definitions.Where(card => card.rank == TraitCardRank.Normal)
+                .Take(3).Select(card => card.stableId).ToList();
+            progression.TraitCards.Restore(draft);
+            Find<ProgressionTopMenu>().ShowTalents(); yield return null;
+            var canvas = Find<TraitCardCanvas>();
+            string stateBefore = JsonUtility.ToJson(progression.TraitCards.Capture());
+            string saveBefore = PlayerPrefs.GetString(Key);
+            var randomState = UnityEngine.Random.state;
+            try
+            {
+                menu.Toggle();
+                var scroll = root.GetComponentInChildren<ScrollRect>();
+                scroll.verticalNormalizedPosition = 0;
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                var button = root.transform.Find("CheatViewport/Group/Cheat_guarantee_diamond_next_reroll").GetComponent<Button>();
+                var label = button.GetComponentInChildren<TMP_Text>(true);
+                label.ForceMeshUpdate();
+                Assert.That(label.isTextOverflowing, Is.False);
+                var events = Find<EventSystem>();
+                var pointer = new PointerEventData(events) {
+                    position = RectTransformUtility.WorldToScreenPoint(null, button.transform.TransformPoint(((RectTransform)button.transform).rect.center)),
+                    button = PointerEventData.InputButton.Left };
+                var hits = new List<RaycastResult>();
+                events.RaycastAll(pointer, hits);
+                Assert.That(hits, Is.Not.Empty);
+                Assert.That(ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject), Is.EqualTo(button.gameObject));
+                ExecuteEvents.ExecuteHierarchy(hits[0].gameObject, pointer, ExecuteEvents.pointerClickHandler);
+                Click("guarantee_diamond_next_reroll"); // Pressing twice reserves only one reroll.
+                Assert.That(root.transform.Find("CheatStatusSuccess").gameObject.activeSelf, Is.True);
+                Assert.That(JsonUtility.ToJson(progression.TraitCards.Capture()), Is.EqualTo(stateBefore));
+                Assert.That(PlayerPrefs.GetString(Key), Is.EqualTo(saveBefore));
+                menu.Toggle();
+
+                Assert.That(progression.RerollTraitCards(), Is.False, "An unrevealed draft cannot consume the reservation.");
+                canvas.RevealCards();
+                Assert.That(progression.TraitCards.CandidateIds, Is.EqualTo(draft.candidateIds),
+                    "The first reveal must not replace the saved candidates.");
+                float revealDeadline = Time.realtimeSinceStartup + 5f;
+                while (canvas.IsAnimating && Time.realtimeSinceStartup < revealDeadline) yield return null;
+                Assert.That(canvas.IsAnimating, Is.False);
+                stateBefore = JsonUtility.ToJson(progression.TraitCards.Capture());
+                saveBefore = PlayerPrefs.GetString(Key);
+
+                PlayerPrefs.SetString(Key, "{\"version\":999}");
+                LogAssert.Expect(LogType.Warning, "Trait progression changed in memory but could not be saved.");
+                canvas.RevealCards();
+                Assert.That(JsonUtility.ToJson(progression.TraitCards.Capture()), Is.EqualTo(stateBefore));
+                PlayerPrefs.SetString(Key, saveBefore);
+
+                canvas.RevealCards();
+                Assert.That(progression.TraitCards.CandidateIds.Count(id => id == diamond), Is.EqualTo(1));
+                Assert.That(progression.TraitCards.CandidateIds.Distinct().Count(), Is.EqualTo(3));
+                Assert.That(progression.TraitCards.OwnedIds, Is.EqualTo(draft.ownedIds));
+                Assert.That(progression.TraitCards.RemainingRerolls, Is.EqualTo(1));
+                Assert.That(progression.TraitCards.Points, Is.EqualTo(draft.points - 1));
+                Assert.That(progression.TraitCards.Revealed, Is.True);
+                Assert.That(TraitProgressionStore.TryLoad(out var saved), Is.True);
+                Assert.That(saved.newTraitCards.candidateIds, Is.EqualTo(progression.TraitCards.CandidateIds));
+                revealDeadline = Time.realtimeSinceStartup + 5f;
+                while (canvas.IsAnimating && Time.realtimeSinceStartup < revealDeadline) yield return null;
+                Assert.That(canvas.IsAnimating, Is.False);
+
+                UnityEngine.Random.InitState(13579);
+                canvas.RevealCards();
+                Assert.That(progression.TraitCards.CandidateIds, Does.Not.Contain(diamond),
+                    "The second reroll uses ordinary weights after the reservation is consumed.");
+                Assert.That(progression.TraitCards.RemainingRerolls, Is.Zero);
+                var finalCandidates = progression.TraitCards.CandidateIds.ToArray();
+                yield return SceneManager.UnloadSceneAsync(scene);
+                yield return LoadMain();
+                Assert.That(progression.TraitCards.CandidateIds, Is.EqualTo(finalCandidates));
+                Assert.That(progression.TraitCards.RemainingRerolls, Is.Zero);
+                Assert.That(progression.TraitCards.Revealed, Is.True);
+            }
+            finally { UnityEngine.Random.state = randomState; }
+        }
+
+        [UnityTest]
+        public IEnumerator DiamondCheatHandlesAlreadyOwnedOrNewlyAcquiredDiamond()
+        {
+            const string diamond = "trait_card.farsight";
+            var draft = progression.TraitCards.Capture();
+            draft.points = 10;
+            draft.remainingRerolls = 1;
+            draft.revealed = true;
+            draft.candidateIds = new List<string> { diamond, "trait_card.expanding_focus", "trait_card.hunting_wisdom" };
+            progression.TraitCards.Restore(draft);
+            menu.Toggle();
+            Click("guarantee_diamond_next_reroll");
+            Assert.That(root.transform.Find("CheatStatusSuccess").gameObject.activeSelf, Is.True);
+            Assert.That(progression.SelectTraitCard(diamond), Is.True);
+            Assert.That(progression.RevealTraitCards(), Is.True);
+            Assert.That(progression.RerollTraitCards(), Is.True,
+                "Acquiring the diamond before the scheduled reroll must not block ordinary rerolls.");
+            Assert.That(progression.TraitCards.CandidateIds, Does.Not.Contain(diamond));
+            string stateBefore = JsonUtility.ToJson(progression.TraitCards.Capture());
+            Click("guarantee_diamond_next_reroll");
+            Assert.That(root.transform.Find("CheatStatusNoDiamond").gameObject.activeSelf, Is.True);
+            Assert.That(JsonUtility.ToJson(progression.TraitCards.Capture()), Is.EqualTo(stateBefore));
+            yield return null;
         }
 
         [UnityTest]

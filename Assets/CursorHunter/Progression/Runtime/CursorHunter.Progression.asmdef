@@ -2,6 +2,7 @@
   "name": "CursorHunter.Progression",
   "rootNamespace": "CursorHunter.Progression",
   "references": [
+    "CursorHunter.Audio",
     "CursorHunter.Contracts",
     "CursorHunter.Data",
     "UnityEngine.UI",

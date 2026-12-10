@@ -23,6 +23,7 @@ namespace CursorHunter.Progression.Editor
                 TraitCardEffectKind.BattleRewardMultiplier => "rewardMultiplier",
                 TraitCardEffectKind.TreasureChestAtBattleStart => "treasureChest",
                 TraitCardEffectKind.PeriodicCursorRangeBoost => "cursorRange",
+                TraitCardEffectKind.PermanentCursorRangeBonus => "permanentCursorRange",
                 TraitCardEffectKind.NormalMonsterExperienceBonus => "normalMonsterExperience",
                 TraitCardEffectKind.NormalMonsterKillExplosion => "killExplosion",
                 TraitCardEffectKind.PeriodicMonsterBombMark => "bombMark",

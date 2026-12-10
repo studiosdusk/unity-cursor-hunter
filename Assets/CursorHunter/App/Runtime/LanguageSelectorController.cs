@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using CursorHunter.Data;
 using TMPro;
@@ -12,10 +13,21 @@ namespace CursorHunter.App
     public sealed class LanguageSelectorController : MonoBehaviour
     {
         private const string PreferenceKey = "CursorHunter.Language";
+        private const string TranslationEnabledPreferenceKey = "CursorHunter.Language.HasTranslation";
         private static readonly Color SelectedButtonColor = new Color32(37, 133, 193, 255);
         private static readonly Color IdleButtonColor = new Color32(47, 62, 82, 255);
         private static readonly Color PressedButtonColor = new Color32(24, 91, 140, 255);
         private static LanguageSelectorController instance;
+
+        public static event Action SelectionChanged;
+        public static string SelectedLanguageCode => PlayerPrefs.GetString(PreferenceKey, "ko");
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            instance = null;
+            SelectionChanged = null;
+        }
 
         private GameObject selectorCard;
         private GameObject mountedSettingsRoot;
@@ -53,8 +65,11 @@ namespace CursorHunter.App
         {
             yield return LocalizationSettings.InitializationOperation;
 
-            string savedCode = PlayerPrefs.GetString(PreferenceKey, "ko");
-            if (!TrySelectLocale(savedCode)) TrySelectLocale("ko");
+            string savedCode = SelectedLanguageCode;
+            bool builtInTranslation = string.Equals(savedCode, "ko", System.StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(savedCode, "en", System.StringComparison.OrdinalIgnoreCase);
+            bool hasTranslation = PlayerPrefs.GetInt(TranslationEnabledPreferenceKey, builtInTranslation ? 1 : 0) != 0;
+            SelectLanguage(savedCode, hasTranslation);
 
             if (LocalizationSettings.SelectedLocale != null)
                 ApplyLocale(LocalizationSettings.SelectedLocale);
@@ -177,20 +192,41 @@ namespace CursorHunter.App
 
         private void OnSelectedLocaleChanged(Locale locale) => ApplyLocale(locale);
 
+        /// <summary>Stores the chosen language label while unresolved languages use Korean at runtime.</summary>
+        public static void SelectLanguage(string code, bool hasTranslation)
+        {
+            LanguageSelectorController controller = EnsureRuntime();
+            controller.ApplySelection(code, hasTranslation);
+        }
+
+        private void ApplySelection(string code, bool hasTranslation)
+        {
+            string selectedCode = string.IsNullOrWhiteSpace(code) ? "ko" : code.Trim();
+            if (string.Equals(selectedCode, "ko", StringComparison.OrdinalIgnoreCase)) selectedCode = "ko";
+            else if (string.Equals(selectedCode, "en", StringComparison.OrdinalIgnoreCase)) selectedCode = "en";
+
+            PlayerPrefs.SetString(PreferenceKey, selectedCode);
+            PlayerPrefs.SetInt(TranslationEnabledPreferenceKey, hasTranslation ? 1 : 0);
+            PlayerPrefs.Save();
+
+            string runtimeCode = hasTranslation ? selectedCode : "ko";
+            if (!TrySelectLocale(runtimeCode)) TrySelectLocale("ko");
+            SelectionChanged?.Invoke();
+        }
+
         private void ApplyLocale(Locale locale)
         {
             if (locale == null) return;
             string code = locale.Identifier.Code;
             LocalizationCatalog.SetLanguage(code);
-            PlayerPrefs.SetString(PreferenceKey, code);
-            PlayerPrefs.Save();
             RefreshSelector();
+            SelectionChanged?.Invoke();
         }
 
         private void RefreshSelector()
         {
             if (selectorCard == null) return;
-            string code = LocalizationSettings.SelectedLocale?.Identifier.Code ?? "ko";
+            string code = SelectedLanguageCode;
             SetButtonLanguageStyle(koreanButton, code == "ko");
             SetButtonLanguageStyle(englishButton, code == "en");
 

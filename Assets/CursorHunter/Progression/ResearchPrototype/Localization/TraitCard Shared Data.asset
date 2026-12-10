@@ -127,6 +127,14 @@ MonoBehaviour:
     m_Key: trait_card.piggy_bank.description
     m_Metadata:
       m_Items: []
+  - m_Id: 7999760450445312
+    m_Key: trait_card.farsight.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7999764615389184
+    m_Key: trait_card.farsight.description
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

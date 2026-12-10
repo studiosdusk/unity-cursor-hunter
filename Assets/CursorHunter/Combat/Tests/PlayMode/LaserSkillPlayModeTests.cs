@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Reflection;
+using CursorHunter.Audio;
 using CursorHunter.Contracts;
 using NUnit.Framework;
 using UnityEngine;
@@ -61,6 +62,12 @@ namespace CursorHunter.Combat.Tests
             combat.AdvanceTime(0.01f);
             yield return null;
             Assert.That(controller.ActiveEffectCount, Is.EqualTo(1));
+            var catalog = Resources.Load<SoundCatalog>("Audio/SoundCatalog");
+            var laserClip = System.Array.Find(catalog.entries, entry => entry.cue == SoundCue.Laser).clip;
+            var audioRoot = GameObject.Find("CursorHunter_SoundEffects");
+            Assert.That(audioRoot, Is.Not.Null);
+            Assert.That(System.Array.Exists(audioRoot.GetComponents<AudioSource>(),
+                source => source.isPlaying && source.clip == laserClip), Is.True);
             LaserEffect beam = controller.GetComponentInChildren<LaserEffect>(false);
             Assert.That(beam, Is.Not.Null);
             ParticleSystem visual = beam.GetComponentInChildren<ParticleSystem>();

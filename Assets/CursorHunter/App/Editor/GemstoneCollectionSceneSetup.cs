@@ -81,8 +81,6 @@ namespace CursorHunter.App.Editor
                 entry.FindPropertyRelative("targetPoint").objectReferenceValue = target;
                 entry.FindPropertyRelative("numberColor").colorValue = text.color;
             }
-            so.FindProperty("settings.sound.commonClip").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/CursorHunter/App/Audio/GemCollect.wav");
-            so.FindProperty("settings.sound.bonusClip").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/CursorHunter/App/Audio/GemCollectBonus.wav");
             so.ApplyModifiedPropertiesWithoutUndo();
             var listSo = new SerializedObject(list);
             listSo.FindProperty("collectionController").objectReferenceValue = controller;

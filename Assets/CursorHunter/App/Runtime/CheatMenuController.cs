@@ -26,7 +26,7 @@ namespace CursorHunter.App
         [SerializeField] private GameObject cheatRoot;
         [SerializeField] private CheatTable table;
         [SerializeField] private List<CheatButtonBinding> buttonBindings = new List<CheatButtonBinding>();
-        [SerializeField] private GameObject idleStatus, successStatus, failureStatus, maximumLevelStatus;
+        [SerializeField] private GameObject idleStatus, successStatus, failureStatus, maximumLevelStatus, noDiamondStatus;
         [SerializeField] private HuntManager hunt;
         [SerializeField] private TraitScreenController progression;
         [SerializeField] private ResearchTestMap researchMap;
@@ -156,6 +156,14 @@ namespace CursorHunter.App
                             case CheatAction.ClearAllCurrencies: success = progression.TryChangeCurrenciesForTesting(0, true); break;
                             case CheatAction.ResetAllProgress: success = RestartWithFreshProfile(); break;
                             case CheatAction.GrantGoldTraitCards: success = progression.TryGrantGoldTraitCardsForTesting(); break;
+                            case CheatAction.GuaranteeDiamondOnNextReroll:
+                                if (!progression.HasUnownedDiamondTraitCardForTesting())
+                                {
+                                    SetStatus(false, noDiamond: true);
+                                    return;
+                                }
+                                success = progression.TryGuaranteeDiamondTraitCardOnNextRerollForTesting();
+                                break;
                             case CheatAction.IncreaseUserLevel:
                                 if (ProgressionLevelCurve.GetLevel(progression.ExperiencePoints) >= ProgressionLevelCurve.MaximumLevel)
                                 {
@@ -188,12 +196,13 @@ namespace CursorHunter.App
             return true;
         }
 
-        private void SetStatus(bool? success, bool maximumLevel = false)
+        private void SetStatus(bool? success, bool maximumLevel = false, bool noDiamond = false)
         {
-            if (idleStatus != null) idleStatus.SetActive(!success.HasValue && !maximumLevel);
-            if (successStatus != null) successStatus.SetActive(success == true && !maximumLevel);
-            if (failureStatus != null) failureStatus.SetActive(success == false && !maximumLevel);
+            if (idleStatus != null) idleStatus.SetActive(!success.HasValue && !maximumLevel && !noDiamond);
+            if (successStatus != null) successStatus.SetActive(success == true && !maximumLevel && !noDiamond);
+            if (failureStatus != null) failureStatus.SetActive(success == false && !maximumLevel && !noDiamond);
             if (maximumLevelStatus != null) maximumLevelStatus.SetActive(maximumLevel);
+            if (noDiamondStatus != null) noDiamondStatus.SetActive(noDiamond);
         }
     }
 }

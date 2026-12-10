@@ -257,7 +257,10 @@ namespace CursorHunter.App.Tests
                 var canvas = Find<TraitCardCanvas>(scene);
                 var events = Find<EventSystem>(scene);
                 var tooltip = canvas.transform.Find("TraitOwnedTooltip");
-                canvas.RevealCards(); yield return new WaitForSecondsRealtime(1.3f);
+                canvas.RevealCards();
+                float revealDeadline = Time.realtimeSinceStartup + 5f;
+                while (canvas.IsAnimating && Time.realtimeSinceStartup < revealDeadline) yield return null;
+                Assert.That(canvas.IsAnimating, Is.False);
                 var selected = canvas.GetComponentsInChildren<TraitCardSlot>(true).First(slot => slot.IsSelectable);
                 string id = selected.CardId;
                 selected.OnPointerClick(new PointerEventData(events) { button = PointerEventData.InputButton.Left });

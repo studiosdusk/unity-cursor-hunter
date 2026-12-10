@@ -1,0 +1,279 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c21c35cba6b4d1987e137af46e16ac3, type: 3}
+  m_Name: SoundCatalog
+  m_EditorClassIdentifier: 
+  entries:
+  - cue: 0
+    clip: {fileID: 0}
+    volume: 1
+    minimumInterval: 0.06
+    maxVoices: 2
+    priority: 128
+  - cue: 1
+    clip: {fileID: 0}
+    volume: 1
+    minimumInterval: 0.06
+    maxVoices: 2
+    priority: 128
+  - cue: 2
+    clip: {fileID: 0}
+    volume: 1
+    minimumInterval: 0.06
+    maxVoices: 2
+    priority: 128
+  - cue: 3
+    clip: {fileID: 0}
+    volume: 1
+    minimumInterval: 0.06
+    maxVoices: 2
+    priority: 128
+  - cue: 4
+    clip: {fileID: 0}
+    volume: 1
+    minimumInterval: 0.06
+    maxVoices: 2
+    priority: 128
+  - cue: 5
+    clip: {fileID: 0}
+    volume: 1
+    minimumInterval: 0.06
+    maxVoices: 2
+    priority: 128
+  - cue: 6
+    clip: {fileID: 0}
+    volume: 1
+    minimumInterval: 0.06
+    maxVoices: 2
+    priority: 128
+  - cue: 7
+    clip: {fileID: 0}
+    volume: 1
+    minimumInterval: 0.06
+    maxVoices: 2
+    priority: 128
+  - cue: 8
+    clip: {fileID: 0}
+    volume: 1
+    minimumInterval: 0.06
+    maxVoices: 2
+    priority: 128
+  - cue: 9
+    clip: {fileID: 0}
+    volume: 1
+    minimumInterval: 0.06
+    maxVoices: 2
+    priority: 128
+  - cue: 10
+    clip: {fileID: 0}
+    volume: 1
+    minimumInterval: 0.06
+    maxVoices: 2
+    priority: 128
+  - cue: 11
+    clip: {fileID: 0}
+    volume: 1
+    minimumInterval: 0.06
+    maxVoices: 2
+    priority: 128
+  - cue: 12
+    clip: {fileID: 0}
+    volume: 1
+    minimumInterval: 0.06
+    maxVoices: 2
+    priority: 128
+  - cue: 13
+    clip: {fileID: 0}
+    volume: 1
+    minimumInterval: 0.06
+    maxVoices: 2
+    priority: 128
+  - cue: 14
+    clip: {fileID: 0}
+    volume: 1
+    minimumInterval: 0.06
+    maxVoices: 2
+    priority: 128
+  - cue: 15
+    clip: {fileID: 0}
+    volume: 1
+    minimumInterval: 0.06
+    maxVoices: 2
+    priority: 128
+  - cue: 16
+    clip: {fileID: 0}
+    volume: 1
+    minimumInterval: 0.06
+    maxVoices: 2
+    priority: 128
+  - cue: 17
+    clip: {fileID: 0}
+    volume: 1
+    minimumInterval: 0.06
+    maxVoices: 2
+    priority: 128
+  - cue: 18
+    clip: {fileID: 0}
+    volume: 1
+    minimumInterval: 0.06
+    maxVoices: 2
+    priority: 128
+  - cue: 19
+    clip: {fileID: 0}
+    volume: 1
+    minimumInterval: 0.06
+    maxVoices: 2
+    priority: 128
+  - cue: 20
+    clip: {fileID: 8300000, guid: fd63fcc8344245d79a98193d2b2e1385, type: 3}
+    volume: 1
+    minimumInterval: 0.12
+    maxVoices: 2
+    priority: 20
+  - cue: 21
+    clip: {fileID: 8300000, guid: b7bec308a3cb4042904ede1812017f49, type: 3}
+    volume: 1
+    minimumInterval: 0.08
+    maxVoices: 2
+    priority: 24
+  - cue: 22
+    clip: {fileID: 8300000, guid: df75045bc3054366a93ccc500854ff1c, type: 3}
+    volume: 1
+    minimumInterval: 0.1
+    maxVoices: 1
+    priority: 60
+  - cue: 23
+    clip: {fileID: 8300000, guid: 5d0b3bfb931c4e02b9a880d61ab5d096, type: 3}
+    volume: 1
+    minimumInterval: 0.12
+    maxVoices: 1
+    priority: 80
+  - cue: 24
+    clip: {fileID: 8300000, guid: 195384be1d4b42ac9e4762ef70bee8f1, type: 3}
+    volume: 1
+    minimumInterval: 0.08
+    maxVoices: 2
+    priority: 24
+  - cue: 25
+    clip: {fileID: 8300000, guid: 7056d9ae2b484bfb9c4efb977c907c9b, type: 3}
+    volume: 1
+    minimumInterval: 0.12
+    maxVoices: 1
+    priority: 70
+  - cue: 26
+    clip: {fileID: 8300000, guid: 61fd6a94c53c43dc984adc6ed1ff2dc9, type: 3}
+    volume: 1
+    minimumInterval: 0.12
+    maxVoices: 1
+    priority: 70
+  - cue: 27
+    clip: {fileID: 0}
+    volume: 1
+    minimumInterval: 0.05
+    maxVoices: 1
+    priority: 24
+  - cue: 28
+    clip: {fileID: 0}
+    volume: 1
+    minimumInterval: 0.05
+    maxVoices: 1
+    priority: 128
+  - cue: 29
+    clip: {fileID: 0}
+    volume: 1
+    minimumInterval: 0.05
+    maxVoices: 1
+    priority: 128
+  - cue: 30
+    clip: {fileID: 0}
+    volume: 1
+    minimumInterval: 0.05
+    maxVoices: 1
+    priority: 24
+  - cue: 31
+    clip: {fileID: 8300000, guid: 40e18bd438c6451599d0596debc39a62, type: 3}
+    volume: 1
+    minimumInterval: 0.07
+    maxVoices: 2
+    priority: 140
+  - cue: 32
+    clip: {fileID: 8300000, guid: 40e18bd438c6451599d0596debc39a62, type: 3}
+    volume: 1
+    minimumInterval: 0.07
+    maxVoices: 2
+    priority: 140
+  - cue: 33
+    clip: {fileID: 0}
+    volume: 1
+    minimumInterval: 0.05
+    maxVoices: 1
+    priority: 24
+  - cue: 34
+    clip: {fileID: 8300000, guid: d8660647221a4a0b9a455f56a9d6506f, type: 3}
+    volume: 1
+    minimumInterval: 0.04
+    maxVoices: 3
+    priority: 48
+  - cue: 35
+    clip: {fileID: 8300000, guid: c1918f79431c4aa99ef4cbe1442c6d50, type: 3}
+    volume: 1
+    minimumInterval: 0.04
+    maxVoices: 2
+    priority: 48
+  - cue: 36
+    clip: {fileID: 8300000, guid: 56d94db2b9d84e93ab31fd9f5f4b01f2, type: 3}
+    volume: 1
+    minimumInterval: 0.04
+    maxVoices: 2
+    priority: 48
+  - cue: 37
+    clip: {fileID: 8300000, guid: b99cc6b579e84422b1abc6a6f2a4716c, type: 3}
+    volume: 1
+    minimumInterval: 0.04
+    maxVoices: 1
+    priority: 48
+  - cue: 38
+    clip: {fileID: 8300000, guid: 6704deec96f443c980407f54f51e2b68, type: 3}
+    volume: 1
+    minimumInterval: 0.04
+    maxVoices: 1
+    priority: 48
+  - cue: 39
+    clip: {fileID: 8300000, guid: f4e9f666bce3482abd1615a13320bfa4, type: 3}
+    volume: 1
+    minimumInterval: 0.04
+    maxVoices: 1
+    priority: 48
+  - cue: 40
+    clip: {fileID: 8300000, guid: 9cb2c44886034eadb91e5a45781518c5, type: 3}
+    volume: 1
+    minimumInterval: 0.08
+    maxVoices: 2
+    priority: 160
+  - cue: 41
+    clip: {fileID: 0}
+    volume: 1
+    minimumInterval: 0.09
+    maxVoices: 2
+    priority: 40
+  - cue: 42
+    clip: {fileID: 0}
+    volume: 1
+    minimumInterval: 0.1
+    maxVoices: 2
+    priority: 120
+  - cue: 43
+    clip: {fileID: 8300000, guid: 60454fd1ba094f7c973570fbdebcdf00, type: 3}
+    volume: 1
+    minimumInterval: 0.5
+    maxVoices: 1
+    priority: 8

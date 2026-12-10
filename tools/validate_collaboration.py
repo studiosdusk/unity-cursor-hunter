@@ -14,7 +14,7 @@ def main():
     require('m_SerializationMode: 2' in (ROOT/'ProjectSettings/EditorSettings.asset').read_text(), 'Force Text required')
     require('Visible Meta Files' in (ROOT/'ProjectSettings/VersionControlSettings.asset').read_text(), 'Visible Meta Files required')
     base=ROOT/'Assets/CursorHunter'
-    expected={'Contracts':[], 'Data':['Contracts'], 'Progression':['Contracts','Data'], 'Combat':['Contracts'], 'App':['Contracts','Data','Progression','Combat']}
+    expected={'Contracts':[], 'Audio':[], 'Data':['Contracts'], 'Progression':['Audio','Contracts','Data'], 'Combat':['Audio','Contracts'], 'App':['Audio','Contracts','Data','Progression','Combat']}
     for module, refs in expected.items():
         path=base/module/'Runtime'/f'CursorHunter.{module}.asmdef'
         data=json.loads(path.read_text())
@@ -27,6 +27,7 @@ def main():
         match=re.search(r'^guid: ([0-9a-f]{32})$',meta.read_text(errors='replace'),re.M)
         if match: all_guids.setdefault(match[1],[]).append(meta)
     for path in [base]+list(base.rglob('*')):
+        if path.name == '.DS_Store': continue
         if path.suffix=='.meta':
             require(Path(str(path)[:-5]).exists(), f'Orphan meta: {path}')
             continue
@@ -52,7 +53,7 @@ def main():
             installed=ROOT/f'.agents/skills/cursor-hunter-{role}/SKILL.md'
             require(installed.exists() and installed.read_text()==text,f'Skill copy differs: {role}')
     if errors: raise SystemExit('\n'.join(errors))
-    print(f'PASS: Unity pin, 5 assembly boundaries, new .meta GUIDs, {len(rows)} asset mappings, 2 role skills')
+    print(f'PASS: Unity pin, 6 assembly boundaries, new .meta GUIDs, {len(rows)} asset mappings, 2 role skills')
     print('Unity import/compile/Play Mode are not covered by this check.')
 
 if __name__=='__main__': main()

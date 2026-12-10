@@ -88,7 +88,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 217047056
-    m_Localized: "\uc77c\ubc18 \uc804\ud22c\ub9c8\ub2e4 \ub450 \ud6a8\uacfc \uc911 \ud558\ub098 \uc801\uc6a9\n\uacbd\ud5d8\uce58 +10% \ub610\ub294 \ubaac\uc2a4\ud130 \uccb4\ub825 \u22125%"
+    m_Localized: "\uC77C\uBC18 \uC804\uD22C\uB9C8\uB2E4 \uB450 \uD6A8\uACFC \uC911
+      \uD558\uB098 \uC801\uC6A9\n\uACBD\uD5D8\uCE58 +10% \uB610\uB294 \uBAAC\uC2A4\uD130
+      \uCCB4\uB825 \u22125%"
     m_Metadata:
       m_Items: []
   - m_Id: 217047057

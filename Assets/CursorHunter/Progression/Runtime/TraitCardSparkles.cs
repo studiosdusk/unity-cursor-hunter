@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace CursorHunter.Progression
 {
-    /// <summary>Twinkles the authored sparkles of a gold card; runs while the object is active.</summary>
+    /// <summary>Twinkles the authored sparkles of a gold or diamond card while the object is active.</summary>
     [DisallowMultipleComponent]
     public sealed class TraitCardSparkles : MonoBehaviour
     {
@@ -11,6 +11,21 @@ namespace CursorHunter.Progression
         [SerializeField, Min(.1f)] private float cycleSeconds = 1.4f;
 
         private float startedAt;
+        private Color[] originalColors;
+
+        /// <summary>Retints the shared sparkles for diamond, or restores their authored gold colors.</summary>
+        public void SetTint(Color? tint)
+        {
+            if (sparkles == null) return;
+            if (originalColors == null || originalColors.Length != sparkles.Length)
+            {
+                originalColors = new Color[sparkles.Length];
+                for (int i = 0; i < sparkles.Length; i++)
+                    if (sparkles[i] != null) originalColors[i] = sparkles[i].color;
+            }
+            for (int i = 0; i < sparkles.Length; i++)
+                if (sparkles[i] != null) sparkles[i].color = tint ?? originalColors[i];
+        }
 
         private void OnEnable()
         {

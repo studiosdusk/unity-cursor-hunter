@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Reflection;
+using CursorHunter.Audio;
 using CursorHunter.Contracts;
 using NUnit.Framework;
 using UnityEngine;
@@ -11,7 +12,6 @@ namespace CursorHunter.Combat.Tests
     public sealed class TornadoSkillPlayModeTests
     {
         private Scene _sandboxScene;
-        private AudioSource[] _busyVoices;
         private float _listenerVolume;
 
         [UnitySetUp]
@@ -19,25 +19,16 @@ namespace CursorHunter.Combat.Tests
         {
             _listenerVolume = AudioListener.volume;
             AudioListener.volume = 0f;
+            SkillAudioTestUtil.Reset();
             yield return null;
         }
 
         [UnityTearDown]
         public IEnumerator UnloadSandbox()
         {
-            if (_busyVoices != null)
-            {
-                foreach (AudioSource source in _busyVoices)
-                {
-                    if (source == null) continue;
-                    source.Stop();
-                    source.loop = false;
-                    source.clip = null;
-                }
-                _busyVoices = null;
-            }
             if (_sandboxScene.IsValid() && _sandboxScene.isLoaded)
                 yield return SceneManager.UnloadSceneAsync(_sandboxScene);
+            SkillAudioTestUtil.Reset();
             AudioListener.volume = _listenerVolume;
         }
 
@@ -65,6 +56,9 @@ namespace CursorHunter.Combat.Tests
             combat.AdvanceTime(1.05f);
             yield return null;
             Assert.That(controller.ActiveObjectCount, Is.EqualTo(3));
+            Assert.That(SkillAudioTestUtil.PlayingCount(SoundCue.TornadoCast), Is.EqualTo(1),
+                "One cast sound is shared by simultaneous tornadoes.");
+            Assert.That(SoundEffects.HasClip(SoundCue.TornadoWind), Is.False);
             combat.ConfigureSkills(null);
             combat.AdvanceTime(1.05f);
             yield return null;
@@ -203,141 +197,6 @@ namespace CursorHunter.Combat.Tests
             Assert.Ignore("The sandbox scene is loaded through the Editor PlayMode runner.");
             yield break;
 #endif
-        }
-
-        [UnityTest]
-        public IEnumerator TornadoAudioSurvivesBusyHitVoicesAndFollowsTheSkillLifetime()
-        {
-#if UNITY_EDITOR
-            _sandboxScene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
-                "Assets/CursorHunter/Combat/Scenes/CombatSandbox.unity",
-                new LoadSceneParameters(LoadSceneMode.Additive));
-            yield return null;
-            yield return null;
-            CursorHitEffectSandbox sandbox = Object.FindFirstObjectByType<CursorHitEffectSandbox>();
-            typeof(CursorHitEffectSandbox).GetField("_autoHit",
-                BindingFlags.NonPublic | BindingFlags.Instance).SetValue(sandbox, false);
-            CombatRunController combat = sandbox.GetComponent<CombatRunController>();
-            TornadoSkillController controller = sandbox.GetComponentInChildren<TornadoSkillController>(true);
-            SetBaseStat(controller, "Count", 3);
-            SetBaseStat(controller, "FirstCastDelaySeconds", 0.05f);
-            SetBaseStat(controller, "DurationSeconds", 0.6f);
-            SetBaseStat(controller, "ShrinkOutSeconds", 0.15f);
-            SetBaseStat(controller, "CooldownSeconds", 10f);
-            combat.ConfigureSkills(new[] { new SkillCombatSnapshot(TornadoSkillController.SkillId, true) });
-
-            AudioSource cast = controller.transform.Find("TornadoAudio/Cast").GetComponent<AudioSource>();
-            AudioSource wind = controller.transform.Find("TornadoAudio/Wind").GetComponent<AudioSource>();
-            object audioFeedback = typeof(TornadoSkillController).GetField("_audio",
-                BindingFlags.NonPublic | BindingFlags.Instance).GetValue(controller);
-            System.Type audioType = audioFeedback.GetType();
-            var tickAudio = audioType.GetMethod("Tick", BindingFlags.Public | BindingFlags.Instance);
-            var stopAudio = audioType.GetMethod("Stop", BindingFlags.Public | BindingFlags.Instance);
-            stopAudio.Invoke(audioFeedback, null);
-            tickAudio.Invoke(audioFeedback, new object[] { 3, 0.14f, 0.1f });
-            float fadeInVolume = wind.volume;
-            float targetWindVolume = 0.14f * 0.24f * 1.08f;
-            Assert.That(fadeInVolume, Is.GreaterThan(0f).And.LessThan(targetWindVolume),
-                "Wind must fade in over time instead of jumping to its target volume.");
-            tickAudio.Invoke(audioFeedback, new object[] { 0, 0.14f, 0.05f });
-            Assert.That(wind.volume, Is.GreaterThan(0f).And.LessThan(fadeInVolume),
-                "Wind must fade out gradually after the final tornado ends.");
-            tickAudio.Invoke(audioFeedback, new object[] { 0, 0.14f, 1f });
-            Assert.That(wind.isPlaying, Is.False);
-            stopAudio.Invoke(audioFeedback, null);
-
-            float castIntroRms = MeasureClipRms(cast.clip, 0.01f, 0.08f);
-            float castBodyRms = MeasureClipRms(cast.clip, 0.2f, 0.5f);
-            float castTailRms = MeasureClipRms(cast.clip, 0.82f, 0.94f);
-            Assert.That(castIntroRms, Is.LessThan(castBodyRms),
-                "The tornado cast cue should fade in instead of starting abruptly.");
-            Assert.That(castTailRms, Is.LessThan(castBodyRms),
-                "The tornado cast cue should fade out smoothly at the end.");
-
-            System.Type sharedAudio = typeof(TornadoSkillController).Assembly.GetType(
-                "CursorHunter.Combat.CombatAudioFeedback");
-            sharedAudio.GetMethod("PlayMonsterHit", BindingFlags.Public | BindingFlags.Static)
-                .Invoke(null, new object[] { "monster.01" });
-            _busyVoices = (AudioSource[])sharedAudio.GetField("ImpactSources",
-                BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
-            foreach (AudioSource source in _busyVoices)
-            {
-                source.Stop();
-                source.clip = wind.clip;
-                source.loop = true;
-                source.Play();
-                Assert.That(source.isPlaying, Is.True);
-                Assert.That(cast.priority, Is.LessThan(source.priority));
-            }
-
-            combat.AdvanceTime(0.08f);
-            yield return null;
-            Assert.That(controller.ActiveObjectCount, Is.EqualTo(3));
-            Assert.That(cast.isPlaying, Is.True, "Busy hit/death channels must not drop the cast cue.");
-            Assert.That(wind.isPlaying && wind.loop, Is.True);
-            Assert.That(cast.volume, Is.InRange(0.1f, 0.15f),
-                "The tornado cast cue must stay audible without returning to the former overpowering volume.");
-            Assert.That(wind.volume, Is.GreaterThan(0f));
-            AssertAudibleStereoClip(cast.clip, 0.8f);
-            AssertAudibleStereoClip(wind.clip, 1.5f);
-
-            Assert.That(combat.PauseRun(), Is.True);
-            yield return null;
-            Assert.That(cast.isPlaying || wind.isPlaying, Is.False);
-            Assert.That(combat.ResumeRun(), Is.True);
-            yield return null;
-            Assert.That(wind.isPlaying, Is.True);
-
-            combat.AdvanceTime(0.7f);
-            yield return null;
-            Assert.That(controller.ActiveObjectCount, Is.Zero);
-            yield return new WaitForSecondsRealtime(0.4f);
-            Assert.That(wind.isPlaying, Is.False, "The wind must fade out after the last object expires.");
-
-            combat.AdvanceTime(10f);
-            yield return null;
-            Assert.That(wind.isPlaying, Is.True);
-            Assert.That(controller.transform.Find("TornadoAudio").childCount, Is.EqualTo(2),
-                "Overlapping casts reuse the same two sources.");
-            Assert.That(combat.TryAbortRun(RunEndReason.UserExit, default, out _), Is.True);
-            yield return null;
-            Assert.That(cast.isPlaying || wind.isPlaying, Is.False);
-#else
-            Assert.Ignore("The sandbox scene is loaded through the Editor PlayMode runner.");
-            yield break;
-#endif
-        }
-
-        private static void AssertAudibleStereoClip(AudioClip clip, float minimumDuration)
-        {
-            Assert.That(clip.channels, Is.EqualTo(2));
-            Assert.That(clip.length, Is.GreaterThan(minimumDuration));
-            var samples = new float[clip.samples * clip.channels];
-            Assert.That(clip.GetData(samples, 0), Is.True);
-            double energy = 0;
-            float peak = 0;
-            foreach (float sample in samples)
-            {
-                energy += sample * sample;
-                peak = Mathf.Max(peak, Mathf.Abs(sample));
-            }
-            Assert.That(System.Math.Sqrt(energy / samples.Length), Is.GreaterThan(0.05));
-            Assert.That(peak, Is.InRange(0.5f, 0.9f));
-        }
-
-        private static float MeasureClipRms(AudioClip clip, float startSeconds, float endSeconds)
-        {
-            int first = Mathf.Clamp(Mathf.FloorToInt(startSeconds * clip.frequency), 0, clip.samples);
-            int last = Mathf.Clamp(Mathf.CeilToInt(endSeconds * clip.frequency), first + 1,
-                clip.samples);
-            var samples = new float[clip.samples * clip.channels];
-            Assert.That(clip.GetData(samples, 0), Is.True);
-            double energy = 0d;
-            int firstChannelSample = first * clip.channels;
-            int lastChannelSample = last * clip.channels;
-            for (int i = firstChannelSample; i < lastChannelSample; i++)
-                energy += samples[i] * samples[i];
-            return Mathf.Sqrt((float)(energy / (lastChannelSample - firstChannelSample)));
         }
 
         private static float CapturedMoveSpeed(TornadoSkillController controller)

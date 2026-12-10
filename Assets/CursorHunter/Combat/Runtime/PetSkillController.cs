@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CursorHunter.Audio;
 using CursorHunter.Contracts;
 using Spine;
 using Spine.Unity;
@@ -415,7 +416,6 @@ namespace CursorHunter.Combat
                 attackAnimationSeconds, impactDelaySeconds);
             _nextAttackAt = now + _runtime.AttackIntervalSeconds;
             _attackTrack = PlayAnimation("Attack", false);
-            CombatAudioFeedback.PlaySkill(SkillId);
             return true;
         }
 
@@ -466,7 +466,7 @@ namespace CursorHunter.Combat
                     out Bounds candidateBounds)
                     ? candidateBounds.center
                     : (Vector3)candidate.GetClosestHitPoint(petPosition);
-                if (_combat.TryApplyPetDamage(_runId, candidate, _runtime.Damage))
+                if (_combat.TryApplyPetDamageWithHitSound(_runId, candidate, _runtime.Damage, SoundCue.Pet))
                     PlayImpactEffect(index == 0 ? effectPosition : candidateEffectPosition, now);
             }
         }

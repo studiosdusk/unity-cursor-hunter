@@ -25,6 +25,83 @@ namespace CursorHunter.App.Tests
         private const string Key = "cursor_hunter.progression.v1";
 
         [UnityTest]
+        public IEnumerator DiamondCardStaysHiddenUntilRevealAndRestoresOtherStyles()
+        {
+#if UNITY_EDITOR
+            const string id = "trait_card.farsight";
+            string[] keys = { Key, Key + ".before-v6", Key + ".before-v12" };
+            var previous = keys.Select(key => PlayerPrefs.HasKey(key) ? PlayerPrefs.GetString(key) : null).ToArray();
+            for (int frame = 0; frame < 180 && LocalizationSettings.AvailableLocales.GetLocale("ko") == null; frame++) yield return null;
+            var originalLocale = LocalizationSettings.SelectedLocale;
+            Scene scene = default;
+            try
+            {
+                foreach (string key in keys) PlayerPrefs.DeleteKey(key);
+                Assert.That(TraitProgressionStore.Save(25, new long[] { 25 }, new string[0], null, null,
+                    newTraitCards: new TraitCardProgressData { points = 1, candidateIds = new List<string> {
+                        id, "trait_card.expanding_focus", "trait_card.hunting_wisdom" } }), Is.True);
+                LocalizationSettings.SelectedLocale = LocalizationSettings.AvailableLocales.GetLocale("ko");
+                scene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
+                    "Assets/CursorHunter/App/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
+                yield return null; yield return null;
+                var ui = scene.GetRootGameObjects().Single(root => root.name == "UICanvas");
+                var progression = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<TraitScreenController>(true)).Single();
+                ui.GetComponent<ProgressionTopMenu>().ShowTalents(); yield return null;
+                var canvas = ui.GetComponentInChildren<TraitCardCanvas>(true);
+                var slot = canvas.GetComponentsInChildren<TraitCardSlot>(true).Single(card => card.CardId == id);
+                var front = slot.transform.Find("Visual/RevealedView");
+                var sparkles = slot.GetComponentInChildren<TraitCardSparkles>(true);
+                Assert.That(slot.IsLocked, Is.True);
+                Assert.That(slot.ShowsDiamond, Is.False);
+                Assert.That(front.gameObject.activeSelf, Is.False);
+                canvas.RevealCards();
+                Assert.That(front.gameObject.activeSelf, Is.False, "The grade is hidden until the front flips over.");
+                yield return WaitForReveal(canvas);
+                for (int frame = 0; frame < 180 && slot.DisplayedTitle != "천리안"; frame++) yield return null;
+                Assert.That(slot.ShowsDiamond, Is.True);
+                Assert.That(slot.DisplayedTitle, Is.EqualTo("천리안"));
+                Assert.That(Regex.Replace(slot.DisplayedDescription, "</?(nobr|color[^>]*)>", ""), Is.EqualTo("커서 공격 범위 +100%"));
+                Assert.That(UnityEditor.AssetDatabase.GetAssetPath(front.GetComponent<Image>().sprite), Does.EndWith("ListFrame10_White.png"));
+                Assert.That(sparkles.gameObject.activeSelf, Is.True);
+                Assert.That(sparkles.GetComponentsInChildren<Image>(true)[0].color, Is.EqualTo((Color)new Color32(41, 210, 226, 255)));
+                slot.Display(progression.GetTraitCard("trait_card.expanding_focus"), true, true);
+                Assert.That(slot.ShowsGold, Is.True);
+                Assert.That(slot.ShowsDiamond, Is.False);
+                Assert.That(sparkles.GetComponentsInChildren<Image>(true)[0].color, Is.EqualTo(new Color(1f, .96f, .69f, 1f)));
+                slot.Display(progression.GetTraitCard("trait_card.hunting_wisdom"), true, true);
+                Assert.That(sparkles.gameObject.activeSelf, Is.False);
+
+                slot.Display(progression.GetTraitCard(id), true, true);
+                slot.OnPointerClick(new PointerEventData(EventSystem.current));
+                Assert.That(progression.TraitCards.OwnedIds, Does.Contain(id));
+                yield return new WaitForSecondsRealtime(.7f);
+                var owned = canvas.transform.Find("IconLayout/Owned_" + id).GetComponent<TraitCardOwnedIcon>();
+                var ownedFrame = owned.transform.Find("Background").GetComponent<Image>();
+                Assert.That(UnityEditor.AssetDatabase.GetAssetPath(ownedFrame.sprite), Does.EndWith("ItemFrame07_White1.png"));
+                Assert.That(ownedFrame.color, Is.EqualTo((Color)new Color32(151, 237, 246, 255)));
+                owned.OnPointerEnter(new PointerEventData(EventSystem.current));
+                var tooltip = canvas.transform.Find("TraitOwnedTooltip");
+                var tooltipTitle = tooltip.Find("Popup/TopFrame_Dark/ResearchTitle").GetComponent<TMP_Text>();
+                var tooltipDescription = tooltip.Find("Popup/EffectDescription").GetComponent<TMP_Text>();
+                for (int frame = 0; frame < 180 && (tooltipTitle.text != "천리안" || !tooltipDescription.text.Contains("100%")); frame++) yield return null;
+                Assert.That(tooltip.gameObject.activeSelf, Is.True);
+                Assert.That(tooltipTitle.text, Is.EqualTo("천리안"));
+                Assert.That(tooltipTitle.color, Is.EqualTo((Color)new Color32(123, 239, 249, 255)));
+                Assert.That(Regex.Replace(tooltipDescription.text, "</?nobr>", ""), Is.EqualTo("커서 공격 범위 +100%"));
+            }
+            finally
+            {
+                LocalizationSettings.SelectedLocale = originalLocale;
+                if (scene.IsValid() && scene.isLoaded) SceneManager.UnloadSceneAsync(scene);
+                for (int i = 0; i < keys.Length; i++)
+                    if (previous[i] == null) PlayerPrefs.DeleteKey(keys[i]); else PlayerPrefs.SetString(keys[i], previous[i]);
+                PlayerPrefs.Save();
+            }
+#endif
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator RevealedTreasureChestShowsConfiguredChanceInBothLanguages()
         {
 #if UNITY_EDITOR
@@ -261,7 +338,7 @@ namespace CursorHunter.App.Tests
                 Assert.That(slots.All(slot => slot.IsLocked), Is.True, "No front may show before its face swap.");
                 Assert.That(slots.All(slot => slot.transform.Find("RevealGlow").gameObject.activeSelf), Is.True);
                 Assert.That(slots.All(slot => !slot.GetComponentInChildren<RawImage>(true).enabled), Is.True,
-                    "The atlas flash belongs to selection; the reveal flips instead.");
+                    "The flash stays hidden until a rare card reaches its reveal moment.");
                 string[] draft = progression.TraitCards.CandidateIds.ToArray();
                 menu.ShowResearch(); menu.ShowTalents(); yield return null;
                 Assert.That(canvas.IsAnimating, Is.False);
@@ -416,6 +493,30 @@ namespace CursorHunter.App.Tests
                 AssertFlipRestored(slots[0]);
                 Assert.That(front.activeSelf, Is.True);
 
+                // Even unusually short Inspector settings must finish the anticipation before the face swap.
+                var shortCard = UnityEngine.Object.Instantiate(card.gameObject).GetComponent<TraitCardFlipView>();
+                Sequence shortSequence = null;
+                try
+                {
+                    var settings = new UnityEditor.SerializedObject(shortCard);
+                    settings.FindProperty("diamondAnticipationSeconds").floatValue = .01f;
+                    settings.FindProperty("diamondTurnOutSeconds").floatValue = .01f;
+                    settings.FindProperty("diamondEdgeHoldSeconds").floatValue = 0f;
+                    settings.ApplyModifiedPropertiesWithoutUndo();
+                    shortCard.PrepareReveal(CursorHunter.Data.TraitCardRank.Diamond);
+                    shortCard.Present(true);
+                    shortSequence = shortCard.CreateRevealSequence();
+                    var shortGlow = shortCard.transform.Find("RevealGlow").GetComponent<CanvasGroup>();
+                    shortSequence.GotoWithCallbacks(.019f);
+                    Assert.That(shortCard.IsShowingBack, Is.True);
+                    Assert.That(shortGlow.alpha, Is.GreaterThan(.1f));
+                    shortSequence.GotoWithCallbacks(.021f);
+                    Assert.That(shortCard.IsShowingBack, Is.False);
+                    Assert.That(shortGlow.alpha, Is.GreaterThan(.25f));
+                    shortCard.CompleteReveal();
+                }
+                finally { shortSequence?.Kill(); UnityEngine.Object.Destroy(shortCard.gameObject); }
+
                 // The whole row: left to right, unaffected by a paused game.
                 canvas.Refresh();
                 Time.timeScale = 0;
@@ -445,6 +546,150 @@ namespace CursorHunter.App.Tests
 #else
             yield return null;
 #endif
+        }
+
+        [UnityTest]
+        public IEnumerator DiamondRevealHoldsFollowingCardsAndRareFlashesCleanUp()
+        {
+#if UNITY_EDITOR
+            string[] keys = { Key, Key + ".before-v6", Key + ".before-v12" };
+            var previous = keys.Select(key => PlayerPrefs.HasKey(key) ? PlayerPrefs.GetString(key) : null).ToArray();
+            Scene scene = default;
+            try
+            {
+                foreach (string key in keys) PlayerPrefs.DeleteKey(key);
+                Assert.That(TraitProgressionStore.Save(25, new long[] { 25 }, new string[0], null, null,
+                    newTraitCards: new TraitCardProgressData { points = 1, candidateIds = new List<string> {
+                        "trait_card.farsight", "trait_card.expanding_focus", "trait_card.hunting_wisdom" } }), Is.True);
+                scene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
+                    "Assets/CursorHunter/App/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
+                yield return null; yield return null;
+                var ui = scene.GetRootGameObjects().Single(root => root.name == "UICanvas");
+                var menu = ui.GetComponent<ProgressionTopMenu>();
+                menu.ShowTalents(); yield return null;
+                var canvas = ui.GetComponentInChildren<TraitCardCanvas>(true);
+                var slots = canvas.GetComponentsInChildren<TraitCardSlot>(true);
+                Assert.That(slots.Select(slot => slot.CardId), Is.EqualTo(new[] {
+                    "trait_card.farsight", "trait_card.expanding_focus", "trait_card.hunting_wisdom" }));
+                canvas.RevealCards();
+                var flipGroup = canvas.GetComponentInChildren<TraitCardFlipGroup>(true);
+                var timeline = (Sequence)typeof(TraitCardFlipGroup).GetField("revealSequence",
+                    BindingFlags.Instance | BindingFlags.NonPublic).GetValue(flipGroup);
+                timeline.Pause();
+                var diamondGlow = slots[0].transform.Find("RevealGlow").GetComponent<CanvasGroup>();
+                var diamondFlash = slots[0].GetComponentInChildren<RawImage>(true);
+                var goldFlash = slots[1].GetComponentInChildren<RawImage>(true);
+                var goldLock = slots[1].transform.Find("Visual/LockedView/LockedImage");
+                var bursts = slots.Select(slot => slot.GetComponentInChildren<TraitDiamondRevealBurst>(true)).ToArray();
+                Assert.That(bursts.All(burst => burst != null && !burst.enabled && !burst.raycastTarget), Is.True);
+
+                timeline.GotoWithCallbacks(.6f);
+                Assert.That(slots[0].IsLocked, Is.True);
+                Assert.That(diamondGlow.alpha, Is.GreaterThan(.05f), "Diamond builds light before its face appears.");
+                Assert.That(slots[1].IsLocked && slots[2].IsLocked, Is.True);
+                Assert.That(Quaternion.Angle(goldLock.localRotation, Quaternion.identity), Is.LessThan(.01f));
+                Assert.That(diamondFlash.enabled, Is.False);
+                Assert.That(bursts[0].enabled, Is.False, "The outward burst waits for the face swap.");
+
+                timeline.GotoWithCallbacks(1.15f);
+                Assert.That(slots[0].IsLocked, Is.False);
+                Assert.That(diamondFlash.enabled, Is.True);
+                Assert.That(bursts[0].enabled, Is.True);
+                Assert.That(bursts[0].Progress, Is.GreaterThan(0f));
+                Assert.That(bursts[0].GetComponent<Canvas>().sortingOrder,
+                    Is.GreaterThan(ui.GetComponent<Canvas>().sortingOrder), "Rays draw over neighbouring cards.");
+                var initialBounds = BurstBounds(bursts[0]);
+                timeline.GotoWithCallbacks(1.5f);
+                var expandedBounds = BurstBounds(bursts[0]);
+                Assert.That(expandedBounds.size.x, Is.GreaterThan(initialBounds.size.x * 1.5f),
+                    "The light must expand away from the card center.");
+                Assert.That(expandedBounds.size.y, Is.GreaterThan(initialBounds.size.y * 1.5f));
+                Assert.That(UnityEditor.AssetDatabase.GetAssetPath(diamondFlash.texture), Does.EndWith("CardFlashBlue.png"));
+                Assert.That(slots[1].IsLocked && slots[2].IsLocked, Is.True);
+                Assert.That(Quaternion.Angle(goldLock.localRotation, Quaternion.identity), Is.LessThan(.01f));
+
+                timeline.GotoWithCallbacks(2.22f);
+                Assert.That(diamondFlash.enabled, Is.False, "The diamond flash finishes before the next card begins.");
+                Assert.That(bursts.All(burst => !burst.enabled), Is.True);
+                Assert.That(Quaternion.Angle(goldLock.localRotation, Quaternion.identity), Is.GreaterThan(.1f));
+                timeline.GotoWithCallbacks(2.6f);
+                Assert.That(slots[1].IsLocked, Is.False);
+                Assert.That(goldFlash.enabled, Is.True);
+                Assert.That(bursts.All(burst => !burst.enabled), Is.True, "Gold must not play the diamond-only burst.");
+                Assert.That(UnityEditor.AssetDatabase.GetAssetPath(goldFlash.texture), Does.EndWith("CardFlashGold.png"));
+
+                menu.ShowResearch(); menu.ShowTalents(); yield return null;
+                Assert.That(canvas.IsAnimating, Is.False);
+                foreach (var slot in slots)
+                {
+                    AssertFlipRestored(slot);
+                    Assert.That(slot.GetComponentInChildren<RawImage>(true).enabled, Is.False);
+                    Assert.That(slot.IsSelectable, Is.True);
+                }
+
+                // A diamond in the middle must also hold the card to its right.
+                var progression = ui.GetComponentInChildren<TraitScreenController>(true);
+                var nextDraft = progression.TraitCards.Capture();
+                nextDraft.points = 1;
+                nextDraft.revealed = false;
+                nextDraft.candidateIds = new List<string> {
+                    "trait_card.hunting_wisdom", "trait_card.farsight", "trait_card.treasure_chest" };
+                progression.TraitCards.Restore(nextDraft);
+                canvas.Refresh();
+                canvas.RevealCards();
+                timeline = (Sequence)typeof(TraitCardFlipGroup).GetField("revealSequence",
+                    BindingFlags.Instance | BindingFlags.NonPublic).GetValue(flipGroup);
+                timeline.Pause();
+                var lastLock = slots[2].transform.Find("Visual/LockedView/LockedImage");
+                timeline.GotoWithCallbacks(.8f);
+                Assert.That(slots[0].IsLocked, Is.False);
+                Assert.That(slots[1].IsLocked && slots[2].IsLocked, Is.True);
+                timeline.GotoWithCallbacks(2.22f);
+                Assert.That(slots[1].IsLocked, Is.False);
+                Assert.That(slots[2].IsLocked, Is.True);
+                Assert.That(Quaternion.Angle(lastLock.localRotation, Quaternion.identity), Is.LessThan(.01f));
+                timeline.GotoWithCallbacks(2.34f);
+                Assert.That(Quaternion.Angle(lastLock.localRotation, Quaternion.identity), Is.GreaterThan(.1f));
+                menu.ShowResearch(); menu.ShowTalents(); yield return null;
+                foreach (var slot in slots) AssertFlipRestored(slot);
+
+                nextDraft = progression.TraitCards.Capture();
+                nextDraft.points = 1;
+                nextDraft.revealed = false;
+                nextDraft.candidateIds = new List<string> {
+                    "trait_card.farsight", "trait_card.expanding_focus", "trait_card.hunting_wisdom" };
+                progression.TraitCards.Restore(nextDraft);
+                canvas.Refresh(); canvas.RevealCards();
+                timeline = (Sequence)typeof(TraitCardFlipGroup).GetField("revealSequence",
+                    BindingFlags.Instance | BindingFlags.NonPublic).GetValue(flipGroup);
+                timeline.Pause(); timeline.GotoWithCallbacks(1.3f);
+                Assert.That(bursts[0].enabled, Is.True);
+                menu.ShowResearch();
+                Assert.That(bursts[0].enabled, Is.False, "Leaving mid-burst must clear the effect.");
+                menu.ShowTalents(); yield return null;
+                foreach (var slot in slots) AssertFlipRestored(slot);
+            }
+            finally
+            {
+                if (scene.IsValid() && scene.isLoaded) SceneManager.UnloadSceneAsync(scene);
+                for (int i = 0; i < keys.Length; i++)
+                    if (previous[i] == null) PlayerPrefs.DeleteKey(keys[i]); else PlayerPrefs.SetString(keys[i], previous[i]);
+                PlayerPrefs.Save();
+            }
+#endif
+            yield return null;
+        }
+
+        private static Bounds BurstBounds(TraitDiamondRevealBurst burst)
+        {
+            Canvas.ForceUpdateCanvases();
+            using var vertices = new VertexHelper();
+            typeof(TraitDiamondRevealBurst).GetMethod("OnPopulateMesh", BindingFlags.Instance | BindingFlags.NonPublic,
+                    null, new[] { typeof(VertexHelper) }, null)
+                .Invoke(burst, new object[] { vertices });
+            var mesh = new Mesh();
+            try { vertices.FillMesh(mesh); return mesh.bounds; }
+            finally { UnityEngine.Object.Destroy(mesh); }
         }
 
         private static IEnumerator WaitForReveal(TraitCardCanvas canvas)

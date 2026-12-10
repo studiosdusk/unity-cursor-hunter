@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using CursorHunter.Audio;
 using CursorHunter.Data;
 using CursorHunter.Progression;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -38,7 +40,9 @@ namespace CursorHunter.App
         private readonly Dictionary<UiScreenId, UiScreenBinding> _bindings =
             new Dictionary<UiScreenId, UiScreenBinding>();
         private UiScreenId _currentScreen = UiScreenId.Trait;
+        private UiScreenId _screenBeforeSettings = UiScreenId.Trait;
         private bool _hasCurrentScreen;
+        private bool _hasScreenBeforeSettings;
         private bool _bindingsInitialized;
         public event Action<UiScreenId, UiScreenId> ScreenChanged;
         public UiScreenId CurrentScreen => _hasCurrentScreen ? _currentScreen : initialScreen;
@@ -55,11 +59,17 @@ namespace CursorHunter.App
 
         private void OnEnable()
         {
-            if (_hasCurrentScreen) AppAmbientMusic.SetEnabled(_currentScreen != UiScreenId.Combat);
+            if (_hasCurrentScreen) SetMusicForScreen(_currentScreen);
         }
 
-        private void Update() => AppAmbientMusic.Tick(Time.unscaledDeltaTime);
-        private void OnDisable() => AppAmbientMusic.Stop();
+        private void Update()
+        {
+            BackgroundMusic.Tick(Time.unscaledDeltaTime);
+            if (CurrentScreen == UiScreenId.Settings || Keyboard.current == null ||
+                !Keyboard.current.escapeKey.wasPressedThisFrame) return;
+            ShowSettings();
+        }
+        private void OnDisable() => BackgroundMusic.Stop();
 
         // Kept as compatibility entry points for older scene buttons. The menu is no longer a destination.
         public void ShowMainMenu() => ShowTrait();
@@ -71,7 +81,12 @@ namespace CursorHunter.App
         public void CloseFieldSelect() => ShowTrait();
         public void CloseBossSelect() => ShowTrait();
         public void CloseTrait() => ShowTrait();
-        public void CloseSettings() => ShowTrait();
+        public void CloseSettings()
+        {
+            UiScreenId returnScreen = _hasScreenBeforeSettings ? _screenBeforeSettings : UiScreenId.Trait;
+            _hasScreenBeforeSettings = false;
+            ShowScreen(returnScreen);
+        }
 
         // Retry through the same startup and migration path after an update or save restoration.
         public void RetryProfileLoad()
@@ -97,6 +112,11 @@ namespace CursorHunter.App
                 }
             }
             UiScreenId previous = CurrentScreen;
+            if (screenId == UiScreenId.Settings && previous != UiScreenId.Settings)
+            {
+                _screenBeforeSettings = previous;
+                _hasScreenBeforeSettings = true;
+            }
             foreach (UiScreenBinding binding in _bindings.Values)
                 if (binding != target) binding.SetVisible(false);
             if (screenId == UiScreenId.ProfileLoadError && profileErrorMessage != null)
@@ -107,9 +127,7 @@ namespace CursorHunter.App
                     _ => "ui.profile.corrupt"
                 }, string.Empty);
             target.SetVisible(true);
-            if (screenId == UiScreenId.Settings)
-                LanguageSelectorController.EnsureRuntime().AttachSettingsUi(target.Root);
-            AppAmbientMusic.SetEnabled(screenId != UiScreenId.Combat);
+            SetMusicForScreen(screenId);
             if (screenId != UiScreenId.Trait) InstallButtonAudio(target.Root);
             bool changed = !_hasCurrentScreen || previous != screenId;
             _currentScreen = screenId;
@@ -123,6 +141,18 @@ namespace CursorHunter.App
             InitializeBindings();
             return _bindings.TryGetValue(screenId, out UiScreenBinding binding) &&
                 binding.IsValid && binding.Root.activeSelf;
+        }
+
+        private static void SetMusicForScreen(UiScreenId screenId)
+        {
+            if (screenId != UiScreenId.Combat)
+            {
+                BackgroundMusic.SetCue(MusicCue.Upgrade);
+                return;
+            }
+            var hunt = FindFirstObjectByType<HuntManager>(FindObjectsInactive.Include);
+            BackgroundMusic.SetCue(hunt != null && hunt.IsBossCombatActive
+                ? MusicCue.BossCombat : MusicCue.NormalCombat);
         }
 
         private void InitializeBindings(bool force = false)
@@ -154,96 +184,4 @@ namespace CursorHunter.App
         }
     }
 
-    /// <summary>Loops the authored peaceful theme outside of combat.</summary>
-    internal static class AppAmbientMusic
-    {
-        private const string RootName = "CursorHunter_NonCombatMusic";
-        private const string ResourcePath = "Audio/PeacefulFantasyLoop";
-        private const float MusicVolume = 0.24f;
-        private const float FadeSpeed = 0.32f;
-        private static GameObject _root;
-        private static AudioSource _source;
-        private static float _targetVolume;
-        private static bool _missingClipReported;
-
-        public static void Stop()
-        {
-            _targetVolume = 0f;
-            if (_source == null) return;
-            _source.Stop();
-            _source.volume = 0f;
-        }
-
-        public static void SetEnabled(bool enabled)
-        {
-            if (!Application.isPlaying)
-            {
-                return;
-            }
-
-            EnsureInitialized();
-            if (_source == null || _source.clip == null)
-            {
-                if (!_missingClipReported)
-                {
-                    Debug.LogWarning(
-                        "Non-combat music is missing. Expected Resources/Audio/PeacefulFantasyLoop.wav.");
-                    _missingClipReported = true;
-                }
-                return;
-            }
-
-            _targetVolume = enabled ? MusicVolume : 0f;
-            if (enabled && !_source.isPlaying)
-            {
-                _source.volume = 0f;
-                _source.Play();
-            }
-        }
-
-        public static void Tick(float deltaTime)
-        {
-            if (_source == null || !_source.isPlaying)
-            {
-                return;
-            }
-
-            _source.volume = Mathf.MoveTowards(
-                _source.volume,
-                _targetVolume,
-                Mathf.Max(0f, deltaTime) * FadeSpeed);
-            if (_targetVolume <= 0f && _source.volume <= 0.001f)
-            {
-                _source.Stop();
-            }
-        }
-
-        private static void EnsureInitialized()
-        {
-            if (_source != null)
-            {
-                return;
-            }
-
-            _root = GameObject.Find(RootName);
-            if (_root == null)
-            {
-                _root = new GameObject(RootName);
-                UnityEngine.Object.DontDestroyOnLoad(_root);
-            }
-
-            _source = _root.GetComponent<AudioSource>();
-            if (_source == null)
-            {
-                _source = _root.AddComponent<AudioSource>();
-            }
-
-            _source.playOnAwake = false;
-            _source.loop = true;
-            _source.spatialBlend = 0f;
-            _source.volume = 0f;
-            _source.priority = 0;
-            _source.clip = Resources.Load<AudioClip>(ResourcePath);
-        }
-    }
 }

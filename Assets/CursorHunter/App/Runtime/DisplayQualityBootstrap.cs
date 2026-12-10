@@ -51,8 +51,15 @@ namespace CursorHunter.App
                 // The standalone player starts at native display resolution.
                 if (!Application.isEditor && !Application.isMobilePlatform)
                 {
-                    Resolution native = Screen.currentResolution;
-                    Screen.SetResolution(native.width, native.height, FullScreenMode.FullScreenWindow);
+                    if (GameSettingsStore.HasSavedDisplaySettings)
+                    {
+                        GameSettingsStore.ApplyDisplaySettings(GameSettingsStore.ReadDisplaySettings());
+                    }
+                    else
+                    {
+                        Resolution native = Screen.currentResolution;
+                        Screen.SetResolution(native.width, native.height, FullScreenMode.FullScreenWindow);
+                    }
                 }
                 Application.targetFrameRate = PreferredFrameRate;
             }

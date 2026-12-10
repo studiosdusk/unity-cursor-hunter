@@ -52,6 +52,17 @@ namespace CursorHunter.Contracts
                                TraitSnapshotValidation.NonNegative(IncreasePercent);
     }
 
+    /// <summary>Run-long cursor attack radius bonus, additive with other trait range bonuses.</summary>
+    public readonly struct PermanentCursorRangeTraitSnapshot : ITraitCombatEffectSnapshot
+    {
+        public PermanentCursorRangeTraitSnapshot(string cardId, float increasePercent)
+        { CardId = cardId ?? string.Empty; IncreasePercent = increasePercent; }
+        public string CardId { get; }
+        public float IncreasePercent { get; }
+        public bool IsValid => TraitSnapshotValidation.HasId(CardId) &&
+                               TraitSnapshotValidation.NonNegative(IncreasePercent);
+    }
+
     public readonly struct NormalExperienceTraitSnapshot : ITraitCombatEffectSnapshot
     {
         public NormalExperienceTraitSnapshot(string cardId, float bonusPercent)

@@ -258,7 +258,7 @@ namespace CursorHunter.App.Tests
             Assert.That(Object.FindFirstObjectByType<PetSkillController>(), Is.Null);
             yield return CaptureCurrentFrame("starter-combat");
             yield return new WaitForSecondsRealtime(.8f);
-            AssertAmbientMusic(false);
+            AssertNoBackgroundMusic();
 
             // Real targets and the real damage/reward pipeline; no direct wallet grants.
             long wallet = Get<long>(_trait, "_garnetBalance");
@@ -315,7 +315,7 @@ namespace CursorHunter.App.Tests
                 "Production upgrades must not secretly raise HP.");
             hunt.ReturnToMainMenu();
             yield return new WaitForSecondsRealtime(.8f);
-            AssertAmbientMusic(true);
+            AssertNoBackgroundMusic();
         }
 
         [UnityTest]
@@ -914,12 +914,11 @@ namespace CursorHunter.App.Tests
             .GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic, null,
                 args.Select(arg => arg.GetType()).ToArray(), null).Invoke(target, args);
 
-        private void AssertAmbientMusic(bool playing)
+        private void AssertNoBackgroundMusic()
         {
-            AudioSource music = Object.FindObjectsByType<AudioSource>(FindObjectsInactive.Include, FindObjectsSortMode.None)
-                .FirstOrDefault(source => source.clip != null && source.clip.name == "PeacefulFantasyLoop");
-            Assert.That(music, Is.Not.Null);
-            Assert.That(music.isPlaying && music.volume > .01f, Is.EqualTo(playing));
+            var root = GameObject.Find("CursorHunter_BackgroundMusic");
+            Assert.That(root == null || !root.GetComponent<AudioSource>().isPlaying, Is.True,
+                "Empty music slots must not play background music.");
         }
 
         private IEnumerator CaptureCurrentFrame(string label)

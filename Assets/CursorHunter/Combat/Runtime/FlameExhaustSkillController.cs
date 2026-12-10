@@ -247,13 +247,13 @@ namespace CursorHunter.Combat
                     _runtime.CursorSizeRatio, _runtime.HitRadiusMultiplier,
                     _combat.AreaSkillRadiusMultiplier);
                 _activeProjectiles.Add(next);
+                if (i == 0) CombatAudioFeedback.PlaySkill(SkillId, _combat);
                 next.Tick(now, _enemyFilter);
                 if (!IsCurrentRun(runId)) return;
             }
             _nextCastAt = now + _combat.ResolveAutoSkillCooldown(
                 _runtime.CooldownSeconds);
             _hasCast = true;
-            CombatAudioFeedback.PlaySkill(SkillId);
         }
 
         internal bool IsCurrentRun(RunId runId) =>

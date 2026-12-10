@@ -147,6 +147,30 @@ namespace CursorHunter.Progression
             return Commit(next);
         }
 
+        // Test-only draft: guarantee one eligible card while preserving normal save and reroll rules.
+        internal bool RerollWithGuaranteedCandidateForTesting(IReadOnlyList<string> ids)
+        {
+            if (!CanReroll || ids == null) return false;
+            var eligible = new List<string>();
+            foreach (string id in ids)
+                if (catalog.Contains(id) && !state.ownedIds.Contains(id) && !eligible.Contains(id)) eligible.Add(id);
+            if (eligible.Count == 0) return false;
+
+            string guaranteed = eligible.Count == 1 ? eligible[0] : eligible[NextIndex(eligible.Count)];
+            var next = state.Copy();
+            next.remainingRerolls--;
+            next.candidateIds.Clear();
+            next.candidateIds.Add(guaranteed);
+            FillCandidates(next);
+            if (next.candidateIds.Count > 1)
+            {
+                int index = NextIndex(next.candidateIds.Count);
+                next.candidateIds[0] = next.candidateIds[index];
+                next.candidateIds[index] = guaranteed;
+            }
+            return Commit(next);
+        }
+
         internal bool GrantCardsForTesting(IEnumerable<string> ids)
         {
             var next = state.Copy();
@@ -189,13 +213,19 @@ namespace CursorHunter.Progression
             {
                 int total = 0;
                 foreach (string id in pool) total = checked(total + drawWeight(id));
-                int roll = randomIndex(total);
-                if (roll < 0 || roll >= total) throw new InvalidOperationException("Invalid random index.");
+                int roll = NextIndex(total);
                 int index = 0;
                 while (roll >= drawWeight(pool[index])) roll -= drawWeight(pool[index++]);
                 next.candidateIds.Add(pool[index]);
                 pool.RemoveAt(index);
             }
+        }
+
+        private int NextIndex(int count)
+        {
+            int index = randomIndex(count);
+            if (index < 0 || index >= count) throw new InvalidOperationException("Invalid random index.");
+            return index;
         }
 
         private bool Commit(TraitCardProgressData next)

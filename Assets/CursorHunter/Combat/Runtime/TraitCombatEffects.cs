@@ -9,6 +9,7 @@ namespace CursorHunter.Combat
     {
         private readonly List<BattleRewardTraitEffect> rewards = new List<BattleRewardTraitEffect>();
         private readonly List<CursorRangeTraitEffect> ranges = new List<CursorRangeTraitEffect>();
+        private double permanentCursorRangeBonus;
         private readonly List<NormalExperienceTraitEffect> experience = new List<NormalExperienceTraitEffect>();
         private readonly List<TreasureChestTraitSnapshot> chests = new List<TreasureChestTraitSnapshot>();
         private readonly List<KillExplosionTraitEffect> explosions = new List<KillExplosionTraitEffect>();
@@ -90,6 +91,9 @@ namespace CursorHunter.Combat
                     case CursorRangeTraitSnapshot range:
                         effects.ranges.Add(new CursorRangeTraitEffect(range, effectSeed));
                         break;
+                    case PermanentCursorRangeTraitSnapshot range:
+                        effects.permanentCursorRangeBonus += range.IncreasePercent;
+                        break;
                     case NormalExperienceTraitSnapshot xp:
                         effects.experience.Add(new NormalExperienceTraitEffect(xp));
                         break;
@@ -154,7 +158,7 @@ namespace CursorHunter.Combat
         {
             get
             {
-                double bonus = 0d;
+                double bonus = permanentCursorRangeBonus;
                 foreach (var effect in ranges) if (effect.IsActive) bonus += effect.IncreasePercent;
                 return (float)(1d + bonus / 100d);
             }

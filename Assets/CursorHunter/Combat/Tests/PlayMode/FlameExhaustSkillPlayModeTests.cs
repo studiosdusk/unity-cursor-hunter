@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
+using CursorHunter.Audio;
 using CursorHunter.Contracts;
 using NUnit.Framework;
 using UnityEngine;
@@ -28,6 +29,7 @@ namespace CursorHunter.Combat.Tests
         public IEnumerator PiercesTwoTargetsOnceEachAndPlaysHitVfx()
         {
 #if UNITY_EDITOR
+            SkillAudioTestUtil.Reset();
             yield return LoadSandbox();
             CursorHitEffectSandbox sandbox = Object.FindFirstObjectByType<CursorHitEffectSandbox>();
             CombatRunController combat = sandbox.GetComponent<CombatRunController>();
@@ -58,6 +60,8 @@ namespace CursorHunter.Combat.Tests
             Assert.That(controller.PooledHitEffectCount, Is.EqualTo(16));
             combat.AdvanceTime(0.01f);
             yield return null;
+            Assert.That(SkillAudioTestUtil.WasAssigned(SoundCue.FlameExhaust), Is.True,
+                "A launched projectile should request the flame sound.");
 
             FlameExhaustProjectile projectile = ActiveProjectile(controller);
             Assert.That(projectile.GetComponentInChildren<SpriteRenderer>().sprite,

@@ -8,7 +8,7 @@ namespace CursorHunter.Progression
         private bool _retiredProfile;
 
         /// <summary>Clear the profile and prevent this scene from saving again while App restarts it.</summary>
-        public bool TryResetAllProgressForTesting()
+        public bool TryResetAllProgress()
         {
             if (_retiredProfile) return true;
             EnsureProgressionState();
@@ -17,6 +17,9 @@ namespace CursorHunter.Progression
             _pendingResearchLayoutSave = false;
             return true;
         }
+
+        // Retained for existing editor and play mode tools.
+        public bool TryResetAllProgressForTesting() => TryResetAllProgress();
 
         /// <summary>Advance exactly one player level through the normal XP/trait-point transaction.</summary>
         public bool TryIncreaseUserLevelForTesting()

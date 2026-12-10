@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Reflection;
+using CursorHunter.Audio;
 using CursorHunter.Contracts;
 using NUnit.Framework;
 using UnityEngine;
@@ -17,6 +18,52 @@ namespace CursorHunter.Combat.Tests
         {
             if (_sandboxScene.IsValid() && _sandboxScene.isLoaded)
                 yield return SceneManager.UnloadSceneAsync(_sandboxScene);
+        }
+
+        [UnityTest]
+        public IEnumerator ThunderSoundStartsAtImpact()
+        {
+#if UNITY_EDITOR
+            yield return LoadSandbox();
+            var sandbox = Object.FindFirstObjectByType<CursorHitEffectSandbox>();
+            var combat = sandbox.GetComponent<CombatRunController>();
+            var controller = sandbox.GetComponentInChildren<ThunderSkillController>(true);
+            SetField(sandbox, "_autoHit", false);
+            SetField(controller, "editorSkillAcquired", true);
+            SetBaseStat(controller, "ImpactDelaySeconds", 0.5f);
+            SetBaseStat(controller, "EffectDurationSeconds", 0.8f);
+            var audioRoot = GameObject.Find("CursorHunter_SoundEffects");
+            if (audioRoot != null) Object.DestroyImmediate(audioRoot);
+            typeof(SoundEffects).GetMethod("ResetStatics", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, null);
+            var catalog = Resources.Load<SoundCatalog>("Audio/SoundCatalog");
+            var clip = System.Array.Find(catalog.entries, entry => entry.cue == SoundCue.Thunder).clip;
+            Assert.That(clip, Is.Not.Null);
+            bool ThunderPlaying()
+            {
+                var root = GameObject.Find("CursorHunter_SoundEffects");
+                return root != null && System.Array.Exists(root.GetComponents<AudioSource>(),
+                    source => source.isPlaying && source.clip == clip);
+            }
+
+            combat.ConfigureSkills(null);
+            combat.AdvanceTime(0.01f);
+            yield return null;
+            Assert.That(controller.ActiveEffectCount, Is.EqualTo(1));
+            Assert.That(ThunderPlaying(), Is.False);
+            combat.AdvanceTime(0.2f);
+            yield return null;
+            Assert.That(ThunderPlaying(), Is.False);
+            combat.AdvanceTime(0.35f);
+            yield return null;
+            Assert.That(ThunderPlaying(), Is.True);
+            var thunderSource = System.Array.Find(GameObject.Find("CursorHunter_SoundEffects").GetComponents<AudioSource>(),
+                source => source.isPlaying && source.clip == clip);
+            Assert.That(thunderSource.volume, Is.EqualTo(0.2f).Within(0.001f));
+            combat.TryAbortRun(RunEndReason.UserExit, default, out _);
+#else
+            Assert.Ignore("The sandbox scene is loaded through the Editor PlayMode runner.");
+            yield break;
+#endif
         }
 
         [UnityTest]
@@ -38,7 +85,6 @@ namespace CursorHunter.Combat.Tests
             combat.AdvanceTime(0.01f);
             yield return null;
             Assert.That(controller.ActiveEffectCount, Is.EqualTo(1));
-            AssertThunderAudioPlayed();
             ThunderEffect effect = ActiveEffect(controller);
             MonsterCombatTarget primary = TargetOf(effect);
             Assert.That(primary, Is.Not.Null);
@@ -203,62 +249,6 @@ namespace CursorHunter.Combat.Tests
                 Is.GreaterThan(0.1f));
             Assert.That(Vector3.Distance(hitPoint.position, bounds.center),
                 Is.LessThan(0.01f));
-        }
-
-        private static void AssertThunderAudioPlayed()
-        {
-            System.Type audioType = typeof(ThunderSkillController).Assembly.GetType(
-                "CursorHunter.Combat.CombatAudioFeedback");
-            Assert.That(audioType, Is.Not.Null);
-            AudioClip[] clips = (AudioClip[])audioType.GetField("_clips",
-                BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
-            AudioSource[] sources = (AudioSource[])audioType.GetField("SkillSources",
-                BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
-            Assert.That(clips, Is.Not.Null);
-            Assert.That(clips.Length, Is.GreaterThan(4));
-            Assert.That(sources[2].isPlaying, Is.True,
-                "Thunder must use its reserved skill voice when it activates.");
-
-            AudioClip thunder = clips[4];
-            Assert.That(thunder, Is.Not.Null);
-            Assert.That(thunder.length, Is.GreaterThanOrEqualTo(0.8f));
-            var samples = new float[thunder.samples * thunder.channels];
-            Assert.That(thunder.GetData(samples, 0), Is.True);
-            float alpha = 1f - Mathf.Exp(-2f * Mathf.PI * 180f / thunder.frequency);
-            float lowPass = 0f;
-            double lowFrequencyEnergy = 0d;
-            int measured = 0;
-            for (int i = 0; i < samples.Length; i++)
-            {
-                lowPass += alpha * (samples[i] - lowPass);
-                if (i < thunder.frequency / 20) continue;
-                lowFrequencyEnergy += lowPass * lowPass;
-                measured++;
-            }
-
-            double lowFrequencyRms = System.Math.Sqrt(lowFrequencyEnergy / measured);
-            Assert.That(lowFrequencyRms, Is.GreaterThan(0.06d),
-                "Thunder should have a sustained low-frequency rumble beneath its crack.");
-
-            double attackRms = MeasureRms(samples, thunder.frequency, 0.005f, 0.075f);
-            double rollingRms = MeasureRms(samples, thunder.frequency, 0.22f, 0.42f);
-            double tailRms = MeasureRms(samples, thunder.frequency, 0.72f, 0.8f);
-            Assert.That(attackRms, Is.GreaterThan(rollingRms),
-                "Thunder should begin with a distinct lightning crack.");
-            Assert.That(rollingRms, Is.GreaterThan(0.035d),
-                "The thunder roll should remain audible after the initial crack.");
-            Assert.That(tailRms, Is.LessThan(rollingRms * 0.8d),
-                "The thunder tail should fade instead of stopping abruptly.");
-        }
-
-        private static double MeasureRms(float[] samples, int sampleRate, float start, float end)
-        {
-            int first = Mathf.Clamp(Mathf.FloorToInt(start * sampleRate), 0, samples.Length);
-            int last = Mathf.Clamp(Mathf.CeilToInt(end * sampleRate), first + 1, samples.Length);
-            double energy = 0d;
-            for (int i = first; i < last; i++)
-                energy += samples[i] * samples[i];
-            return System.Math.Sqrt(energy / (last - first));
         }
 
         private static void SetBaseStat(object instance, string name, object value)

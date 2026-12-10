@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 
@@ -192,6 +193,16 @@ namespace CursorHunter.Data
             if (!string.IsNullOrEmpty(key) && _entriesByKey.TryGetValue(key, out Entry entry))
                 return entry.Resolve(Language, fallback);
             return fallback;
+        }
+
+        public static string[] KeysWithPrefix(string prefix)
+        {
+            Load();
+            if (string.IsNullOrEmpty(prefix)) return Array.Empty<string>();
+            return _entriesByKey.Keys
+                .Where(key => key.StartsWith(prefix, StringComparison.Ordinal))
+                .OrderBy(key => key, StringComparer.Ordinal)
+                .ToArray();
         }
 
         public static string Format(string key, string fallbackFormat, params object[] arguments)

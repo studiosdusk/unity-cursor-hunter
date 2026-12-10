@@ -71,6 +71,9 @@ namespace CursorHunter.App
                         effect = new CursorRangeTraitSnapshot(id, range.intervalSeconds, range.chancePercent,
                             range.durationSeconds, range.rangeIncreasePercent);
                         break;
+                    case TraitCardEffectKind.PermanentCursorRangeBonus:
+                        effect = new PermanentCursorRangeTraitSnapshot(id, gameplay.permanentCursorRange.rangeIncreasePercent);
+                        break;
                     case TraitCardEffectKind.NormalMonsterExperienceBonus:
                         effect = new NormalExperienceTraitSnapshot(id, gameplay.normalMonsterExperience.bonusPercent);
                         break;

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CursorHunter.Combat;
+using CursorHunter.Audio;
 using CursorHunter.Contracts;
 using CursorHunter.Data;
 using DG.Tweening;
@@ -66,7 +67,6 @@ namespace CursorHunter.App
         private Image[] _glows;
         private long[] _finalAmounts, _previewAmounts, _piggyPending;
         private bool[] _previewVisibility;
-        private AudioSource[] _voices;
         private Canvas _effectCanvas;
         private CombatRunController _subscribed;
         private GemstoneCollectionSettings _live;
@@ -138,7 +138,7 @@ namespace CursorHunter.App
                 !Range(s.motion.curvature) || s.motion.scatterCurve == null || s.motion.attractionCurve == null ||
                 s.motion.birthDuration <= 0 || s.motion.shrinkDuration <= 0 || s.motion.fullDistance <= 0 ||
                 s.counter.countDuration <= 0 || s.counter.riseDuration <= 0 || s.counter.returnDuration <= 0 ||
-                s.counter.minimumPopInterval <= 0 || s.finishDuration < 0 || s.sound.voices < 1 ||
+                s.counter.minimumPopInterval <= 0 || s.finishDuration < 0 ||
                 s.sound.minimumInterval <= 0 || !Range(s.sound.pitch))
                 return "시간·범위·곡선의 최솟값과 최댓값을 확인하세요.";
             return null;
@@ -192,15 +192,6 @@ namespace CursorHunter.App
                 _pool[i] = Instantiate(flyPrefab, effectRoot);
                 _pool[i].Initialize();
             }
-            _voices = new AudioSource[settings.sound.voices];
-            for (int i = 0; i < _voices.Length; i++)
-            {
-                var voice = new GameObject("GemstoneAudio_" + i);
-                voice.transform.SetParent(transform, false);
-                _voices[i] = voice.AddComponent<AudioSource>();
-                _voices[i].playOnAwake = false; _voices[i].spatialBlend = 0f;
-                _voices[i].ignoreListenerPause = false;
-            }
             _subscribed = combat;
             _subscribed.RewardResolved += HandleReward;
             _subscribed.PiggyBankPaid += HandlePiggyBankPaid;
@@ -232,7 +223,7 @@ namespace CursorHunter.App
         {
             if (!isActiveAndEnabled || source == null || !source.IsRunActive || !Initialize()) return;
             if (Owns(source.CurrentRunId)) return;
-            if (_capacity != settings.budget.poolSize || _voices.Length != settings.sound.voices ||
+            if (_capacity != settings.budget.poolSize ||
                 _configuredQueueCapacity != settings.budget.queueCapacity)
             {
                 Shutdown();
@@ -597,7 +588,7 @@ namespace CursorHunter.App
                 _counters[i].Snap(restore ? _previewAmounts[i] : clearNumbers ? 0L : _counters[i].Actual);
                 if (restore && bindings[i].row != null) bindings[i].row.SetActive(_previewVisibility[i]);
             }
-            foreach (AudioSource voice in _voices) if (voice != null) voice.Stop();
+            SoundEffects.StopOwner(this);
             _soundPaused = false;
             if (restore && restoreScreen && uiRootController != null &&
                 (combat == null || !combat.IsRunActive)) uiRootController.ShowScreen(_previewScreen);
@@ -634,24 +625,19 @@ namespace CursorHunter.App
         public void PreviewConfigured() { Preview(previewAmount, previewKills, previewCurrency); }
         private void PauseAudio(bool paused)
         {
-            if (_soundPaused == paused || _voices == null) return;
+            if (_soundPaused == paused) return;
             _soundPaused = paused;
-            foreach (AudioSource voice in _voices) { if (paused) voice.Pause(); else voice.UnPause(); }
+            SoundEffects.PauseOwner(this, paused);
         }
         private void PlayArrivalSound()
         {
             if (_soundRow < 0 || _clock - _lastSound < _live.sound.minimumInterval || _live.sound.volume <= 0f) return;
             bool bonus = bindings[_soundRow].currencyId != "gem.garnet";
-            AudioClip clip = bonus ? _live.sound.bonusClip : _live.sound.commonClip;
-            if (clip == null) return;
-            AudioSource free = null;
-            foreach (AudioSource voice in _voices) if (!voice.isPlaying) { free = voice; break; }
-            if (free == null) return;
+            SoundCue cue = bonus ? SoundCue.GemBonus : SoundCue.GemCommon;
+            if (!SoundEffects.HasClip(cue)) return;
             float cadence = _clock - _lastSound < 0.35f ? 0.6f : 0f;
-            free.clip = clip; free.outputAudioMixerGroup = _live.sound.mixer;
-            free.volume = _live.sound.volume;
-            free.pitch = Mathf.Lerp(_live.sound.pitch.x, _live.sound.pitch.y, Mathf.Clamp01(cadence + Random01() * 0.4f));
-            free.Play(); _lastSound = _clock;
+            float pitch = Mathf.Lerp(_live.sound.pitch.x, _live.sound.pitch.y, Mathf.Clamp01(cadence + Random01() * 0.4f));
+            if (SoundEffects.Play(cue, _live.sound.volume, pitch, this) != 0) _lastSound = _clock;
         }
         private void Shutdown()
         {
@@ -668,7 +654,6 @@ namespace CursorHunter.App
             foreach (var counter in _counters) counter.Dispose();
             foreach (var view in _pool) if (view != null) DestroyOwned(view.gameObject);
             foreach (var glow in _glows) if (glow != null) DestroyOwned(glow.gameObject);
-            foreach (var voice in _voices) if (voice != null) DestroyOwned(voice.gameObject);
             _ready = false;
         }
         private static void DestroyOwned(GameObject item)
