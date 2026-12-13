@@ -12,6 +12,8 @@ namespace CursorHunter.App
         [SerializeField] private BossHealthPresenter bossHealth;
         private bool _lastRunWasBoss, _lastBossSucceeded;
         private int _lastBossStage, _sessionHighestBossStage;
+        public bool IsBossCombatActive => combatRunController != null &&
+            combatRunController.IsRunActive && combatRunController.IsBossRun;
         public bool IsBossDeathPlaying => monsterSpawner != null && monsterSpawner.IsBossDeathPlaying;
         public int HighestBossStageCleared => connectTraitScreenToCombat && progressionController != null
             ? progressionController.HighestBossStageCleared : _sessionHighestBossStage;

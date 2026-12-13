@@ -28,6 +28,8 @@ namespace CursorHunter.App.Editor
             "settings.quit.confirm_title", "settings.quit.confirm_body",
             "settings.reset.confirm_title", "settings.reset.confirm_body",
             "settings.display.confirm_title", "settings.display.confirm_body",
+            "settings.display.mode", "settings.display.windowed", "settings.display.apply", "settings.display.revert",
+            "settings.resolution.recommended", "settings.resolution.current",
             "settings.confirm.keep", "settings.confirm.reset", "settings.confirm.quit",
             "settings.confirm.cancel", "settings.confirm.ok",
             "settings.reset.failed_title", "settings.reset.failed_body",

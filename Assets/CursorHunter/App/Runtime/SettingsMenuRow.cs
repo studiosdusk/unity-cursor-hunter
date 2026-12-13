@@ -26,6 +26,8 @@ namespace CursorHunter.App
         public Selectable Control => slider != null ? (Selectable)slider : cycle;
         public event Action<SettingsMenuRow> Pointed;
 
+        public void BindPicker(Action open) => cycle.onClick.AddListener(open.Invoke);
+
         public void BindChoice(Action<int> step)
         {
             previous.onClick.AddListener(() => step(-1));

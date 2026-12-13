@@ -179,6 +179,30 @@ MonoBehaviour:
     m_Key: settings.back
     m_Metadata:
       m_Items: []
+  - m_Id: 56234492289024
+    m_Key: settings.display.mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56244306960384
+    m_Key: settings.display.windowed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56244306960385
+    m_Key: settings.display.apply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56244306960386
+    m_Key: settings.display.revert
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56244306960387
+    m_Key: settings.resolution.recommended
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56244306960388
+    m_Key: settings.resolution.current
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -119,7 +119,7 @@
 | `trait_card.ui.rerolls` | 남은 재설정 {0}회 | Rerolls left {0} | 신규 제안. 버튼 한 줄 |
 | `ui.pets.interval` | {0}초마다 | Every {0}s | 기존 펫 문구 |
 | `stage.ui.raid_stage` | [{0}단계] | [Stage {0}] | 기존 하단 목적지 |
-| `settings.confirm.keep` | 유지 ({0}) | Keep ({0}) | 기존 초 단위 확인 |
+| `settings.confirm.keep` | 유지 ({0}초) | Keep ({0}s) | 화면 설정 자동 복구까지 남은 시간 |
 
 탭과 입장 버튼의 기본안은 **연구 / Research, 유물 / Relics, 특성 / Traits, 펫 / Pets, 월드 / World, 레이드 / Raid**다. ‘레이드’는 입장 모드, ‘보스’는 상대를 가리킨다. 같은 재화 `gem.dragon`에 ‘드래곤 스톤’과 ‘드래곤 젬’이 섞여 있어 **드래곤 젬 / Dragon Gem**으로 통일하는 안을 제안한다. ‘공격력’은 짧은 펫 항목에서 **Attack**, 상세 능력치에서는 **Attack Power**를 허용한다.
 

@@ -66,15 +66,17 @@ namespace CursorHunter.App.Editor
 
                 Assign(controller, "music", Row(card, "Music", Caption("music"), 209));
                 Assign(controller, "sound", Row(card, "Sound", Caption("sound"), 107));
-                Assign(controller, "resolution", Row(card, "Resolution", Caption("resolution"), 5, "1920 × 1080"));
-                Assign(controller, "fullscreen", Row(card, "Fullscreen", Caption("fullscreen"), -97, Caption("on")));
+                Assign(controller, "fullscreen", Row(card, "Fullscreen", Caption("display.mode"), 5, Caption("fullscreen")));
+                Assign(controller, "resolution", Row(card, "Resolution", Caption("resolution"), -97, "1920 × 1080"));
                 Assign(controller, "language", Row(card, "Language", Caption("language"), -199, Caption("language.name.ko")));
 
-                ActionButton(controller, card, "close", Caption("back"), -152, -345, 229, 48, Gold);
-                ActionButton(controller, card, "quit", Caption("quit"), 152, -345, 264, 48, Coral);
+                ActionButton(controller, card, "close", Caption("back"), -292, -345, 229, 48, Gold);
+                ActionButton(controller, card, "apply", Caption("display.apply"), 0, -345, 229, 48, Muted);
+                ActionButton(controller, card, "quit", Caption("quit"), 292, -345, 264, 48, Coral);
                 var reset = ActionButton(controller, menu, "reset", Caption("reset"), -159, 57, 260, 30, Muted);
                 reset.anchorMin = reset.anchorMax = new Vector2(1, 0);
 
+                BuildResolutionPicker(root, controller, Caption);
                 BuildConfirmation(root, controller, Caption);
                 controller.ApplyModifiedPropertiesWithoutUndo();
                 if (PrefabUtility.SaveAsPrefabAsset(root.gameObject, PrefabPath) == null)
@@ -116,9 +118,20 @@ namespace CursorHunter.App.Editor
             {
                 var value = Text(name + "Value", rect, option, 44, Color.white, 168, 0, 380, 80);
                 Assign(serialized, "value", value);
-                Assign(serialized, "cycle", MakeButton(value, false));
-                Assign(serialized, "previous", Arrow(rect, "Left", -72));
-                Assign(serialized, "next", Arrow(rect, "Right", 408));
+                bool dropdown = name == "Resolution";
+                Assign(serialized, "cycle", MakeButton(value, dropdown));
+                if (dropdown)
+                {
+                    value.rectTransform.sizeDelta = new Vector2(540, 82);
+                    var arrow = ImageAt("Expand", value.transform, Load<Sprite>(IconRoot + "UI_Common_Arrow_04_Yellow_Right.png"),
+                        Color.white, 240, 0, 50, 50);
+                    arrow.rectTransform.localRotation = Quaternion.Euler(0, 0, -90);
+                }
+                else
+                {
+                    Assign(serialized, "previous", Arrow(rect, "Left", -72));
+                    Assign(serialized, "next", Arrow(rect, "Right", 408));
+                }
             }
             serialized.ApplyModifiedPropertiesWithoutUndo();
             return row;
@@ -154,8 +167,85 @@ namespace CursorHunter.App.Editor
             var name = char.ToUpperInvariant(key[0]) + key.Substring(1);
             var label = Text(name + "Button", parent, caption, size, color, x, y, width, 82);
             Assign(controller, key + "ButtonText", label);
-            Assign(controller, key + "Button", MakeButton(label, true));
+            Assign(controller, key + "Button", MakeButton(label, key != "apply"));
             return label.rectTransform;
+        }
+
+        private static void BuildResolutionPicker(Transform root, SerializedObject controller, Func<string, string> caption)
+        {
+            var overlay = Node("ResolutionPicker", root);
+            Stretch(overlay);
+            var shade = ImageAt("Backdrop", overlay, null, new Color32(3, 10, 21, 120));
+            Stretch(shade.rectTransform);
+            var backdrop = MakeButton(shade, false);
+            backdrop.transition = Selectable.Transition.None;
+            backdrop.navigation = new Navigation { mode = Navigation.Mode.None };
+            var picker = overlay.gameObject.AddComponent<ResolutionPicker>();
+            Assign(controller, "resolutionPicker", picker);
+            var view = new SerializedObject(picker);
+            Assign(view, "backdrop", backdrop);
+            var card = ImageAt("ResolutionCard", overlay, Load<Sprite>(PopupPath), Color.white, 0, 0, 940, 730);
+            card.type = Image.Type.Sliced;
+            card.raycastTarget = true;
+            Assign(view, "panel", card.rectTransform);
+            Assign(controller, "resolutionTitle", Text("ResolutionTitle", card.transform, caption("resolution.choose"),
+                51, Gold, 0, 292, 790, 86));
+            var back = Text("ResolutionBack", card.transform, caption("back"), 41, Gold, 0, -293, 260, 80);
+            Assign(controller, "resolutionBack", back);
+            Assign(view, "back", MakeButton(back, true));
+
+            var viewport = ImageAt("Viewport", card.transform, null, Color.clear, -10, 0, 844, 468);
+            viewport.raycastTarget = true;
+            viewport.gameObject.AddComponent<RectMask2D>();
+            var scroll = viewport.gameObject.AddComponent<ScrollRect>();
+            Assign(view, "scroll", scroll);
+            scroll.horizontal = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 64;
+            scroll.viewport = viewport.rectTransform;
+            var content = Node("Options", viewport.transform);
+            scroll.content = content;
+            content.pivot = new Vector2(.5f, 1);
+            content.anchorMin = Vector2.up;
+            content.anchorMax = Vector2.one;
+
+            var track = ImageAt("Track", card.transform, null, new Color32(14, 26, 43, 200), 426, 0, 12, 456);
+            track.raycastTarget = true;
+            var bar = track.gameObject.AddComponent<Scrollbar>();
+            bar.navigation = new Navigation { mode = Navigation.Mode.None };
+            var handle = ImageAt("Handle", track.transform, null, Sky);
+            handle.raycastTarget = true;
+            Stretch(handle.rectTransform);
+            bar.targetGraphic = handle;
+            bar.handleRect = handle.rectTransform;
+            bar.direction = Scrollbar.Direction.BottomToTop;
+            scroll.verticalScrollbar = bar;
+
+            var row = ImageAt("ResolutionOption", content,
+                Load<Sprite>("Assets/DownLoadAssets/Casual_GUI/GUI Pro-SimpleCasual/ResourcesData/Sprites/Components/Frame/Frame_Custom/ListFrame00_White.png"),
+                Color.white, 0, -39, 840, 72);
+            row.rectTransform.anchorMin = row.rectTransform.anchorMax = new Vector2(.5f, 1);
+            row.type = Image.Type.Sliced;
+            row.pixelsPerUnitMultiplier = 3f;
+            var button = MakeButton(row, false);
+            Assign(view, "itemTemplate", button);
+            var colors = button.colors;
+            colors.fadeDuration = .08f;
+            colors.normalColor = new Color32(22, 38, 57, 220);
+            colors.highlightedColor = new Color32(54, 89, 125, 255);
+            colors.selectedColor = new Color32(46, 75, 109, 255);
+            colors.pressedColor = new Color32(37, 61, 92, 255);
+            button.colors = colors;
+            ImageAt("Selected", row.transform, Load<Sprite>(IconRoot + "UI_Common_Check_01_Green.png"),
+                Color.white, -375, 0, 44, 44);
+            Text("OptionSize", row.transform, "1920 × 1080", 36, Color.white, -202, 0, 290, 65);
+            Text("OptionAspect", row.transform, "16:9", 27, Muted, 14, 0, 120, 60);
+            Text("OptionCurrent", row.transform, caption("resolution.current"), 26, Sky, 135, 0, 116, 60);
+            Text("OptionRecommended", row.transform, caption("resolution.recommended"), 26,
+                new Color32(184, 245, 138, 255), 300, 0, 208, 60);
+            row.gameObject.SetActive(false);
+            view.ApplyModifiedPropertiesWithoutUndo();
+            overlay.gameObject.SetActive(false);
         }
 
         private static void BuildConfirmation(Transform root, SerializedObject controller, Func<string, string> caption)
