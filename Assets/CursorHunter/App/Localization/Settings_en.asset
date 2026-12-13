@@ -1,0 +1,191 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Settings_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: bcc79f2708fa742ec8e4bd5801fbff2c, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 1366286336
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5304737792
+    m_Localized: Audio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932096
+    m_Localized: Music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932097
+    m_Localized: Sound Effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932098
+    m_Localized: Display
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932099
+    m_Localized: Resolution
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932100
+    m_Localized: Fullscreen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932101
+    m_Localized: Language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932102
+    m_Localized: Select Resolution
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932103
+    m_Localized: Select Language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932104
+    m_Localized: Languages other than Korean and English currently use Korean.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932105
+    m_Localized: Quit Game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932106
+    m_Localized: Reset Data
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932107
+    m_Localized: On
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932108
+    m_Localized: Off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932109
+    m_Localized: Quit Game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932110
+    m_Localized: Do you want to quit the game?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932111
+    m_Localized: Reset Data
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932112
+    m_Localized: 'Reset all game progress?
+
+      This cannot be undone.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932113
+    m_Localized: Display Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932114
+    m_Localized: Keep these display settings?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932115
+    m_Localized: Keep ({0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932116
+    m_Localized: Reset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932117
+    m_Localized: Quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932118
+    m_Localized: Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932119
+    m_Localized: OK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932120
+    m_Localized: Reset Failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932121
+    m_Localized: 'Could not reset progress.
+
+      Please check the save data.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932122
+    m_Localized: Korean
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932123
+    m_Localized: English
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932124
+    m_Localized: Japanese
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932125
+    m_Localized: Chinese (Simplified)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932126
+    m_Localized: Chinese (Traditional)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932127
+    m_Localized: Spanish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932128
+    m_Localized: French
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932129
+    m_Localized: German
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932130
+    m_Localized: Portuguese (Brazil)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932131
+    m_Localized: Italian
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932132
+    m_Localized: Russian
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932133
+    m_Localized: Arabic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932134
+    m_Localized: Back
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

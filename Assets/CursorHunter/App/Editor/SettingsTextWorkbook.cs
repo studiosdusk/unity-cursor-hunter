@@ -1,33 +1,27 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text;
 using CursorHunter.Data;
+using CursorHunter.Data.Editor;
 using UnityEditor;
 using UnityEditor.Build;
-using UnityEditor.Localization;
 using UnityEngine;
-using UnityEngine.Localization;
-using UnityEngine.Localization.Metadata;
-using UnityEngine.Localization.Settings;
 
 namespace CursorHunter.App.Editor
 {
-    /// <summary>SettingsText.xlsx is authoritative; the runtime UI catalog is generated from it.</summary>
+    /// <summary>SettingsText.xlsx is authoritative; Unity tables are generated from it.</summary>
     [InitializeOnLoad]
     public static class SettingsTextWorkbook
     {
         public const string Path = "Assets/CursorHunter/Data/Authoring/SettingsText.xlsx";
         private const string SheetName = "설정 표시 정보";
-        private const string CatalogPath = "Assets/CursorHunter/Data/Resources/GameData/ui-localization.json";
         private const string LocalizationFolder = "Assets/CursorHunter/App/Localization";
         private const string LanguageNamePrefix = "settings.language.name.";
         private static bool pending;
 
         private static readonly string[] RequiredKeys =
         {
-            "settings.title", "settings.audio", "settings.music", "settings.sound",
+            "settings.title", "settings.back", "settings.audio", "settings.music", "settings.sound",
             "settings.display", "settings.resolution", "settings.fullscreen", "settings.language",
             "settings.resolution.choose", "settings.language.choose", "settings.language.fallback",
             "settings.quit", "settings.reset", "settings.on", "settings.off",
@@ -39,21 +33,6 @@ namespace CursorHunter.App.Editor
             "settings.reset.failed_title", "settings.reset.failed_body",
             "settings.language.name.ko", "settings.language.name.en"
         };
-
-        [Serializable]
-        private sealed class Catalog
-        {
-            public CatalogEntry[] entries;
-        }
-
-        [Serializable]
-        private sealed class CatalogEntry
-        {
-            public string key;
-            public string ko;
-            public string en;
-            public LocalizedText[] translations;
-        }
 
         static SettingsTextWorkbook()
         {
@@ -86,92 +65,43 @@ namespace CursorHunter.App.Editor
         [MenuItem("Tools/Cursor Hunter/Settings Text/Apply Excel")]
         public static void Apply()
         {
-            ResultUiTextWorkbook.Row[] rows = ResultUiTextWorkbook.ReadRows(Path, SheetName);
-            var keys = new HashSet<string>(rows.Select(row => row.Key), StringComparer.Ordinal);
-            string[] missing = RequiredKeys.Where(key => !keys.Contains(key)).ToArray();
-            if (missing.Length != 0)
-                throw new InvalidDataException("필수 설정 문구 키가 없습니다: " + string.Join(", ", missing));
+            var rows = ReadValidated(Path);
+            LocalizationWorkbook.WriteTables(SettingsPanelController.TableName, LocalizationFolder, rows);
+            var issues = SettingsLocalizationValidator.Inspect(rows);
+            if (issues.Count > 0) Debug.LogWarning(string.Join("\n", issues));
+        }
 
-            foreach (ResultUiTextWorkbook.Row row in rows)
+        public static LocalizationWorkbook.Row[] ReadValidated(string path)
+        {
+            var rows = LocalizationWorkbook.ReadRows(path, SheetName);
+            var keys = rows.ToDictionary(row => row.Key, StringComparer.Ordinal);
+            foreach (string key in RequiredKeys)
+                if (!keys.ContainsKey(key)) throw new InvalidDataException("필수 설정 키 누락 " + key);
+
+            foreach (string code in GameLanguages.ReadSupported())
             {
-                if (string.IsNullOrWhiteSpace(row.Values["ko"]) || string.IsNullOrWhiteSpace(row.Values["en"]))
-                    throw new InvalidDataException(row.Key + "의 한국어 또는 영어 문구가 비어 있습니다.");
+                if (!keys.ContainsKey(LanguageNamePrefix + code))
+                    throw new InvalidDataException("언어 이름 누락 " + code);
+                foreach (var row in rows)
+                    if (!row.Values.TryGetValue(code, out string text) || string.IsNullOrWhiteSpace(text))
+                        throw new InvalidDataException($"설정 번역 누락 [{code}] {row.Key}");
             }
-
-            string[] languageCodes = rows
-                .Where(row => row.Key.StartsWith(LanguageNamePrefix, StringComparison.Ordinal))
-                .Select(row => row.Key.Substring(LanguageNamePrefix.Length))
-                .Select(code => LocaleCode.Normalize(code))
-                .Distinct(StringComparer.Ordinal)
-                .ToArray();
-            if (languageCodes.Length < 2 || !languageCodes.Contains("ko") || !languageCodes.Contains("en"))
-                throw new InvalidDataException("언어 이름 키에 ko와 en이 필요합니다.");
-
-            Directory.CreateDirectory(LocalizationFolder);
-            EnsureLocales(languageCodes);
-
-            Catalog existing = JsonUtility.FromJson<Catalog>(File.ReadAllText(CatalogPath, Encoding.UTF8)) ?? new Catalog();
-            var preserved = (existing.entries ?? Array.Empty<CatalogEntry>())
-                .Where(entry => entry != null && !string.IsNullOrWhiteSpace(entry.key) &&
-                                !entry.key.StartsWith("settings.", StringComparison.Ordinal))
-                .ToList();
-
-            foreach (ResultUiTextWorkbook.Row row in rows)
+            foreach (var row in rows)
             {
-                LocalizedText[] additional = row.Values
-                    .Where(value => value.Key != "ko" && value.Key != "en" && !string.IsNullOrWhiteSpace(value.Value))
-                    .Select(value => new LocalizedText { locale = value.Key, text = value.Value })
-                    .ToArray();
-                preserved.Add(new CatalogEntry
+                if (!row.Key.StartsWith("settings.", StringComparison.Ordinal))
+                    throw new InvalidDataException("설정 키는 settings.로 시작해야 합니다. " + row.Key);
+                foreach (var (code, value) in row.Values)
                 {
-                    key = row.Key,
-                    ko = row.Values["ko"],
-                    en = row.Values["en"],
-                    translations = additional.Length == 0 ? Array.Empty<LocalizedText>() : additional
-                });
+                    if (string.IsNullOrEmpty(value)) continue;
+                    bool countdown = row.Key == "settings.confirm.keep";
+                    string rest = value.Replace("{0}", "");
+                    if (rest.Contains('{') || rest.Contains('}') || value.Length - rest.Length != (countdown ? 3 : 0))
+                        throw new InvalidDataException($"잘못된 자리표시자 [{code}] {row.Key}");
+                    if (!row.Key.EndsWith("_body", StringComparison.Ordinal) && value.Contains('\n'))
+                        throw new InvalidDataException($"한 줄 문구에 줄바꿈이 있습니다. [{code}] {row.Key}");
+                }
             }
-
-            File.WriteAllText(CatalogPath, JsonUtility.ToJson(new Catalog { entries = preserved.ToArray() }, true),
-                new UTF8Encoding(false));
-            AssetDatabase.ImportAsset(CatalogPath, ImportAssetOptions.ForceUpdate);
-            AssetDatabase.SaveAssets();
-        }
-
-        private static void EnsureLocales(IEnumerable<string> codes)
-        {
-            if (LocalizationEditorSettings.ActiveLocalizationSettings == null)
-            {
-                var settings = ScriptableObject.CreateInstance<LocalizationSettings>();
-                string settingsPath = LocalizationFolder + "/LocalizationSettings.asset";
-                if (AssetDatabase.LoadAssetAtPath<LocalizationSettings>(settingsPath) == null)
-                    AssetDatabase.CreateAsset(settings, settingsPath);
-                else
-                    UnityEngine.Object.DestroyImmediate(settings);
-                LocalizationEditorSettings.ActiveLocalizationSettings =
-                    AssetDatabase.LoadAssetAtPath<LocalizationSettings>(settingsPath);
-                LocalizationSettings.StartupLocaleSelectors.Clear();
-                LocalizationSettings.StartupLocaleSelectors.Add(
-                    new SpecificLocaleSelector { LocaleId = new LocaleIdentifier("ko") });
-                EditorUtility.SetDirty(LocalizationEditorSettings.ActiveLocalizationSettings);
-            }
-
-            Locale korean = EnsureLocale("ko", null);
-            if (LocalizationSettings.ProjectLocale == null) LocalizationSettings.ProjectLocale = korean;
-            foreach (string code in codes.Where(code => !string.Equals(code, "ko", StringComparison.Ordinal)))
-                EnsureLocale(code, korean);
-        }
-
-        private static Locale EnsureLocale(string code, Locale fallback)
-        {
-            var locale = LocalizationEditorSettings.GetLocale(new LocaleIdentifier(code));
-            if (locale != null) return locale;
-            locale = Locale.CreateLocale(code);
-            string path = LocalizationFolder + "/Locale-" + code + ".asset";
-            AssetDatabase.CreateAsset(locale, path);
-            if (fallback != null) locale.Metadata.AddMetadata(new FallbackLocale(fallback));
-            EditorUtility.SetDirty(locale);
-            LocalizationEditorSettings.AddLocale(locale);
-            return locale;
+            return rows;
         }
     }
 
@@ -179,8 +109,8 @@ namespace CursorHunter.App.Editor
     {
         private static void OnPostprocessAllAssets(string[] imported, string[] deleted, string[] moved, string[] movedFrom)
         {
-            if (imported.Contains(SettingsTextWorkbook.Path) || moved.Contains(SettingsTextWorkbook.Path) ||
-                deleted.Contains(SettingsTextWorkbook.Path) || movedFrom.Contains(SettingsTextWorkbook.Path))
+            if (imported.Concat(moved).Concat(deleted).Concat(movedFrom).Any(path =>
+                path == SettingsTextWorkbook.Path || path == "Assets/CursorHunter/Data/Resources/GameData/SupportedLanguages.json"))
                 SettingsTextWorkbook.Queue();
         }
     }

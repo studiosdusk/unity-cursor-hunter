@@ -4,6 +4,7 @@
   "references": [
     "CursorHunter.App",
     "CursorHunter.Data",
+    "CursorHunter.Localization.Editor",
     "CursorHunter.Combat",
     "CursorHunter.Contracts",
     "Unity.Localization",
