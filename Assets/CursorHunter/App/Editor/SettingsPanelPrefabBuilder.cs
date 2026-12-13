@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using CursorHunter.Data;
 using TMPro;
 using UnityEditor;
 using UnityEditor.Events;
@@ -17,8 +18,6 @@ namespace CursorHunter.App.Editor
         internal const string PrefabPath = "Assets/CursorHunter/App/Prefabs/SettingsPanel.prefab";
         private const string MainScenePath = "Assets/CursorHunter/App/Scenes/Main.unity";
         private const string BackdropPath = "Assets/CursorHunter/Progression/Prefabs/ProgressionUiBackdrop.prefab";
-        private const string FontPath = "Assets/CursorHunter/UI/font/NanumSquareRound-Bold SDF.asset";
-        private const string FontMaterialPath = "Assets/CursorHunter/App/Art/SettingsMenuOutline.mat";
         private const string MushroomPath = "Assets/DownLoadAssets/MonsterAsset/2D Minimal-EnemyMonster/EnemyMonster 2/ResourcesData/Sprites/Walker/Walker_Mushroom/Body.png";
         private const string PopupPath = "Assets/DownLoadAssets/Casual_GUI/GUI Pro-SimpleCasual/ResourcesData/Sprites/Components/Popup/Popup_Demo_Dark/Popup03_Frame1.png";
         private const string IconRoot = "Assets/DownLoadAssets/IconPack/2D Minimal-IconPack/Icons/512/";
@@ -47,10 +46,6 @@ namespace CursorHunter.App.Editor
                 var controller = new SerializedObject(root.gameObject.AddComponent<SettingsPanelController>());
                 var backdrop = (GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(BackdropPath), root);
                 Stretch((RectTransform)backdrop.transform);
-                var artwork = backdrop.transform.Find("BackgroundArtwork");
-                var aspect = artwork.gameObject.AddComponent<AspectRatioFitter>();
-                aspect.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
-                aspect.aspectRatio = 16f / 9f;
                 var shade = ImageAt("Shade", root, null, new Color32(4, 15, 33, 128));
                 Stretch(shade.rectTransform);
                 shade.raycastTarget = true;
@@ -202,9 +197,7 @@ namespace CursorHunter.App.Editor
             Color color, float x, float y, float width, float height)
         {
             var text = Node(name, parent, x, y, width, height).gameObject.AddComponent<TextMeshProUGUI>();
-            text.font = Load<TMP_FontAsset>(FontPath);
-            text.fontSharedMaterial = Load<Material>(FontMaterialPath);
-            text.extraPadding = true;
+            LocalizedTypography.ApplyKoreanTheme(text);
             text.text = caption;
             text.color = color;
             text.alignment = TextAlignmentOptions.Midline;

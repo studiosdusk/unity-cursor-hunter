@@ -58,17 +58,31 @@ namespace CursorHunter.App
         private int _shownBagLevel;
         private bool _hoveringBag;
 #if UNITY_EDITOR
+        private AppUiRootController _editorUi;
         private TextMeshProUGUI _editorPlaytimeText;
         private double _editorPlaytimeElapsed;
         private double _editorStageElapsed;
         private int _editorObservedBossTier = -1;
+        private string _editorClockLanguage;
         private long _editorPlaytimeLastSecond = -1;
         private bool _editorApplicationPaused;
 #endif
 
+        private void OnEnable() => LocalizationCatalog.Changed += RefreshHudLanguage;
+        private void OnDisable() => LocalizationCatalog.Changed -= RefreshHudLanguage;
+
+        private void RefreshHudLanguage()
+        {
+            if (_relicEffectTooltip != null && _relicEffectTooltip.gameObject.activeInHierarchy)
+                ShowRelicEffectTooltip(_hoveringBag);
+            if (_resultPanel != null && _resultPanel.activeInHierarchy && _pendingResult.RunId.IsValid)
+                DisplayResult(_pendingResult);
+        }
+
         private void Start()
         {
 #if UNITY_EDITOR
+            _editorUi = GetComponent<AppUiRootController>();
             _editorPlaytimeElapsed = 0d;
             _editorStageElapsed = 0d;
             _editorObservedBossTier = progressionController != null
@@ -99,6 +113,13 @@ namespace CursorHunter.App
 #if UNITY_EDITOR
         private void UpdateEditorPlaytimeClock()
         {
+            // Start measuring play only once the player has left the title, including its settings overlay.
+            if (_editorUi != null && _editorUi.IsVisible(UiScreenId.Title))
+            {
+                if (_editorPlaytimeText != null) _editorPlaytimeText.transform.parent.gameObject.SetActive(false);
+                return;
+            }
+
             if (_editorPlaytimeText == null)
             {
                 if (canvas == null)
@@ -116,7 +137,7 @@ namespace CursorHunter.App
 
                 if (_runtimeFont == null)
                 {
-                    _runtimeFont = LocalizedTypography.GetFont(null) ?? LocalizedTypography.GetFont(uiFont);
+                    _runtimeFont = LocalizedTypography.GetDefaultUiFont() ?? LocalizedTypography.GetFont(uiFont);
                 }
 
                 GameObject clockObject = new GameObject(
@@ -152,7 +173,10 @@ namespace CursorHunter.App
                     TextAnchor.MiddleCenter);
                 _editorPlaytimeText.color = new Color(0.84f, 0.91f, 1f, 1f);
                 _editorPlaytimeText.fontStyle = FontStyles.Bold;
+                LocalizedUiFont.Bind(_editorPlaytimeText);
             }
+            else if (!_editorPlaytimeText.transform.parent.gameObject.activeSelf)
+                _editorPlaytimeText.transform.parent.gameObject.SetActive(true);
 
             if (progressionController == null)
             {
@@ -186,11 +210,12 @@ namespace CursorHunter.App
             }
 
             long elapsedSeconds = Math.Max(0L, (long)_editorPlaytimeElapsed);
-            if (elapsedSeconds == _editorPlaytimeLastSecond)
+            if (elapsedSeconds == _editorPlaytimeLastSecond && _editorClockLanguage == LocalizationCatalog.Language)
             {
                 return;
             }
 
+            _editorClockLanguage = LocalizationCatalog.Language;
             _editorPlaytimeLastSecond = elapsedSeconds;
             long hours = elapsedSeconds / 3600;
             int minutes = (int)(elapsedSeconds / 60 % 60);
@@ -252,7 +277,7 @@ namespace CursorHunter.App
 
             if (_runtimeFont == null)
             {
-                _runtimeFont = LocalizedTypography.GetFont(null) ?? LocalizedTypography.GetFont(uiFont);
+                _runtimeFont = LocalizedTypography.GetDefaultUiFont() ?? LocalizedTypography.GetFont(uiFont);
             }
 
             if (gemstoneList == null)
@@ -457,7 +482,7 @@ namespace CursorHunter.App
                 "gem.amethyst" => LocalizationCatalog.Get("ui.gem.amethyst", "자수정"),
                 "gem.sapphire" => LocalizationCatalog.Get("ui.gem.sapphire", "사파이어"),
                 "gem.diamond" => LocalizationCatalog.Get("ui.gem.diamond", "다이아몬드"),
-                "gem.dragon" => LocalizationCatalog.Get("ui.gem.dragon", "드래곤 스톤"),
+                "gem.dragon" => LocalizationCatalog.Get("ui.gem.dragon", "드래곤 젬"),
                 _ => LocalizationCatalog.Get("ui.gem.generic", "젬스톤")
             };
         }
@@ -566,6 +591,7 @@ namespace CursorHunter.App
             background.raycastTarget = false;
             _relicEffectTooltip = CreateText("Effect", rect, Vector2.zero, Vector2.one,
                 new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(-20f, -12f), 20, TextAnchor.MiddleCenter);
+            LocalizedUiFont.Bind(_relicEffectTooltip);
             _relicEffectTooltip.enableAutoSizing = true;
             _relicEffectTooltip.fontSizeMin = 15f;
             _relicEffectTooltip.fontSizeMax = 20f;
@@ -706,7 +732,7 @@ namespace CursorHunter.App
             button.colors = colors;
             button.onClick.AddListener(ShowProgressionInfo);
 
-            CreateText(
+            var label = CreateText(
                 "Label",
                 buttonObject.transform,
                 Vector2.zero,
@@ -715,7 +741,9 @@ namespace CursorHunter.App
                 Vector2.zero,
                 new Vector2(-16f, -8f),
                 18,
-                TextAnchor.MiddleCenter).text = LocalizationCatalog.Get("ui.info.all", "전체 정보");
+                TextAnchor.MiddleCenter);
+            LocalizedUiFont.Bind(label);
+            LocalizedTmpLabel.Attach(label, "ui.info.all", "전체 정보");
             return button;
         }
 
@@ -755,6 +783,7 @@ namespace CursorHunter.App
                 28,
                 TextAnchor.MiddleCenter);
 
+            LocalizedUiFont.Bind(_resultText);
             return panelObject;
         }
 

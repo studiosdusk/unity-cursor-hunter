@@ -15,6 +15,9 @@ MonoBehaviour:
   stage: 10
   bossId: boss.10
   displayName: 사마귀
+  localizedNames:
+  - locale: en
+    text: Mantis
   visualPrefab: {fileID: 445874300350154527, guid: 7bb33018b7d9945619db6629205be3c0, type: 3}
   maxHealth: 21251
   moveSpeed: 0.6

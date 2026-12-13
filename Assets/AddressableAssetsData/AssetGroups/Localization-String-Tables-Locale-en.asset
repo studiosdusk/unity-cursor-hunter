@@ -15,6 +15,13 @@ MonoBehaviour:
   m_GroupName: Localization-String-Tables-Locale-en
   m_GUID: d7f2d91954c2c413bb3210958bb1a9c5
   m_SerializeEntries:
+  - m_GUID: 323923a8925ff42d08b0fe413cf52fc7
+    m_Address: Combat_en
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-en
+    - Preload
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 402efebce7b3c40b39f314d704b16c51
     m_Address: WorldStage_en
     m_ReadOnly: 1
@@ -36,8 +43,22 @@ MonoBehaviour:
     - Locale-en
     - Preload
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 63f919f6041ad476aa8ffac4efb74490
+    m_Address: Info_en
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-en
+    - Preload
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7255c15b1075d4e9482d8aa7f76ac626
     m_Address: TraitCard_en
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-en
+    - Preload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 764bf4f4c5e2f45d6a897c76e6e21d6b
+    m_Address: Common_en
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-en
@@ -57,8 +78,22 @@ MonoBehaviour:
     - Locale-en
     - Preload
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 895ea6e40dd3246e4bf994ff8a4b10ed
+    m_Address: Pet_en
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-en
+    - Preload
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: bf69da1818a9348328acf1d609ff5911
     m_Address: Research_en
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-en
+    - Preload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d00d3a3ecee34425da51a918367ced56
+    m_Address: BossNames_en
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-en

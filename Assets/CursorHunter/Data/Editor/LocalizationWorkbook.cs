@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
 using UnityEditor;
@@ -24,10 +25,13 @@ namespace CursorHunter.Data.Editor
         {
             public string Key;
             public Dictionary<string, string> Values;
+            public string Source;
+            internal string Location => string.IsNullOrEmpty(Source) ? Key : Source + " · " + Key;
         }
 
         public static void WriteTables(string tableName, string folder, Row[] rows)
         {
+            ValidateTranslations(rows);
             var keys = new HashSet<string>(rows.Select(x => x.Key), StringComparer.Ordinal);
             Directory.CreateDirectory(folder);
             if (LocalizationEditorSettings.ActiveLocalizationSettings == null)
@@ -50,41 +54,54 @@ namespace CursorHunter.Data.Editor
                 locales.Add(EnsureLocale(folder, code, ko));
             var collection = LocalizationEditorSettings.GetStringTableCollection(tableName) ??
                 LocalizationEditorSettings.CreateStringTableCollection(tableName, folder, locales);
+            int previousKeyCount = collection.SharedData.Entries.Count;
+            int previousTableCount = collection.StringTables.Count;
             foreach (Locale locale in locales)
             {
                 var table = collection.GetTable(locale.Identifier) as StringTable ??
                     (StringTable)collection.AddNewTable(locale.Identifier);
+                bool modified = false;
+                string code = LocaleCode.Normalize(locale.Identifier.Code);
                 foreach (var row in rows)
                 {
-                    string value = row.Values[LocaleCode.Normalize(locale.Identifier.Code)];
+                    string value = row.Values[code];
                     var entry = table.GetEntry(row.Key);
                     if (string.IsNullOrEmpty(value))
                     {
-                        if (entry != null) table.RemoveEntry(entry.KeyId);
+                        if (entry == null) continue;
+                        table.RemoveEntry(entry.KeyId);
                     }
                     else if (entry == null) table.AddEntry(row.Key, value);
                     else if (entry.Value != value) entry.Value = value;
+                    else continue;
+                    modified = true;
                 }
-                EditorUtility.SetDirty(table);
-                LocalizationEditorSettings.SetPreloadTableFlag(table, true);
+                if (modified) EditorUtility.SetDirty(table);
+                if (!LocalizationEditorSettings.GetPreloadTableFlag(table))
+                    LocalizationEditorSettings.SetPreloadTableFlag(table, true);
             }
             // A removed language column must not leave old translations in generated tables.
             var importedLocales = new HashSet<string>(locales.Select(x => x.Identifier.Code), StringComparer.OrdinalIgnoreCase);
             foreach (var table in collection.StringTables)
             {
-                if (table == null || importedLocales.Contains(table.LocaleIdentifier.Code)) continue;
+                if (table == null || table.Count == 0 || importedLocales.Contains(table.LocaleIdentifier.Code)) continue;
                 foreach (var entry in collection.SharedData.Entries.ToArray()) table.RemoveEntry(entry.Id);
                 EditorUtility.SetDirty(table);
             }
+            bool changedKeys = collection.SharedData.Entries.Count != previousKeyCount;
             foreach (var old in collection.SharedData.Entries.ToArray())
                 if (!keys.Contains(old.Key))
                 {
                     Debug.LogWarning($"[{tableName}] 원본에서 삭제된 키를 제거합니다. {old.Key}");
                     collection.RemoveEntry(old.Key);
+                    changedKeys = true;
                 }
-            EditorUtility.SetDirty(collection.SharedData);
-            EditorUtility.SetDirty(collection);
-            AssetDatabase.SaveAssets();
+            if (changedKeys) EditorUtility.SetDirty(collection.SharedData);
+            if (collection.StringTables.Count != previousTableCount) EditorUtility.SetDirty(collection);
+            foreach (var table in collection.StringTables)
+                if (table != null) AssetDatabase.SaveAssetIfDirty(table);
+            AssetDatabase.SaveAssetIfDirty(collection.SharedData);
+            AssetDatabase.SaveAssetIfDirty(collection);
         }
         private static Locale EnsureLocale(string folder, string code, Locale fallback)
         {
@@ -96,6 +113,33 @@ namespace CursorHunter.Data.Editor
             EditorUtility.SetDirty(locale);
             LocalizationEditorSettings.AddLocale(locale);
             return locale;
+        }
+
+        private static readonly Regex Argument = new Regex(@"\{[a-zA-Z0-9_]+(?::[^{}]+)?\}", RegexOptions.CultureInvariant);
+
+        public static void ValidateTranslations(Row[] rows)
+        {
+            var released = GameLanguages.ReadSupported();
+            foreach (var row in rows)
+            {
+                foreach (var code in released)
+                    if (!row.Values.TryGetValue(code, out string translation) || string.IsNullOrWhiteSpace(translation))
+                        throw new InvalidDataException($"공개 언어 번역 누락 [{code}] {row.Location}");
+                var arguments = Arguments(row.Values["ko"], row.Location, "ko");
+                foreach (var (code, value) in row.Values)
+                    if (code != "ko" && !string.IsNullOrWhiteSpace(value) &&
+                        !arguments.SequenceEqual(Arguments(value, row.Location, code)))
+                        throw new InvalidDataException($"번역 자리표시자 불일치 [{code}] {row.Location}");
+            }
+        }
+
+        private static string[] Arguments(string value, string key, string code)
+        {
+            string rest = Argument.Replace(value, "");
+            if (rest.Contains('{') || rest.Contains('}'))
+                throw new InvalidDataException($"잘못된 자리표시자 [{code}] {key}");
+            return Argument.Matches(value).Cast<Match>().Select(m => m.Value)
+                .OrderBy(s => s, StringComparer.Ordinal).ToArray();
         }
 
         public static Row[] ReadRows(string path, string sheetName)
@@ -119,18 +163,19 @@ namespace CursorHunter.Data.Editor
             Dictionary<string, string> columns = null;
             foreach (var row in Xml(zip, sheetPath).Descendants(Ns + "row"))
             {
+                string source = $"{System.IO.Path.GetFileName(path)} · {sheetName} · {row.Attribute("r")?.Value}행";
                 var cells = row.Elements(Ns + "c").ToDictionary(x => new string(((string)x.Attribute("r") ?? "").TakeWhile(char.IsLetter).ToArray()));
                 string Value(string column)
                 {
                     if (!cells.TryGetValue(column, out var cell)) return "";
-                    if (cell.Element(Ns + "f") != null || (string)cell.Attribute("t") == "e") throw new InvalidDataException("수식이나 오류 대신 텍스트를 입력하세요.");
+                    if (cell.Element(Ns + "f") != null || (string)cell.Attribute("t") == "e") throw new InvalidDataException($"{source} {column}열에 수식이나 오류 대신 텍스트를 입력하세요.");
                     string value = (string)cell.Attribute("t") == "inlineStr" ? Text(cell) : (string)cell.Element(Ns + "v") ?? "";
                     if ((string)cell.Attribute("t") == "s")
                     {
                         if (!int.TryParse(value, out int i) || i < 0 || i >= shared.Length) throw new InvalidDataException("엑셀 문자열 참조가 잘못되었습니다.");
                         value = shared[i];
                     }
-                    return value.Trim();
+                    return value.Replace("\r\n", "\n").Replace('\r', '\n');
                 }
                 if (columns == null)
                 {
@@ -149,16 +194,16 @@ namespace CursorHunter.Data.Editor
                     continue;
                 }
                 if (cells.Keys.All(x => Value(x) == "")) continue;
-                string key = Value("A");
-                if (string.IsNullOrWhiteSpace(key) || !keys.Add(key)) throw new InvalidDataException("키가 비어 있거나 중복됩니다: " + key);
+                string key = Value("A").Trim();
+                if (string.IsNullOrWhiteSpace(key) || !keys.Add(key)) throw new InvalidDataException($"{source} 키가 비어 있거나 중복됩니다. {key}");
                 foreach (string col in cells.Keys)
                     if (col != "A" && !columns.ContainsKey(col) && Value(col) != "")
                         throw new InvalidDataException(col + "열에 언어 코드가 없습니다.");
                 var values = columns.ToDictionary(x => x.Value, x => Value(x.Key), StringComparer.Ordinal);
                 foreach (string required in new[] { "ko", "en" })
                     if (string.IsNullOrWhiteSpace(values[required]))
-                        throw new InvalidDataException($"필수 번역 누락 [{required}] {key}");
-                rows.Add(new Row { Key = key, Values = values });
+                        throw new InvalidDataException($"{source} 필수 번역 누락 [{required}] {key}");
+                rows.Add(new Row { Key = key, Values = values, Source = source });
             }
             if (columns == null || rows.Count == 0)
                 throw new InvalidDataException("키 / ko / en 열과 문구 행이 필요합니다.");

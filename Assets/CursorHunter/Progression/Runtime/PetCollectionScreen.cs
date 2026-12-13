@@ -72,6 +72,7 @@ namespace CursorHunter.Progression
             atkLabel.alignment = speedLabel.alignment = TextAlignmentOptions.MidlineLeft;
             atk.alignment = speed.alignment = TextAlignmentOptions.MidlineRight;
             BuildAction(details);
+            LocalizedUiFont.BindScreen(gameObject);
         }
 
         private void BuildAction(Transform panel)
@@ -232,7 +233,7 @@ namespace CursorHunter.Progression
             else
             {
                 action.interactable = progression.CanPurchasePet(pet);
-                status.text = action.interactable ? string.Empty : L("short", "잼스톤 부족");
+                status.text = action.interactable ? string.Empty : L("short", "젬스톤 부족");
             }
             RefreshPrice(pet);
         }

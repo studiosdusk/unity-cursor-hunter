@@ -27,7 +27,6 @@ namespace CursorHunter.App
         private ProgressionTopMenu menu;
         private WorldStageCard open;
         private StringTable local, korean;
-        private readonly Dictionary<TMP_Text, (TMP_FontAsset font, Material material)> authoredType = new();
         private readonly Vector3[] anchorCorners = new Vector3[4];
         private string messageKey;
         private Quaternion tooltipRotation;
@@ -79,8 +78,7 @@ namespace CursorHunter.App
                     card.HidePurchase();
                     cards.Add(card);
                 }
-                foreach (var label in GetComponentsInChildren<TMP_Text>(true))
-                    authoredType[label] = (label.font, label.fontSharedMaterial);
+                LocalizedUiFont.BindScreen(gameObject);
             }
             progression.TraitCardStateChanged += Refresh;
             LocalizationCatalog.Changed += ChangeLanguage;
@@ -120,16 +118,6 @@ namespace CursorHunter.App
                 if (locale != null) break;
             }
             local = locale == null || locale.Identifier.Code == "ko" ? korean : db.GetTable("WorldStage", locale);
-            var settings = Resources.Load<GameTypographySettings>("GameData/TypographySettings");
-            var localeFont = settings != null && settings.GetSourceFont(LocalizationCatalog.Language) != settings.sourceFont
-                ? LocalizedTypography.GetFont(null) : null;
-            foreach (var entry in authoredType)
-            {
-                var font = localeFont != null ? localeFont : entry.Value.font;
-                if (entry.Key.font == font) continue;
-                entry.Key.font = font;
-                if (localeFont == null) entry.Key.fontSharedMaterial = entry.Value.material;
-            }
             Refresh();
         }
 

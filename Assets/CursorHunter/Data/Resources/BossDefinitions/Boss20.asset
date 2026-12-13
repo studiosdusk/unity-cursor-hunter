@@ -15,6 +15,9 @@ MonoBehaviour:
   stage: 20
   bossId: boss.20
   displayName: 흡혈귀
+  localizedNames:
+  - locale: en
+    text: Vampire
   visualPrefab: {fileID: 9044999127572725984, guid: e1143b50ff6d34d998b51fac230e4f67, type: 3}
   maxHealth: 873079
   moveSpeed: 0.6

@@ -142,12 +142,14 @@ namespace CursorHunter.App.Tests
                 _hunt.BeginBossRun();
                 TMP_Text title = Slider().GetComponentsInChildren<TMP_Text>(true).Single(x => x.name == "Text_Title");
                 Assert.That(title.text, Is.EqualTo(boss.DefaultDisplayName));
+                Assert.That(title.fontSharedMaterial, Is.SameAs(LocalizedTypography.Settings.koreanUiFont.material));
                 LocalizationCatalog.SetLanguage("fr-CA");
                 Assert.That(title.text, Is.EqualTo("Gardien de la foret"));
                 LocalizationCatalog.SetLanguage("ja");
                 Assert.That(title.text, Is.EqualTo(boss.DefaultDisplayName));
                 LocalizationCatalog.SetLanguage("ko");
                 Assert.That(title.text, Is.EqualTo(boss.DefaultDisplayName));
+                Assert.That(title.fontSharedMaterial, Is.SameAs(LocalizedTypography.Settings.koreanUiFont.material));
                 _hunt.ResetPrototypeRun();
                 LocalizationCatalog.SetLanguage("fr");
                 _hunt.BeginBossRun();
@@ -419,7 +421,7 @@ namespace CursorHunter.App.Tests
             _hunt.BeginBossStage(2);
             Assert.That(_combat.IsRunActive, Is.False, "Locked stages cannot be entered.");
             _hunt.BeginBossRun();
-            PurchaseAllTraitsInMemory();
+            MasterResearchInMemory();
             for (int stage = 1; stage <= 20; stage++)
             {
                 Assert.That(_spawner.BossTarget.MonsterId, Is.EqualTo($"boss.{stage:00}"));
@@ -457,13 +459,21 @@ namespace CursorHunter.App.Tests
             var tornado = map.nodes.Single(node => node.definition.IsLiveSkillUnlock &&
                 node.definition.gameplay.targetId == TornadoSkillController.SkillId);
             string tornadoPlacement = tornado.placementId;
-            Assert.That(progression.TryChangeCurrenciesForTesting(1000, false), Is.True);
-            foreach (var node in tornado.prerequisites.Concat(new[] { tornado }))
+            Assert.That(progression.TryChangeCurrenciesForTesting(100000, false), Is.True);
+            // Follow the current map from its root, paying each placement's full multi-gem price.
+            void PurchasePath(ResearchTestNode node)
             {
-                Assert.That(node.TryGetCost(0, out var cost), Is.True);
-                Assert.That(progression.TryPurchaseResearchRank(node.placementId, 0, cost.currencyId, cost.amount),
-                    Is.True, node.placementId);
+                if (node.rank > 0) return;
+                foreach (var prerequisite in node.prerequisites)
+                {
+                    if (node.IsUnlocked) break;
+                    PurchasePath(prerequisite);
+                }
+                Assert.That(map.CanPurchase(node), Is.True, node.placementId);
+                map.Purchase(node);
+                Assert.That(progression.GetResearchRank(node.placementId), Is.EqualTo(1), node.placementId);
             }
+            PurchasePath(tornado);
             _hunt.BeginBossRun();
             Assert.That(_combat.CaptureSkillBalanceSettings().Single(x => x.SkillId == TornadoSkillController.SkillId).Enabled, Is.True);
             RunResult firstClear = default;
@@ -639,7 +649,9 @@ namespace CursorHunter.App.Tests
             Physics2D.SyncTransforms();
             CircleCollider2D cursor = Get<CircleCollider2D>(flame, "sourceCursorHitArea");
             Assert.That(boss.TryGetHitEffectBounds(out Bounds bounds), Is.True);
-            boss.transform.position += cursor.bounds.center - bounds.center;
+            // The editor pointer can start outside the field. Cast at the boss's real spawn position.
+            cursor.transform.position += bounds.center - cursor.bounds.center;
+            Assert.That(_combat.Battlefield.Contains(cursor.transform.position), Is.True);
             Physics2D.SyncTransforms();
             typeof(FlameExhaustSkillController).GetMethod("LateUpdate",
                 BindingFlags.Instance | BindingFlags.NonPublic).Invoke(flame, null);
@@ -666,7 +678,7 @@ namespace CursorHunter.App.Tests
         {
             Set(_hunt, "connectTraitScreenToCombat", true);
             ProgressionCombatSnapshot before = PlayerSnapshot();
-            PurchaseAllTraitsInMemory();
+            MasterResearchInMemory();
             foreach (MonoBehaviour skill in _combat.GetComponentsInChildren<MonoBehaviour>(true))
                 if (skill is IRunSkillController) Set(skill, "editorSkillAcquired", false);
             _hunt.BeginPrototypeRun();
@@ -707,7 +719,7 @@ namespace CursorHunter.App.Tests
             _hunt.ReturnToMainMenu();
 
             // The retained editor draft predates these purchases and must not freeze player values.
-            PurchaseAllTraitsInMemory();
+            MasterResearchInMemory();
             ProgressionCombatSnapshot purchased = PlayerSnapshot();
             foreach (var skill in settings.Skills) skill.Enabled = false;
             Assert.That(_hunt.TrySetCombatBalanceSettings(settings, out error), Is.True, error);
@@ -750,16 +762,16 @@ namespace CursorHunter.App.Tests
             return (ProgressionCombatSnapshot)progression.GetType().GetMethod("CreateCombatSnapshot").Invoke(progression, null);
         }
 
-        private void PurchaseAllTraitsInMemory()
+        private void MasterResearchInMemory()
         {
             PlayerSnapshot();
-            object progression = Get<object>(_hunt, "progressionController");
-            var purchased = Get<HashSet<string>>(progression, "_purchased");
-            object catalog = Get<object>(Get<object>(progression, "_document"), "progression");
-            foreach (object category in Get<Array>(catalog, "categories"))
-                foreach (object node in Get<Array>(category, "nodes"))
-                    purchased.Add(Get<string>(node, "id"));
-            Assert.That(purchased.Count, Is.GreaterThan(50));
+            var progression = Get<TraitScreenController>(_hunt, "progressionController");
+            var map = Get<ResearchTestMap>(progression, "researchMap");
+            var ranks = Get<Dictionary<string, int>>(progression, "_researchRanks");
+            foreach (var node in map.nodes)
+                ranks[node.placementId] = node.definition.MaxRank;
+            Assert.That(ranks.Count, Is.EqualTo(map.nodes.Length));
+            Assert.That(PlayerSnapshot().Skills.Count(skill => skill.Unlocked), Is.EqualTo(6));
         }
 
         private string[] CapturePurchasedSkills()
@@ -767,8 +779,7 @@ namespace CursorHunter.App.Tests
             var skills = _combat.CaptureSkillBalanceSettings();
             Assert.That(skills.Count, Is.EqualTo(6));
             foreach (SkillBalanceSettings skill in skills)
-                Assert.That(skill.Enabled, Is.EqualTo(skill.SkillId != HeadshotSkillController.SkillId),
-                    "Headshot has no growth unlock; all six purchasable skills must be enabled: " + skill.SkillId);
+                Assert.That(skill.Enabled, Is.True, "Mastered research must enable " + skill.SkillId);
             return skills.Select(JsonUtility.ToJson).ToArray();
         }
 
@@ -1258,7 +1269,9 @@ namespace CursorHunter.App.Tests
             RetireButton().onClick.Invoke();
             Assert.That(Get<RunResult>(_result, "_currentResult").EndReason, Is.EqualTo(RunEndReason.TimeExpired));
             Assert.That(RetireButton().interactable, Is.False);
+            yield return ConfirmRelicDiscovery();
             yield return Ready();
+            Assert.That(Get<RunResult>(_result, "_currentResult").EndReason, Is.EqualTo(RunEndReason.TimeExpired));
         }
 
         private Button RetireButton()

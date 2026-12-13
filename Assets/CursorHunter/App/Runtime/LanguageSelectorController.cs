@@ -4,17 +4,22 @@ using CursorHunter.Data;
 using UnityEngine;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
+using UnityEngine.ResourceManagement.AsyncOperations;
 
 namespace CursorHunter.App
 {
-    /// <summary>Applies released locales through Unity and mirrors the result to legacy catalog listeners.</summary>
+    /// <summary>One switch at a time. Unity releases the previous preload operation on a locale change.</summary>
     public sealed class LanguageSelectorController : MonoBehaviour
     {
         private const string PreferenceKey = "CursorHunter.Language";
         private static LanguageSelectorController instance;
         private string[] supported;
+        private string requested;
         private bool initialized;
+        private bool applying;
+        private bool saveRequested;
         private int pendingStep;
+        public event Action ChangeFailed;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => instance = null;
@@ -42,11 +47,17 @@ namespace CursorHunter.App
 
         private IEnumerator Start()
         {
-            yield return LocalizationSettings.InitializationOperation;
-            initialized = true;
+            var initialization = LocalizationSettings.InitializationOperation;
+            if (!initialization.IsDone) yield return initialization;
+            if (initialization.Status != AsyncOperationStatus.Succeeded)
+            {
+                Debug.LogError("Could not initialize Unity Localization.", this);
+                yield break;
+            }
             string saved = PlayerPrefs.GetString(PreferenceKey, GameLanguages.Default);
-            if (!Apply(GameLanguages.Resolve(saved, supported))) Apply(GameLanguages.Default);
-            if (pendingStep != 0) Step(pendingStep);
+            requested = GameLanguages.Resolve(saved, supported);
+            initialized = true;
+            QueueStep(pendingStep);
         }
 
         private void OnDestroy()
@@ -57,36 +68,109 @@ namespace CursorHunter.App
 
         public void Step(int direction)
         {
-            if (supported.Length < 2) return;
             if (!initialized)
             {
                 pendingStep = (pendingStep + direction) % supported.Length;
                 return;
             }
-            var current = LocalizationSettings.SelectedLocale;
-            string code = GameLanguages.Resolve(current?.Identifier.Code, supported);
-            int index = Array.IndexOf(supported, code);
-            string next = supported[(index + direction % supported.Length + supported.Length) % supported.Length];
-            if (!Apply(next)) return;
-            PlayerPrefs.SetString(PreferenceKey, next);
-            PlayerPrefs.Save();
+            // A scene or editor tool can change Unity's selected locale independently.
+            // Use that locale as the starting point until the first input is queued.
+            if (!applying)
+                requested = GameLanguages.Resolve(LocalizationSettings.SelectedLocale?.Identifier.Code, supported);
+            QueueStep(direction);
         }
 
-        private static bool Apply(string code)
+        private void QueueStep(int direction)
         {
-            var locale = LocalizationSettings.AvailableLocales.GetLocale(code);
-            if (locale == null) return false;
-            if (LocalizationSettings.SelectedLocale != locale)
-                LocalizationSettings.SelectedLocale = locale;
-            else
-                OnSelectedLocaleChanged(locale);
-            return true;
+            int index = Array.IndexOf(supported, requested);
+            requested = supported[(index + direction % supported.Length + supported.Length) % supported.Length];
+            saveRequested |= direction != 0;
+            if (!applying) StartCoroutine(ApplyRequested());
         }
 
-        private static void OnSelectedLocaleChanged(Locale locale)
+        private IEnumerator ApplyRequested()
         {
-            if (locale != null && LocalizationSettings.SelectedLocale == locale)
-                LocalizationCatalog.SetLanguage(locale.Identifier.Code);
+            applying = true;
+            try
+            {
+                // Combine multiple button events from the same frame. The selector lives
+                // outside the settings panel so closing that panel cannot cancel a switch.
+                if (saveRequested) yield return null;
+                var locales = LocalizationSettings.AvailableLocales;
+                var fallback = locales.GetLocale(GameLanguages.Default);
+                if (fallback != null && !LocalizationCatalog.IsLoaded(GameLanguages.Default))
+                    yield return LocalizationCatalog.Prepare(fallback);
+
+                while (true)
+                {
+                    string code = requested;
+                    var locale = locales.GetLocale(code);
+                    if (locale != null && !LocalizationCatalog.IsLoaded(code))
+                        yield return LocalizationCatalog.Prepare(locale);
+                    if (requested != code) continue;
+                    if (locale == null || !LocalizationCatalog.IsLoaded(code))
+                    {
+                        if (!saveRequested && code != GameLanguages.Default)
+                        {
+                            requested = GameLanguages.Default;
+                            continue;
+                        }
+                        Reject(code);
+                        yield break;
+                    }
+
+                    var previous = LocalizationSettings.SelectedLocale;
+                    if (previous != locale) LocalizationSettings.SelectedLocale = locale;
+                    var ready = LocalizationSettings.InitializationOperation;
+                    if (!ready.IsDone) yield return ready;
+                    if (!ready.IsValid() || ready.Status != AsyncOperationStatus.Succeeded)
+                    {
+                        if (previous != null && previous != locale)
+                        {
+                            LocalizationSettings.SelectedLocale = previous;
+                            yield return LocalizationSettings.InitializationOperation;
+                        }
+                        Reject(code);
+                        yield break;
+                    }
+                    if (requested != code) continue;
+                    if (LocalizationSettings.SelectedLocale != locale)
+                    {
+                        if (!saveRequested)
+                            requested = GameLanguages.Resolve(LocalizationSettings.SelectedLocale?.Identifier.Code, supported);
+                        continue;
+                    }
+                    LocalizationCatalog.SetLanguage(code);
+                    if (requested != code) continue;
+                    if (saveRequested && PlayerPrefs.GetString(PreferenceKey) != code)
+                    {
+                        PlayerPrefs.SetString(PreferenceKey, code);
+                        PlayerPrefs.Save();
+                    }
+                    yield break;
+                }
+            }
+            finally
+            {
+                applying = false;
+                saveRequested = false;
+            }
+        }
+
+        private void Reject(string code)
+        {
+            requested = GameLanguages.Resolve(LocalizationCatalog.Language, supported);
+            Debug.LogWarning("Missing language resources for " + code, this);
+            ChangeFailed?.Invoke();
+        }
+
+        private void OnSelectedLocaleChanged(Locale locale)
+        {
+            if (!initialized || applying || locale == null || LocalizationSettings.SelectedLocale != locale) return;
+            string code = GameLanguages.Resolve(locale.Identifier.Code, supported);
+            if (code == requested && code == LocalizationCatalog.Language) return;
+            requested = code;
+            StartCoroutine(ApplyRequested());
         }
     }
 }

@@ -18,7 +18,7 @@ using UnityEngine.UI;
 
 namespace CursorHunter.App.Tests
 {
-    public sealed class PetCollectionPlayModeTests
+    public sealed class PetCollectionPlayModeTests : ResearchStartFixture
     {
         private const string Main = "Assets/CursorHunter/App/Scenes/Main.unity";
         private const string Key = "cursor_hunter.progression.v1";
@@ -157,6 +157,7 @@ namespace CursorHunter.App.Tests
             Assert.That(action.interactable, Is.False);
             var firstPrice = action.GetComponentsInChildren<TextMeshProUGUI>().Single();
             Assert.That(firstPrice.name, Is.EqualTo("Amount"));
+            Assert.That(firstPrice.color, Is.EqualTo(new Color(1f, .71f, .64f)), "Missing gems stay coral.");
             ClickAt(action, firstPrice.rectTransform);
             Assert.That(state.OwnsPet(pets[0].stableId), Is.False);
             Assert.That(menu.transform.Find("PetDiscoveryCelebration"), Is.Null);
@@ -190,6 +191,15 @@ namespace CursorHunter.App.Tests
                 var prices = action.GetComponentsInChildren<TextMeshProUGUI>();
                 Assert.That(prices.All(label => label.name == "Amount"), Is.True);
                 Assert.That(prices.Length, Is.EqualTo(pets[i].price.Length));
+                Canvas.ForceUpdateCanvases();
+                foreach (var price in prices)
+                {
+                    price.ForceMeshUpdate();
+                    Assert.That(price.isTextOverflowing || price.isTextTruncated, Is.False, price.text);
+                    Assert.That(price.color, Is.EqualTo(new Color(.08f, .16f, .25f, .96f)), price.text);
+                    if (LocalizedTypography.UsesKoreanTheme)
+                        Assert.That(price.fontSharedMaterial, Is.SameAs(LocalizedTypography.Settings.koreanUiFont.material));
+                }
                 for (int gem = 0; gem < prices.Length; gem++)
                 {
                     Assert.That(prices[gem].text, Is.EqualTo(pets[i].price[gem].ToString("N0", CultureInfo.InvariantCulture)));

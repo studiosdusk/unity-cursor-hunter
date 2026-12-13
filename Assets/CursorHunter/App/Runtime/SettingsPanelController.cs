@@ -44,10 +44,12 @@ namespace CursorHunter.App
         [SerializeField] private Button confirmationConfirmButton;
         [SerializeField] private Button confirmationCancelButton;
 
-        private enum ConfirmationAction { None, Quit, ResetProgress, DisplayPreview, ResetFailed }
+        private enum ConfirmationAction { None, Quit, ResetProgress, DisplayPreview, ResetFailed, LanguageFailed }
         private StringTable _currentStrings;
         private StringTable _koreanStrings;
         private Coroutine _loadingStrings;
+        private LanguageSelectorController _selector;
+        private string[] _languages;
         private int _remainingSeconds;
         public const string TableName = "Settings";
 
@@ -82,12 +84,28 @@ namespace CursorHunter.App
             resolution.BindChoice(StepResolution);
             fullscreen.BindChoice(_ => BeginDisplayPreview(new GameSettingsStore.DisplaySettings(
                 _committedDisplay.Width, _committedDisplay.Height, !_committedDisplay.Fullscreen)));
-            language.BindChoice(step => LanguageSelectorController.EnsureRuntime().Step(step));
+            language.BindChoice(StepLanguage);
             closeButton.onClick.AddListener(CloseSettings);
             quitButton.onClick.AddListener(() => ShowConfirmation(ConfirmationAction.Quit));
             resetButton.onClick.AddListener(() => ShowConfirmation(ConfirmationAction.ResetProgress));
             confirmationConfirmButton.onClick.AddListener(ConfirmAction);
             confirmationCancelButton.onClick.AddListener(CancelConfirmation);
+        }
+
+        private void StepLanguage(int step)
+        {
+            if (_selector == null)
+            {
+                _selector = LanguageSelectorController.EnsureRuntime();
+                _selector.ChangeFailed += ShowLanguageError;
+            }
+            _selector.Step(step);
+        }
+
+        private void ShowLanguageError()
+        {
+            if (_confirmationAction == ConfirmationAction.None)
+                ShowConfirmation(ConfirmationAction.LanguageFailed);
         }
 
         private void OnEnable()
@@ -129,6 +147,8 @@ namespace CursorHunter.App
         private void OnDisable()
         {
             LocalizationCatalog.Changed -= ReloadText;
+            if (_selector != null) _selector.ChangeFailed -= ShowLanguageError;
+            _selector = null;
             if (_loadingStrings != null) StopCoroutine(_loadingStrings);
             _loadingStrings = null;
             GameSettingsStore.SaveAudioPreferences();
@@ -214,10 +234,11 @@ namespace CursorHunter.App
 
         private void ApplyLocaleFont()
         {
-            var typography = Resources.Load<GameTypographySettings>("GameData/TypographySettings");
+            var typography = LocalizedTypography.Settings;
             if (typography == null || typography.GetSourceFont(LocalizationCatalog.Language) == typography.sourceFont)
             {
                 // Ordinary opens leave the prefab untouched. Restore only after a locale override.
+                if (_authoredType.Count == 0) return;
                 foreach (var (text, original) in _authoredType)
                 {
                     text.font = original.font;
@@ -253,7 +274,7 @@ namespace CursorHunter.App
 
             var locales = LocalizationSettings.AvailableLocales;
             var db = LocalizationSettings.StringDatabase;
-            string code = GameLanguages.Resolve(LocalizationCatalog.Language, GameLanguages.ReadSupported());
+            string code = GameLanguages.Resolve(LocalizationCatalog.Language, _languages ??= GameLanguages.ReadSupported());
             var korean = db.GetTableAsync(TableName, locales.GetLocale(GameLanguages.Default));
             if (!korean.IsDone) yield return korean;
             var selected = code == GameLanguages.Default ? korean : db.GetTableAsync(TableName, locales.GetLocale(code));
@@ -362,6 +383,11 @@ namespace CursorHunter.App
                     confirmationTitleText.text = T("settings.display.confirm_title");
                     confirmationBodyText.text = T("settings.display.confirm_body");
                     UpdateCountdownText();
+                    break;
+                case ConfirmationAction.LanguageFailed:
+                    confirmationTitleText.text = T("settings.language");
+                    confirmationBodyText.text = LocalizationCatalog.Get("ui.language.failed", "언어를 변경하지 못했습니다. 다시 시도해 주세요.");
+                    confirmationConfirmButtonText.text = T("settings.confirm.ok");
                     break;
                 case ConfirmationAction.ResetFailed:
                     confirmationTitleText.text = T("settings.reset.failed_title");

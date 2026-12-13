@@ -15,6 +15,9 @@ MonoBehaviour:
   stage: 18
   bossId: boss.18
   displayName: 해적유령
+  localizedNames:
+  - locale: en
+    text: Ghost Pirate
   visualPrefab: {fileID: 7454071425769721146, guid: d3abd2c0f3fe842799745a1503c9cc9c, type: 3}
   maxHealth: 415257
   moveSpeed: 0.6

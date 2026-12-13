@@ -146,6 +146,52 @@ MonoBehaviour:
     m_Localized: Cursor attack range +{bonus}%
     m_Metadata:
       m_Items: []
+  - m_Id: 9838951605985280
+    m_Localized: 'Trait Level: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985281
+    m_Localized: Reveal Traits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985282
+    m_Localized: All Traits Owned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985283
+    m_Localized: "Revealing\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985284
+    m_Localized: "Claiming\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985285
+    m_Localized: 'Rerolls left: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985286
+    m_Localized: 'Reveal Traits
+
+      {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985287
+    m_Localized: You have acquired all traits.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985288
+    m_Localized: Choose a card to gain its trait.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985289
+    m_Localized: Not enough trait points.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985290
+    m_Localized: Could not load or save traits. Please try again.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

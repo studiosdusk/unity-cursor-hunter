@@ -15,7 +15,7 @@ using UnityEngine.UI;
 
 namespace CursorHunter.App.Tests
 {
-    public sealed class TraitTooltipPlayModeTests
+    public sealed class TraitTooltipPlayModeTests : ResearchStartFixture
     {
         private const string ProfileKey = "cursor_hunter.progression.v1";
         private readonly Dictionary<string, string> _savedStrings = new Dictionary<string, string>();

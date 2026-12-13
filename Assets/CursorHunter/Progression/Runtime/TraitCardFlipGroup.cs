@@ -55,6 +55,13 @@ namespace CursorHunter.Progression
             IsRevealing = false;
         }
 
+        public void SetPresentationPaused(bool paused)
+        {
+            if (revealSequence == null) return;
+            if (paused) revealSequence.Pause();
+            else revealSequence.Play();
+        }
+
         private void Finish()
         {
             revealSequence = null;

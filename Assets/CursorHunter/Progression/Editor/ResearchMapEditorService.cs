@@ -120,17 +120,15 @@ namespace CursorHunter.Progression.Editor
             foreach (var node in (asset.nodes ?? new List<ResearchMapPlacement>()).Where(x => x != null && x.definition != null && x.definition.presentation != null))
             {
                 string key = node.definition.presentation.textKey;
-                if (!node.definition.presentation.HasAuthoredText &&
-                    (string.IsNullOrWhiteSpace(key) || string.IsNullOrWhiteSpace(table?.GetEntry(key + ".title")?.Value) ||
-                    string.IsNullOrWhiteSpace(table?.GetEntry(key + ".description")?.Value)))
+                if (string.IsNullOrWhiteSpace(key) || string.IsNullOrWhiteSpace(table?.GetEntry(key + ".title")?.Value) ||
+                    string.IsNullOrWhiteSpace(table?.GetEntry(key + ".description")?.Value))
                     errors.Add(node.id + ": 엑셀에 연구 제목 또는 효과 설명이 없습니다.");
             }
             var nodeLabels = new Dictionary<string, string>(StringComparer.Ordinal);
             foreach (var node in (asset.nodes ?? new List<ResearchMapPlacement>()).Where(x => x != null && !string.IsNullOrWhiteSpace(x.id)))
             {
                 string key = node.definition?.presentation?.textKey;
-                string label = node.definition?.presentation?.HasAuthoredText == true ? node.definition.presentation.authoredTitle :
-                    !string.IsNullOrWhiteSpace(key) ? table?.GetEntry(key + ".title")?.Value : null;
+                string label = !string.IsNullOrWhiteSpace(key) ? table?.GetEntry(key + ".title")?.Value : null;
                 if (!nodeLabels.ContainsKey(node.id))
                     nodeLabels.Add(node.id, string.IsNullOrWhiteSpace(label) ? node.definition != null ? node.definition.name : "빈 노드" : label);
             }
@@ -155,7 +153,6 @@ namespace CursorHunter.Progression.Editor
             int group = Undo.GetCurrentGroup();
             try
             {
-                if (asset.nodes.Any(node => node.definition.presentation.HasAuthoredText)) ResearchTextWorkbook.Apply();
                 bool switchingToTest = asset.isolatedTest && (map.appliedVersion == null || !map.appliedVersion.isolatedTest);
                 if (switchingToTest && (map.appliedVersion == null ||
                     FingerprintDefinition(map.appliedVersion) != Fingerprint(map)))

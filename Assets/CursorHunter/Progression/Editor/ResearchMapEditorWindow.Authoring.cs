@@ -304,7 +304,7 @@ namespace CursorHunter.Progression.Editor
                 draftSubject = null;
                 draftPrices = null;
                 EditorUtility.SetDirty(map);
-                status = "이 노드의 정의를 저장했습니다. ‘저장 및 Main 적용’으로 게임에 반영하세요.";
+                status = $"ResearchText.xlsx에 research.{newId}.title 및 .description의 공개 언어 번역을 입력한 뒤 Main에 적용하세요.";
                 InvalidateCache();
             }
             catch (Exception ex)

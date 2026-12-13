@@ -72,10 +72,14 @@ namespace CursorHunter.App.Tests
             EditSheet(doc =>
             {
                 SetCell(Row(doc, 5), "D5", "");
-                if (removeColumn) SetCell(Row(doc, 4), "D4", "");
+                if (removeColumn)
+                {
+                    SetCell(Row(doc, 4), "D4", "");
+                    for (int i = 6; i <= 24; i++) SetCell(Row(doc, i), "D" + i, "");
+                }
             });
             Assert.That(BossNameWorkbook.TryApply(_path, _bosses, out int count, out error), Is.True, error);
-            Assert.That(count, Is.EqualTo(1));
+            Assert.That(count, Is.EqualTo(removeColumn ? 20 : 1));
             Assert.That(_bosses[0].GetDisplayName("en"), Is.EqualTo(_bosses[0].DefaultDisplayName));
         }
 
@@ -88,7 +92,7 @@ namespace CursorHunter.App.Tests
                 SetCell(Row(doc, 4), "C4", "en"); SetCell(Row(doc, 4), "D4", "ko");
                 for (int i = 0; i < 20; i++)
                 {
-                    SetCell(Row(doc, i + 5), "C" + (i + 5), "");
+                    SetCell(Row(doc, i + 5), "C" + (i + 5), _bosses[i].GetDisplayName("en"));
                     SetCell(Row(doc, i + 5), "D" + (i + 5), _bosses[i].DefaultDisplayName);
                 }
             });

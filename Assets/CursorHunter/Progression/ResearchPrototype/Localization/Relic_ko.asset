@@ -190,6 +190,22 @@ MonoBehaviour:
       +20%"
     m_Metadata:
       m_Items: []
+  - m_Id: 10204089177595904
+    m_Localized: "\uC720\uBB3C \uBCF4\uAD00\uC18C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10204089177595905
+    m_Localized: "\uBCF4\uC720 {0:00} / {1:00}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10204089177595906
+    m_Localized: "\uBBF8\uD68D\uB4DD \uC720\uBB3C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10204089177595907
+    m_Localized: NEW
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

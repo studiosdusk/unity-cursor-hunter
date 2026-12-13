@@ -10,7 +10,7 @@ using UnityEngine.TestTools;
 
 namespace CursorHunter.App.Tests
 {
-    public class ResearchPlacementCostPlayModeTests
+    public class ResearchPlacementCostPlayModeTests : ResearchStartFixture
     {
         [UnityTest]
         public IEnumerator TooltipAndPurchaseUseTheSamePlacementCost()

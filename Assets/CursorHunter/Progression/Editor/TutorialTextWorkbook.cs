@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using CursorHunter.Data;
+using CursorHunter.Data.Editor;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEngine;
@@ -51,11 +52,12 @@ namespace CursorHunter.Progression.Editor
         private static void Open() => EditorUtility.OpenWithDefaultApp(System.IO.Path.GetFullPath(Path));
 
         [MenuItem("Tools/Cursor Hunter/Tutorial Text/Apply Excel")]
-        public static void Apply() => TraitCardTextWorkbook.WriteTables(TutorialContentDefinition.TextTable, ReadValidated(Path), true);
+        public static void Apply() => LocalizationWorkbook.WriteTables(TutorialContentDefinition.TextTable,
+            "Assets/CursorHunter/Progression/ResearchPrototype/Localization", ReadValidated(Path));
 
-        public static TraitCardTextWorkbook.Row[] ReadValidated(string path)
+        public static LocalizationWorkbook.Row[] ReadValidated(string path)
         {
-            var rows = TraitCardTextWorkbook.ReadRows(path, "튜토리얼 표시 정보", false, true);
+            var rows = LocalizationWorkbook.ReadRows(path, "튜토리얼 표시 정보");
             var byKey = rows.ToDictionary(row => row.Key, StringComparer.Ordinal);
             var usedKeys = new HashSet<string>(StringComparer.Ordinal);
             string[] guids = AssetDatabase.FindAssets("t:TutorialContentDefinition", new[] { ContentFolder });

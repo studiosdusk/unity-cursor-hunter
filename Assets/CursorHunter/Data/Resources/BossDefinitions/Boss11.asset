@@ -15,6 +15,9 @@ MonoBehaviour:
   stage: 11
   bossId: boss.11
   displayName: 식충꽃
+  localizedNames:
+  - locale: en
+    text: Venus Flytrap
   visualPrefab: {fileID: 720849349345110891, guid: c26b22afbc6094c16bebe61570fcfc5c, type: 3}
   maxHealth: 30814
   moveSpeed: 0.6

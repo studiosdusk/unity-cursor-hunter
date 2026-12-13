@@ -40,7 +40,7 @@ namespace CursorHunter.App.Editor
                 root.transform.Find("ConfirmationRoot").gameObject.SetActive(true);
                 var panel = root.GetComponent<SettingsPanelController>();
                 var labels = root.GetComponentsInChildren<TMP_Text>(true).ToDictionary(t => t.name);
-                var typography = Resources.Load<GameTypographySettings>("GameData/TypographySettings");
+                var typography = LocalizedTypography.Settings;
                 var styles = labels.Values.ToDictionary(t => t, t => (t.font, t.fontSharedMaterial));
                 foreach (string code in GameLanguages.ReadSupported())
                 {

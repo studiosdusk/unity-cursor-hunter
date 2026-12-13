@@ -34,10 +34,18 @@ namespace CursorHunter.App
             icon = root.transform.Find("Popup/TopFrame02/Icon_PopupTitle")?.GetComponent<Image>();
             title = root.transform.Find("Popup/TopFrame02/Text_Title")?.GetComponent<TMP_Text>();
             description = root.transform.Find("Popup/Text_Info")?.GetComponent<TMP_Text>();
-            if (title != null) title.color = Color.white;
+            var font = LocalizedTypography.GetDefaultUiFont();
+            if (title != null)
+            {
+                title.color = Color.white;
+                if (font != null) title.font = font;
+                LocalizedUiFont.Bind(title);
+            }
             if (description != null)
             {
                 description.color = Color.white;
+                if (font != null) description.font = font;
+                LocalizedUiFont.Bind(description);
                 description.richText = true;
                 description.overrideColorTags = false;
             }
@@ -58,7 +66,6 @@ namespace CursorHunter.App
             current = content;
             icon.sprite = content.icon;
             icon.preserveAspect = true;
-            title.text = description.text = string.Empty;
             popup.transform.SetAsLastSibling();
             popup.SetActive(true);
             panel.localScale = panelScale * 0.8f;
@@ -89,16 +96,13 @@ namespace CursorHunter.App
         {
             if (current == null) return;
             if (textLoad != null) StopCoroutine(textLoad);
-            title.text = description.text = string.Empty;
-            var font = LocalizedTypography.GetFont(null);
-            if (font != null) { title.font = font; description.font = font; }
             textLoad = StartCoroutine(LoadText(current));
         }
 
         private IEnumerator LoadText(TutorialContentDefinition content)
         {
             var request = LocalizationSettings.StringDatabase.GetTableAsync(TutorialContentDefinition.TextTable);
-            yield return request;
+            if (!request.IsDone) yield return request;
             if (current != content) yield break;
             if (request.IsValid() && request.Status == AsyncOperationStatus.Succeeded && request.Result != null)
             {

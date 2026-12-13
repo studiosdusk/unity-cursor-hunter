@@ -780,6 +780,7 @@ namespace CursorHunter.Progression
 
         private void OnDestroy()
         {
+            LocalizationCatalog.Changed -= RefreshSummaryLanguage;
             if (_summaryOverlay != null) Destroy(_summaryOverlay);
             RestoreDragCursor();
             if (_ownsRuntimeCatalog && _runtimeCatalog != null)
@@ -3732,7 +3733,7 @@ namespace CursorHunter.Progression
                 case "gem.amethyst": return LocalizationCatalog.Get("ui.gem.amethyst", "자수정");
                 case "gem.sapphire": return LocalizationCatalog.Get("ui.gem.sapphire", "사파이어");
                 case "gem.diamond": return LocalizationCatalog.Get("ui.gem.diamond", "다이아몬드");
-                case "gem.dragon": return LocalizationCatalog.Get("ui.gem.dragon", "드래곤 스톤");
+                case "gem.dragon": return LocalizationCatalog.Get("ui.gem.dragon", "드래곤 젬");
                 default: return string.IsNullOrEmpty(fallback)
                     ? LocalizationCatalog.Get("ui.gem.generic", "젬스톤")
                     : fallback;
@@ -5032,7 +5033,7 @@ namespace CursorHunter.Progression
                 new Color(0.025f, 0.09f, 0.18f, 0.98f),
                 new Vector2(0.5f, 0.5f));
 
-            CreateText(
+            var summaryTitle = CreateText(
                 CreateRect(
                     "Title",
                     panel,
@@ -5101,6 +5102,8 @@ namespace CursorHunter.Progression
                 "닫기",
                 17,
                 inkColor);
+            LocalizedTmpLabel.Attach(summaryTitle, "ui.summary.title", "현재 특성·해금 정보");
+            LocalizedTmpLabel.Attach(close.GetComponentInChildren<TMP_Text>(true), "ui.summary.close", "닫기");
             close.onClick.AddListener(CloseSummaryPopup);
             _summaryOverlay.SetActive(false);
             _summaryOverlay.transform.SetAsLastSibling();
@@ -5120,6 +5123,8 @@ namespace CursorHunter.Progression
                 return;
             }
 
+            LocalizationCatalog.Changed -= RefreshSummaryLanguage;
+            LocalizationCatalog.Changed += RefreshSummaryLanguage;
             BuildSummaryContent();
 
             _summaryOverlay.SetActive(true);
@@ -5132,8 +5137,19 @@ namespace CursorHunter.Progression
             }
         }
 
+        private void RefreshSummaryLanguage()
+        {
+            if (!IsSummaryOpen) return;
+            var scroll = _summaryOverlay.GetComponentInChildren<ScrollRect>(true);
+            float position = scroll == null ? 1f : scroll.verticalNormalizedPosition;
+            BuildSummaryContent();
+            Canvas.ForceUpdateCanvases();
+            if (scroll != null) scroll.verticalNormalizedPosition = position;
+        }
+
         public void CloseSummaryPopup()
         {
+            LocalizationCatalog.Changed -= RefreshSummaryLanguage;
             if (_summaryOverlay != null)
             {
                 _summaryOverlay.SetActive(false);
@@ -5145,7 +5161,7 @@ namespace CursorHunter.Progression
         /// single TextMeshProUGUI blob made it difficult to tell a category, a node key,
         /// and its current value apart, especially once Monster1~20 were
         /// added. The content is intentionally rebuilt only when the popup is
-        /// opened, so ordinary tab changes do not allocate summary rows.
+        /// opened or translated, so ordinary tab changes do not allocate summary rows.
         /// </summary>
         private void BuildSummaryContent()
         {
@@ -5155,52 +5171,52 @@ namespace CursorHunter.Progression
                 ? _activeRunSnapshot.SourceJson : CreateGameInformationJson();
             if (!GameInformationJson.TryDeserialize(_summaryJson, out var information, out string error))
             {
-                AddSummaryRow(_summaryOverlayContent, "정보를 읽을 수 없습니다", error);
+                AddSummaryRow(_summaryOverlayContent, LocalizationCatalog.Get("ui.summary.error", "정보를 읽을 수 없습니다"), error);
                 return;
             }
             CreateSummaryNote(_summaryOverlayContent, _activeRunSnapshot == null
-                ? "전체 게임 정보를 한국어로 표시합니다. 영문 키와 ID는 내부 데이터에서 그대로 유지됩니다."
-                : "전투 중인 런의 시작 시점 정보입니다. 영문 키와 ID는 실제 데이터 구조와 동일합니다.");
+                ? LocalizationCatalog.Get("ui.summary.current", "전체 게임 정보를 표시합니다. 영문 키와 ID는 내부 데이터에서 그대로 유지됩니다.")
+                : LocalizationCatalog.Get("ui.summary.snapshot", "전투 중인 런의 시작 시점 정보입니다. 영문 키와 ID는 실제 데이터 구조와 동일합니다."));
             var copy = CreateButton("CopyJson", _summaryOverlayContent, Vector2.zero, Vector2.zero,
-                Vector2.zero, new Vector2(204f, 40f), null, panelColor, "전투 정보 JSON 복사", 14, inkColor);
+                Vector2.zero, new Vector2(204f, 40f), null, panelColor, LocalizationCatalog.Get("ui.summary.copyBattle", "전투 정보 JSON 복사"), 14, inkColor);
             copy.gameObject.AddComponent<LayoutElement>().preferredHeight = 40f;
             copy.onClick.AddListener(() => GUIUtility.systemCopyBuffer = _summaryJson);
             var copyFull = CreateButton("CopyFullDocumentJson", _summaryOverlayContent,
                 Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(250f, 40f), null,
-                new Color(0.08f, 0.21f, 0.34f, 0.98f), "전체 게임·트리 JSON 복사", 14, inkColor);
+                new Color(0.08f, 0.21f, 0.34f, 0.98f), LocalizationCatalog.Get("ui.summary.copyAll", "전체 게임·트리 JSON 복사"), 14, inkColor);
             copyFull.gameObject.AddComponent<LayoutElement>().preferredHeight = 40f;
             copyFull.onClick.AddListener(() => GUIUtility.systemCopyBuffer = _fullDocumentJson);
             _fullDocumentJson = CreateFullGameDocumentJson(information);
-            CreateSummarySection(_summaryOverlayContent, "데이터 버전", new Color(0.35f, 0.70f, 1f, 1f));
-            AddLocalizedInfo("정보 스키마", "schemaVersion", information.schemaVersion);
-            AddLocalizedInfo("밸런스 버전", "balanceVersion", information.balanceVersion);
+            CreateSummarySection(_summaryOverlayContent, LocalizationCatalog.Get("ui.summary.version", "데이터 버전"), new Color(0.35f, 0.70f, 1f, 1f));
+            AddLocalizedInfo(LocalizationCatalog.Get("ui.summary.schema", "정보 스키마"), "schemaVersion", information.schemaVersion);
+            AddLocalizedInfo(LocalizationCatalog.Get("ui.summary.balance", "밸런스 버전"), "balanceVersion", information.balanceVersion);
 
-            CreateSummarySection(_summaryOverlayContent, "플레이어 스탯", GetTabAccent(TraitTab.Stat));
-            AddLocalizedInfo("공격력", "attackPower", information.stats.attackPower);
-            AddLocalizedInfo("공격 범위", "attackRadiusWorldUnits", information.stats.attackRadiusWorldUnits);
-            AddLocalizedInfo("공격 간격", "attackCooldownSeconds", information.stats.attackCooldownSeconds);
-            AddLocalizedInfo("치명타 확률", "criticalChancePercent", information.stats.criticalChancePercent);
-            AddLocalizedInfo("보스 피해 배율", "bossDamageMultiplier", information.stats.bossDamageMultiplier);
-            AddLocalizedInfo("일반 필드 시간", "normalFieldDurationSeconds", information.stats.normalFieldDurationSeconds);
+            CreateSummarySection(_summaryOverlayContent, LocalizationCatalog.Get("ui.summary.player", "플레이어 스탯"), GetTabAccent(TraitTab.Stat));
+            AddLocalizedInfo(LocalizationCatalog.Get("ui.summary.power", "공격력"), "attackPower", information.stats.attackPower);
+            AddLocalizedInfo(LocalizationCatalog.Get("ui.summary.range", "공격 범위"), "attackRadiusWorldUnits", information.stats.attackRadiusWorldUnits);
+            AddLocalizedInfo(LocalizationCatalog.Get("ui.summary.interval", "공격 간격"), "attackCooldownSeconds", information.stats.attackCooldownSeconds);
+            AddLocalizedInfo(LocalizationCatalog.Get("ui.summary.chance", "치명타 확률"), "criticalChancePercent", information.stats.criticalChancePercent);
+            AddLocalizedInfo(LocalizationCatalog.Get("ui.summary.boss", "보스 피해 배율"), "bossDamageMultiplier", information.stats.bossDamageMultiplier);
+            AddLocalizedInfo(LocalizationCatalog.Get("ui.summary.duration", "일반 필드 시간"), "normalFieldDurationSeconds", information.stats.normalFieldDurationSeconds);
 
-            CreateSummarySection(_summaryOverlayContent, "전투 규칙", new Color(0.88f, 0.48f, 0.34f, 1f));
-            AddLocalizedInfo("치명타 피해 배율", "criticalDamageMultiplier", information.rules.criticalDamageMultiplier);
-            AddLocalizedInfo("동시 등장 몬스터 제한", "globalAliveLimit", information.rules.globalAliveLimit);
-            AddLocalizedInfo("종류별 동시 등장 제한", "perMonsterAliveLimit", information.rules.perMonsterAliveLimit);
-            AddLocalizedInfo("보스 필드 지속 시간", "bossFieldDurationSeconds", information.rules.bossFieldDurationSeconds);
+            CreateSummarySection(_summaryOverlayContent, LocalizationCatalog.Get("ui.summary.rules", "전투 규칙"), new Color(0.88f, 0.48f, 0.34f, 1f));
+            AddLocalizedInfo(LocalizationCatalog.Get("ui.summary.crit", "치명타 피해 배율"), "criticalDamageMultiplier", information.rules.criticalDamageMultiplier);
+            AddLocalizedInfo(LocalizationCatalog.Get("ui.summary.limit", "동시 등장 몬스터 제한"), "globalAliveLimit", information.rules.globalAliveLimit);
+            AddLocalizedInfo(LocalizationCatalog.Get("ui.summary.perMonster", "종류별 동시 등장 제한"), "perMonsterAliveLimit", information.rules.perMonsterAliveLimit);
+            AddLocalizedInfo(LocalizationCatalog.Get("ui.summary.bossTime", "보스 필드 지속 시간"), "bossFieldDurationSeconds", information.rules.bossFieldDurationSeconds);
 
-            CreateSummarySection(_summaryOverlayContent, "젬스톤 보유량과 공급 상태", new Color(0.38f, 0.78f, 1f, 1f));
+            CreateSummarySection(_summaryOverlayContent, LocalizationCatalog.Get("ui.summary.gems", "젬스톤 보유량과 공급 상태"), new Color(0.38f, 0.78f, 1f, 1f));
             foreach (var gem in information.gemstones)
             {
                 CreateSummaryCategory(
                     _summaryOverlayContent,
                     GetGemstoneLocalizedName(gem.id, gem.id) + " · " + gem.id,
                     GetGemstoneColor(GetGemstoneIndexById(gem.id)));
-                AddLocalizedInfo("공급 상태", "enabled", gem.enabled ? "해금" : "잠김");
-                AddLocalizedInfo("보유 수량", "amount", gem.amount);
+                AddLocalizedInfo(LocalizationCatalog.Get("ui.summary.supply", "공급 상태"), "enabled", gem.enabled ? LocalizationCatalog.Get("ui.summary.unlocked", "해금") : LocalizationCatalog.Get("ui.summary.locked", "잠김"));
+                AddLocalizedInfo(LocalizationCatalog.Get("ui.summary.amount", "보유 수량"), "amount", gem.amount);
             }
 
-            CreateSummarySection(_summaryOverlayContent, "몬스터 정보", new Color(0.54f, 0.88f, 0.50f, 1f));
+            CreateSummarySection(_summaryOverlayContent, LocalizationCatalog.Get("ui.summary.monsters", "몬스터 정보"), new Color(0.54f, 0.88f, 0.50f, 1f));
             foreach (var monster in information.monsters)
             {
                 TraitNodeDefinition monsterNode = FindNode(monster.id);
@@ -5211,21 +5227,21 @@ namespace CursorHunter.Progression
                     _summaryOverlayContent,
                     monsterTitle + " · " + monster.id,
                     GetTabAccent(TraitTab.Monster));
-                AddLocalizedInfo("해금 상태", "enabled", monster.enabled ? "해금" : "잠김");
-                AddLocalizedInfo("생성 수", "productionCount", monster.productionCount);
-                AddLocalizedInfo("체력", "hitPoints", monster.hitPoints);
-                AddLocalizedInfo("생성 간격(초)", "spawnIntervalSeconds", monster.spawnIntervalSeconds);
-                AddLocalizedInfo("처치 가넷 보상", "garnetReward", monster.garnetReward);
-                AddLocalizedInfo("드롭 재화", "gemstoneId", GetGemstoneLocalizedName(monster.gemstoneId, monster.gemstoneId));
-                AddLocalizedInfo("드롭 수량", "gemstoneAmount", monster.gemstoneAmount);
-                AddLocalizedInfo("드롭 확률(%)", "gemstoneChancePercent", monster.gemstoneChancePercent);
+                AddLocalizedInfo(LocalizationCatalog.Get("ui.summary.unlock", "해금 상태"), "enabled", monster.enabled ? LocalizationCatalog.Get("ui.summary.unlocked", "해금") : LocalizationCatalog.Get("ui.summary.locked", "잠김"));
+                AddLocalizedInfo(LocalizationCatalog.Get("ui.summary.production", "생성 수"), "productionCount", monster.productionCount);
+                AddLocalizedInfo(LocalizationCatalog.Get("ui.summary.hp", "체력"), "hitPoints", monster.hitPoints);
+                AddLocalizedInfo(LocalizationCatalog.Get("ui.summary.spawn", "생성 간격(초)"), "spawnIntervalSeconds", monster.spawnIntervalSeconds);
+                AddLocalizedInfo(LocalizationCatalog.Get("ui.summary.reward", "처치 가넷 보상"), "garnetReward", monster.garnetReward);
+                AddLocalizedInfo(LocalizationCatalog.Get("ui.summary.currency", "드롭 재화"), "gemstoneId", GetGemstoneLocalizedName(monster.gemstoneId, monster.gemstoneId));
+                AddLocalizedInfo(LocalizationCatalog.Get("ui.summary.quantity", "드롭 수량"), "gemstoneAmount", monster.gemstoneAmount);
+                AddLocalizedInfo(LocalizationCatalog.Get("ui.summary.dropChance", "드롭 확률(%)"), "gemstoneChancePercent", monster.gemstoneChancePercent);
                 AddLocalizedInfo(
-                    "실행 특성",
+                    LocalizationCatalog.Get("ui.summary.ability", "실행 특성"),
                     "specialAbility",
                     GetMonsterTraitDescription(monster.id));
             }
 
-            CreateSummarySection(_summaryOverlayContent, "스킬 정보", GetTabAccent(TraitTab.Skill));
+            CreateSummarySection(_summaryOverlayContent, LocalizationCatalog.Get("ui.summary.skills", "스킬 정보"), GetTabAccent(TraitTab.Skill));
             foreach (var skill in information.skills)
             {
                 TraitNodeDefinition skillNode = FindNode(skill.id);
@@ -5236,40 +5252,40 @@ namespace CursorHunter.Progression
                     _summaryOverlayContent,
                     skillTitle + " · " + skill.id,
                     GetTabAccent(TraitTab.Skill));
-                AddLocalizedInfo("해금 상태", "enabled", skill.enabled ? "해금" : "잠김");
+                AddLocalizedInfo(LocalizationCatalog.Get("ui.summary.unlock", "해금 상태"), "enabled", skill.enabled ? LocalizationCatalog.Get("ui.summary.unlocked", "해금") : LocalizationCatalog.Get("ui.summary.locked", "잠김"));
             }
 
-            CreateSummarySection(_summaryOverlayContent, "유물 전투 효과와 드롭 정보",
+            CreateSummarySection(_summaryOverlayContent, LocalizationCatalog.Get("ui.summary.relics", "유물 전투 효과와 드롭 정보"),
                 new Color(0.92f, 0.69f, 0.28f, 1f));
             for (int i = 0; i < information.relics.Length; i++)
             {
                 RelicInformation relic = information.relics[i];
                 CreateSummaryCategory(_summaryOverlayContent,
                     relic.id, new Color(0.92f, 0.69f, 0.28f, 1f));
-                AddLocalizedInfo("획득 상태", "owned", relic.owned ? "획득" : "미획득");
-                AddLocalizedInfo("생성 시 기본 확률(%)", "dropChancePercent",
+                AddLocalizedInfo(LocalizationCatalog.Get("ui.summary.ownership", "획득 상태"), "owned", relic.owned ? LocalizationCatalog.Get("ui.summary.owned", "획득") : LocalizationCatalog.Get("ui.summary.missing", "미획득"));
+                AddLocalizedInfo(LocalizationCatalog.Get("ui.summary.baseChance", "생성 시 기본 확률(%)"), "dropChancePercent",
                     relic.dropChancePercent);
-                AddLocalizedInfo("전투 효과 ID", "effectId", relic.effectId);
-                AddLocalizedInfo("효과 수치", "effectValue", relic.effectValue);
+                AddLocalizedInfo(LocalizationCatalog.Get("ui.summary.effect", "전투 효과 ID"), "effectId", relic.effectId);
+                AddLocalizedInfo(LocalizationCatalog.Get("ui.summary.value", "효과 수치"), "effectValue", relic.effectValue);
                 if (relic.effectValue2 > 0f)
-                    AddLocalizedInfo("보조 효과 수치", "effectValue2",
+                    AddLocalizedInfo(LocalizationCatalog.Get("ui.summary.extra", "보조 효과 수치"), "effectValue2",
                         relic.effectValue2);
             }
 
-            CreateSummarySection(_summaryOverlayContent, "통합 연구 트리 전체 진행도", AvailableColor);
+            CreateSummarySection(_summaryOverlayContent, LocalizationCatalog.Get("ui.summary.progress", "통합 연구 트리 전체 진행도"), AvailableColor);
             foreach (TraitNodeDefinition node in EnumerateAllNodes())
             {
                 if (node == null) continue;
                 NodePurchaseState state = GetNodePurchaseState(node);
                 string stateLabel = GetNodeStateLabel(node, state);
                 string prerequisite = string.IsNullOrEmpty(node.PrerequisiteNodeId)
-                    ? "없음"
+                    ? LocalizationCatalog.Get("ui.summary.none", "없음")
                     : GetNodeDisplayName(node.PrerequisiteNodeId);
                 AddSummaryRow(
                     _summaryOverlayContent,
                     GetLocalizedNodeTitle(node) + " · " + node.Id,
-                    stateLabel + "  |  " + GetNodeCostText(node) + "  |  선행 " + prerequisite +
-                    "  |  효과 " + GetLocalizedNodeValueLabel(node));
+                    LocalizationCatalog.Format("ui.summary.progress_row", "{0}  |  {1}  |  선행 {2}  |  효과 {3}",
+                        stateLabel, GetNodeCostText(node), prerequisite, GetLocalizedNodeValueLabel(node)));
             }
         }
 
@@ -5302,12 +5318,12 @@ namespace CursorHunter.Progression
             return JsonUtility.ToJson(export, true);
         }
 
-        private void AddLocalizedInfo(string koreanLabel, string englishKey, object value)
+        private void AddLocalizedInfo(string label, string englishKey, object value)
         {
             string formatted;
             if (value is bool flag)
             {
-                formatted = flag ? "예" : "아니요";
+                formatted = flag ? LocalizationCatalog.Get("ui.summary.yes", "예") : LocalizationCatalog.Get("ui.summary.no", "아니요");
             }
             else if (value is float floatValue)
             {
@@ -5328,7 +5344,7 @@ namespace CursorHunter.Progression
 
             AddSummaryRow(
                 _summaryOverlayContent,
-                koreanLabel,
+                label,
                 formatted + "  ·  " + englishKey);
         }
 
@@ -5432,7 +5448,7 @@ namespace CursorHunter.Progression
                     new Vector2(6f, 0f),
                     new Vector2(-12f, 0f),
                     new Vector2(0.5f, 0.5f)),
-                "▸ " + (title ?? "종류"),
+                "• " + (title ?? LocalizationCatalog.Get("ui.summary.category", "종류")),
                 14,
                 TextAnchor.MiddleLeft,
                 Color.Lerp(inkColor, accent, 0.32f),
@@ -5462,7 +5478,7 @@ namespace CursorHunter.Progression
             layout.childForceExpandHeight = true;
             TextMeshProUGUI key = CreateText(
                 CreateRect("Key", row, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Vector2(0.5f, 0.5f)),
-                "항목 (Key)",
+                LocalizationCatalog.Get("ui.summary.item", "항목 (Key)"),
                 11,
                 TextAnchor.MiddleLeft,
                 mutedInkColor,
@@ -5472,7 +5488,7 @@ namespace CursorHunter.Progression
             keyElement.minWidth = 160f;
             TextMeshProUGUI value = CreateText(
                 CreateRect("Value", row, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Vector2(0.5f, 0.5f)),
-                "현재 값 (Value)",
+                LocalizationCatalog.Get("ui.summary.currentValue", "현재 값 (Value)"),
                 11,
                 TextAnchor.MiddleLeft,
                 mutedInkColor,
@@ -5492,8 +5508,9 @@ namespace CursorHunter.Progression
                 new Vector2(0f, 32f),
                 new Vector2(0.5f, 0.5f));
             LayoutElement rowElement = row.gameObject.AddComponent<LayoutElement>();
-            rowElement.preferredHeight = 32f;
-            rowElement.minHeight = 32f;
+            // Keys include stable IDs, which can require an additional line after translation.
+            rowElement.preferredHeight = key?.Length > 40 || value?.Length > 80 ? 60f : 36f;
+            rowElement.minHeight = rowElement.preferredHeight;
             Image background = row.gameObject.AddComponent<Image>();
             background.color = new Color(1f, 1f, 1f, 0.035f);
             background.raycastTarget = false;
@@ -9907,25 +9924,25 @@ namespace CursorHunter.Progression
             if (node != null && string.Equals(node.Id, ResearchCoreNodeId, StringComparison.Ordinal) &&
                 state == NodePurchaseState.Purchased)
             {
-                return "시작 완료";
+                return LocalizationCatalog.Get("ui.status.research.complete", "시작 완료");
             }
 
             if (state == NodePurchaseState.Purchased)
             {
-                if (node != null && IsRootEntityNode(node.Id, "skill.")) return "배움 완료";
-                if (node != null && IsRootEntityNode(node.Id, "monster.")) return "해금 완료";
-                if (node != null && node.StartsUnlocked) return "기본 적용";
-                return "강화 완료";
+                if (node != null && IsRootEntityNode(node.Id, "skill.")) return LocalizationCatalog.Get("ui.status.learn.complete", "배움 완료");
+                if (node != null && IsRootEntityNode(node.Id, "monster.")) return LocalizationCatalog.Get("ui.status.unlock.complete", "해금 완료");
+                if (node != null && node.StartsUnlocked) return LocalizationCatalog.Get("ui.summary.default", "기본 적용");
+                return LocalizationCatalog.Get("ui.status.upgrade.complete", "강화 완료");
             }
 
             if (state == NodePurchaseState.Available)
             {
-                if (node != null && IsRootEntityNode(node.Id, "skill.")) return "배우기 가능";
-                if (node != null && IsRootEntityNode(node.Id, "monster.")) return "해금 가능";
-                return "강화 가능";
+                if (node != null && IsRootEntityNode(node.Id, "skill.")) return LocalizationCatalog.Get("ui.status.learn.available", "배우기 가능");
+                if (node != null && IsRootEntityNode(node.Id, "monster.")) return LocalizationCatalog.Get("ui.status.unlock.available", "해금 가능");
+                return LocalizationCatalog.Get("ui.status.upgrade.available", "강화 가능");
             }
 
-            return state == NodePurchaseState.Unaffordable ? "재화 부족" : "잠김";
+            return state == NodePurchaseState.Unaffordable ? LocalizationCatalog.Get("ui.status.insufficient", "재화 부족") : LocalizationCatalog.Get("ui.status.locked", "잠김");
         }
 
         private static string GetTooltipActionKind(TraitNodeDefinition node)
@@ -10008,22 +10025,22 @@ namespace CursorHunter.Progression
             if (node == null || node.AcquisitionOnly)
             {
                 return node != null && node.AcquisitionOnly
-                    ? "비용  랜덤 드롭"
+                    ? LocalizationCatalog.Get("ui.tooltip.cost.random.drop", "비용  랜덤 드롭")
                     : string.Empty;
             }
 
             List<TraitGemstoneCost> requirements = GetNodeCostRequirements(node);
             if (requirements.Count == 0)
             {
-                return "비용 없음";
+                return LocalizationCatalog.Get("ui.tooltip.cost.none", "비용 없음");
             }
 
             if (testModeFreeUpgrades)
             {
-                return "테스트 무료 · 원래 비용 " + FormatNodeCostRequirements(node, false);
+                return LocalizationCatalog.Format("ui.summary.free", "테스트 무료 · 원래 비용 {0}", FormatNodeCostRequirements(node, false));
             }
 
-            return "필요 " + FormatNodeCostRequirements(node, true);
+            return LocalizationCatalog.Format("ui.summary.cost", "필요 {0}", FormatNodeCostRequirements(node, true));
         }
 
         private bool HasNodeCosts(TraitNodeDefinition node) =>
@@ -10118,8 +10135,8 @@ namespace CursorHunter.Progression
                     : GetGemstoneLocalizedName(gemstone.Id, gemstone.Title);
                 string part = requirement.Amount.ToString("N0", CultureInfo.InvariantCulture) + " " + title;
                 if (includeBalance)
-                    part += " (보유 " + GetGemstoneBalance(
-                        GetGemstoneIndexById(requirement.GemstoneId)).ToString("N0", CultureInfo.InvariantCulture) + ")";
+                    part = LocalizationCatalog.Format("ui.summary.balance_cost", "{0} (보유 {1:N0})", part,
+                        GetGemstoneBalance(GetGemstoneIndexById(requirement.GemstoneId)));
                 parts.Add(part);
             }
             return string.Join(" · ", parts);
@@ -11859,9 +11876,17 @@ namespace CursorHunter.Progression
             }
 
             text.text = content ?? string.Empty;
-            // The shared locale font supplies the game's configured weight.
-            TMP_FontAsset localeFont = LocalizedTypography.GetFont(null);
-            text.font = localeFont != null ? localeFont : LocalizedTypography.GetFont(uiFont);
+            // Summary rows are rebuilt together on a locale change and need no per-row listeners.
+            bool summary = _summaryOverlayContent != null && text.transform.IsChildOf(_summaryOverlayContent);
+            if (summary && LocalizedTypography.UsesKoreanTheme)
+                LocalizedTypography.ApplyKoreanTheme(text);
+            else
+            {
+                var font = summary ? LocalizedTypography.GetFont(null) : LocalizedTypography.GetDefaultUiFont();
+                text.font = font != null ? font : LocalizedTypography.GetFont(uiFont);
+                if (bold && text.font != null) text.fontStyle = FontStyles.Bold;
+                text.extraPadding = true;
+            }
             text.fontSize = Mathf.Max(
                 14,
                 Mathf.RoundToInt(fontSize * Mathf.Clamp(textScale, 1f, 1.5f)));
@@ -11874,15 +11899,12 @@ namespace CursorHunter.Progression
             // text before ellipsizing so it cannot paint over neighboring UI.
             text.textWrappingMode = TextWrappingModes.Normal;
             text.enableAutoSizing = true;
-            text.extraPadding = true;
             text.fontSizeMin = Mathf.Max(11f, text.fontSize * 0.72f);
             text.fontSizeMax = text.fontSize;
             text.richText = true;
-            if (bold && text.font != null)
-            {
-                text.fontStyle = FontStyles.Bold;
-            }
+            if (summary) return text;
 
+            LocalizedUiFont.Bind(text);
             LocalizationCatalog.BindKnown(text, content);
             return text;
         }

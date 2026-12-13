@@ -13,6 +13,7 @@ namespace CursorHunter.App
         Trait = 3,
         Settings = 4,
         Combat = 5,
-        ProfileLoadError = 6
+        ProfileLoadError = 6,
+        Title = 7
     }
 }

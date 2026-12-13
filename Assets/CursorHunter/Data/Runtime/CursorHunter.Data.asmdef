@@ -4,6 +4,8 @@
   "references": [
     "CursorHunter.Contracts",
     "Unity.TextMeshPro",
+    "Unity.Localization",
+    "Unity.ResourceManager",
     "spine-unity"
   ],
   "autoReferenced": false,

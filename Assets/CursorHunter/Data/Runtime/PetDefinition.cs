@@ -24,8 +24,8 @@ namespace CursorHunter.Data
         public long[] price = Array.Empty<long>();
         public Sprite eggIcon;
 
-        public string DisplayName => LocalizationCatalog.Language.StartsWith("en", StringComparison.Ordinal)
-            ? englishName : koreanName;
+        [NonSerialized] private string nameKey;
+        public string DisplayName => LocalizationCatalog.Get(nameKey ??= stableId + ".name", koreanName);
         public bool IsDragon => stableId == DragonId;
 
         private static PetDefinition[] catalog;

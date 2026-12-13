@@ -15,3 +15,5 @@ MonoBehaviour:
   sourceFont: {fileID: 12800000, guid: 3ee8ce1b30ef4eb99633117ea94e0927, type: 3}
   fallbackFont: {fileID: 12800000, guid: cc4f0bd639844f7da54be1b06991b913, type: 3}
   numericFont: {fileID: 11400000, guid: c9f0ab9a170fa4c3596972aa1db04a9a, type: 2}
+  localeFonts: []
+  koreanUiFont: {fileID: 11400000, guid: 6f56c350ea67a447ca2ab60c5e70a292, type: 2}

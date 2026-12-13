@@ -17,7 +17,7 @@ using UnityEngine.UI;
 
 namespace CursorHunter.App.Tests
 {
-    public sealed class BattleResultPlayModeTests
+    public sealed class BattleResultPlayModeTests : ResearchStartFixture
     {
         private Scene _scene;
         private HuntManager _hunt;
@@ -59,6 +59,93 @@ namespace CursorHunter.App.Tests
             else PlayerPrefs.DeleteKey(ProfileKey);
             PlayerPrefs.Save();
             Assert.That(profileAfterResult, Is.EqualTo(_profileAfterSceneLoad));
+        }
+
+        [UnityTest]
+        public IEnumerator SettingsSwitchesLiveTabsAndPreservesTheResult()
+        {
+            const string preference = "CursorHunter.Language";
+            string saved = PlayerPrefs.HasKey(preference) ? PlayerPrefs.GetString(preference) : null;
+            var previous = LocalizationSettings.SelectedLocale;
+            var app = Object.FindFirstObjectByType<AppUiRootController>();
+            var ui = _scene.GetRootGameObjects().Single(go => go.name == "UICanvas");
+            var menu = ui.GetComponent<ProgressionTopMenu>();
+            var row = ui.transform.Find("SettingsPanel_Root/Menu/SettingsCard/LanguageRow");
+            TMP_Text Label(string path) => ui.transform.Find(path).GetComponent<TMP_Text>();
+            var theme = LocalizedTypography.Settings;
+            void AssertKorean(TMP_Text text)
+            {
+                Assert.That(text.font, Is.SameAs(theme.koreanUiFont), text.name);
+                Assert.That(text.fontSharedMaterial, Is.SameAs(theme.koreanUiFont.material), text.name);
+                Assert.That(text.extraPadding, Is.False, text.name);
+                Assert.That(text.fontStyle, Is.EqualTo(FontStyles.Normal), text.name);
+                Assert.That(text.fontWeight, Is.EqualTo(FontWeight.Regular), text.name);
+            }
+            IEnumerator WaitFor(string code)
+            {
+                for (int i = 0; i < 180 && (LocalizationCatalog.Language != code ||
+                    PlayerPrefs.GetString(preference) != code); i++) yield return null;
+                yield return null;
+                Assert.That(LocalizationCatalog.Language, Is.EqualTo(code));
+                Assert.That(LocalizationSettings.SelectedLocale.Identifier.Code, Is.EqualTo(code));
+                Assert.That(PlayerPrefs.GetString(preference), Is.EqualTo(code));
+            }
+            try
+            {
+                yield return LocalizationSettings.InitializationOperation;
+                LocalizationSettings.SelectedLocale = LocalizationSettings.AvailableLocales.GetLocale("ko");
+                yield return LocalizationSettings.InitializationOperation;
+                yield return null;
+                Assert.That(LocalizationCatalog.Language, Is.EqualTo("ko"));
+                var tab = Label("TopMenu/Menus/Button_MainMenu/Button_Research/Text");
+                AssertKorean(tab);
+                AssertKorean(Label("ButtomMenu/Menus/Button_MainMenu/Button_Battle/Text"));
+                var map = ui.GetComponentInChildren<CursorHunter.Progression.ResearchPrototype.ResearchTestMap>(true);
+                map.Select(map.nodes.First(node => node != null && node.IsUnlocked && node.definition != null));
+                AssertKorean(map.title);
+                AssertKorean(map.effectDescription);
+                AssertKorean(map.costLabel);
+                AssertKorean(map.gemstoneValues[0]);
+                menu.ShowRelics();
+                // Main keeps the optional collection heading hidden. Exercise its binding as well.
+                Label("Artifact_Canvas/ArtifactTitle").gameObject.SetActive(true);
+                app.ShowSettings();
+                var right = row.Find("Right").GetComponent<Button>();
+                for (int i = 0; i < 3; i++) right.onClick.Invoke();
+                yield return WaitFor("en");
+                Assert.That(Label("Artifact_Canvas/ArtifactTitle").text, Is.EqualTo("Relic Collection"));
+                app.CloseSettings();
+                Assert.That(Label("Artifact_Canvas/ArtifactTitle").isActiveAndEnabled, Is.True);
+                Assert.That(tab.text, Is.EqualTo("Research"));
+                Assert.That(tab.fontSharedMaterial, Is.SameAs(theme.koreanUiFont.material));
+                menu.ShowTalents();
+                Assert.That(Label("TraitCard_Canvas/TraitLevel_Text").text, Does.StartWith("Trait Level"));
+                menu.ShowPets();
+                Assert.That(Label("Pet_Canvas/Pet details/Stats/Stats heading").text, Is.EqualTo("Pet stats"));
+
+                app.EnterCombat();
+                _view.Show(new RunResult(new RunRequest("locale-result", 15), RunEndReason.TimeExpired,
+                    RunSettlementPolicy.Eligible, 15, 1, 5, 1, null, null, 78));
+                app.ShowSettings();
+                var elapsed = Get<float>(_view, "_clock");
+                row.Find("Left").GetComponent<Button>().onClick.Invoke();
+                yield return WaitFor("ko");
+                Assert.That(_view.IsVisible, Is.True);
+                Assert.That(Get<float>(_view, "_clock"), Is.EqualTo(elapsed));
+                Assert.That(Label("InGameObjects/RetireButton/Text (TMP)").text, Is.EqualTo("중도 포기"));
+                app.CloseSettings();
+                Assert.That(app.CurrentScreen, Is.EqualTo(UiScreenId.Combat));
+                Assert.That(_view.IsVisible, Is.True);
+                yield return WaitForReady();
+                Assert.That(Get<TMP_Text>(_view, "experienceAmount").text, Is.EqualTo("+78"));
+                AssertKorean(Get<TMP_Text>(_view, "title"));
+            }
+            finally
+            {
+                if (saved != null) PlayerPrefs.SetString(preference, saved);
+                else PlayerPrefs.DeleteKey(preference);
+                LocalizationSettings.SelectedLocale = previous;
+            }
         }
 
         [UnityTest]
@@ -519,7 +606,7 @@ namespace CursorHunter.App.Tests
                 Assert.That(rays.GetComponent<RelicDiscoveryRays>(), Is.Not.Null);
                 Assert.That(panel.Find("RelicAwardViewport/RelicAwardContent/RelicAward_relic.red_potion/Icon"), Is.Not.Null);
                 Assert.That(heading.text, Is.EqualTo("유물 발견!"));
-                Assert.That(confirm.GetComponentInChildren<TMP_Text>().text, Is.EqualTo("OK"));
+                Assert.That(confirm.GetComponentInChildren<TMP_Text>().text, Is.EqualTo("확인"));
                 Assert.That(celebration.GetComponent<Image>().color.a, Is.GreaterThan(0.5f));
                 Assert.That(result.alpha, Is.EqualTo(1f), "The result stays visible behind the discovery.");
                 Assert.That(_view.IsReady, Is.False);
@@ -544,7 +631,9 @@ namespace CursorHunter.App.Tests
                 var english = LocalizationSettings.AvailableLocales.GetLocale("en");
                 Assert.That(english, Is.Not.Null);
                 LocalizationSettings.SelectedLocale = english;
-                yield return WaitFor(() => heading.text == "Relic Discovered!" && relicName.text == "Red Potion");
+                yield return WaitFor(() => heading.text == "Relic Discovered!" && relicName.text == "Red Potion" &&
+                    LocalizationCatalog.Language == "en");
+                Assert.That(confirm.GetComponentInChildren<TMP_Text>().text, Is.EqualTo("OK"));
 #if UNITY_EDITOR
                 Assert.That(heading.font, Is.EqualTo(expectedFont));
                 Assert.That(relicName.font, Is.EqualTo(expectedFont));

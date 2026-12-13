@@ -15,6 +15,9 @@ MonoBehaviour:
   stage: 7
   bossId: boss.07
   displayName: 폭탄꽃
+  localizedNames:
+  - locale: en
+    text: Bomb Bloom
   visualPrefab: {fileID: 5318366260909885854, guid: b713658280de644e4afd91dffdaff828, type: 3}
   maxHealth: 6971
   moveSpeed: 0.6

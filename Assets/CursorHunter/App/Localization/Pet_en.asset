@@ -1,0 +1,99 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Pet_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 1a63deaca24424bdbaca32d47f8b47af, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 166715392
+    m_Localized: Baby Dragon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715393
+    m_Localized: Bunny
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715394
+    m_Localized: Fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715395
+    m_Localized: Hand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715396
+    m_Localized: Phoenix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715397
+    m_Localized: Reaper
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715398
+    m_Localized: Spellbook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715399
+    m_Localized: Pets
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715400
+    m_Localized: Pet Acquired!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715401
+    m_Localized: Pet stats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715402
+    m_Localized: Attack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715403
+    m_Localized: Attack speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715404
+    m_Localized: Every {0}s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715405
+    m_Localized: Break the egg in a field
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715406
+    m_Localized: Complete all regular research
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715407
+    m_Localized: View egg research
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715408
+    m_Localized: Not enough gems
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715409
+    m_Localized: "Dragon egg \xB7 Researched"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715410
+    m_Localized: Dragon egg research
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

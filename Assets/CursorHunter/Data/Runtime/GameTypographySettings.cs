@@ -18,9 +18,12 @@ namespace CursorHunter.Data
         }
         public LocaleFont[] localeFonts = Array.Empty<LocaleFont>();
 
+        [Header("한국어 UI 테마")]
+        public TMP_FontAsset koreanUiFont;
+
         public Font GetSourceFont(string language)
         {
-            if (localeFonts != null)
+            if (localeFonts != null && localeFonts.Length > 0)
                 foreach (string candidate in LocaleCode.Fallbacks(language))
                     foreach (LocaleFont entry in localeFonts)
                         if (entry.sourceFont != null && LocaleCode.Matches(entry.locale, candidate))

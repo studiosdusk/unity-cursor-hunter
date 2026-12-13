@@ -285,7 +285,7 @@ namespace CursorHunter.App.Tests
         {
             Assert.That(TraitCardDefinitionResources.TryLoad(out var cards, out string error), Is.True, error);
             var rows = TraitCardTextWorkbook.ReadRows(TraitCardTextWorkbook.Path).ToDictionary(x => x.Key);
-            Assert.That(rows.Count, Is.EqualTo(30));
+            Assert.That(rows.Keys.Count(key => !key.StartsWith("trait_card.ui.")), Is.EqualTo(30));
             Assert.That(TraitCardTextFormatter.Format(rows["trait_card.farsight.description"].Values["ko"], cards[13].gameplay),
                 Is.EqualTo("커서 공격 범위 +100%"));
             Assert.That(TraitCardTextFormatter.Format(rows["trait_card.triple_seven.description"].Values["ko"], cards[10].gameplay),

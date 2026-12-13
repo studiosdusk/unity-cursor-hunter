@@ -91,6 +91,7 @@ namespace CursorHunter.Progression.ResearchPrototype
             label.rectTransform.anchorMax = new Vector2(1.12f, 0f);
             label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
             label.font = map.title.font;
+            LocalizedUiFont.Bind(label);
             label.alignment = TextAlignmentOptions.Center;
             label.enableAutoSizing = true;
             label.fontSizeMin = 12f;
