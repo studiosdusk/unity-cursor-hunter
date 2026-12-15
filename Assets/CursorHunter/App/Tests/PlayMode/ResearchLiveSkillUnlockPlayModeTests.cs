@@ -35,7 +35,7 @@ namespace CursorHunter.App.Tests
                 Assert.That(live.TryValidate(out string error), Is.True, error);
                 Assert.That(live.IsLiveSkillUnlock, Is.True);
                 Assert.That(live.icon, Is.EqualTo(UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(
-                    "Assets/DownLoadAssets/IconPack/2D Minimal-IconPack/Icons/128/Item_Book_05_Blue.png")));
+                    "Assets/CursorHunter/Progression/Art/SkillIcons/Tornado.png")));
                 Assert.That(map.progression, Is.Null, "The fixture must not alter the player's saved progression.");
                 LocalizationSettings.SelectedLocale = LocalizationSettings.AvailableLocales.GetLocale("ko");
                 var node = map.nodes[0];
@@ -46,6 +46,8 @@ namespace CursorHunter.App.Tests
                 node.usePlacementCosts = true;
                 node.placementCosts = new[] { new ResearchCost { currencyId = "gem.garnet", amount = 2 } };
                 map.testGarnet = 10;
+                node.Refresh();
+                Assert.That(node.icon.sprite, Is.SameAs(live.icon), "The visible unlock node must use the skill artwork.");
                 map.Select(node);
                 const string description = "랜덤으로 움직이며 피해를 입히는 토네이도 생성";
                 for (int i = 0; i < 120 && map.effectDescription.text != description; i++) yield return null;

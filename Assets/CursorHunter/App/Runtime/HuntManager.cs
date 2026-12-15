@@ -771,7 +771,7 @@ namespace CursorHunter.App
                     !UnityEditorInternal.InternalEditorUtility.isApplicationActive) ||
                     (connectTraitScreenToCombat && progressionController != null && progressionController.IsSummaryOpen);
 #endif
-            return shouldPause;
+            return shouldPause || (uiRootController != null && uiRootController.CurrentScreen == UiScreenId.Settings);
         }
 
         private void HandleRunCompleted(RunResult result)

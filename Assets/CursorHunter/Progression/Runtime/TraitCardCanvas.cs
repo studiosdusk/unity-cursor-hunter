@@ -48,6 +48,7 @@ namespace CursorHunter.Progression
         {
             if (initialized) return;
             if (cardLayout == null || ownedLayout == null || traitIconPrefab == null || progression == null) return;
+            LocalizedUiFont.BindScreen(gameObject);
             slots = cardLayout.GetComponentsInChildren<TraitCardSlot>(true);
             foreach (var slot in slots) slot.Bind(Select);
             flipGroup = cardLayout.GetComponent<TraitCardFlipGroup>();
@@ -63,6 +64,7 @@ namespace CursorHunter.Progression
         {
             Initialize();
             if (!initialized) return;
+            LocalizationCatalog.Changed += RefreshLanguage;
             progression.TraitCardStateChanged += Refresh;
             progression.TraitCardProgressReset += HandleProgressReset;
             if (flipGroup != null) flipGroup.RevealFinished += FinishReveal;
@@ -78,6 +80,7 @@ namespace CursorHunter.Progression
 
         private void OnDisable()
         {
+            LocalizationCatalog.Changed -= RefreshLanguage;
             if (progression != null)
             {
                 progression.TraitCardStateChanged -= Refresh;
@@ -94,8 +97,17 @@ namespace CursorHunter.Progression
             available = true;
         }
 
+        private bool presentationPaused;
+
+        public void SetPresentationPaused(bool paused)
+        {
+            presentationPaused = paused;
+            if (flipGroup != null) flipGroup.SetPresentationPaused(paused);
+        }
+
         private void StopPresentation()
         {
+            presentationPaused = false;
             HideOwnedTooltip();
             SoundEffects.StopOwner(this);
             StopAllCoroutines();
@@ -202,6 +214,7 @@ namespace CursorHunter.Progression
             float elapsed = 0;
             while (elapsed < collectionSeconds)
             {
+                if (presentationPaused) { yield return null; continue; }
                 elapsed += Time.unscaledDeltaTime;
                 float t = Mathf.Clamp01(elapsed / collectionSeconds);
                 // Let the selected card flash briefly before its icon leaves for the collection.
@@ -254,17 +267,28 @@ namespace CursorHunter.Progression
             RefreshCounters();
         }
 
+        private bool showingFailure;
+
+        private void RefreshLanguage()
+        {
+            if (showingFailure || !available) ShowFailure();
+            else RefreshCounters();
+        }
+
         private void RefreshCounters()
         {
+            showingFailure = false;
             var state = progression.TraitCards;
             if (pointsText != null) pointsText.text = CursorHunter.Contracts.CompactAmount.Format(state.Points);
-            if (levelText != null) levelText.text = string.Format(CultureInfo.InvariantCulture, levelTextFormat, state.Level);
+            if (levelText != null) levelText.text = levelTextFormat == "{0}" ? state.Level.ToString(CultureInfo.InvariantCulture) :
+                LocalizationCatalog.Format("trait_card.ui.level", levelTextFormat, state.Level);
             if (revealCostText != null) revealCostText.text = state.Complete ? "—" : state.RevealCost.ToString();
             if (revealButton != null) revealButton.interactable = !busy && (state.Revealed ? state.CanReroll : state.CanReveal);
             bool showCost = !state.Complete && !busy && !state.Revealed;
             bool hasCostView = revealButtonCostView != null && revealButtonCostHeading != null && revealButtonCostValue != null;
             if (hasCostView)
             {
+                revealButtonCostHeading.text = LocalizationCatalog.Get("trait_card.ui.reveal", "특성 카드 공개");
                 revealButtonCostValue.text = state.RevealCost.ToString(CultureInfo.InvariantCulture);
                 Color costColor = state.CanReveal ? revealAffordableColor : revealUnaffordableColor;
                 revealButtonCostHeading.color = costColor;
@@ -274,15 +298,16 @@ namespace CursorHunter.Progression
             if (revealButtonText != null)
             {
                 revealButtonText.gameObject.SetActive(!hasCostView || !showCost);
-                revealButtonText.text = state.Complete ? "모든 특성 획득" :
-                    busy ? (state.Revealed ? "공개 중…" : "획득 중…") :
-                    state.Revealed ? "남은 재설정 : " + state.RemainingRerolls.ToString(CultureInfo.InvariantCulture) :
-                    "특성 카드 공개\n" + state.RevealCost.ToString(CultureInfo.InvariantCulture);
+                revealButtonText.text = state.Complete ? LocalizationCatalog.Get("trait_card.ui.complete", "모든 특성 획득") :
+                    busy ? (state.Revealed ? LocalizationCatalog.Get("trait_card.ui.revealing", "공개 중…") :
+                        LocalizationCatalog.Get("trait_card.ui.taking", "획득 중…")) :
+                    state.Revealed ? LocalizationCatalog.Format("trait_card.ui.rerolls", "남은 재설정 : {0}", state.RemainingRerolls) :
+                    LocalizationCatalog.Format("trait_card.ui.reveal_cost", "특성 카드 공개\n{0}", state.RevealCost);
             }
             if (statusText != null)
-                statusText.text = state.Complete ? "모든 특성을 획득했습니다." :
-                    state.Revealed ? "카드를 눌러 특성을 획득하세요." :
-                    state.Points < state.RevealCost ? "특성 포인트가 부족합니다." : "";
+                statusText.text = state.Complete ? LocalizationCatalog.Get("trait_card.ui.all_owned", "모든 특성을 획득했습니다.") :
+                    state.Revealed ? LocalizationCatalog.Get("trait_card.ui.choose", "카드를 눌러 특성을 획득하세요.") :
+                    state.Points < state.RevealCost ? LocalizationCatalog.Get("trait_card.ui.short", "특성 포인트가 부족합니다.") : "";
         }
 
         private void RefreshOwned()
@@ -353,7 +378,9 @@ namespace CursorHunter.Progression
         private void ShowFailure(bool playSound = false)
         {
             if (playSound) SoundEffects.Play(SoundCue.TraitCardError, 0.28f, owner: this);
-            if (statusText != null) statusText.text = "특성 정보를 저장하거나 불러오지 못했습니다. 다시 시도해주세요.";
+            showingFailure = true;
+            if (statusText != null) statusText.text = LocalizationCatalog.Get("trait_card.ui.failed",
+                "특성 정보를 저장하거나 불러오지 못했습니다. 다시 시도해주세요.");
         }
     }
 }

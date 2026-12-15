@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using CursorHunter.Combat;
 using CursorHunter.Contracts;
+using CursorHunter.Data;
 using CursorHunter.Progression;
 using TMPro;
 using UnityEngine;
@@ -45,6 +46,7 @@ namespace CursorHunter.App
 
         private void OnEnable()
         {
+            LocalizationCatalog.Changed += Refresh;
             if (progression != null) progression.ExperienceChanged += Refresh;
             Subscribe();
             displayedExperience = -1;
@@ -53,6 +55,7 @@ namespace CursorHunter.App
 
         private void OnDisable()
         {
+            LocalizationCatalog.Changed -= Refresh;
             if (progression != null) progression.ExperienceChanged -= Refresh;
             Unsubscribe();
         }
@@ -152,8 +155,8 @@ namespace CursorHunter.App
             long current = maximum ? 0 : total - ProgressionLevelCurve.TotalExperienceForLevel(level);
             if (levelText != null) levelText.text = level.ToString(CultureInfo.InvariantCulture);
             if (experienceText != null)
-                experienceText.text = maximum ? "MAX" : CompactAmount.Format(current) +
-                    " / " + CompactAmount.Format(required);
+                experienceText.text = maximum ? LocalizationCatalog.Get("ui.combat.max", "MAX") :
+                    CompactAmount.Format(current) + " / " + CompactAmount.Format(required);
             if (experienceSlider != null)
                 experienceSlider.SetValueWithoutNotify(maximum ? 1 : (float)((double)current / required));
         }

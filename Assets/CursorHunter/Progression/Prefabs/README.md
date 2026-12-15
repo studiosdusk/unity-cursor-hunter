@@ -3,6 +3,8 @@
 용도와 연결 규칙: 프로젝트 루트 docs/collaboration/architecture.md 및 contracts.md.
 씬·프리팹·데이터 인스턴스는 담당자가 Unity 6000.3.13f1에서 생성한다.
 
-## 공통 성장 UI 배경
+## 공통 메뉴 배경
 
-`ProgressionUiBackdrop.prefab`은 `Background_00.png`, 채도 조정 오버레이, `sparkle6_blue.png` 기반의 `FloatingSparkles`를 한 계층으로 묶는다. Main 연구 화면과 `TraitScreen_Runtime`에서 사용하며, `TraitScreen_Runtime`은 유물/특성 카드 섹션이 공유한다. 새로운 성장 UI는 이 프리팹을 화면 배경으로 첫 자식에 배치하고, 전용 색조나 입자 연출은 프리팹 Variant 또는 해당 인스턴스 설정으로 조정한다.
+타이틀, 연구, 유물, 특성, 펫, 월드(스테이지), 설정 화면은 `ProgressionUiBackdrop.prefab`을 공유한다. `BackgroundArtwork`는 [버섯 호수](../Art/MushroomLake.png)의 원본 비율을 유지하며 화면을 채운다. 화면 아래쪽을 기준으로 맞춰 넓은 화면에서도 호수가 보인다.
+
+채도 보정(`DesaturationOverlay`), 부유 입자(`FloatingSparkles`), 가장자리 음영(`EdgeShade`)도 공통 프리팹에 포함된다. 메뉴 배경은 입력을 받지 않으며 타이틀에서만 배경 이미지의 Raycast Target을 켠다. 설정창은 글자를 읽기 쉽도록 배경 위에 `Shade`를 한 겹 더 둔다.

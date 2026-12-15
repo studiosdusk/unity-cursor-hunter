@@ -15,6 +15,9 @@ MonoBehaviour:
   stage: 17
   bossId: boss.17
   displayName: 나무골렘
+  localizedNames:
+  - locale: en
+    text: Wood Golem
   visualPrefab: {fileID: 2066156498536855185, guid: ed67c25a671324442b69a0b9a387605d, type: 3}
   maxHealth: 79000
   moveSpeed: 0.6

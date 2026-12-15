@@ -20,7 +20,7 @@ using Object = UnityEngine.Object;
 
 namespace CursorHunter.App.Tests
 {
-    public sealed class CheatMenuPlayModeTests
+    public sealed class CheatMenuPlayModeTests : ResearchStartFixture
     {
         private const string Key = "cursor_hunter.progression.v1";
         private readonly string[] keys = { Key, Key + ".before-v6" };

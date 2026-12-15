@@ -15,6 +15,9 @@ MonoBehaviour:
   stage: 13
   bossId: boss.13
   displayName: 기계잠자리
+  localizedNames:
+  - locale: en
+    text: Clockwork Dragonfly
   visualPrefab: {fileID: 4536260963548740011, guid: c7bd331f086894ef285ecdee59d72805, type: 3}
   maxHealth: 49500
   moveSpeed: 0.6

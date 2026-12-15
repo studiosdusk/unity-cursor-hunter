@@ -1,0 +1,1097 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Common_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 1c8ff26d4a2144774b1d48c5c5d7d454, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 154132480
+    m_Localized: Research
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132481
+    m_Localized: Relics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132482
+    m_Localized: Traits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132483
+    m_Localized: World
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132484
+    m_Localized: Field
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132485
+    m_Localized: Boss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132486
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132487
+    m_Localized: Start Hunt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132488
+    m_Localized: Raid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132489
+    m_Localized: Reset Boss Progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132490
+    m_Localized: Could not change language. Please try again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132491
+    m_Localized: OK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132492
+    m_Localized: Could not load your progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132493
+    m_Localized: 'Part of your save could not be read.
+
+      Your existing save
+      has been kept.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132494
+    m_Localized: 'This version does not support your save.
+
+      Open it with a
+      compatible version of the game.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132495
+    m_Localized: Reload save
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132496
+    m_Localized: 'Could not save the first-launch reset.
+
+      Select Reload save
+      to try again.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132497
+    m_Localized: Upgrades
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132498
+    m_Localized: Stats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132499
+    m_Localized: Skills
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132500
+    m_Localized: Monsters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132501
+    m_Localized: Game Information
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132502
+    m_Localized: Copy JSON
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132503
+    m_Localized: Gemstones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132504
+    m_Localized: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132505
+    m_Localized: Reset All
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132506
+    m_Localized: Reset Node
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132507
+    m_Localized: Upgrade / Unlock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132508
+    m_Localized: Close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132509
+    m_Localized: Attack Power
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132510
+    m_Localized: Attack Range
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132511
+    m_Localized: Attack Interval
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132512
+    m_Localized: Critical
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132513
+    m_Localized: Boss Damage Multiplier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132514
+    m_Localized: Normal Field Duration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132515
+    m_Localized: Pet Companion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132516
+    m_Localized: Character Research
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132517
+    m_Localized: Drag to explore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132518
+    m_Localized: Available
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132519
+    m_Localized: Purchased
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132520
+    m_Localized: Locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132521
+    m_Localized: Selected Upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132522
+    m_Localized: Research
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132523
+    m_Localized: Relics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132524
+    m_Localized: Relic Test
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132525
+    m_Localized: End Relic Test
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132526
+    m_Localized: Test Tools
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132527
+    m_Localized: Progression Test
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132528
+    m_Localized: Grant gemstones and check which research nodes become available.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132529
+    m_Localized: Grant All Types
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132530
+    m_Localized: Grant by Gemstone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132531
+    m_Localized: Progression Controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132532
+    m_Localized: Clear Gem Balances
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132533
+    m_Localized: Refund All Gemstones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132534
+    m_Localized: 'Ignore Requirements: Off'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132535
+    m_Localized: 'Ignore Requirements: On'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132536
+    m_Localized: Complete All Research
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132537
+    m_Localized: Relic Ownership Test
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132538
+    m_Localized: Grant Relic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132539
+    m_Localized: Revoke Relic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132540
+    m_Localized: "Preview the relic highlight in the Relics tab. Enter 1\u201320."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132541
+    m_Localized: Refunding gemstones keeps research. Full reset also resets research.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132542
+    m_Localized: + Grant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132543
+    m_Localized: Current Combat Stats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132544
+    m_Localized: Attack Power
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132545
+    m_Localized: Attack Range
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132546
+    m_Localized: Attack Interval
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132547
+    m_Localized: Critical Chance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132548
+    m_Localized: Boss Damage Multiplier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132549
+    m_Localized: Normal Field Duration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132550
+    m_Localized: Stat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132551
+    m_Localized: Research Core
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132552
+    m_Localized: '{0} Base Value'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132553
+    m_Localized: '{0} Upgrade {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132554
+    m_Localized: '{0} Damage Upgrade {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132555
+    m_Localized: '{0} Area Upgrade {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132556
+    m_Localized: '{0} Multi-hit Upgrade {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132557
+    m_Localized: "{0} \xB7 Cooldown"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132558
+    m_Localized: '{0} Spawn Increase'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132559
+    m_Localized: '{0} Spawn Increase'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132560
+    m_Localized: Unlock {0} first
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132561
+    m_Localized: Can be acquired during combat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132562
+    m_Localized: Learn the center node to reveal the first upgrades in four directions.
+      Further research follows prerequisites and currency costs.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132563
+    m_Localized: Increases normal field battle duration.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132564
+    m_Localized: Increases basic attack damage.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132565
+    m_Localized: Increases the area reached by basic attacks.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132566
+    m_Localized: Reduces the delay before attacking the same target again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132567
+    m_Localized: Increases the chance to deal a critical hit.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132568
+    m_Localized: Increases damage dealt to bosses.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132569
+    m_Localized: A tornado hits monsters in its area multiple times.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132570
+    m_Localized: A powerful shot damages its target and nearby monsters.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132571
+    m_Localized: Lightning strikes a random target and nearby monsters.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132572
+    m_Localized: A flame projectile attacks monsters.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132573
+    m_Localized: A magic orb travels across the field and attacks monsters it touches.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132574
+    m_Localized: A laser beam damages monsters it touches.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132575
+    m_Localized: A baby dragon follows the player and attacks nearby monsters.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132576
+    m_Localized: Improves the skill effect.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132577
+    m_Localized: Increases companion attack damage independently of player attack
+      power.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132578
+    m_Localized: "Increases this skill\u2019s damage independently of player attack
+      power."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132579
+    m_Localized: "Increases this skill\u2019s area independently of basic attack
+      range."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132580
+    m_Localized: Increases the number of monsters the companion can hit with one
+      attack.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132581
+    m_Localized: Reduces the wait before this skill can be used again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132582
+    m_Localized: Applies the research effect.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132583
+    m_Localized: Connects first research in four directions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132584
+    m_Localized: Learn Companion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132585
+    m_Localized: Base Value
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132586
+    m_Localized: Unlock Skill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132587
+    m_Localized: Monster Unlock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132588
+    m_Localized: Damage +{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132589
+    m_Localized: Area +{0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132590
+    m_Localized: +{0} Monsters Hit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132591
+    m_Localized: Spawn Increase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132592
+    m_Localized: 'Production: {0} per wave'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132593
+    m_Localized: ' range'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132594
+    m_Localized: ' sec'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132595
+    m_Localized: "\xD7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132596
+    m_Localized: sec
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132597
+    m_Localized: Attribute
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132598
+    m_Localized: Description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132599
+    m_Localized: Cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132600
+    m_Localized: Available
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132601
+    m_Localized: Ready to Learn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132602
+    m_Localized: Ready to Unlock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132603
+    m_Localized: Ready to Upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132604
+    m_Localized: Not Enough Resources
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132605
+    m_Localized: Locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132606
+    m_Localized: Learn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132607
+    m_Localized: Unlock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132608
+    m_Localized: Upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132609
+    m_Localized: Reset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132610
+    m_Localized: Start Battle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132611
+    m_Localized: Begin Research
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132612
+    m_Localized: View Details
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132613
+    m_Localized: Start with Upgrades
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132614
+    m_Localized: Start Your First Battle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132615
+    m_Localized: Go Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132616
+    m_Localized: 'Hover an icon to see its effect and cost.
+
+      Begin at the center
+      node.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132617
+    m_Localized: Right-click the highlighted icon.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132618
+    m_Localized: 'Right-click: Learn / Upgrade'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132619
+    m_Localized: 'An exclamation mark (!) means you can afford this upgrade.
+
+      Check
+      the description, then right-click to upgrade.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132620
+    m_Localized: 'Increase your cursor attack range.
+
+      Right-click the icon
+      to upgrade it.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132621
+    m_Localized: Learn the Baby Dragon companion to bring it into battle.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132622
+    m_Localized: Unlock Stump to make it appear in your first battle.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132623
+    m_Localized: Tornado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132624
+    m_Localized: Headshot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132625
+    m_Localized: Thunderbolt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132626
+    m_Localized: Flame Exhaust
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132627
+    m_Localized: Magic Orb
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132628
+    m_Localized: Laser
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132629
+    m_Localized: Pet Companion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132630
+    m_Localized: Baby Dragon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132631
+    m_Localized: Stump
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132632
+    m_Localized: Queen Bee
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132633
+    m_Localized: Poison Mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132634
+    m_Localized: Masked Ghost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132635
+    m_Localized: Armored Soldier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132636
+    m_Localized: Snow Fairy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132637
+    m_Localized: Hive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132638
+    m_Localized: Golem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132639
+    m_Localized: Bud
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132640
+    m_Localized: Pandora Box
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132641
+    m_Localized: "Getting Started \xB7 {0} / {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132642
+    m_Localized: "Getting Started \xB7 Complete"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132643
+    m_Localized: Start Your First Battle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132644
+    m_Localized: You have finished the required research. Go back and choose a field
+      to begin your first battle.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132645
+    m_Localized: Continue the next step from the lobby.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132646
+    m_Localized: 'Learn the basic stats to prepare for upgrades.
+
+      You can also
+      right-click an icon to learn it.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132647
+    m_Localized: View Details
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132648
+    m_Localized: Started
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132649
+    m_Localized: Learned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132650
+    m_Localized: Unlocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132651
+    m_Localized: Upgraded
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132652
+    m_Localized: Relic Collection
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132653
+    m_Localized: Current critical chance bonus +{0} pp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132654
+    m_Localized: Skill Research
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132655
+    m_Localized: Monster Research
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132656
+    m_Localized: Garnet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132657
+    m_Localized: Topaz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132658
+    m_Localized: Amethyst
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132659
+    m_Localized: Sapphire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132660
+    m_Localized: Diamond
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132661
+    m_Localized: Dragon Gem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132662
+    m_Localized: Gemstone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132663
+    m_Localized: "Cost \xB7 Revealed After Unlock"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132664
+    m_Localized: "Free in Test Mode \xB7 Owned: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132665
+    m_Localized: "Cost {0}  {1} \xB7 Owned: {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132666
+    m_Localized: Locked Item
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132667
+    m_Localized: 'This research is locked.
+
+      Details are shown after you meet
+      its unlock requirements.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132668
+    m_Localized: Right-click the icon to upgrade.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132669
+    m_Localized: Right-click to Upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132670
+    m_Localized: No Upgrade Selected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132671
+    m_Localized: Nothing to display.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132672
+    m_Localized: "Applied \xB7 This node can be reset"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132673
+    m_Localized: "Applied \xB7 Reset connected upgrades first"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132674
+    m_Localized: Effect Active
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132675
+    m_Localized: Unlock the prerequisite first
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132676
+    m_Localized: Defeat the required boss first
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132677
+    m_Localized: Found randomly during combat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132678
+    m_Localized: Not enough gemstones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132679
+    m_Localized: Ready to upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132680
+    m_Localized: Reset connected upgrades first
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132681
+    m_Localized: Research reset. The starting node remains.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132682
+    m_Localized: Monster Unlock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132683
+    m_Localized: Monster Spawn Increase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132684
+    m_Localized: Pet Companion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132685
+    m_Localized: Pet Upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132686
+    m_Localized: Skill Upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132687
+    m_Localized: "Final Tier \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132688
+    m_Localized: Start at the center and follow the four research paths using gemstones
+      and prerequisites.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132689
+    m_Localized: Sets the time limit for a normal battle.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132690
+    m_Localized: Increases basic attack damage.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132691
+    m_Localized: Increases the area reached by basic attacks.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132692
+    m_Localized: Reduces the delay before attacking the same target again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132693
+    m_Localized: Increases the chance to deal a critical hit.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132694
+    m_Localized: Increases damage dealt to bosses.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132695
+    m_Localized: Increases normal field battle duration.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132696
+    m_Localized: Summons a tornado that hits monsters in its area multiple times.
+      It is used automatically once learned.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132697
+    m_Localized: Fires a powerful aimed shot that also damages nearby enemies. It
+      is used automatically once learned.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132698
+    m_Localized: Calls lightning down on a random target and nearby enemies. It is
+      used automatically once learned.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132699
+    m_Localized: Fires a flame projectile toward the cursor to attack monsters. It
+      is used automatically once learned.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132700
+    m_Localized: A magic orb travels across the field and attacks monsters it touches.
+      It is used automatically once learned.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132701
+    m_Localized: Fires a laser across the field to attack monsters caught in its
+      beam. It is used automatically once learned.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132702
+    m_Localized: A baby dragon follows the player and attacks nearby monsters.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132703
+    m_Localized: Once learned, this skill is used automatically starting in the next
+      battle.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132704
+    m_Localized: Increases companion attack damage independently of player attack
+      power.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132705
+    m_Localized: "Increases this skill\u2019s damage independently of player attack
+      power."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132706
+    m_Localized: "Increases this skill\u2019s area independently of basic attack
+      range."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132707
+    m_Localized: Increases the number of monsters the companion can hit with one
+      attack.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132708
+    m_Localized: Reduces the wait before this skill can be used again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132709
+    m_Localized: Applies the research effect.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132710
+    m_Localized: No Cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132711
+    m_Localized: Cost  Random Drop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132712
+    m_Localized: Drag to pan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132713
+    m_Localized: "Skill Research \xB7 Drag to explore"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132714
+    m_Localized: "Monster Research \xB7 Drag to explore"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132715
+    m_Localized: Monster trait information is unavailable.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132716
+    m_Localized: Vanishes for {1}s every {0}s to avoid attacks.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132717
+    m_Localized: Takes {2}% less damage for {1}s every {0}s.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132718
+    m_Localized: Teleports to a new position every {0}s.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132719
+    m_Localized: Restores {1}% health to nearby allies every {0}s.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132720
+    m_Localized: Revives nearby fallen monsters with {1}% health every {0}s.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132721
+    m_Localized: Has a small body and hit area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132722
+    m_Localized: Has a large body and hit area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132723
+    m_Localized: Moves quickly.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132724
+    m_Localized: Has high health and lasts longer.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132725
+    m_Localized: Moves in a basic pattern without special abilities.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132726
+    m_Localized: 'Defeat Reward: {0} Garnet'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132727
+    m_Localized: 'Defeat Reward: {1} {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132728
+    m_Localized: " \xB7 {0}: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132729
+    m_Localized: ' ({0}% chance)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31311782731776
+    m_Localized: Play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31316765564928
+    m_Localized: Credits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31316765564929
+    m_Localized: Quit Game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31316765564930
+    m_Localized: Developed by
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31316765564931
+    m_Localized: Quit the game?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31316765564932
+    m_Localized: Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686898212233216
+    m_Localized: Rewards left {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686906953162752
+    m_Localized: "Boss points \xB7 Earn 1 per first clear"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

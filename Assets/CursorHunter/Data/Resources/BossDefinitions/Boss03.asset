@@ -15,6 +15,9 @@ MonoBehaviour:
   stage: 3
   bossId: boss.03
   displayName: 눈요정
+  localizedNames:
+  - locale: en
+    text: Snow Fairy
   visualPrefab: {fileID: 7769163388410658323, guid: 6b3d913f0654749b0a6e53692ec8044a, type: 3}
   maxHealth: 2800
   moveSpeed: 0.7

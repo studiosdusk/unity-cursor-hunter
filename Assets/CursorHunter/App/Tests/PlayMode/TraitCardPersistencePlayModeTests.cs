@@ -13,7 +13,7 @@ using UnityEngine.UI;
 
 namespace CursorHunter.App.Tests
 {
-    public sealed class TraitCardPersistencePlayModeTests
+    public sealed class TraitCardPersistencePlayModeTests : ResearchStartFixture
     {
         [UnityTest]
         public IEnumerator LegacyProfileMigratesOnceAndAuthoredButtonRestoresPaidDraftAfterReload()

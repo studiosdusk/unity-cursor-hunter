@@ -105,16 +105,15 @@ namespace CursorHunter.Progression.Editor
             if (definition == null) return "연구 미지정";
             var presentation = definition.presentation;
             if (presentation == null) return definition.name;
-            if (presentation.HasAuthoredText) return presentation.authoredTitle;
-            return koreanTable?.GetEntry(presentation.textKey + ".title")?.Value ?? definition.name;
+            return koreanTable?.GetEntry(presentation.textKey + ".title")?.Value ??
+                (presentation.HasAuthoredText ? presentation.authoredTitle : definition.name);
         }
 
         private string DescriptionOf(ResearchDefinition definition)
         {
             var presentation = definition?.presentation;
             if (presentation == null) return "";
-            if (presentation.HasAuthoredText) return presentation.authoredDescription;
-            return koreanTable?.GetEntry(presentation.textKey + ".description")?.Value ?? "";
+            return koreanTable?.GetEntry(presentation.textKey + ".description")?.Value ?? presentation.authoredDescription ?? "";
         }
 
         private void OnGUI()

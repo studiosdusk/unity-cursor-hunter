@@ -99,13 +99,11 @@ namespace CursorHunter.App.Tests
         [Test]
         public void AdditionalUiTranslationsCanBeAddedAsData()
         {
-            var entry = new LocalizationCatalog.Entry
-            {
-                key = "test", ko = "공격력", en = "Attack",
-                translations = new[] { new LocalizedText { locale = "ja", text = "攻撃力" } }
-            };
-            Assert.That(entry.Resolve("ja-jp", "missing"), Is.EqualTo("攻撃力"));
-            Assert.That(entry.Resolve("fr", "missing"), Is.EqualTo("공격력"));
+            var codes = new[] { "ko", "en", "ja" };
+            var translations = new[] { new LocalizedText { locale = "ja", text = "攻撃力" } };
+            Assert.That(GameLanguages.Resolve("ja-jp", codes), Is.EqualTo("ja"));
+            Assert.That(LocalizedText.Find(translations, "ja-jp"), Is.EqualTo("攻撃力"));
+            Assert.That(GameLanguages.Resolve("fr", codes), Is.EqualTo("ko"));
         }
 
         [Test]
@@ -125,9 +123,58 @@ namespace CursorHunter.App.Tests
         }
 
         [Test]
-        public void SharedFontsAndAuthoredFontsReceiveDarkOutlinesWithoutMutatingAssets()
+        public void KoreanUiUsesNanumWithItsOriginalUnoutlinedMaterial()
         {
-            var font = LocalizedTypography.GetFont(null);
+            var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/CursorHunter/UI/font/NanumSquareRound-Bold SDF.asset");
+            Assert.That(font, Is.Not.Null);
+            Assert.That(LocalizedTypography.Settings.koreanUiFont, Is.SameAs(font));
+            LocalizationCatalog.SetLanguage("ko");
+            Assert.That(LocalizedTypography.GetFont(null), Is.SameAs(font));
+            LocalizationCatalog.SetLanguage("ko-KR");
+            Assert.That(LocalizedTypography.GetFont(null), Is.SameAs(font));
+            var material = font.material;
+            Assert.That(material.IsKeywordEnabled("OUTLINE_ON"), Is.False);
+            Assert.That(material.GetFloat(ShaderUtilities.ID_FaceDilate), Is.Zero);
+            Assert.That(material.GetFloat(ShaderUtilities.ID_OutlineWidth), Is.Zero);
+
+            void Check(TMP_Text text)
+            {
+                Assert.That(text.font, Is.SameAs(font), text.name);
+                Assert.That(text.fontSharedMaterial, Is.SameAs(material), text.name);
+                Assert.That(text.fontStyle, Is.EqualTo(FontStyles.Normal), text.name);
+                Assert.That(text.fontWeight, Is.EqualTo(FontWeight.Regular), text.name);
+                Assert.That(text.extraPadding, Is.False, text.name);
+            }
+            foreach (var name in new[] { "SettingsPanel", "Title_Canvas" })
+            {
+                var panel = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/CursorHunter/App/Prefabs/{name}.prefab");
+                var labels = panel.GetComponentsInChildren<TMP_Text>(true);
+                Assert.That(labels, Is.Not.Empty);
+                foreach (var label in labels) Check(label);
+            }
+
+            var go = new GameObject("Korean Theme", typeof(RectTransform), typeof(TextMeshProUGUI));
+            try
+            {
+                var label = go.GetComponent<TextMeshProUGUI>();
+                label.color = Color.yellow;
+                label.fontSize = 46;
+                label.fontStyle = FontStyles.Bold;
+                label.extraPadding = true;
+                LocalizedTypography.ApplyKoreanTheme(label);
+                LocalizedTypography.ApplyKoreanTheme(label);
+                LocalizedTypography.ApplyOutline(label);
+                Check(label);
+                Assert.That(label.color, Is.EqualTo(Color.yellow));
+                Assert.That(label.fontSize, Is.EqualTo(46f));
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
+        [Test]
+        public void DynamicAndNumericFontsKeepTheirOutlinesWithoutMutatingAssets()
+        {
+            var font = LocalizedTypography.GetDefaultUiFont();
             Assert.That(AssetDatabase.GetAssetPath(font.sourceFontFile), Is.EqualTo("Assets/CursorHunter/Progression/Runtime/Fonts/NotoSansKR-Bold.otf"));
             Assert.That(font.material.GetFloat(ShaderUtilities.ID_OutlineWidth), Is.EqualTo(.18f).Within(.001f));
             Assert.That(font.material.GetColor(ShaderUtilities.ID_OutlineColor).a, Is.EqualTo(1f).Within(.001f));
@@ -175,11 +222,11 @@ namespace CursorHunter.App.Tests
         }
 
         [Test]
-        public void KoreanDisplayFontKeepsOutlineAndSupportsFallbackCharacters()
+        public void NotoFallbackSupportsKoreanAndLatinCharacters()
         {
             LocalizationCatalog.SetLanguage("ko");
             var settings = Resources.Load<GameTypographySettings>("GameData/TypographySettings");
-            var dynamicFont = LocalizedTypography.GetFont(null);
+            var dynamicFont = LocalizedTypography.GetDefaultUiFont();
             Assert.That(dynamicFont.sourceFontFile, Is.SameAs(settings.sourceFont));
             Assert.That(dynamicFont.fallbackFontAssetTable, Does.Contain(LocalizedTypography.GetFont(settings.fallbackFont)));
             var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/CursorHunter/Data/Resources/GameData/KoreanNotoBold.asset");
@@ -206,6 +253,7 @@ namespace CursorHunter.App.Tests
                 LocalizationCatalog.SetLanguage("fr-CA");
                 var primary = LocalizedTypography.GetFont(null);
                 Assert.That(primary.sourceFontFile, Is.SameAs(latin));
+                Assert.That(LocalizedTypography.GetDefaultUiFont().sourceFontFile, Is.SameAs(settings.sourceFont));
                 Assert.That(primary.fallbackFontAssetTable, Does.Contain(LocalizedTypography.GetFont(settings.sourceFont)));
                 Assert.That(LocalizedTypography.GetFont(null), Is.SameAs(primary), "Repeated selection reuses the cached font.");
             }

@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
 using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
@@ -14,6 +12,34 @@ namespace CursorHunter.Data
         private static readonly Color OutlineColor = new Color32(14, 16, 21, 255);
         private static readonly Dictionary<Material, Material> OutlinedMaterials = new Dictionary<Material, Material>();
         private static readonly Dictionary<Font, TMP_FontAsset> Fonts = new Dictionary<Font, TMP_FontAsset>();
+        private static GameTypographySettings _settings;
+
+        public static bool UsesKoreanTheme => LocalizationCatalog.Language == "ko" ||
+            LocalizationCatalog.Language.StartsWith("ko-", StringComparison.Ordinal);
+
+        public static GameTypographySettings Settings
+        {
+            get
+            {
+                if (_settings == null) _settings = Resources.Load<GameTypographySettings>("GameData/TypographySettings");
+                return _settings;
+            }
+        }
+
+        // Apply once when authoring or creating a label. Layout, alignment and state colors belong to the screen.
+        public static void ApplyKoreanTheme(TMP_Text text)
+        {
+            if (text == null) return;
+            var font = Settings != null ? Settings.koreanUiFont : null;
+            if (font == null || font.material == null)
+                throw new InvalidOperationException("TypographySettings의 한국어 UI 폰트와 기본 머티리얼을 확인하세요.");
+
+            if (text.font != font) text.font = font;
+            if (text.fontSharedMaterial != font.material) text.fontSharedMaterial = font.material;
+            if (text.fontStyle != FontStyles.Normal) text.fontStyle = FontStyles.Normal;
+            if (text.fontWeight != FontWeight.Regular) text.fontWeight = FontWeight.Regular;
+            if (text.extraPadding) text.extraPadding = false;
+        }
 
         // Leave words and CJK punctuation to TMP. Keep amounts with their units even
         // when the number is highlighted. Process the display string, never the catalog.
@@ -40,20 +66,26 @@ namespace CursorHunter.Data
 
         public static TMP_FontAsset GetNumericFont()
         {
-            var settings = Resources.Load<GameTypographySettings>("GameData/TypographySettings");
+            var settings = Settings;
             return settings != null && settings.numericFont != null ? settings.numericFont : GetFont(null);
         }
 
-        public static TMP_FontAsset GetFont(Font source)
+        // Establish the base appearance even when a screen is first created in a locale with its own font.
+        public static TMP_FontAsset GetDefaultUiFont() => ResolveFont(null, false);
+
+        public static TMP_FontAsset GetFont(Font source) => ResolveFont(source, true);
+
+        private static TMP_FontAsset ResolveFont(Font source, bool useLocale)
         {
             Font fallbackSource = null;
             Font supportSource = null;
             if (source == null)
             {
-                var settings = Resources.Load<GameTypographySettings>("GameData/TypographySettings");
+                var settings = Settings;
                 if (settings != null)
                 {
-                    source = settings.GetSourceFont(LocalizationCatalog.Language);
+                    if (useLocale && UsesKoreanTheme && settings.koreanUiFont != null) return settings.koreanUiFont;
+                    source = useLocale ? settings.GetSourceFont(LocalizationCatalog.Language) : settings.sourceFont;
                     if (source != settings.sourceFont) fallbackSource = settings.sourceFont;
                     if (source != settings.fallbackFont) supportSource = settings.fallbackFont;
                 }
@@ -90,6 +122,8 @@ namespace CursorHunter.Data
             if (text == null || text.fontSharedMaterial == null) return;
             ApplyLineBreaks(text);
             Material source = text.fontSharedMaterial;
+            // Keep Nanum's native weight and material even when a shared HUD helper requests an outline.
+            if (Settings != null && text.font == Settings.koreanUiFont) return;
             if (!source.HasProperty(ShaderUtilities.ID_OutlineWidth) || !source.HasProperty(ShaderUtilities.ID_OutlineColor)) return;
             if (!OutlinedMaterials.TryGetValue(source, out var outlined) || outlined == null)
             {
@@ -115,6 +149,7 @@ namespace CursorHunter.Data
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Reset()
         {
+            _settings = null;
             foreach (var material in new HashSet<Material>(OutlinedMaterials.Values))
                 if (material != null) UnityEngine.Object.Destroy(material);
             OutlinedMaterials.Clear();
@@ -144,120 +179,6 @@ namespace CursorHunter.Data
                 case TextAnchor.LowerCenter: return TextAlignmentOptions.Bottom;
                 default: return TextAlignmentOptions.BottomRight;
             }
-        }
-    }
-
-    public static class LocalizationCatalog
-    {
-        [Serializable] public sealed class Entry
-        {
-            public string key;
-            public string ko;
-            public string en;
-            // Existing ko/en JSON remains compatible; additional languages need only data.
-            public LocalizedText[] translations;
-
-            public string Resolve(string language, string fallback)
-            {
-                string translated = LocalizedText.Find(translations, language);
-                if (translated != null) return translated;
-                if ((language == "en" || language.StartsWith("en-", StringComparison.Ordinal)) && !string.IsNullOrEmpty(en))
-                    return en;
-                return string.IsNullOrEmpty(ko) ? fallback : ko;
-            }
-        }
-        [Serializable] private sealed class Table { public Entry[] entries; }
-        private static Entry[] _entries;
-        private static Dictionary<string, Entry> _entriesByKey;
-        private static Dictionary<string, Entry> _entriesByText;
-        public static string Language { get; private set; } = "ko";
-        public static event Action Changed;
-
-        internal static void Reset()
-        {
-            _entries = null;
-            _entriesByKey = null;
-            _entriesByText = null;
-            Language = "ko";
-            Changed = null;
-        }
-
-        private static void Load()
-        {
-            if (_entriesByKey != null) return;
-            var asset = Resources.Load<TextAsset>("GameData/ui-localization");
-            _entries = asset == null ? Array.Empty<Entry>() :
-                JsonUtility.FromJson<Table>(asset.text)?.entries ?? Array.Empty<Entry>();
-            _entriesByKey = new Dictionary<string, Entry>(StringComparer.Ordinal);
-            _entriesByText = new Dictionary<string, Entry>(StringComparer.Ordinal);
-            foreach (Entry entry in _entries)
-            {
-                if (entry == null || string.IsNullOrWhiteSpace(entry.key)) continue;
-                if (!_entriesByKey.ContainsKey(entry.key)) _entriesByKey.Add(entry.key, entry);
-                AddTextLookup(entry.ko, entry);
-                AddTextLookup(entry.en, entry);
-            }
-        }
-
-        private static void AddTextLookup(string value, Entry entry)
-        {
-            if (string.IsNullOrEmpty(value) || _entriesByText.ContainsKey(value)) return;
-            _entriesByText.Add(value, entry);
-        }
-
-        public static void SetLanguage(string language)
-        {
-            language = LocaleCode.Normalize(language);
-            if (language == Language) return;
-            Language = language;
-            Changed?.Invoke();
-        }
-        public static string Get(string key, string fallback)
-        {
-            Load();
-            if (!string.IsNullOrEmpty(key) && _entriesByKey.TryGetValue(key, out Entry entry))
-                return entry.Resolve(Language, fallback);
-            return fallback;
-        }
-
-        public static string[] KeysWithPrefix(string prefix)
-        {
-            Load();
-            if (string.IsNullOrEmpty(prefix)) return Array.Empty<string>();
-            return _entriesByKey.Keys
-                .Where(key => key.StartsWith(prefix, StringComparison.Ordinal))
-                .OrderBy(key => key, StringComparer.Ordinal)
-                .ToArray();
-        }
-
-        public static string Format(string key, string fallbackFormat, params object[] arguments)
-        {
-            return string.Format(
-                CultureInfo.InvariantCulture,
-                Get(key, fallbackFormat),
-                arguments ?? Array.Empty<object>());
-        }
-
-        public static void BindKnown(TMP_Text text, string fallback)
-        {
-            if (text == null) return;
-            Load();
-            LocalizedTypography.ApplyLineBreaks(text);
-            var label = text.GetComponent<LocalizedTmpLabel>();
-            if (string.IsNullOrEmpty(fallback))
-            {
-                if (label != null) label.Unbind();
-                return;
-            }
-            if (!_entriesByText.TryGetValue(fallback, out Entry entry))
-            {
-                if (label != null) label.Unbind();
-                return;
-            }
-            if (label == null) label = text.gameObject.AddComponent<LocalizedTmpLabel>();
-            // Keep Korean as the stable fallback even when the label was
-            // created while English is active.
-            label.Bind(entry.key, string.IsNullOrEmpty(entry.ko) ? fallback : entry.ko);
         }
     }
 }

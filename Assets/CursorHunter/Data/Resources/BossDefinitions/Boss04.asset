@@ -15,6 +15,9 @@ MonoBehaviour:
   stage: 4
   bossId: boss.04
   displayName: 골렘
+  localizedNames:
+  - locale: en
+    text: Golem
   visualPrefab: {fileID: 1262332049845763274, guid: cbdaa21cc641e4c6284c48dbb9017356, type: 3}
   maxHealth: 4500
   moveSpeed: 0.45

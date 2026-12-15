@@ -7,6 +7,8 @@ using System.Linq;
 using System.Xml;
 using System.Xml.Linq;
 using CursorHunter.Data;
+using CursorHunter.Data.Editor;
+using UnityEditor.Build;
 using UnityEditor;
 using UnityEngine;
 
@@ -57,7 +59,6 @@ namespace CursorHunter.App.Editor
                 return;
             }
             _pending = false;
-            if (!File.Exists(AssetPath)) return;
             if (!TryApply(AssetPath, LoadDefinitions(), out int changed, out string error))
                 Debug.LogError("보스 이름 엑셀 적용 실패: " + error);
             else if (changed > 0)
@@ -72,6 +73,12 @@ namespace CursorHunter.App.Editor
 
         [MenuItem("Tools/Cursor Hunter/Boss Names/Apply Excel")]
         private static void ApplyExcel() => QueueImport();
+
+        internal static void ValidateForBuild()
+        {
+            if (!TryApply(AssetPath, LoadDefinitions(), out _, out var error))
+                throw new BuildFailedException("보스 이름 엑셀 적용 실패: " + error);
+        }
 
         private static BossDefinition[] LoadDefinitions() => AssetDatabase.FindAssets("t:BossDefinition", new[] { BossFolder })
             .Select(guid => AssetDatabase.LoadAssetAtPath<BossDefinition>(AssetDatabase.GUIDToAssetPath(guid))).ToArray();
@@ -97,6 +104,15 @@ namespace CursorHunter.App.Editor
                 foreach (Row row in rows)
                     if (!byId.TryGetValue(row.Id, out BossDefinition boss) || boss.Stage != row.Stage)
                         throw new InvalidDataException($"{row.Stage}단계의 보스 ID '{row.Id}'가 SO와 일치하지 않습니다.");
+                if (path == AssetPath)
+                {
+                    var entries = rows.Select(row => new LocalizationWorkbook.Row
+                    {
+                        Key = row.Id + ".name",
+                        Values = row.Names.ToDictionary(pair => pair.Key, pair => pair.Value)
+                    }).ToArray();
+                    LocalizationWorkbook.WriteTables("BossNames", "Assets/CursorHunter/App/Localization", entries);
+                }
                 foreach (Row row in rows)
                 {
                     BossDefinition boss = byId[row.Id];

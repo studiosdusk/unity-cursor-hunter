@@ -135,6 +135,50 @@ MonoBehaviour:
     m_Key: trait_card.farsight.description
     m_Metadata:
       m_Items: []
+  - m_Id: 9838951605985280
+    m_Key: trait_card.ui.level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985281
+    m_Key: trait_card.ui.reveal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985282
+    m_Key: trait_card.ui.complete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985283
+    m_Key: trait_card.ui.revealing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985284
+    m_Key: trait_card.ui.taking
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985285
+    m_Key: trait_card.ui.rerolls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985286
+    m_Key: trait_card.ui.reveal_cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985287
+    m_Key: trait_card.ui.all_owned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985288
+    m_Key: trait_card.ui.choose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985289
+    m_Key: trait_card.ui.short
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985290
+    m_Key: trait_card.ui.failed
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

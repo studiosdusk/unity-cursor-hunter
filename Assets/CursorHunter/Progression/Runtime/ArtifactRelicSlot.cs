@@ -86,7 +86,7 @@ namespace CursorHunter.Progression
                 lockIcon.SetActive(!owned);
             if (newBadge != null)
             {
-                newBadge.text = "NEW";
+                newBadge.text = CursorHunter.Data.LocalizationCatalog.Get("relic.ui.new", "NEW");
                 newBadge.gameObject.SetActive(owned && isNew);
             }
             if (_frame != null)

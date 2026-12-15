@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using CursorHunter.Data;
+using CursorHunter.Data.Editor;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEngine;
@@ -47,11 +48,12 @@ namespace CursorHunter.Progression.Editor
         }
 
         [MenuItem("Tools/Cursor Hunter/World Stages/Apply Excel")]
-        public static void Apply() => TraitCardTextWorkbook.WriteTables("WorldStage", ReadValidated(Path));
+        public static void Apply() => LocalizationWorkbook.WriteTables("WorldStage",
+            "Assets/CursorHunter/Progression/ResearchPrototype/Localization", ReadValidated(Path));
 
-        public static TraitCardTextWorkbook.Row[] ReadValidated(string path)
+        public static LocalizationWorkbook.Row[] ReadValidated(string path)
         {
-            var rows = TraitCardTextWorkbook.ReadRows(path, "스테이지 표시 정보", false);
+            var rows = LocalizationWorkbook.ReadRows(path, "스테이지 표시 정보");
             var keys = rows.ToDictionary(row => row.Key, StringComparer.Ordinal);
             void Require(string key, bool formatted = false)
             {

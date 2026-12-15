@@ -1,0 +1,108 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: BossNames Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: BossNames
+  m_TableCollectionNameGuidString: 81b4be50c23ea4b9d8eca0dad8abe8ad
+  m_Entries:
+  - m_Id: 166715392
+    m_Key: boss.01.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104000
+    m_Key: boss.02.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104001
+    m_Key: boss.03.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104002
+    m_Key: boss.04.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104003
+    m_Key: boss.05.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104004
+    m_Key: boss.06.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104005
+    m_Key: boss.07.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104006
+    m_Key: boss.08.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104007
+    m_Key: boss.09.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104008
+    m_Key: boss.10.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104009
+    m_Key: boss.11.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104010
+    m_Key: boss.12.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104011
+    m_Key: boss.13.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104012
+    m_Key: boss.14.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104013
+    m_Key: boss.15.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104014
+    m_Key: boss.16.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104015
+    m_Key: boss.17.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104016
+    m_Key: boss.18.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104017
+    m_Key: boss.19.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104018
+    m_Key: boss.20.name
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 7520393757062332416
+  references:
+    version: 2
+    RefIds:
+    - rid: 7520393757062332416
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1797159857756

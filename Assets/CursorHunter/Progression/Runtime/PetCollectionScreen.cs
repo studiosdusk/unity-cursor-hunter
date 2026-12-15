@@ -80,6 +80,7 @@ namespace CursorHunter.Progression
             movement.rectTransform.pivot = new Vector2(1f, .5f);
             status = Text("Status", details, .04f, .36f, .96f, .44f, 27, Color.white);
             BuildAction(details);
+            LocalizedUiFont.BindScreen(gameObject);
         }
 
         private void BuildAction(Transform panel)

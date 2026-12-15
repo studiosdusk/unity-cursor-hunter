@@ -102,6 +102,19 @@ namespace CursorHunter.Progression.ResearchPrototype
 
         private void Start()
         {
+            // The standalone prototype has a different base face from Main.
+            if (tooltipRoot != null)
+            {
+                LocalizedUiFont.Bind(title);
+                LocalizedUiFont.Bind(effectDescription);
+                LocalizedUiFont.Bind(beforeValue);
+                LocalizedUiFont.Bind(costLabel);
+                LocalizedUiFont.Bind(costValue);
+                LocalizedUiFont.Bind(rankInfo);
+            }
+            LocalizedUiFont.Bind(wallet);
+            if (gemstoneValues != null)
+                foreach (var amount in gemstoneValues) LocalizedUiFont.Bind(amount);
             if (tooltipPanel != null) tooltipBaseRotation = tooltipPanel.localRotation;
             if (gemIcon != null && gemIcon.TryGetComponent<Image>(out var costImage))
             {
@@ -555,6 +568,13 @@ namespace CursorHunter.Progression.ResearchPrototype
                     icon.anchoredPosition = new Vector2(cursor + iconWidth * .5f, normalCostPosition.y);
                 }
             }
+            // Some faces have a taller line box than the authored price row. Fit the single
+            // line after measuring its width, while retaining the row's original position.
+            if (!multiple)
+            {
+                FitPriceHeight(costValue);
+                if (!max) FitPriceHeight(costLabel);
+            }
             // Keep the before → after comparison together and centered as one text line.
             beforeValue.enableAutoSizing = false;
             beforeValue.fontSize = normalBeforeFontSize;
@@ -597,6 +617,14 @@ namespace CursorHunter.Progression.ResearchPrototype
             description.sizeDelta = new Vector2(normalDescriptionWidth + expansion, description.sizeDelta.y);
             title.rectTransform.sizeDelta = new Vector2(normalTitleWidth + expansion, title.rectTransform.sizeDelta.y);
         }
+        private static void FitPriceHeight(TMP_Text text)
+        {
+            if (text.preferredHeight <= text.rectTransform.rect.height) return;
+            text.fontSizeMax = text.fontSize;
+            text.fontSizeMin = text.fontSize * .5f;
+            text.enableAutoSizing = true;
+        }
+
         private float GetMaximumTooltipWidth()
         {
             if (!(transform is RectTransform viewport) || tooltipPanel == null) return float.MaxValue;
@@ -793,8 +821,18 @@ namespace CursorHunter.Progression.ResearchPrototype
                 .Append(node.transform.DOScale(basis * destination, duration * .5f).SetEase(Ease.OutCubic));
             animations[node] = sequence;
         }
+        private void OnEnable() => LocalizationCatalog.Changed += RefreshPreviewUnits;
+
+        private void RefreshPreviewUnits()
+        {
+            if (hoveredNode != null && hoveredNode.definition != null &&
+                hoveredNode.definition.presentation.valueDisplay == ResearchValueDisplay.Seconds)
+                Select(hoveredNode);
+        }
+
         private void OnDisable()
         {
+            LocalizationCatalog.Changed -= RefreshPreviewUnits;
             UnbindText();
             foreach (var entry in animations)
             {
@@ -816,7 +854,7 @@ namespace CursorHunter.Progression.ResearchPrototype
                 case ResearchValueDisplay.Number: return delta >= 1000f ? CompactAmount.Format((long)delta) : delta.ToString("0.##", Invariant);
                 case ResearchValueDisplay.Seconds:
                     string unit = LocalizationCatalog.Get("ui.unit.seconds.suffix", "초");
-                    return delta.ToString("0.##", Invariant) + (unit.Trim() == "초" ? "초" : unit);
+                    return delta.ToString("0.##", Invariant) + unit;
                 case ResearchValueDisplay.PercentPoints: return delta.ToString("0.00", Invariant) + "%";
                 case ResearchValueDisplay.FractionPercent: return (delta * 100f).ToString("0.00", Invariant) + "%";
                 case ResearchValueDisplay.RadiusRatio: return (delta / GameInformation.BaseAttackRadiusWorldUnits).ToString("0.##", Invariant);
@@ -869,8 +907,6 @@ namespace CursorHunter.Progression.ResearchPrototype
         private void SetLocalizedCostLabel(string value)
         {
             string label = (value ?? string.Empty).Trim();
-            if (label == "연구 비용") label = "가격";
-            if (label.Length > 0 && !label.EndsWith(":") && !label.EndsWith("：")) label += ":";
             costLabel.text = label;
             RefreshTextLayout();
         }

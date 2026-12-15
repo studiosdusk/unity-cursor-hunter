@@ -13,7 +13,7 @@ using UnityEngine.UI;
 
 namespace CursorHunter.App.Tests
 {
-    public sealed class ProfileLoadRecoveryPlayModeTests
+    public sealed class ProfileLoadRecoveryPlayModeTests : ResearchStartFixture
     {
         private const string MainPath = "Assets/CursorHunter/App/Scenes/Main.unity";
         private const string SaveKey = "cursor_hunter.progression.v1";

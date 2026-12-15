@@ -15,6 +15,9 @@ MonoBehaviour:
   stage: 2
   bossId: boss.02
   displayName: 독버섯
+  localizedNames:
+  - locale: en
+    text: Poison Mushroom
   visualPrefab: {fileID: 7181800864280875092, guid: 5199f7f24931ec249be66cc4e940a24d, type: 3}
   maxHealth: 1450
   moveSpeed: 1.5

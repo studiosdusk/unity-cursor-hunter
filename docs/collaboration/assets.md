@@ -55,7 +55,7 @@ Dead 클립을 Override하고, 나머지는 원본 Animator를 사용한다.
 
 | 기획 ID | 담당 | 특성 화면 적용 에셋 |
 |---|---|---|
-| ui.progression.backdrop | Progression | [`ProgressionUiBackdrop.prefab`](../../Assets/CursorHunter/Progression/Prefabs/ProgressionUiBackdrop.prefab): [Background_00.png](../../Assets/DownLoadAssets/Casual_GUI/GUI%20Pro-SimpleCasual/ResourcesData/Sprites/Demo/Demo_Background/Background_00.png) 아트·채도 오버레이·[`sparkle6_blue.png`](../../Assets/DownLoadAssets/Casual_VFX/Cartoon%20Casual%20VFX%20Pack/Textures/sparkle6_blue.png) 기반 부유 입자 |
+| ui.progression.backdrop | Progression | [`ProgressionUiBackdrop.prefab`](../../Assets/CursorHunter/Progression/Prefabs/ProgressionUiBackdrop.prefab)에 [MushroomLake.png](../../Assets/CursorHunter/Progression/Art/MushroomLake.png), 채도 보정, [부유 입자](../../Assets/DownLoadAssets/Casual_VFX/Cartoon%20Casual%20VFX%20Pack/Textures/sparkle6_blue.png), 가장자리 음영을 함께 배치 |
 | ui.trait-card.flash | Progression | [FX_CardFlash_B.prefab](../../Assets/DownLoadAssets/Eric%20VFX%20Studio/Game%20VFX%20-%20Card%20Effects%20Collection/Prefabs/URP/FX_CardFlash_B.prefab)을 [TraitCardRevealBaker](../../Assets/CursorHunter/Progression/Editor/TraitCardRevealBaker.cs)로 24프레임 렌더링한 [CardFlashBlue.png](../../Assets/CursorHunter/Progression/Art/TraitCards/CardFlashBlue.png)와 색상 변형 [CardFlashGold.png](../../Assets/CursorHunter/Progression/Art/TraitCards/CardFlashGold.png). Overlay UI에서 골드·다이아 공개와 카드 선택 순간에 등급별 섬광을 재생한다. |
 | ui.trait-card.diamond-burst | Progression | [light2_white.png](../../Assets/DownLoadAssets/Casual_VFX/Cartoon%20Casual%20VFX%20Pack/Textures/light2_white.png)를 중심 빛으로 사용하고, 청록빛 광선·결정·확산 고리를 한 UI 메시로 그린다. 다이아 앞면이 나타나는 순간에만 재생한다. |
 | ui.trait-card.point-cost | Progression | [Item_Book_01_Purple.png](../../Assets/DownLoadAssets/IconPack/2D%20Minimal-IconPack/Icons/128/Item_Book_01_Purple.png): 특성 카드 공개 비용 숫자 옆에 표시하는 포인트 아이콘. |
@@ -68,7 +68,7 @@ Dead 클립을 Override하고, 나머지는 원본 Animator를 사용한다.
 | ui.trait.node | Progression | 런타임 4면 선 + 평면 Image (`TraitScreenController.cs`) |
 | ui.trait.drag-cursor | Progression | 별도 커서 에셋을 사용하지 않음 — 보드 드래그 중에도 운영체제 기본 포인터 모양과 크기를 유지 |
 | ui.trait.tabs | Progression | 레거시 프레임 참고: [회색](../../Assets/DownLoadAssets/GUI-CasualFantasy/ResourcesData/Sprites/Components/Frame/ItemFrame01_Demo_Gray.png) / [초록](../../Assets/DownLoadAssets/GUI-CasualFantasy/ResourcesData/Sprites/Components/Frame/ItemFrame01_Demo_Green.png) / [보라](../../Assets/DownLoadAssets/GUI-CasualFantasy/ResourcesData/Sprites/Components/Frame/ItemFrame01_Demo_Purple.png). 현재 Main 메뉴의 시각 기준은 [UI 스타일 정책](ui-style-policy.md)을 따른다. |
-| ui.boss.hp | App | 사용자가 Main에 배치한 [BossSlider.prefab](../../Assets/DownLoadAssets/Casual_GUI/GUI%20Pro-SimpleCasual/Prefabs/BossSlider.prefab). 현재 `BossHealthPresenter`가 기존 결과창의 굵은 한글 제목·Rubik 숫자·전용 SDF 테두리를 사용한다. 바 배치와 공급사 원본은 유지하고 두 텍스트의 가로 영역만 런타임에서 확장한다. 이것은 현행 구현 기록이며 새 UI의 시각 기준은 아니다. |
+| ui.boss.hp | App | 사용자가 Main에 배치한 [BossSlider.prefab](../../Assets/DownLoadAssets/Casual_GUI/GUI%20Pro-SimpleCasual/Prefabs/BossSlider.prefab). `BossHealthPresenter`는 한국어 이름에 외곽선 없는 NanumSquareRound-Bold SDF를 사용하고 체력에는 테두리가 있는 Rubik 숫자를 사용한다. 바 배치와 공급사 원본은 유지하고 두 텍스트의 가로 영역만 런타임에서 확장한다. |
 | ui.font.damage | Combat | [일반](../../Assets/CursorHunter/UI/Scripts/DamageText/MuseoModerno%20Damage%20Normal.asset)과 [치명타](../../Assets/CursorHunter/UI/Scripts/DamageText/MuseoModerno%20Damage%20Critical.asset)는 각각 MuseoModerno Transpar 46과 Red 64 Light의 전투 표시용 사본이다. 일반 숫자 안쪽은 흰색이고 치명타는 원본 색상이다. 소수점과 축약 단위도 각 아틀라스에 포함한다. |
 | ui.font.numeric | Data | [Rubik-SemiBold SDF.asset](../../Assets/DownLoadAssets/Casual_GUI/GUI%20Pro-SimpleCasual/ResourcesData/Fonts/Rubik-SemiBold%20SDF.asset). 기존 결과창의 숫자 글꼴을 `TypographySettings.numericFont` 기본값으로 지정하고 BossSlider 체력 숫자에 사용 중이다. 한글 제목은 `sourceFont`/`localeFonts`와 Bold를 사용한다. |
 | boss.shared-root | Combat | [BossRoot.prefab](../../Assets/CursorHunter/Combat/Prefabs/Monsters/BossRoot.prefab). 공통 전투 판정·행동을 사용하고 BossDefinition의 외형을 합성. |
@@ -175,7 +175,7 @@ PDF가 아닌 이 문서에 유지한다.
 
 ## 보스 6~20단계 전용 외형 (2026-10-30)
 
-일반 몬스터 10종의 원본 프리팹과 겹치지 않는 15종이다. 전용 Variant는 `Assets/CursorHunter/Combat/Prefabs/Monsters/BossVisuals`에 있으며 원본은 `Assets/DownLoadAssets/MonsterAsset/2D Minimal-EnemyMonster/EnemyMonster 2/Prefabs` 아래에 있다. 특수 능력 없이 기본 이동과 피격·사망만 사용한다. 반복 사망 클립 13종은 `BossVisuals/Animations`의 프로젝트 소유 복사본과 Override Controller로 교체했다.
+일반 몬스터 10종의 원본 프리팹과 겹치지 않는 15종이다. 전용 Variant는 `Assets/CursorHunter/Combat/Prefabs/Monsters/BossVisuals`에 있으며 원본은 `Assets/DownLoadAssets/MonsterAsset/2D Minimal-EnemyMonster/EnemyMonster 2/Prefabs` 아래에 있다. 10·15·20단계는 순간이동한다. 20단계는 별도 드래곤 프리팹을 사용한다. 반복 사망 클립 13종은 `BossVisuals/Animations`의 프로젝트 소유 복사본과 Override Controller로 교체했다.
 
 | 단계 | 이름 | 전용 프리팹 | 원본 |
 |---|---|---|---|
@@ -193,4 +193,4 @@ PDF가 아닌 이 문서에 유지한다.
 | 17 | 나무골렘 | `Boss17_Golem_Tree.prefab` | `Golem/Golem_Tree.prefab` |
 | 18 | 해적유령 | `Boss18_Ghost_Pirate.prefab` | `Ghost/Ghost_Pirate.prefab` |
 | 19 | 해골전사 | `Boss19_Skeleton_Warrior.prefab` | `Skeleton/Skeleton_Warrior.prefab` |
-| 20 | 흡혈귀 | `Boss20_Alien_Vampire.prefab` | `Alien/Alien_Vampire.prefab` |
+| 20 | 베이비 드래곤 | `DragonRaidVisual.prefab` | 베이비 드래곤의 보스용 외형과 피격·사망 연출 |

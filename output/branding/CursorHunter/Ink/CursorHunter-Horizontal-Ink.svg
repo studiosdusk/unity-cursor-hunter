@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1152" height="168" viewBox="0 0 1152 168">
+<title>CursorHunter</title>
+<g transform="translate(18 22) skewX(-2)">
+<g id="Cursor" transform="translate(0 0) scale(1 1)" fill="#141D2B">
+  <path transform="translate(0 -8) rotate(-6 40 55)" fill-rule="evenodd" d="M94 13 Q97 15 95 19 L85 47 Q84 50 80 47 Q70 40 60 40 C44 40 38 55 38 71 C38 85 44 96 59 96 Q71 96 84 86 Q87 84 88 88 L96 116 Q97 119 94 121 C82 131 67 135 49 135 C18 135 1 111 1 73 C1 30 24 2 60 2 Q81 2 94 13Z"/>
+  <path transform="translate(110 28) rotate(0 40 55)" fill-rule="evenodd" d="M3 5 L31 2 Q35 2 35 6 L33 58 Q32 72 41 72 Q50 72 52 60 L53 3 Q53 0 56 0 L84 2 Q87 2 87 6 L85 95 Q85 98 82 98 L59 101 Q56 101 55 98 L53 88 Q44 102 26 102 C10 102 0 93 1 69 L0 9 Q0 5 3 5Z"/>
+  <path transform="translate(206 25) rotate(-2 40 55)" fill-rule="evenodd" d="M2 8 Q2 5 5 5 L29 2 Q32 2 32 5 L34 20 Q44 1 65 0 Q69 0 68 4 L64 36 Q64 40 60 39 C47 37 39 45 38 57 L38 99 Q38 102 35 102 L6 105 Q3 105 3 102Z"/>
+  <path transform="translate(278 25) rotate(3 40 55)" fill-rule="evenodd" d="M67 7 Q70 8 69 11 L63 32 Q62 35 59 34 Q48 28 39 28 C29 28 28 34 37 37 C55 43 74 46 74 68 Q74 104 34 104 Q15 104 3 98 Q0 97 1 93 L7 72 Q8 70 11 71 Q23 77 35 76 C44 76 45 70 35 67 C16 61 0 56 0 35 Q0 1 39 0 Q56 0 67 7Z"/>
+<g id="CursorMonster" transform="translate(419 68) scale(1.0166667)">
+
+<g fill="#141D2B"><path transform="rotate(0)" d="M6 -58 Q6 -61 9 -60 C36 -56 56 -35 60 -9 Q60 -6 57 -6 L43 -6 Q41 -6 40 -9 Q34 -35 9 -40 Q6 -41 6 -43Z"/><path transform="rotate(90)" d="M6 -58 Q6 -61 9 -60 C36 -56 56 -35 60 -9 Q60 -6 57 -6 L43 -6 Q41 -6 40 -9 Q34 -35 9 -40 Q6 -41 6 -43Z"/><path transform="rotate(180)" d="M6 -58 Q6 -61 9 -60 C36 -56 56 -35 60 -9 Q60 -6 57 -6 L43 -6 Q41 -6 40 -9 Q34 -35 9 -40 Q6 -41 6 -43Z"/><path transform="rotate(270)" d="M6 -58 Q6 -61 9 -60 C36 -56 56 -35 60 -9 Q60 -6 57 -6 L43 -6 Q41 -6 40 -9 Q34 -35 9 -40 Q6 -41 6 -43Z"/></g>
+<g transform="rotate(-5)" fill="#DC4036"><path d="M-30 -13 C-30 -17 -28 -19 -24 -17 L-9 -12 Q-4 -10 -5 -5 C-6 0 -10 1 -15 -1 L-24 -4 Q-30 -6 -30 -13Z"/><path transform="scale(-1 1)" d="M-30 -13 C-30 -17 -28 -19 -24 -17 L-9 -12 Q-4 -10 -5 -5 C-6 0 -10 1 -15 -1 L-24 -4 Q-30 -6 -30 -13Z"/><path fill="#141D2B" d="M-18 16 Q-15 6 -10 8 L-6 10 Q-1 2 5 9 L8 8 Q14 5 18 15 Q20 21 15 19 L10 16 Q7 20 3 17 L0 15 Q-5 20 -9 17 L-11 16 L-14 19 Q-20 22 -18 16Z"/></g>
+</g>
+  <path transform="translate(488 22) rotate(2 40 55)" fill-rule="evenodd" d="M1 8 Q1 5 4 5 L29 2 Q32 2 32 5 L34 19 Q44 0 66 0 Q70 0 69 4 L64 36 Q64 39 60 39 Q40 37 38 55 L37 100 Q37 104 34 104 L5 102 Q2 102 2 99Z"/>
+</g>
+<g id="Hunter" transform="translate(571 0) scale(1 1)" fill="#141D2B">
+  <path transform="translate(-1 -7) rotate(-4 40 55)" fill-rule="evenodd" d="M7 5 L39 0 Q43 0 43 4 L42 49 L63 47 L64 7 Q64 4 67 4 L97 1 Q101 1 101 5 L98 122 Q98 126 95 126 L64 131 Q60 131 60 127 L62 81 L40 83 L38 127 Q38 130 35 130 L4 134 Q0 134 0 130 L4 9 Q4 5 7 5Z"/>
+  <path transform="translate(110 25) rotate(1 40 55)" fill-rule="evenodd" d="M0 9 Q0 5 3 5 L31 1 Q35 1 35 5 L34 57 Q33 71 41 71 Q49 71 51 59 L52 7 Q52 4 55 4 L83 0 Q86 0 86 4 L85 97 Q85 100 82 100 L59 102 Q56 102 55 99 L53 89 Q44 104 28 104 C10 104 1 94 1 70Z"/>
+  <path transform="translate(207 22) rotate(-1 40 55)" fill-rule="evenodd" d="M0 8 Q0 4 3 4 L28 2 Q31 2 31 5 L33 16 Q43 0 61 0 Q89 0 87 34 L85 98 Q85 101 82 101 L54 103 Q51 103 51 100 L53 47 Q54 33 46 33 Q38 33 35 45 L34 97 Q34 100 31 100 L3 103 Q0 103 0 100Z"/>
+  <path transform="translate(303 -3) rotate(-4 40 55)" fill-rule="evenodd" d="M13 13 Q13 9 16 8 L45 0 Q49 -1 49 3 L48 31 L64 29 Q68 29 68 32 L66 55 Q66 58 63 58 L47 59 L47 83 Q47 99 66 93 Q69 92 69 95 L68 119 Q68 122 65 123 Q56 128 41 128 Q10 128 11 96 L12 61 L3 62 Q0 62 0 59 L0 37 Q0 34 3 34 L13 33Z"/>
+  <path transform="translate(384 22) rotate(2 40 55)" fill-rule="evenodd" d="M77 91 Q78 94 75 96 Q62 105 42 105 Q-1 105 0 53 C1 21 18 0 46 0 C73 0 85 20 81 57 Q81 61 78 61 L32 65 Q35 84 69 70 Q73 68 73 72Z M31 46 L53 43 Q54 25 44 25 Q33 25 31 46Z"/>
+  <path transform="translate(473 20) rotate(3 40 55)" fill-rule="evenodd" d="M2 8 Q2 5 5 5 L29 2 Q32 2 32 5 L34 20 Q44 1 65 0 Q69 0 68 4 L64 36 Q64 40 60 39 C47 37 39 45 38 57 L38 99 Q38 102 35 102 L6 105 Q3 105 3 102Z"/>
+</g>
+</g>
+</svg>

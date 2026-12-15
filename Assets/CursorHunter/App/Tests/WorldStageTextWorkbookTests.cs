@@ -33,7 +33,8 @@ namespace CursorHunter.App.Tests
                 Assert.That(table.GetEntry(key).Value, Is.EqualTo(good));
                 File.Copy(WorldStageTextWorkbook.Path, temp, true);
                 ResearchTextWorkbookTests.Rewrite(temp, "C" + row, "");
-                Assert.That(WorldStageTextWorkbook.ReadValidated(temp).Single(r => r.Key == key).Values["ko"], Is.EqualTo(good));
+                Assert.Throws<InvalidDataException>(() => WorldStageTextWorkbook.ReadValidated(temp));
+                Assert.That(table.GetEntry(key).Value, Is.EqualTo(good));
             }
             finally { File.Delete(temp); }
         }

@@ -1,4 +1,3 @@
-using System.Globalization;
 using CursorHunter.Combat;
 using CursorHunter.Contracts;
 using CursorHunter.Data;
@@ -24,7 +23,6 @@ namespace CursorHunter.App
         private BossDefinition _definition;
         private Vector3 _healthTextBaseScale = Vector3.one;
         private float _healthHitRemaining;
-        private Material _titleMaterial, _healthMaterial;
 
         private void OnEnable() { LocalizationCatalog.Changed += RefreshTitle; }
 
@@ -39,7 +37,9 @@ namespace CursorHunter.App
                 if (label.name == "Text_Value") healthText = label;
                 if (label.name == "Text_Title") titleText = label;
             }
-            ApplyTypography();
+            StyleLabel(titleText, LocalizedTypography.GetDefaultUiFont(), 38f, 26f);
+            LocalizedUiFont.Bind(titleText);
+            StyleLabel(healthText, LocalizedTypography.GetNumericFont(), 28f, 14f);
             // Reserve horizontal room for large HP values and the existing hit-scale animation.
             if (healthText != null) SetHorizontalSpan(healthText.rectTransform, 0.1f, 0.9f);
             if (titleText != null) SetHorizontalSpan(titleText.rectTransform, 0.06f, 0.94f);
@@ -95,36 +95,25 @@ namespace CursorHunter.App
         }
         private void RefreshTitle()
         {
-            if (_target == null) return;
-            ApplyTypography();
-            if (titleText != null)
+            if (_target == null || titleText == null) return;
+            if (_definition == null)
             {
-                titleText.text = _definition != null ? _definition.DisplayName : LocalizationCatalog.Get("ui.egg.name", "용의 알");
+                titleText.text = LocalizationCatalog.Get("ui.egg.name", "용의 알");
+            }
+            else
+            {
+                titleText.text = LocalizationCatalog.IsLoaded(LocalizationCatalog.Language)
+                    ? LocalizationCatalog.Get(_definition.BossId + ".name", _definition.DefaultDisplayName)
+                    : _definition.DisplayName;
             }
         }
 
-        private void ApplyTypography()
-        {
-            // Match the result screen: localized bold headings and a distinct, sturdy numeric face.
-            StyleLabel(titleText, LocalizedTypography.GetFont(null), 38f, 26f, ref _titleMaterial);
-            StyleLabel(healthText, LocalizedTypography.GetNumericFont(), 28f, 14f, ref _healthMaterial);
-        }
-
-        private static void StyleLabel(TMP_Text label, TMP_FontAsset font, float size, float minimum,
-            ref Material material)
+        private static void StyleLabel(TMP_Text label, TMP_FontAsset font, float size, float minimum)
         {
             if (label == null || font == null) return;
-            if (label.font != font || material == null)
-            {
-                if (material != null) Destroy(material);
-                label.font = font;
-                // Own the HUD material so the result screen and shared font assets stay unchanged.
-                material = new Material(font.material) { name = "Boss HUD " + font.name };
-                material.SetColor(ShaderUtilities.ID_OutlineColor, new Color32(14, 16, 21, 255));
-                material.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.18f);
-                material.EnableKeyword("OUTLINE_ON");
-                label.fontSharedMaterial = material;
-            }
+            label.font = font;
+            label.fontSharedMaterial = font.material;
+            LocalizedTypography.ApplyOutline(label);
             label.fontStyle = FontStyles.Bold;
             label.color = Color.white;
             label.fontSize = size;
@@ -145,11 +134,6 @@ namespace CursorHunter.App
             rect.sizeDelta = new Vector2(0f, rect.sizeDelta.y);
         }
 
-        private void OnDestroy()
-        {
-            if (_titleMaterial != null) Destroy(_titleMaterial);
-            if (_healthMaterial != null) Destroy(_healthMaterial);
-        }
         public void Hide()
         {
             _target = null; _combat = null; _definition = null; _runId = default;

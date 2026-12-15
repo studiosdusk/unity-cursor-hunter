@@ -14,7 +14,7 @@ using UnityEngine.SceneManagement;
 
 namespace CursorHunter.App.Tests
 {
-    public sealed class TraitCardAudioPlayModeTests
+    public sealed class TraitCardAudioPlayModeTests : ResearchStartFixture
     {
         [UnityTest]
         public IEnumerator CardAudioFollowsTheFlipAndStopsWhenCancelled()

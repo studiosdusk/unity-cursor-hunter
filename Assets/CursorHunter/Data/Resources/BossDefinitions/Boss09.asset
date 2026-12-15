@@ -15,6 +15,9 @@ MonoBehaviour:
   stage: 9
   bossId: boss.09
   displayName: 일개미
+  localizedNames:
+  - locale: en
+    text: Worker Ant
   visualPrefab: {fileID: 5612695387504037353, guid: 18ea0d5bd3b0b48529af5e507c52c795, type: 3}
   maxHealth: 22800
   moveSpeed: 0.6

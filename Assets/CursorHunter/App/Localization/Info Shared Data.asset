@@ -1,0 +1,260 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Info Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: Info
+  m_TableCollectionNameGuidString: d2621eb70e23d4af1bda0952535709e2
+  m_Entries:
+  - m_Id: 149938176
+    m_Key: ui.summary.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938177
+    m_Key: ui.summary.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938178
+    m_Key: ui.summary.error
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938179
+    m_Key: ui.summary.current
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938180
+    m_Key: ui.summary.snapshot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938181
+    m_Key: ui.summary.copyBattle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938182
+    m_Key: ui.summary.copyAll
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938183
+    m_Key: ui.summary.version
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938184
+    m_Key: ui.summary.schema
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938185
+    m_Key: ui.summary.balance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938186
+    m_Key: ui.summary.player
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938187
+    m_Key: ui.summary.power
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938188
+    m_Key: ui.summary.range
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938189
+    m_Key: ui.summary.interval
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938190
+    m_Key: ui.summary.chance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938191
+    m_Key: ui.summary.boss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938192
+    m_Key: ui.summary.duration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938193
+    m_Key: ui.summary.rules
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938194
+    m_Key: ui.summary.crit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938195
+    m_Key: ui.summary.limit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938196
+    m_Key: ui.summary.perMonster
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938197
+    m_Key: ui.summary.bossTime
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938198
+    m_Key: ui.summary.gems
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938199
+    m_Key: ui.summary.supply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938200
+    m_Key: ui.summary.amount
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938201
+    m_Key: ui.summary.monsters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938202
+    m_Key: ui.summary.unlock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938203
+    m_Key: ui.summary.production
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938204
+    m_Key: ui.summary.hp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938205
+    m_Key: ui.summary.spawn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938206
+    m_Key: ui.summary.reward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938207
+    m_Key: ui.summary.currency
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938208
+    m_Key: ui.summary.quantity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938209
+    m_Key: ui.summary.dropChance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938210
+    m_Key: ui.summary.ability
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938211
+    m_Key: ui.summary.skills
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938212
+    m_Key: ui.summary.relics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938213
+    m_Key: ui.summary.ownership
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938214
+    m_Key: ui.summary.baseChance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938215
+    m_Key: ui.summary.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938216
+    m_Key: ui.summary.value
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938217
+    m_Key: ui.summary.extra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938218
+    m_Key: ui.summary.progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938219
+    m_Key: ui.summary.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938220
+    m_Key: ui.summary.yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938221
+    m_Key: ui.summary.no
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938222
+    m_Key: ui.summary.category
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938223
+    m_Key: ui.summary.item
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938224
+    m_Key: ui.summary.currentValue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938225
+    m_Key: ui.summary.unlocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938226
+    m_Key: ui.summary.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938227
+    m_Key: ui.summary.owned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938228
+    m_Key: ui.summary.missing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938229
+    m_Key: ui.summary.progress_row
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733722890240
+    m_Key: ui.summary.default
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733735473152
+    m_Key: ui.summary.free
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733735473153
+    m_Key: ui.summary.cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733735473154
+    m_Key: ui.summary.balance_cost
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 7520393757062332420
+  references:
+    version: 2
+    RefIds:
+    - rid: 7520393757062332420
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1797159858190

@@ -10,7 +10,7 @@ using UnityEngine.TestTools;
 
 namespace CursorHunter.App.Tests
 {
-    public class ResearchExpandedPlayModeTests
+    public class ResearchExpandedPlayModeTests : ResearchStartFixture
     {
         [UnityTest]
         public IEnumerator AllTestPurchasesReachTheRealCombatSnapshotWithoutSpendingWallet()

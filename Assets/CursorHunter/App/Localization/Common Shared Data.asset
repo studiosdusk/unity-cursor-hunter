@@ -1,0 +1,1060 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Common Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: Common
+  m_TableCollectionNameGuidString: 1c8ff26d4a2144774b1d48c5c5d7d454
+  m_Entries:
+  - m_Id: 154132480
+    m_Key: ui.menu.research
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132481
+    m_Key: ui.menu.relic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132482
+    m_Key: ui.menu.trait
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132483
+    m_Key: ui.menu.world
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132484
+    m_Key: ui.menu.field
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132485
+    m_Key: ui.menu.boss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132486
+    m_Key: ui.menu.settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132487
+    m_Key: ui.menu.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132488
+    m_Key: ui.menu.raid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132489
+    m_Key: ui.menu.reset_boss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132490
+    m_Key: ui.language.failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132491
+    m_Key: ui.common.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132492
+    m_Key: ui.profile.load_error
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132493
+    m_Key: ui.profile.corrupt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132494
+    m_Key: ui.profile.unsupported
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132495
+    m_Key: ui.profile.retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132496
+    m_Key: ui.profile.reset_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132497
+    m_Key: ui.traits.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132498
+    m_Key: ui.tab.stats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132499
+    m_Key: ui.tab.skills
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132500
+    m_Key: ui.tab.monsters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132501
+    m_Key: ui.info.all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132502
+    m_Key: ui.info.copy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132503
+    m_Key: ui.wallet.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132504
+    m_Key: ui.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132505
+    m_Key: ui.reset.all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132506
+    m_Key: ui.reset.node
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132507
+    m_Key: ui.upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132508
+    m_Key: ui.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132509
+    m_Key: ui.attack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132510
+    m_Key: ui.radius
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132511
+    m_Key: ui.cooldown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132512
+    m_Key: ui.critical
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132513
+    m_Key: ui.boss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132514
+    m_Key: ui.category.fieldDuration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132515
+    m_Key: ui.category.petAura
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132516
+    m_Key: ui.graph.stats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132517
+    m_Key: ui.graph.drag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132518
+    m_Key: ui.tree.available
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132519
+    m_Key: ui.tree.purchased
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132520
+    m_Key: ui.tree.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132521
+    m_Key: ui.selected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132522
+    m_Key: ui.tab.research
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132523
+    m_Key: ui.tab.relic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132524
+    m_Key: ui.relic.test.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132525
+    m_Key: ui.relic.test.stop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132526
+    m_Key: ui.test.tools
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132527
+    m_Key: ui.test.progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132528
+    m_Key: ui.test.progress.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132529
+    m_Key: ui.test.grant.all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132530
+    m_Key: ui.test.grant.each
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132531
+    m_Key: ui.test.progress.actions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132532
+    m_Key: ui.test.gem.clear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132533
+    m_Key: ui.test.gem.refund
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132534
+    m_Key: ui.test.unlock.conditions.off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132535
+    m_Key: ui.test.unlock.conditions.on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132536
+    m_Key: ui.test.upgrade.all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132537
+    m_Key: ui.test.relic.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132538
+    m_Key: ui.test.relic.grant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132539
+    m_Key: ui.test.relic.revoke
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132540
+    m_Key: ui.test.relic.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132541
+    m_Key: ui.test.reset.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132542
+    m_Key: ui.test.grant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132543
+    m_Key: ui.wallet.combat.stats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132544
+    m_Key: ui.stat.attack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132545
+    m_Key: ui.stat.radius
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132546
+    m_Key: ui.stat.cooldown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132547
+    m_Key: ui.stat.critical.chance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132548
+    m_Key: ui.stat.boss.multiplier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132549
+    m_Key: ui.stat.field.duration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132550
+    m_Key: ui.stat.generic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132551
+    m_Key: ui.node.title.research.core
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132552
+    m_Key: ui.node.title.stat.base
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132553
+    m_Key: ui.node.title.stat.upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132554
+    m_Key: ui.node.title.skill.damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132555
+    m_Key: ui.node.title.skill.radius
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132556
+    m_Key: ui.node.title.skill.simultaneous
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132557
+    m_Key: ui.node.title.skill.cooldown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132558
+    m_Key: ui.node.title.monster.production.count
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132559
+    m_Key: ui.node.title.monster.production
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132560
+    m_Key: ui.requirement.prerequisite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132561
+    m_Key: ui.requirement.acquisition.available
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132562
+    m_Key: ui.node.description.research.core
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132563
+    m_Key: ui.node.description.stat.field.duration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132564
+    m_Key: ui.node.description.stat.attack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132565
+    m_Key: ui.node.description.stat.radius
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132566
+    m_Key: ui.node.description.stat.cooldown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132567
+    m_Key: ui.node.description.stat.critical
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132568
+    m_Key: ui.node.description.stat.boss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132569
+    m_Key: ui.node.description.skill.tornado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132570
+    m_Key: ui.node.description.skill.headshot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132571
+    m_Key: ui.node.description.skill.thunder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132572
+    m_Key: ui.node.description.skill.flame
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132573
+    m_Key: ui.node.description.skill.magic.ball
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132574
+    m_Key: ui.node.description.skill.laser
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132575
+    m_Key: ui.node.description.skill.pet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132576
+    m_Key: ui.node.description.skill.generic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132577
+    m_Key: ui.node.description.skill.pet.damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132578
+    m_Key: ui.node.description.skill.damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132579
+    m_Key: ui.node.description.skill.radius
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132580
+    m_Key: ui.node.description.skill.simultaneous
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132581
+    m_Key: ui.node.description.skill.cooldown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132582
+    m_Key: ui.node.description.generic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132583
+    m_Key: ui.node.value.research.first
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132584
+    m_Key: ui.node.value.companion.learn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132585
+    m_Key: ui.node.value.baseline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132586
+    m_Key: ui.node.value.skill.unlock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132587
+    m_Key: ui.node.value.monster.unlock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132588
+    m_Key: ui.node.value.skill.damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132589
+    m_Key: ui.node.value.skill.radius
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132590
+    m_Key: ui.node.value.skill.simultaneous
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132591
+    m_Key: ui.node.value.monster.production
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132592
+    m_Key: ui.value.spawn.count
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132593
+    m_Key: ui.unit.range.suffix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132594
+    m_Key: ui.unit.seconds.suffix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132595
+    m_Key: ui.unit.multiplier.suffix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132596
+    m_Key: ui.unit.seconds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132597
+    m_Key: ui.detail.attribute
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132598
+    m_Key: ui.detail.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132599
+    m_Key: ui.detail.cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132600
+    m_Key: ui.status.available
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132601
+    m_Key: ui.status.learn.available
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132602
+    m_Key: ui.status.unlock.available
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132603
+    m_Key: ui.status.upgrade.available
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132604
+    m_Key: ui.status.insufficient
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132605
+    m_Key: ui.status.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132606
+    m_Key: ui.action.learn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132607
+    m_Key: ui.action.unlock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132608
+    m_Key: ui.action.upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132609
+    m_Key: ui.action.reset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132610
+    m_Key: ui.action.start.combat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132611
+    m_Key: ui.action.start.research
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132612
+    m_Key: ui.action.view.details
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132613
+    m_Key: ui.onboarding.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132614
+    m_Key: ui.onboarding.first.combat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132615
+    m_Key: ui.onboarding.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132616
+    m_Key: ui.onboarding.hover
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132617
+    m_Key: ui.onboarding.right.click
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132618
+    m_Key: ui.onboarding.right.click.learn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132619
+    m_Key: ui.onboarding.affordable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132620
+    m_Key: ui.onboarding.radius
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132621
+    m_Key: ui.onboarding.pet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132622
+    m_Key: ui.onboarding.stump
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132623
+    m_Key: ui.entity.skill.tornado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132624
+    m_Key: ui.entity.skill.headshot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132625
+    m_Key: ui.entity.skill.thunder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132626
+    m_Key: ui.entity.skill.flame
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132627
+    m_Key: ui.entity.skill.magic.ball
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132628
+    m_Key: ui.entity.skill.laser
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132629
+    m_Key: ui.entity.skill.pet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132630
+    m_Key: ui.entity.skill.baby.dragon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132631
+    m_Key: ui.entity.monster.stump
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132632
+    m_Key: ui.entity.monster.queen.bee
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132633
+    m_Key: ui.entity.monster.poison.mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132634
+    m_Key: ui.entity.monster.mask.ghost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132635
+    m_Key: ui.entity.monster.armored.soldier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132636
+    m_Key: ui.entity.monster.snow.fairy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132637
+    m_Key: ui.entity.monster.hive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132638
+    m_Key: ui.entity.monster.golem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132639
+    m_Key: ui.entity.monster.bud
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132640
+    m_Key: ui.entity.monster.pandora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132641
+    m_Key: ui.onboarding.step
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132642
+    m_Key: ui.onboarding.complete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132643
+    m_Key: ui.onboarding.first.battle.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132644
+    m_Key: ui.onboarding.first.battle.message
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132645
+    m_Key: ui.onboarding.next.in.lobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132646
+    m_Key: ui.onboarding.learn.stats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132647
+    m_Key: ui.onboarding.details
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132648
+    m_Key: ui.status.research.complete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132649
+    m_Key: ui.status.learn.complete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132650
+    m_Key: ui.status.unlock.complete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132651
+    m_Key: ui.status.upgrade.complete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132652
+    m_Key: ui.relic.collection.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132653
+    m_Key: ui.relic.feather.current
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132654
+    m_Key: ui.graph.skills
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132655
+    m_Key: ui.graph.monsters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132656
+    m_Key: ui.gem.garnet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132657
+    m_Key: ui.gem.topaz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132658
+    m_Key: ui.gem.amethyst
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132659
+    m_Key: ui.gem.sapphire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132660
+    m_Key: ui.gem.diamond
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132661
+    m_Key: ui.gem.dragon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132662
+    m_Key: ui.gem.generic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132663
+    m_Key: ui.tooltip.cost.after.unlock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132664
+    m_Key: ui.tooltip.cost.test.free
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132665
+    m_Key: ui.tooltip.cost.required
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132666
+    m_Key: ui.tooltip.item.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132667
+    m_Key: ui.tooltip.research.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132668
+    m_Key: ui.tooltip.rightclick.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132669
+    m_Key: ui.tooltip.rightclick.action
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132670
+    m_Key: ui.tooltip.selection.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132671
+    m_Key: ui.tooltip.selection.no.items
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132672
+    m_Key: ui.status.applied.reset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132673
+    m_Key: ui.status.applied.dependent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132674
+    m_Key: ui.status.applied
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132675
+    m_Key: ui.status.prerequisite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132676
+    m_Key: ui.status.boss.requirement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132677
+    m_Key: ui.status.combat.reward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132678
+    m_Key: ui.status.gem.insufficient
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132679
+    m_Key: ui.status.upgrade.ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132680
+    m_Key: ui.status.reset.dependent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132681
+    m_Key: ui.status.reset.research
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132682
+    m_Key: ui.tooltip.type.monster.unlock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132683
+    m_Key: ui.tooltip.type.monster.production
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132684
+    m_Key: ui.tooltip.type.pet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132685
+    m_Key: ui.tooltip.type.pet.upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132686
+    m_Key: ui.tooltip.type.skill.upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132687
+    m_Key: ui.tooltip.type.final
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132688
+    m_Key: ui.tooltip.description.core
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132689
+    m_Key: ui.tooltip.description.stat.duration.base
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132690
+    m_Key: ui.tooltip.description.stat.attack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132691
+    m_Key: ui.tooltip.description.stat.radius
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132692
+    m_Key: ui.tooltip.description.stat.cooldown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132693
+    m_Key: ui.tooltip.description.stat.critical
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132694
+    m_Key: ui.tooltip.description.stat.boss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132695
+    m_Key: ui.tooltip.description.stat.duration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132696
+    m_Key: ui.tooltip.description.skill.tornado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132697
+    m_Key: ui.tooltip.description.skill.headshot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132698
+    m_Key: ui.tooltip.description.skill.thunder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132699
+    m_Key: ui.tooltip.description.skill.flame
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132700
+    m_Key: ui.tooltip.description.skill.magic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132701
+    m_Key: ui.tooltip.description.skill.laser
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132702
+    m_Key: ui.tooltip.description.skill.pet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132703
+    m_Key: ui.tooltip.description.skill.learned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132704
+    m_Key: ui.tooltip.description.skill.pet.damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132705
+    m_Key: ui.tooltip.description.skill.damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132706
+    m_Key: ui.tooltip.description.skill.radius
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132707
+    m_Key: ui.tooltip.description.skill.pet.hits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132708
+    m_Key: ui.tooltip.description.skill.cooldown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132709
+    m_Key: ui.tooltip.description.generic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132710
+    m_Key: ui.tooltip.cost.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132711
+    m_Key: ui.tooltip.cost.random.drop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132712
+    m_Key: ui.graph.drag.move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132713
+    m_Key: ui.graph.heading.skills
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132714
+    m_Key: ui.graph.heading.monsters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132715
+    m_Key: ui.monster.trait.unavailable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132716
+    m_Key: ui.monster.trait.vanish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132717
+    m_Key: ui.monster.trait.shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132718
+    m_Key: ui.monster.trait.teleport
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132719
+    m_Key: ui.monster.trait.heal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132720
+    m_Key: ui.monster.trait.revive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132721
+    m_Key: ui.monster.trait.small
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132722
+    m_Key: ui.monster.trait.large
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132723
+    m_Key: ui.monster.trait.fast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132724
+    m_Key: ui.monster.trait.high.health
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132725
+    m_Key: ui.monster.trait.basic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132726
+    m_Key: ui.monster.reward.garnet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132727
+    m_Key: ui.monster.reward.primary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132728
+    m_Key: ui.monster.reward.bonus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132729
+    m_Key: ui.monster.reward.chance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31311782731776
+    m_Key: ui.title.play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31316765564928
+    m_Key: ui.title.credits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31316765564929
+    m_Key: ui.title.quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31316765564930
+    m_Key: ui.title.studio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31316765564931
+    m_Key: ui.title.quit_prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31316765564932
+    m_Key: ui.title.cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686898212233216
+    m_Key: ui.traits.bank_remaining
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686906953162752
+    m_Key: ui.world.point_help
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 7520393757062332417
+  references:
+    version: 2
+    RefIds:
+    - rid: 7520393757062332417
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1797159857914

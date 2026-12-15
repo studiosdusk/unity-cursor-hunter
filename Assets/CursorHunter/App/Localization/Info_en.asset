@@ -1,0 +1,255 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Info_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: d2621eb70e23d4af1bda0952535709e2, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 149938176
+    m_Localized: Game Information
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938177
+    m_Localized: Close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938178
+    m_Localized: Unable to load information
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938179
+    m_Localized: Current stats and unlocks. Keys and IDs match the game data.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938180
+    m_Localized: Stats at the start of this run. Keys and IDs match the game data.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938181
+    m_Localized: Copy combat JSON
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938182
+    m_Localized: Copy all data as JSON
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938183
+    m_Localized: Versions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938184
+    m_Localized: Data schema
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938185
+    m_Localized: Balance version
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938186
+    m_Localized: Player stats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938187
+    m_Localized: Attack Power
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938188
+    m_Localized: Attack range
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938189
+    m_Localized: Attack interval
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938190
+    m_Localized: Critical chance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938191
+    m_Localized: Boss damage multiplier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938192
+    m_Localized: Field duration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938193
+    m_Localized: Combat rules
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938194
+    m_Localized: Critical damage multiplier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938195
+    m_Localized: Monster limit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938196
+    m_Localized: Limit per monster type
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938197
+    m_Localized: Raid duration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938198
+    m_Localized: Gem balances and availability
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938199
+    m_Localized: Availability
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938200
+    m_Localized: Balance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938201
+    m_Localized: Monsters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938202
+    m_Localized: Unlock status
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938203
+    m_Localized: Spawn count
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938204
+    m_Localized: Health
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938205
+    m_Localized: Spawn interval (s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938206
+    m_Localized: Garnets per kill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938207
+    m_Localized: Drop currency
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938208
+    m_Localized: Drop amount
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938209
+    m_Localized: Drop chance (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938210
+    m_Localized: Ability
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938211
+    m_Localized: Skills
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938212
+    m_Localized: Relic effects and drops
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938213
+    m_Localized: Ownership
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938214
+    m_Localized: Base chance on spawn (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938215
+    m_Localized: Effect ID
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938216
+    m_Localized: Effect value
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938217
+    m_Localized: Secondary value
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938218
+    m_Localized: Research progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938219
+    m_Localized: None
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938220
+    m_Localized: Yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938221
+    m_Localized: No
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938222
+    m_Localized: Category
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938223
+    m_Localized: Item (Key)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938224
+    m_Localized: Current value
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938225
+    m_Localized: Unlocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938226
+    m_Localized: Locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938227
+    m_Localized: Owned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938228
+    m_Localized: Not owned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938229
+    m_Localized: '{0}  |  {1}  |  Requires {2}  |  Effect {3}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733722890240
+    m_Localized: Default
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733735473152
+    m_Localized: "Free in test mode \xB7 Regular cost {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733735473153
+    m_Localized: Cost {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733735473154
+    m_Localized: '{0} (Owned {1})'
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []
