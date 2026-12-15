@@ -12,7 +12,7 @@ using UnityEngine.UI;
 
 namespace CursorHunter.App.Tests
 {
-    public sealed class TraitCardBackgroundPlayModeTests
+    public sealed class TraitCardBackgroundPlayModeTests : ResearchStartFixture
     {
         [UnityTest]
         public IEnumerator TraitMenuShowsAuthoredCardCanvasAndPreservesNavigation()

@@ -13,7 +13,7 @@ using UnityEngine.UI;
 
 namespace CursorHunter.App.Tests
 {
-    public sealed class ResearchMainPlacementPlayModeTests
+    public sealed class ResearchMainPlacementPlayModeTests : ResearchStartFixture
     {
         [UnityTest]
         public IEnumerator ScaledTooltipStaysVisibleAndClearOfNodeNearViewportEdges()
@@ -79,8 +79,10 @@ namespace CursorHunter.App.Tests
         public IEnumerator PrototypeIsEditableUnderMainCanvasAndUsesExistingInput()
         {
 #if UNITY_EDITOR
-            var scene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
-                "Assets/CursorHunter/App/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
+            const string profile = "cursor_hunter.progression.v1";
+            string[] keys = { profile, profile + ".before-v6" };
+            var saved = keys.Where(PlayerPrefs.HasKey).ToDictionary(key => key, key => PlayerPrefs.GetString(key));
+            Scene scene = default;
             var previousBackground = InputSystem.settings.backgroundBehavior;
             var previousEditorBehavior = InputSystem.settings.editorInputBehaviorInPlayMode;
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
@@ -88,16 +90,26 @@ namespace CursorHunter.App.Tests
             var mouse = InputSystem.AddDevice<Mouse>();
             try
             {
+                // Exercise the first purchase on a fresh board without spending the editor player's balance.
+                foreach (var key in keys) PlayerPrefs.DeleteKey(key);
+                scene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
+                    "Assets/CursorHunter/App/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
                 yield return null;
                 yield return null;
                 var canvas = scene.GetRootGameObjects().Single(root => root.name == "UICanvas");
                 var prototype = canvas.transform.Find("ResearchPrototype_Canvas");
                 Assert.That(prototype, Is.Not.Null);
-                var artwork = prototype.Find("TraitBackdropArtwork").GetComponent<Image>();
-                Assert.That(artwork.sprite.name, Is.EqualTo("Background_00"));
+                var backdrop = prototype.Find("ProgressionUiBackdrop");
+                Assert.That(backdrop, Is.Not.Null);
+                var artwork = backdrop.Find("BackgroundArtwork").GetComponent<Image>();
+                Assert.That(artwork.sprite.name, Is.EqualTo("MushroomLake"));
                 Assert.That(artwork.raycastTarget, Is.False);
-                Assert.That(artwork.transform.GetSiblingIndex(), Is.GreaterThan(prototype.Find("Background").GetSiblingIndex()));
-                Assert.That(artwork.transform.GetSiblingIndex(), Is.LessThan(prototype.Find("ResearchBoard").GetSiblingIndex()));
+                Assert.That(backdrop.GetSiblingIndex(), Is.GreaterThan(prototype.Find("Background").GetSiblingIndex()));
+                Assert.That(backdrop.GetSiblingIndex(), Is.LessThan(prototype.Find("ResearchBoard").GetSiblingIndex()));
+                Assert.That(backdrop.Find("EdgeShade").GetComponent<Image>().raycastTarget, Is.False);
+                var fit = artwork.GetComponent<AspectRatioFitter>();
+                Assert.That(fit.aspectMode, Is.EqualTo(AspectRatioFitter.AspectMode.EnvelopeParent));
+                Assert.That(fit.aspectRatio, Is.EqualTo(16f / 9f).Within(.001f));
                 Assert.That(artwork.rectTransform.anchorMin, Is.EqualTo(Vector2.zero));
                 Assert.That(artwork.rectTransform.anchorMax, Is.EqualTo(Vector2.one));
                 Assert.That(prototype.GetComponent<Canvas>(), Is.Null);
@@ -108,8 +120,10 @@ namespace CursorHunter.App.Tests
                 Assert.That(app.IsVisible(UiScreenId.Trait), Is.True);
                 var map = prototype.GetComponent<ResearchTestMap>();
                 Assert.That(map, Is.Not.Null);
-                Assert.That(map.nodes.Length, Is.EqualTo(12));
+                Assert.That(map.appliedVersion, Is.Not.Null);
                 Assert.That(map.nodes.All(node => node != null && node.map == map && node.definition != null), Is.True);
+                var placements = map.appliedVersion.nodes;
+                Assert.That(map.nodes.Select(n => n.placementId), Is.EquivalentTo(placements.Select(n => n.id)));
                 Assert.That(map.nodes.All(node => node.icon != null), Is.True);
                 Assert.That(map.nodes.All(node => node.border != null && !node.border.raycastTarget && node.upgradeIndicator != null &&
                     !node.upgradeIndicator.GetComponent<Image>().raycastTarget), Is.True);
@@ -119,7 +133,8 @@ namespace CursorHunter.App.Tests
                 yield return null;
                 Canvas.ForceUpdateCanvases();
                 Assert.That(map.nodes.Count(node => node.gameObject.activeSelf), Is.EqualTo(1));
-                Vector2 position = RectTransformUtility.WorldToScreenPoint(null, map.nodes[0].transform.position);
+                var starter = map.nodes.Single(node => node.gameObject.activeSelf);
+                Vector2 position = RectTransformUtility.WorldToScreenPoint(null, starter.transform.position);
                 InputSystem.QueueStateEvent(mouse, new MouseState { position = position });
                 InputSystem.Update();
                 yield return null;
@@ -132,8 +147,11 @@ namespace CursorHunter.App.Tests
                 InputSystem.Update();
                 yield return null;
                 yield return null;
-                Assert.That(map.nodes[0].rank, Is.EqualTo(1));
-                Assert.That(map.nodes.Count(node => node.gameObject.activeSelf), Is.EqualTo(7));
+                Assert.That(starter.rank, Is.EqualTo(1));
+                var visible = placements.Where(p => p.requiredPrerequisites == 0 ||
+                    (p.requiredPrerequisites == 1 && p.prerequisites.Contains(starter.placementId)));
+                Assert.That(map.nodes.Where(n => n.gameObject.activeSelf).Select(n => n.placementId),
+                    Is.EquivalentTo(visible.Select(p => p.id)));
                 InputSystem.QueueStateEvent(mouse, new MouseState { position = position, buttons = 1 });
                 InputSystem.Update();
                 yield return null;
@@ -148,7 +166,7 @@ namespace CursorHunter.App.Tests
                 InputSystem.Update();
                 yield return null;
                 yield return null;
-                Assert.That(map.nodes[0].rank, Is.EqualTo(1), "Dragging must not purchase another rank.");
+                Assert.That(starter.rank, Is.EqualTo(1), "Dragging must not purchase another rank.");
                 Assert.That(map.navigation.board.localPosition.magnitude, Is.GreaterThan(10f));
                 float zoomBefore = map.navigation.Zoom;
                 InputSystem.QueueStateEvent(mouse, new MouseState { position = position + new Vector2(120, 60), scroll = new Vector2(0, 120) });
@@ -165,6 +183,10 @@ namespace CursorHunter.App.Tests
                 InputSystem.settings.backgroundBehavior = previousBackground;
                 InputSystem.settings.editorInputBehaviorInPlayMode = previousEditorBehavior;
                 if (scene.IsValid() && scene.isLoaded) SceneManager.UnloadSceneAsync(scene);
+                foreach (var key in keys)
+                    if (saved.TryGetValue(key, out string data)) PlayerPrefs.SetString(key, data);
+                    else PlayerPrefs.DeleteKey(key);
+                PlayerPrefs.Save();
             }
 #else
             yield return null;

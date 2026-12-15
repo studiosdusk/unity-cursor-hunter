@@ -15,6 +15,9 @@ MonoBehaviour:
   stage: 16
   bossId: boss.16
   displayName: 돌전갈
+  localizedNames:
+  - locale: en
+    text: Stone Scorpion
   visualPrefab: {fileID: 6641928488224301989, guid: ddcca9ea8b52f4595b2dbcbac175782d, type: 3}
   maxHealth: 197506
   moveSpeed: 0.6

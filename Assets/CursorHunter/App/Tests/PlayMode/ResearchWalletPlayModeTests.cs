@@ -13,7 +13,7 @@ using UnityEngine.TestTools;
 
 namespace CursorHunter.App.Tests
 {
-    public sealed class ResearchWalletPlayModeTests
+    public sealed class ResearchWalletPlayModeTests : ResearchStartFixture
     {
         private const string Key = "cursor_hunter.progression.v1";
         private const string BackupKey = Key + ".before-v6";
@@ -50,6 +50,10 @@ namespace CursorHunter.App.Tests
             Assert.That(scene.isLoaded, Is.True);
             yield return null;
         }
+
+        private static ResearchTestNode StartingAttack(ResearchTestMap map) =>
+            map.nodes.Single(node => node.definition.gameplay.kind == ResearchEffectKind.CursorStat &&
+                node.definition.gameplay.target == ResearchStat.Attack && node.requiredPrerequisites == 0);
 
         [UnityTest]
         public IEnumerator TooltipKeepsMultiGemPricesClearAndPreviewsTheNextPurchase()
@@ -109,8 +113,9 @@ namespace CursorHunter.App.Tests
             map.gameObject.SetActive(true);
             yield return null;
             Assert.That(map.TryGetLayoutFingerprint(out string fingerprint), Is.True);
-            var attack = map.nodes.Single(node => node.definition.stableId == "cursor.attack.increase" && node.requiredPrerequisites == 0);
-            var radius = map.nodes.First(node => node.definition.stableId == "cursor.radius.increase" && node.prerequisites.Contains(attack));
+            var attack = StartingAttack(map);
+            var radius = map.nodes.Single(node => node.definition.gameplay.kind == ResearchEffectKind.CursorStat &&
+                node.definition.gameplay.target == ResearchStat.Radius && node.prerequisites.Contains(attack));
             string attackId = attack.placementId, radiusId = radius.placementId;
             long attackDelta = (long)(attack.definition.ranks[0].levelDelta + attack.definition.ranks[1].levelDelta);
             float radiusDelta = radius.definition.ranks[0].levelDelta;
@@ -240,7 +245,7 @@ namespace CursorHunter.App.Tests
             }
             Assert.That(map.gemstoneValues[0].text, Is.EqualTo("1,500"));
             Assert.That(map.gemstoneValues[1].text, Is.EqualTo("42"));
-            var first = map.nodes.Single(node => node.definition.stableId == "cursor.attack.increase" && node.requiredPrerequisites == 0);
+            var first = StartingAttack(map);
             string attackId = first.placementId;
             long firstAttackDelta = (long)first.definition.ranks[0].levelDelta;
             Assert.That(firstAttackDelta, Is.GreaterThan(0));

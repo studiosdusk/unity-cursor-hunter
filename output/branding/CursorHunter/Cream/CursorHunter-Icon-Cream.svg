@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+<title>CursorHunter</title>
+<g id="CursorMonster" transform="translate(72 72) scale(1.05)">
+
+<g fill="#FFF6DC"><path transform="rotate(0)" d="M6 -58 Q6 -61 9 -60 C36 -56 56 -35 60 -9 Q60 -6 57 -6 L43 -6 Q41 -6 40 -9 Q34 -35 9 -40 Q6 -41 6 -43Z"/><path transform="rotate(90)" d="M6 -58 Q6 -61 9 -60 C36 -56 56 -35 60 -9 Q60 -6 57 -6 L43 -6 Q41 -6 40 -9 Q34 -35 9 -40 Q6 -41 6 -43Z"/><path transform="rotate(180)" d="M6 -58 Q6 -61 9 -60 C36 -56 56 -35 60 -9 Q60 -6 57 -6 L43 -6 Q41 -6 40 -9 Q34 -35 9 -40 Q6 -41 6 -43Z"/><path transform="rotate(270)" d="M6 -58 Q6 -61 9 -60 C36 -56 56 -35 60 -9 Q60 -6 57 -6 L43 -6 Q41 -6 40 -9 Q34 -35 9 -40 Q6 -41 6 -43Z"/></g>
+<g transform="rotate(-5)" fill="#FF554B"><path d="M-30 -13 C-30 -17 -28 -19 -24 -17 L-9 -12 Q-4 -10 -5 -5 C-6 0 -10 1 -15 -1 L-24 -4 Q-30 -6 -30 -13Z"/><path transform="scale(-1 1)" d="M-30 -13 C-30 -17 -28 -19 -24 -17 L-9 -12 Q-4 -10 -5 -5 C-6 0 -10 1 -15 -1 L-24 -4 Q-30 -6 -30 -13Z"/><path fill="#FFF6DC" d="M-18 16 Q-15 6 -10 8 L-6 10 Q-1 2 5 9 L8 8 Q14 5 18 15 Q20 21 15 19 L10 16 Q7 20 3 17 L0 15 Q-5 20 -9 17 L-11 16 L-14 19 Q-20 22 -18 16Z"/></g>
+</g>
+</svg>

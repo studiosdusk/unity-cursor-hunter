@@ -49,7 +49,8 @@ namespace CursorHunter.App
 
         private void HandleEntranceScreenChanged(UiScreenId previous, UiScreenId current)
         {
-            if (current != UiScreenId.Combat && IsPlayingEntrance) ResetPrototypeRun();
+            if (current == UiScreenId.Settings || previous == UiScreenId.Settings) ReconcileInspectionPause();
+            if (current != UiScreenId.Combat && current != UiScreenId.Settings && IsPlayingEntrance) ResetPrototypeRun();
         }
     }
 }

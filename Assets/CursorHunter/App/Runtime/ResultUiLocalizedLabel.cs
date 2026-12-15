@@ -14,7 +14,6 @@ namespace CursorHunter.App
     public sealed class ResultUiLocalizedLabel : MonoBehaviour
     {
         private TMP_Text _text;
-        private TMP_FontAsset _authoredFont;
         private string _key;
         private string _fallback;
         private object[] _arguments;
@@ -25,13 +24,12 @@ namespace CursorHunter.App
         private void Awake()
         {
             _text = GetComponent<TMP_Text>();
-            if (_text != null) _authoredFont = _text.font;
+            LocalizedUiFont.Bind(_text);
         }
 
         private void OnEnable()
         {
             LocalizationCatalog.Changed += OnLanguageChanged;
-            LocalizationSettings.SelectedLocaleChanged += OnSelectedLocaleChanged;
             _initialization = LocalizationSettings.InitializationOperation;
             if (!_initialization.IsDone)
             {
@@ -44,7 +42,6 @@ namespace CursorHunter.App
         private void OnDisable()
         {
             LocalizationCatalog.Changed -= OnLanguageChanged;
-            LocalizationSettings.SelectedLocaleChanged -= OnSelectedLocaleChanged;
             if (_waitingForInitialization && _initialization.IsValid())
                 _initialization.Completed -= OnInitialized;
             _waitingForInitialization = false;
@@ -101,7 +98,6 @@ namespace CursorHunter.App
         }
 
         private void OnLanguageChanged() => RefreshLocale();
-        private void OnSelectedLocaleChanged(Locale locale) => RefreshLocale();
 
         private void RefreshLocale()
         {
@@ -123,11 +119,6 @@ namespace CursorHunter.App
         private void Apply(string value)
         {
             if (_text == null || string.IsNullOrEmpty(value)) return;
-            var typography = Resources.Load<GameTypographySettings>("GameData/TypographySettings");
-            bool hasLocaleFont = typography != null &&
-                typography.GetSourceFont(LocalizationCatalog.Language) != typography.sourceFont;
-            TMP_FontAsset font = hasLocaleFont ? LocalizedTypography.GetFont(null) : _authoredFont;
-            if (font != null && _text.font != font) _text.font = font;
             _text.text = value;
         }
     }

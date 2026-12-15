@@ -6,6 +6,7 @@
 | Contracts/Runtime | 공동 검토, 사용자 반영 | ID, 값 객체, 런 입출력 계약. UnityEngine 비의존 |
 | Audio/Runtime, Resources | 공동 | 효과음 카탈로그·공유 풀과 배경음악 카탈로그·재생기 |
 | Data/Runtime | 사용자 | 정적 데이터 정의·로드·검증 |
+| Data/Authoring, Data/Editor | 사용자 | [기능별 번역 엑셀과 Unity 테이블 생성](localization.md) |
 | Data/Definitions | 사용자 | Monsters/Bosses/Skills/Traits/Economy별 한 항목 한 파일 |
 | Progression/Runtime | 사용자 | 특성, 프로필, 구매, 해금, 저장/복구 |
 | Progression/Prefabs, Art, Scenes | 사용자 | 특성 화면, 재화 표시, 아이콘, 개인 테스트 씬 |

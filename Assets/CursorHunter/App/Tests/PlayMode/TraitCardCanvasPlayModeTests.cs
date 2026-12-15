@@ -20,7 +20,7 @@ using UnityEngine.UI;
 
 namespace CursorHunter.App.Tests
 {
-    public sealed class TraitCardCanvasPlayModeTests
+    public sealed class TraitCardCanvasPlayModeTests : ResearchStartFixture
     {
         private const string Key = "cursor_hunter.progression.v1";
 
@@ -60,12 +60,24 @@ namespace CursorHunter.App.Tests
                 for (int frame = 0; frame < 180 && slot.DisplayedTitle != "천리안"; frame++) yield return null;
                 Assert.That(slot.ShowsDiamond, Is.True);
                 Assert.That(slot.DisplayedTitle, Is.EqualTo("천리안"));
+                var cardTitle = front.Find("Text_ListTitle").GetComponent<TMP_Text>();
+                var body = front.Find("Text_ListDesc").GetComponent<TMP_Text>();
+                Assert.That(cardTitle.color, Is.EqualTo((Color)new Color32(10, 48, 66, 255)));
+                Assert.That(body.color, Is.EqualTo((Color)new Color32(14, 61, 77, 255)));
+                Assert.That(slot.DisplayedDescription, Does.Contain("<color=#006E82>"));
+                CursorHunter.Data.LocalizationCatalog.SetLanguage("en");
+                Assert.That(cardTitle.color, Is.EqualTo((Color)new Color32(10, 48, 66, 255)));
+                Assert.That(slot.DisplayedDescription, Does.Contain("<color=#006E82>"));
+                CursorHunter.Data.LocalizationCatalog.SetLanguage("ko");
+                Assert.That(slot.DisplayedDescription, Does.Contain("<color=#006E82>"));
                 Assert.That(Regex.Replace(slot.DisplayedDescription, "</?(nobr|color[^>]*)>", ""), Is.EqualTo("커서 공격 범위 +100%"));
                 Assert.That(UnityEditor.AssetDatabase.GetAssetPath(front.GetComponent<Image>().sprite), Does.EndWith("ListFrame10_White.png"));
                 Assert.That(sparkles.gameObject.activeSelf, Is.True);
                 Assert.That(sparkles.GetComponentsInChildren<Image>(true)[0].color, Is.EqualTo((Color)new Color32(41, 210, 226, 255)));
                 slot.Display(progression.GetTraitCard("trait_card.expanding_focus"), true, true);
                 Assert.That(slot.ShowsGold, Is.True);
+                Assert.That(cardTitle.color, Is.EqualTo((Color)new Color32(86, 52, 12, 255)));
+                Assert.That(body.color, Is.EqualTo((Color)new Color32(104, 66, 18, 255)));
                 Assert.That(slot.ShowsDiamond, Is.False);
                 Assert.That(sparkles.GetComponentsInChildren<Image>(true)[0].color, Is.EqualTo(new Color(1f, .96f, .69f, 1f)));
                 slot.Display(progression.GetTraitCard("trait_card.hunting_wisdom"), true, true);

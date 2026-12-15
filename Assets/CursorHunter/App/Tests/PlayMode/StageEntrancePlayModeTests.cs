@@ -65,6 +65,27 @@ namespace CursorHunter.App.Tests
         }
 
         [UnityTest]
+        public IEnumerator SettingsPreserveEntranceAndPauseTheRunningClock()
+        {
+            BeginNormal();
+            var run = _combat.CurrentRunId;
+            var app = Object.FindFirstObjectByType<AppUiRootController>();
+            app.ShowSettings();
+            yield return new WaitForSecondsRealtime(.15f);
+            Assert.That(_combat.IsEntering, Is.True);
+            Assert.That(_combat.CurrentRunId, Is.EqualTo(run));
+            app.CloseSettings();
+            yield return Until(() => _combat.IsRunning);
+            app.ShowSettings();
+            float before = _combat.ElapsedSeconds;
+            yield return new WaitForSecondsRealtime(.15f);
+            Assert.That(_combat.ElapsedSeconds, Is.EqualTo(before));
+            Assert.That(_combat.CurrentRunId, Is.EqualTo(run));
+            app.CloseSettings();
+            yield return Until(() => _combat.ElapsedSeconds > before);
+        }
+
+        [UnityTest]
         public IEnumerator EmptyFieldThenStaggeredPopupsStartCombatWithoutAnnouncement()
         {
             BeginNormal();

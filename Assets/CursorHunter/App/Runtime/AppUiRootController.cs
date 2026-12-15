@@ -29,7 +29,7 @@ namespace CursorHunter.App
         }
     }
 
-    /// <summary>Owns mutually exclusive application screens. Progression is the launch screen.</summary>
+    /// <summary>Owns mutually exclusive application screens.</summary>
     [DisallowMultipleComponent]
     public sealed class AppUiRootController : MonoBehaviour
     {
@@ -44,6 +44,7 @@ namespace CursorHunter.App
         private bool _hasCurrentScreen;
         private bool _hasScreenBeforeSettings;
         private bool _bindingsInitialized;
+        private TitleScreen _title;
         public event Action<UiScreenId, UiScreenId> ScreenChanged;
         public UiScreenId CurrentScreen => _hasCurrentScreen ? _currentScreen : initialScreen;
 
@@ -51,10 +52,45 @@ namespace CursorHunter.App
         {
             InitializeBindings();
             LanguageSelectorController.EnsureRuntime();
+            if (_bindings.TryGetValue(UiScreenId.ProfileLoadError, out var profile))
+                LocalizedUiFont.BindScreen(profile.Root);
+            if (_bindings.TryGetValue(UiScreenId.Title, out var title))
+            {
+                _title = title.Root.GetComponent<TitleScreen>();
+                _title.Bind(this);
+            }
+            BindSceneLabels();
             if (!_bindings.ContainsKey(initialScreen) || !_bindings[initialScreen].IsValid)
                 initialScreen = UiScreenId.Trait;
             ShowScreen(progression != null && progression.IsProfileLoadBlocked
                 ? UiScreenId.ProfileLoadError : initialScreen);
+        }
+
+        private void BindSceneLabels()
+        {
+            if (!_bindings.TryGetValue(UiScreenId.Settings, out var settings)) return;
+            var canvas = settings.Root.transform.parent;
+            if (canvas == null) return;
+            void Bind(string path, string key, string fallback)
+            {
+                var target = canvas.Find(path);
+                if (target == null || !target.TryGetComponent<TMPro.TMP_Text>(out var label)) return;
+                // These older buttons were authored with a Latin-only font.
+                LocalizedTypography.ApplyKoreanTheme(label);
+                LocalizedTmpLabel.Attach(label, key, fallback);
+            }
+
+            Bind("InGameObjects/RetireButton/Text (TMP)", "ui.combat.retire", "중도 포기");
+            Bind("Group_Buttons/List/Menu_Field", "ui.menu.field", "필드");
+            Bind("Group_Buttons/List (1)/Menu_Field", "ui.menu.boss", "보스");
+            Bind("Group_Buttons/List (2)/Menu_Field", "ui.menu.trait", "특성");
+            Bind("Group_Buttons/List (3)/Menu_Field", "ui.menu.settings", "설정");
+            Bind("FieldPanel_Root/Label_Oval02_Demo/Text", "ui.menu.field", "필드");
+            Bind("FieldPanel_Root/Button_RunStart/Text", "ui.menu.start", "사냥 시작");
+            Bind("FieldPanel_Root/Button_BOSSHUNT/Text", "ui.menu.raid", "레이드");
+            Bind("FieldPanel_Root/Button_BOSSRESET/Text", "ui.menu.reset_boss", "보스 진행 초기화");
+            Bind("BossPanel_Root/Label_Oval02_Demo/Text", "ui.menu.boss", "보스");
+            Bind("TraitPanel_Root/Label_Oval02_Demo/Text", "ui.menu.trait", "특성");
         }
 
         private void OnEnable()
@@ -67,7 +103,8 @@ namespace CursorHunter.App
             BackgroundMusic.Tick(Time.unscaledDeltaTime);
             if (CurrentScreen == UiScreenId.Settings || Keyboard.current == null ||
                 !Keyboard.current.escapeKey.wasPressedThisFrame) return;
-            ShowSettings();
+            if (CurrentScreen == UiScreenId.Title) _title.Back();
+            else ShowSettings();
         }
         private void OnDisable() => BackgroundMusic.Stop();
 
@@ -116,9 +153,16 @@ namespace CursorHunter.App
             {
                 _screenBeforeSettings = previous;
                 _hasScreenBeforeSettings = true;
+                target.Root.transform.SetAsLastSibling();
             }
-            foreach (UiScreenBinding binding in _bindings.Values)
-                if (binding != target) binding.SetVisible(false);
+            // The full-screen settings shade consumes pointer input. Keep the underlying
+            // screen alive so closing settings cannot re-enter a run or rebuild a selection.
+            if (screenId != UiScreenId.Settings)
+            {
+                _hasScreenBeforeSettings = false;
+                foreach (UiScreenBinding binding in _bindings.Values)
+                    if (binding != target) binding.SetVisible(false);
+            }
             if (screenId == UiScreenId.ProfileLoadError && profileErrorMessage != null)
                 profileErrorMessage.Bind(progression.ProfileLoadStatus switch
                 {
@@ -127,7 +171,11 @@ namespace CursorHunter.App
                     _ => "ui.profile.corrupt"
                 }, string.Empty);
             target.SetVisible(true);
-            SetMusicForScreen(screenId);
+            if (previous == UiScreenId.Title && screenId == UiScreenId.Settings)
+                _title.SetSettingsOpen(true);
+            if (previous == UiScreenId.Settings && screenId == UiScreenId.Title)
+                _title.SetSettingsOpen(false);
+            if (screenId != UiScreenId.Settings) SetMusicForScreen(screenId);
             if (screenId != UiScreenId.Trait) InstallButtonAudio(target.Root);
             bool changed = !_hasCurrentScreen || previous != screenId;
             _currentScreen = screenId;

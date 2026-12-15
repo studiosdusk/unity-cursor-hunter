@@ -11,6 +11,18 @@ namespace CursorHunter.App.Tests
 {
     public sealed class ResearchPrototypePlayModeTests
     {
+        // The current tooltip renders both totals and the arrow in one rich-text line.
+        private static void AssertPreview(ResearchTestMap map, string expected)
+        {
+            map.beforeValue.ForceMeshUpdate();
+            Assert.That(map.beforeValue.GetParsedText(), Is.EqualTo(expected));
+            Assert.That(map.beforeValue.rectTransform.anchoredPosition.x, Is.EqualTo(0f).Within(.01f));
+            Assert.That(map.beforeValue.isTextTruncated, Is.False);
+            Assert.That(map.beforeValue.textInfo.lineCount, Is.EqualTo(1));
+            Assert.That(map.afterValue.gameObject.activeSelf, Is.False);
+            Assert.That(map.arrow.activeSelf, Is.False);
+        }
+
         [UnityTest]
         public IEnumerator CenterNodeRevealsBranchesAndTooltipOnlyWhileHovered()
         {
@@ -28,24 +40,29 @@ namespace CursorHunter.App.Tests
             var pointer = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left };
             rootNode.OnPointerEnter(pointer);
             Assert.That(map.tooltipRoot.activeSelf, Is.True);
-            Assert.That(map.effectDescription.text, Is.EqualTo("기본 공격 피해 증가"));
-            Assert.That(map.beforeValue.rectTransform.anchoredPosition.x, Is.LessThan(0f));
-            Assert.That(map.afterValue.gameObject.activeSelf, Is.True);
+            for (int frame = 0; frame < 120 && string.IsNullOrEmpty(map.effectDescription.text); frame++) yield return null;
+            Assert.That(map.effectDescription.text, Is.EqualTo("기본 공격 피해 증가 :"));
             Assert.That(map.costLabel.gameObject.activeSelf, Is.True);
-            Assert.That(map.beforeValue.text, Is.EqualTo("0"));
-            Assert.That(map.afterValue.text, Is.EqualTo("2"));
+            AssertPreview(map, "2 → 4");
             Assert.That(map.tooltipRoot.GetComponent<CanvasGroup>().blocksRaycasts, Is.False);
             yield return new WaitForSecondsRealtime(.2f);
             Assert.That(rootNode.transform.localScale.x, Is.EqualTo(1.1f).Within(.01f));
             rootNode.OnPointerClick(pointer);
             Assert.That(rootNode.rank, Is.EqualTo(1));
             Assert.That(map.nodes.Count(n => n.gameObject.activeSelf), Is.EqualTo(7));
-            Assert.That(map.beforeValue.text, Is.EqualTo("2"));
-            Assert.That(map.afterValue.text, Is.EqualTo("4"));
+            AssertPreview(map, "4 → 6");
             Assert.That(map.nodes[7].gameObject.activeSelf, Is.False);
-            yield return new WaitForSecondsRealtime(.08f);
-            Assert.That(rootNode.transform.localScale.x, Is.GreaterThan(1f));
-            yield return new WaitForSecondsRealtime(.4f);
+            // The click compresses the node before overshooting the hovered scale.
+            float minimum = 1.1f, maximum = 1.1f;
+            float until = Time.realtimeSinceStartup + .5f;
+            while (Time.realtimeSinceStartup < until)
+            {
+                yield return null;
+                minimum = Mathf.Min(minimum, rootNode.transform.localScale.x);
+                maximum = Mathf.Max(maximum, rootNode.transform.localScale.x);
+            }
+            Assert.That(minimum, Is.LessThan(1.1f));
+            Assert.That(maximum, Is.GreaterThan(1.1f));
             Assert.That(rootNode.transform.localScale.x, Is.EqualTo(1.1f).Within(.01f));
             Assert.That(map.nodes[1].transform.localScale.x, Is.EqualTo(1f).Within(.001f));
             rootNode.OnPointerExit(pointer);
@@ -86,8 +103,9 @@ namespace CursorHunter.App.Tests
             map.Purchase(node);
             Assert.That(node.rank, Is.EqualTo(node.definition.ranks.Length));
             Assert.That(node.maxSparkles.visualRoot.activeSelf, Is.True);
-            Assert.That(map.effectDescription.text, Is.EqualTo("기본 공격 피해 증가"));
-            Assert.That(map.beforeValue.text, Is.EqualTo("14"));
+            for (int frame = 0; frame < 120 && map.costValue.text != "최대 강화"; frame++) yield return null;
+            Assert.That(map.effectDescription.text, Is.EqualTo("기본 공격 피해 증가 :"));
+            Assert.That(map.beforeValue.text, Is.EqualTo("16"));
             Assert.That(map.beforeValue.rectTransform.anchoredPosition.x, Is.EqualTo(0f).Within(.01f));
             Assert.That(map.afterValue.gameObject.activeSelf, Is.False);
             Assert.That(map.arrow.activeSelf, Is.False);
@@ -111,9 +129,7 @@ namespace CursorHunter.App.Tests
             node.Refresh();
             map.Select(node);
             Assert.That(node.maxSparkles.visualRoot.activeSelf, Is.False);
-            Assert.That(map.beforeValue.rectTransform.anchoredPosition.x, Is.LessThan(0f));
-            Assert.That(map.afterValue.gameObject.activeSelf, Is.True);
-            Assert.That(map.arrow.activeSelf, Is.True);
+            AssertPreview(map, "12 → 16");
             Assert.That(map.costLabel.gameObject.activeSelf, Is.True);
             yield return SceneManager.UnloadSceneAsync(scene);
 #else
@@ -132,29 +148,22 @@ namespace CursorHunter.App.Tests
             var map = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<ResearchTestMap>(true)).Single();
             map.Purchase(map.nodes[0]);
             map.Select(map.nodes[1]);
-            Assert.That(map.beforeValue.text, Is.EqualTo("0"));
-            Assert.That(map.afterValue.text, Is.EqualTo("0.06"));
+            AssertPreview(map, "0.99 → 1.04");
             map.Purchase(map.nodes[1]);
-            Assert.That(map.beforeValue.text, Is.EqualTo("0.06"));
-            Assert.That(map.afterValue.text, Is.EqualTo("0.12"));
+            AssertPreview(map, "1.04 → 1.1");
             map.Select(map.nodes[2]);
-            Assert.That(map.beforeValue.text, Is.EqualTo("0"));
-            Assert.That(map.afterValue.text, Is.EqualTo("-0.08"));
+            AssertPreview(map, "0.8 → 0.72");
             map.Select(map.nodes[3]);
-            Assert.That(map.beforeValue.text, Is.EqualTo("0.00%"));
-            Assert.That(map.afterValue.text, Is.EqualTo("5.00%"));
+            AssertPreview(map, "5.00% → 10.00%");
             map.Select(map.nodes[4]);
-            Assert.That(map.beforeValue.text, Is.EqualTo("0"));
-            Assert.That(map.afterValue.text, Is.EqualTo("0.1"));
+            AssertPreview(map, "1.5 → 1.6");
             map.Select(map.nodes[5]);
-            Assert.That(map.beforeValue.text, Is.EqualTo("0.00%"));
-            Assert.That(map.afterValue.text, Is.EqualTo("1.00%"));
+            AssertPreview(map, "100.00% → 101.00%");
             map.Purchase(map.nodes[5]);
-            Assert.That(map.beforeValue.text, Is.EqualTo("1.00%"));
-            Assert.That(map.afterValue.text, Is.EqualTo("25.00%"));
+            AssertPreview(map, "101.00% → 125.00%");
             map.Select(map.nodes[11]);
-            Assert.That(map.beforeValue.text, Is.EqualTo("0.00%"), "A new placement has no effect before purchase.");
-            Assert.That(map.afterValue.text, Is.EqualTo("1.00%"));
+            // A second placement starts from the total that includes the previous purchase.
+            AssertPreview(map, "101.00% → 102.00%");
             var band=map.tooltipPanel.Find("EffectBand").GetComponent<UnityEngine.UI.Image>();
             var header=map.tooltipPanel.Find("TopFrame_Dark").GetComponent<UnityEngine.UI.Image>();
             Assert.That(band.sprite.name, Is.EqualTo("BasicFrame_Rectangle02_s_Navy"));
@@ -244,8 +253,7 @@ namespace CursorHunter.App.Tests
             Assert.That(Quaternion.Angle(map.tooltipPanel.localRotation, initialRotation), Is.LessThan(.01f));
             node.OnPointerClick(pointer);
             Assert.That(node.rank, Is.EqualTo(1));
-            map.beforeValue.ForceMeshUpdate();
-            Assert.That(map.beforeValue.GetParsedText(), Is.EqualTo("2 → 4"));
+            AssertPreview(map, "4 → 6");
             yield return new WaitForSecondsRealtime(.05f);
             Assert.That(Quaternion.Angle(map.tooltipPanel.localRotation, initialRotation), Is.GreaterThan(.1f));
             node.OnPointerExit(pointer);
@@ -334,6 +342,7 @@ namespace CursorHunter.App.Tests
             map.afterValue = Label("after");
             map.costValue = Label("cost");
             map.costLabel = Label("cost label");
+            map.rankInfo = Label("rank");
             map.effectDescription = Label("description");
             var authoredFont = UnityEditor.AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(
                 "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
@@ -365,6 +374,18 @@ namespace CursorHunter.App.Tests
             definition.ranks = (ResearchRank[])original.ranks.Clone();
             node.definition = definition;
             float initialWidth = map.tooltipPanel.rect.width;
+            void AssertCenteredPrice()
+            {
+                var label = map.costLabel.rectTransform;
+                var value = map.costValue.rectTransform;
+                var icon = (RectTransform)map.gemIcon.transform;
+                float Left(RectTransform item) => item.anchoredPosition.x - item.rect.width * .5f;
+                float Right(RectTransform item) => item.anchoredPosition.x + item.rect.width * .5f;
+                Assert.That(Left(value) - Right(label), Is.EqualTo(8f).Within(.01f));
+                Assert.That(Left(icon) - Right(value), Is.EqualTo(8f).Within(.01f));
+                Assert.That(Left(label) + Right(icon), Is.EqualTo(0f).Within(.01f));
+                Assert.That(Right(icon), Is.LessThanOrEqualTo(map.tooltipPanel.rect.width * .5f - 23.99f));
+            }
             try
             {
                 foreach (long price in new long[] { 1000L, 100000000L, long.MaxValue })
@@ -373,35 +394,23 @@ namespace CursorHunter.App.Tests
                     map.Select(node);
                     Canvas.ForceUpdateCanvases();
                     map.costValue.ForceMeshUpdate();
-                    var icon = (RectTransform)map.gemIcon.transform;
-                    var value = map.costValue.rectTransform;
-                    var iconCorners = new Vector3[4];
-                    var valueCorners = new Vector3[4];
-                    icon.GetWorldCorners(iconCorners);
-                    value.GetWorldCorners(valueCorners);
-                    Assert.That(valueCorners[0].x, Is.GreaterThan(iconCorners[2].x), "Price area must not touch the gemstone icon.");
-                    Assert.That(value.anchoredPosition.x + value.rect.width * .5f,
-                        Is.EqualTo(map.tooltipPanel.rect.width * .5f - 24f).Within(.01f), "Price stays aligned to the tooltip's right edge.");
-                    Assert.That(value.anchoredPosition.x - value.rect.width * .5f -
-                        (icon.anchoredPosition.x + icon.rect.width * .5f), Is.EqualTo(12f).Within(.01f));
+                    AssertCenteredPrice();
                     Assert.That(map.costValue.text, Is.EqualTo(price.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)));
                     Assert.That(map.costValue.isTextTruncated, Is.False);
                     if (price == long.MaxValue) Assert.That(map.tooltipPanel.rect.width, Is.GreaterThan(initialWidth));
                 }
                 definition.ranks[0].garnetCost = 100;
+                // Stress the entire comparison line, including a large current value.
                 for (int i = 0; i < definition.ranks.Length; i++) definition.ranks[i].levelDelta = 1234567890123456f;
+                node.rank = 1;
                 map.Select(node);
                 Canvas.ForceUpdateCanvases();
-                map.afterValue.ForceMeshUpdate();
-                var arrowCorners = new Vector3[4];
-                var afterCorners = new Vector3[4];
-                ((RectTransform)map.arrow.transform).GetWorldCorners(arrowCorners);
-                map.afterValue.rectTransform.GetWorldCorners(afterCorners);
-                Assert.That(afterCorners[0].x, Is.GreaterThan(arrowCorners[2].x));
+                map.beforeValue.ForceMeshUpdate();
+                Assert.That(map.beforeValue.GetParsedText(), Does.Contain(" → "));
+                Assert.That(map.beforeValue.textInfo.lineCount, Is.EqualTo(1));
+                Assert.That(map.beforeValue.isTextTruncated, Is.False);
                 Assert.That(map.tooltipPanel.rect.width, Is.GreaterThan(initialWidth));
-                Assert.That(map.costValue.rectTransform.anchoredPosition.x + map.costValue.rectTransform.rect.width * .5f,
-                    Is.EqualTo(map.tooltipPanel.rect.width * .5f - 24f).Within(.01f), "The price follows the edge when effects widen the tooltip.");
-                Assert.That(map.afterValue.isTextTruncated, Is.False);
+                AssertCenteredPrice();
                 for (int i = 0; i < definition.ranks.Length; i++) definition.ranks[i].levelDelta = original.ranks[i].levelDelta;
                 node.rank = definition.ranks.Length;
                 map.Select(node);

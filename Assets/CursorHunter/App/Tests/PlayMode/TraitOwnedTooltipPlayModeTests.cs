@@ -17,7 +17,7 @@ using UnityEngine.UI;
 
 namespace CursorHunter.App.Tests
 {
-    public sealed class TraitOwnedTooltipPlayModeTests
+    public sealed class TraitOwnedTooltipPlayModeTests : ResearchStartFixture
     {
         private const string Key = "cursor_hunter.progression.v1";
         private static readonly string[] Ids = { "trait_card.hunting_wisdom", "trait_card.lucky_settlement",

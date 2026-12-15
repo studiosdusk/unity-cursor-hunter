@@ -1,61 +1,41 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using CursorHunter.Audio;
 using CursorHunter.Data;
 using CursorHunter.Progression;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.Localization.Settings;
+using UnityEngine.Localization.Tables;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace CursorHunter.App
 {
-    [Serializable]
-    public sealed class SettingsLanguageOption
-    {
-        public string code;
-        public string displayName;
-        public string displayNameKey;
-        public bool hasTranslation;
-    }
-
-    /// <summary>Controls the scene-placed settings prefab and its live display previews.</summary>
+    /// <summary>Controls the scene-placed settings menu and its live display previews.</summary>
     public sealed class SettingsPanelController : MonoBehaviour
     {
-        [Header("Audio")]
-        [SerializeField] private Slider musicVolumeSlider;
-        [SerializeField] private TMP_Text musicVolumeText;
-        [SerializeField] private Slider soundVolumeSlider;
-        [SerializeField] private TMP_Text soundVolumeText;
-
-        [Header("Display")]
-        [SerializeField] private TMP_Dropdown resolutionDropdown;
-        [SerializeField] private Toggle fullscreenToggle;
-        [SerializeField] private TMP_Text fullscreenToggleText;
-        [SerializeField] private GameObject fullscreenIconOn;
-        [SerializeField] private GameObject fullscreenIconOff;
-
-        [Header("Language")]
-        [SerializeField] private TMP_Dropdown languageDropdown;
-        [SerializeField] private TMP_Text languageHintText;
-        private SettingsLanguageOption[] languageOptions = Array.Empty<SettingsLanguageOption>();
-
-        [Header("Text")]
+        [Header("Menu")]
+        [SerializeField] private CanvasGroup menu;
+        [SerializeField] private RectTransform settingsCard;
         [SerializeField] private TMP_Text titleText;
-        [SerializeField] private TMP_Text audioHeadingText;
-        [SerializeField] private TMP_Text musicLabelText;
-        [SerializeField] private TMP_Text soundLabelText;
-        [SerializeField] private TMP_Text displayHeadingText;
-        [SerializeField] private TMP_Text resolutionLabelText;
-        [SerializeField] private TMP_Text fullscreenLabelText;
-        [SerializeField] private TMP_Text languageHeadingText;
+        [SerializeField] private RectTransform mushroom;
+        [SerializeField] private SettingsMenuRow music;
+        [SerializeField] private SettingsMenuRow sound;
+        [SerializeField] private SettingsMenuRow resolution;
+        [SerializeField] private SettingsMenuRow fullscreen;
+        [SerializeField] private ResolutionPicker resolutionPicker;
+        [SerializeField] private TMP_Text resolutionTitle;
+        [SerializeField] private TMP_Text resolutionBack;
+        [SerializeField] private Button applyButton;
+        [SerializeField] private TMP_Text applyButtonText;
+        [SerializeField] private SettingsMenuRow language;
         [SerializeField] private TMP_Text closeButtonText;
         [SerializeField] private TMP_Text quitButtonText;
         [SerializeField] private TMP_Text resetButtonText;
-
         [Header("Actions and confirmation")]
         [SerializeField] private Button closeButton;
         [SerializeField] private Button quitButton;
@@ -64,394 +44,326 @@ namespace CursorHunter.App
         [SerializeField] private GameObject confirmationRoot;
         [SerializeField] private TMP_Text confirmationTitleText;
         [SerializeField] private TMP_Text confirmationBodyText;
-        [SerializeField] private TMP_Text confirmationConfirmText;
-        [SerializeField] private TMP_Text confirmationCancelText;
+        [SerializeField] private TMP_Text confirmationConfirmButtonText;
+        [SerializeField] private TMP_Text confirmationCancelButtonText;
         [SerializeField] private Button confirmationConfirmButton;
         [SerializeField] private Button confirmationCancelButton;
 
-        private enum ConfirmationAction { None, Quit, ResetProgress, DisplayPreview }
+        private enum ConfirmationAction { None, Quit, ResetProgress, DisplayPreview, ResetFailed, LanguageFailed }
+        private StringTable _currentStrings;
+        private StringTable _koreanStrings;
+        private Coroutine _loadingStrings;
+        private LanguageSelectorController _selector;
+        private string[] _languages;
+        private int _remainingSeconds;
+        public const string TableName = "Settings";
 
-        private readonly struct ResolutionOption
-        {
-            public ResolutionOption(int width, int height) { Width = width; Height = height; }
-            public int Width { get; }
-            public int Height { get; }
-        }
+        private const int DisplayConfirmationSeconds = 15;
 
-        private readonly List<ResolutionOption> _availableResolutions = new List<ResolutionOption>();
-        private bool _suppressEvents;
         private ConfirmationAction _confirmationAction;
         private GameSettingsStore.DisplaySettings _committedDisplay;
         private GameSettingsStore.DisplaySettings _pendingDisplay;
         private Coroutine _displayConfirmationRoutine;
         private bool _displayPreviewActive;
-        private RectTransform _settingsCard;
-        private Vector3 _settingsCardBaseScale = Vector3.one;
+        private int _openedFrame;
+        private readonly Dictionary<TMP_Text, (TMP_FontAsset font, Material material, bool padding)> _authoredType = new();
+        private SettingsMenuRow _activeRow;
+        private GameObject _selectionBeforePrompt;
+        private GameObject _lastSelected;
 
-        private const int DisplayConfirmationSeconds = 15;
         private void Awake()
         {
-            _settingsCard = transform.Find("SettingsCard") as RectTransform;
-            if (_settingsCard != null) _settingsCardBaseScale = _settingsCard.localScale;
-            if (musicVolumeSlider != null) musicVolumeSlider.onValueChanged.AddListener(OnMusicVolumeChanged);
-            if (soundVolumeSlider != null) soundVolumeSlider.onValueChanged.AddListener(OnSoundVolumeChanged);
-            if (resolutionDropdown != null) resolutionDropdown.onValueChanged.AddListener(SelectResolutionIndex);
-            if (fullscreenToggle != null) fullscreenToggle.onValueChanged.AddListener(OnFullscreenChanged);
-            if (languageDropdown != null) languageDropdown.onValueChanged.AddListener(SelectLanguageIndex);
-            if (closeButton != null) closeButton.onClick.AddListener(CloseSettings);
-            if (quitButton != null) quitButton.onClick.AddListener(() => ShowConfirmation(ConfirmationAction.Quit));
-            if (resetButton != null) resetButton.onClick.AddListener(() => ShowConfirmation(ConfirmationAction.ResetProgress));
-            if (confirmationConfirmButton != null) confirmationConfirmButton.onClick.AddListener(ConfirmAction);
-            if (confirmationCancelButton != null) confirmationCancelButton.onClick.AddListener(CancelConfirmation);
+            foreach (SettingsMenuRow row in menu.GetComponentsInChildren<SettingsMenuRow>(true))
+                row.Pointed += Highlight;
+
+            music.BindVolume(GameSettingsStore.SetMusicVolume);
+            sound.BindVolume(GameSettingsStore.SetSoundVolume);
+            resolution.BindPicker(OpenResolutionPicker);
+            resolutionPicker.Bind(ChooseResolution, CloseResolutionPicker);
+            fullscreen.BindChoice(_ =>
+            {
+                _pendingDisplay = new GameSettingsStore.DisplaySettings(
+                    _pendingDisplay.Width, _pendingDisplay.Height, !_pendingDisplay.Fullscreen);
+                RefreshDisplayControls();
+            });
+            applyButton.onClick.AddListener(BeginDisplayPreview);
+            language.BindChoice(StepLanguage);
+            closeButton.onClick.AddListener(CloseSettings);
+            quitButton.onClick.AddListener(() => ShowConfirmation(ConfirmationAction.Quit));
+            resetButton.onClick.AddListener(() => ShowConfirmation(ConfirmationAction.ResetProgress));
+            confirmationConfirmButton.onClick.AddListener(ConfirmAction);
+            confirmationCancelButton.onClick.AddListener(CancelConfirmation);
+        }
+
+        private void StepLanguage(int step)
+        {
+            if (_selector == null)
+            {
+                _selector = LanguageSelectorController.EnsureRuntime();
+                _selector.ChangeFailed += ShowLanguageError;
+            }
+            _selector.Step(step);
+        }
+
+        private void ShowLanguageError()
+        {
+            if (_confirmationAction != ConfirmationAction.None) return;
+            if (resolutionPicker.gameObject.activeSelf) CloseResolutionPicker();
+            ShowConfirmation(ConfirmationAction.LanguageFailed);
         }
 
         private void OnEnable()
         {
-            LanguageSelectorController.SelectionChanged += OnLanguageSelectionChanged;
+            _openedFrame = Time.frameCount;
+            LocalizationCatalog.Changed += ReloadText;
             GameSettingsStore.ApplyAudioPreferences();
-            _committedDisplay = GameSettingsStore.ReadDisplaySettings();
+            music.ShowVolume(GameSettingsStore.MusicVolume);
+            sound.ShowVolume(GameSettingsStore.SoundVolume);
+            _committedDisplay = GameSettingsStore.CurrentDisplaySettings();
             _pendingDisplay = _committedDisplay;
+            resolutionPicker.gameObject.SetActive(false);
+            menu.interactable = true;
+            menu.alpha = 1f;
+            applyButton.interactable = false;
+            confirmationRoot.SetActive(false);
+            ReloadText();
+            _activeRow = music;
+            _activeRow.Highlight(true, false);
+            _lastSelected = music.Control.gameObject;
+            EventSystem.current?.SetSelectedGameObject(_lastSelected);
+            FitMenu();
+            var rest = settingsCard.localScale;
+            settingsCard.localScale = rest * 0.92f;
+            settingsCard.DOScale(rest, 0.24f).SetEase(Ease.OutBack).SetUpdate(true);
+        }
 
-            _suppressEvents = true;
-            if (musicVolumeSlider != null) musicVolumeSlider.SetValueWithoutNotify(GameSettingsStore.MusicVolume);
-            if (soundVolumeSlider != null) soundVolumeSlider.SetValueWithoutNotify(GameSettingsStore.SoundVolume);
-            if (fullscreenToggle != null) fullscreenToggle.SetIsOnWithoutNotify(_committedDisplay.Fullscreen);
-            HideDropdowns();
-            if (confirmationRoot != null) confirmationRoot.SetActive(false);
-            BuildResolutionOptions();
-            BuildLanguageOptions();
-            RefreshLocalizedContent();
-            RefreshDisplayControls();
-            RefreshAudioValues();
-            _suppressEvents = false;
-            PlayPopupScale();
+        private void OnRectTransformDimensionsChange()
+        {
+            if (isActiveAndEnabled && settingsCard != null) FitMenu();
+        }
+
+        private void FitMenu()
+        {
+            Rect bounds = ((RectTransform)transform).rect;
+            if (bounds.width < 1f || bounds.height < 1f) return;
+            float fit = Mathf.Min(1f, Mathf.Min(bounds.width / 1040f, bounds.height / 910f));
+            settingsCard.DOKill();
+            settingsCard.localScale = Vector3.one * fit;
         }
 
         private void OnDisable()
         {
-            LanguageSelectorController.SelectionChanged -= OnLanguageSelectionChanged;
+            LocalizationCatalog.Changed -= ReloadText;
+            if (_selector != null) _selector.ChangeFailed -= ShowLanguageError;
+            _selector = null;
+            if (_loadingStrings != null) StopCoroutine(_loadingStrings);
+            _loadingStrings = null;
             GameSettingsStore.SaveAudioPreferences();
-            if (_settingsCard != null)
-            {
-                _settingsCard.DOKill();
-                _settingsCard.localScale = _settingsCardBaseScale;
-            }
-            if (_displayConfirmationRoutine != null)
-            {
-                StopCoroutine(_displayConfirmationRoutine);
-                _displayConfirmationRoutine = null;
-            }
+            settingsCard.DOKill();
+            settingsCard.localScale = Vector3.one;
+            _activeRow?.Highlight(false, false);
+            _activeRow = null;
+            StopCountdown();
             if (_displayPreviewActive) RevertDisplayPreview();
+            resolutionPicker.gameObject.SetActive(false);
+            _confirmationAction = ConfirmationAction.None;
         }
 
-        private void PlayPopupScale()
+        private void Highlight(SettingsMenuRow row)
         {
-            if (_settingsCard == null) return;
-            _settingsCard.DOKill();
-            _settingsCard.localScale = _settingsCardBaseScale * 0.86f;
-            _settingsCard.DOScale(_settingsCardBaseScale, 0.3f)
-                .SetEase(Ease.OutBack)
-                .SetUpdate(true)
-                .SetLink(_settingsCard.gameObject, LinkBehaviour.KillOnDisable);
+            if (_activeRow == row || !menu.interactable) return;
+            _activeRow?.Highlight(false, true);
+            _activeRow = row;
+            _activeRow.Highlight(true, true);
         }
 
-        private void Update()
+        private void LateUpdate()
         {
-            if (Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame) return;
-            if (confirmationRoot != null && confirmationRoot.activeSelf)
-                CancelConfirmation();
-            else if ((resolutionDropdown != null && resolutionDropdown.IsExpanded) ||
-                (languageDropdown != null && languageDropdown.IsExpanded))
-                HideDropdowns();
-            else
-                CloseSettings();
-        }
-
-        private void OnMusicVolumeChanged(float value)
-        {
-            if (_suppressEvents) return;
-            GameSettingsStore.SetMusicVolume(value);
-            RefreshAudioValues();
-        }
-
-        private void OnSoundVolumeChanged(float value)
-        {
-            if (_suppressEvents) return;
-            GameSettingsStore.SetSoundVolume(value);
-            RefreshAudioValues();
-        }
-
-        private void RefreshAudioValues()
-        {
-            if (musicVolumeText != null)
-                musicVolumeText.text = Mathf.RoundToInt(GameSettingsStore.MusicVolume * 100f) + "%";
-            if (soundVolumeText != null)
-                soundVolumeText.text = Mathf.RoundToInt(GameSettingsStore.SoundVolume * 100f) + "%";
-        }
-
-        private void BuildResolutionOptions()
-        {
-            _availableResolutions.Clear();
-            var unique = new HashSet<long>();
-            Resolution[] systemModes = Screen.resolutions;
-            if (systemModes != null)
+            // The app opens settings on Escape in Update. Consume it only once per frame.
+            if (Time.frameCount != _openedFrame && Keyboard.current != null &&
+                Keyboard.current.escapeKey.wasPressedThisFrame)
             {
-                foreach (Resolution mode in systemModes)
-                {
-                    if (mode.width < 640 || mode.height < 360) continue;
-                    long key = ((long)mode.width << 32) | (uint)mode.height;
-                    if (unique.Add(key)) _availableResolutions.Add(new ResolutionOption(mode.width, mode.height));
-                }
-            }
-
-            AddResolutionIfMissing(_committedDisplay.Width, _committedDisplay.Height, unique);
-            _availableResolutions.Sort((left, right) =>
-            {
-                int widthOrder = right.Width.CompareTo(left.Width);
-                return widthOrder != 0 ? widthOrder : right.Height.CompareTo(left.Height);
-            });
-
-            if (resolutionDropdown == null) return;
-            var options = new List<TMP_Dropdown.OptionData>(_availableResolutions.Count);
-            foreach (ResolutionOption option in _availableResolutions)
-                options.Add(new TMP_Dropdown.OptionData(FormatResolution(option.Width, option.Height)));
-            resolutionDropdown.ClearOptions();
-            resolutionDropdown.AddOptions(options);
-            RefreshResolutionDropdownValue();
-        }
-
-        private void AddResolutionIfMissing(int width, int height, HashSet<long> unique)
-        {
-            if (width < 640 || height < 360) return;
-            long key = ((long)width << 32) | (uint)height;
-            if (!unique.Add(key)) return;
-            _availableResolutions.Add(new ResolutionOption(width, height));
-        }
-
-        private void BuildLanguageOptions()
-        {
-            languageOptions = LoadLanguageOptions();
-            if (languageDropdown == null) return;
-            var options = new List<TMP_Dropdown.OptionData>();
-            if (languageOptions != null)
-                foreach (SettingsLanguageOption option in languageOptions)
-                {
-                    if (option == null || string.IsNullOrWhiteSpace(option.code) ||
-                        string.IsNullOrWhiteSpace(option.displayName)) continue;
-                    options.Add(new TMP_Dropdown.OptionData(
-                        LocalizationCatalog.Get(option.displayNameKey, option.displayName)));
-                }
-            languageDropdown.ClearOptions();
-            languageDropdown.AddOptions(options);
-            RefreshLanguageDropdownValue();
-        }
-
-        private static string FormatResolution(Resolution resolution) =>
-            resolution.width + " × " + resolution.height;
-
-        private void HideDropdowns()
-        {
-            if (resolutionDropdown != null) resolutionDropdown.Hide();
-            if (languageDropdown != null) languageDropdown.Hide();
-        }
-
-        private void SelectResolutionIndex(int index)
-        {
-            if (_suppressEvents || index < 0 || index >= _availableResolutions.Count) return;
-            ResolutionOption option = _availableResolutions[index];
-            BeginDisplayPreview(new GameSettingsStore.DisplaySettings(
-                option.Width, option.Height, _committedDisplay.Fullscreen));
-        }
-
-        private void RefreshResolutionDropdownValue()
-        {
-            if (resolutionDropdown == null || _availableResolutions.Count == 0) return;
-            int selectedIndex = _availableResolutions.FindIndex(option =>
-                option.Width == (_displayPreviewActive ? _pendingDisplay.Width : _committedDisplay.Width) &&
-                option.Height == (_displayPreviewActive ? _pendingDisplay.Height : _committedDisplay.Height));
-            if (selectedIndex < 0) selectedIndex = 0;
-            resolutionDropdown.SetValueWithoutNotify(selectedIndex);
-            resolutionDropdown.RefreshShownValue();
-        }
-
-        private void SelectLanguageIndex(int index)
-        {
-            if (_suppressEvents || languageOptions == null || index < 0 || index >= languageOptions.Length) return;
-            SettingsLanguageOption option = languageOptions[index];
-            if (option == null) return;
-            LanguageSelectorController.SelectLanguage(option.code, option.hasTranslation);
-        }
-
-        private void RefreshLanguageDropdownValue()
-        {
-            if (languageDropdown == null || languageOptions == null) return;
-            int selectedIndex = Array.FindIndex(languageOptions, option => option != null &&
-                string.Equals(option.code, LanguageSelectorController.SelectedLanguageCode,
-                    StringComparison.OrdinalIgnoreCase));
-            if (selectedIndex < 0) selectedIndex = 0;
-            if (languageDropdown.options.Count == 0) return;
-            languageDropdown.SetValueWithoutNotify(Mathf.Clamp(selectedIndex, 0, languageDropdown.options.Count - 1));
-            languageDropdown.RefreshShownValue();
-        }
-
-        private void OnFullscreenChanged(bool fullscreen)
-        {
-            if (_suppressEvents) return;
-            BeginDisplayPreview(new GameSettingsStore.DisplaySettings(
-                _committedDisplay.Width, _committedDisplay.Height, fullscreen));
-        }
-
-        private void BeginDisplayPreview(GameSettingsStore.DisplaySettings target)
-        {
-            if (target.Width == _committedDisplay.Width && target.Height == _committedDisplay.Height &&
-                target.Fullscreen == _committedDisplay.Fullscreen)
-            {
-                RefreshDisplayControls();
+                if (confirmationRoot.activeSelf) CancelConfirmation();
+                else if (resolutionPicker.gameObject.activeSelf) CloseResolutionPicker();
+                else CloseSettings();
                 return;
             }
 
-            if (_displayConfirmationRoutine != null)
+            GameObject selected = EventSystem.current?.currentSelectedGameObject;
+            if (selected == _lastSelected) return;
+            _lastSelected = selected;
+            if (selected != null && selected.transform.IsChildOf(settingsCard))
             {
-                StopCoroutine(_displayConfirmationRoutine);
-                _displayConfirmationRoutine = null;
+                var row = selected.GetComponentInParent<SettingsMenuRow>();
+                if (row != null) Highlight(row);
             }
-            _pendingDisplay = target;
-            _displayPreviewActive = true;
-            GameSettingsStore.ApplyDisplaySettings(target);
-            _suppressEvents = true;
-            if (fullscreenToggle != null) fullscreenToggle.SetIsOnWithoutNotify(target.Fullscreen);
-            _suppressEvents = false;
+        }
+
+        private void OpenResolutionPicker()
+        {
+            menu.interactable = false;
+            menu.alpha = 0f;
+            resolutionPicker.Show(_committedDisplay.Size, _pendingDisplay.Size,
+                T("settings.resolution.current"), T("settings.resolution.recommended"));
+        }
+
+        private void ChooseResolution(Vector2Int size)
+        {
+            _pendingDisplay = new GameSettingsStore.DisplaySettings(size.x, size.y, _pendingDisplay.Fullscreen);
+            CloseResolutionPicker();
             RefreshDisplayControls();
+        }
+
+        private void CloseResolutionPicker()
+        {
+            resolutionPicker.gameObject.SetActive(false);
+            menu.interactable = true;
+            menu.alpha = 1f;
+            resolution.Control.Select();
+        }
+
+        private void ApplyLocaleFont()
+        {
+            var typography = LocalizedTypography.Settings;
+            if (typography == null || typography.GetSourceFont(LocalizationCatalog.Language) == typography.sourceFont)
+            {
+                // Ordinary opens leave the prefab untouched. Restore only after a locale override.
+                if (_authoredType.Count == 0) return;
+                foreach (var (text, original) in _authoredType)
+                {
+                    text.font = original.font;
+                    text.fontSharedMaterial = original.material;
+                    text.extraPadding = original.padding;
+                }
+                _authoredType.Clear();
+                return;
+            }
+
+            var font = LocalizedTypography.GetFont(null);
+            if (_authoredType.Count == 0)
+                foreach (var text in GetComponentsInChildren<TMP_Text>(true))
+                    _authoredType.Add(text, (text.font, text.fontSharedMaterial, text.extraPadding));
+            foreach (var text in _authoredType.Keys)
+            {
+                if (text.font == font) continue;
+                text.font = font;
+                LocalizedTypography.ApplyOutline(text);
+            }
+        }
+
+        private void ReloadText()
+        {
+            if (_loadingStrings != null) StopCoroutine(_loadingStrings);
+            _loadingStrings = StartCoroutine(LoadText());
+        }
+
+        private IEnumerator LoadText()
+        {
+            var ready = LocalizationSettings.InitializationOperation;
+            if (!ready.IsDone) yield return ready;
+
+            var locales = LocalizationSettings.AvailableLocales;
+            var db = LocalizationSettings.StringDatabase;
+            string code = GameLanguages.Resolve(LocalizationCatalog.Language, _languages ??= GameLanguages.ReadSupported());
+            var korean = db.GetTableAsync(TableName, locales.GetLocale(GameLanguages.Default));
+            if (!korean.IsDone) yield return korean;
+            var selected = code == GameLanguages.Default ? korean : db.GetTableAsync(TableName, locales.GetLocale(code));
+            if (!selected.IsDone) yield return selected;
+            _koreanStrings = korean.IsValid() ? korean.Result : null;
+            _currentStrings = selected.IsValid() ? selected.Result : null;
+
+            ApplyLocaleFont();
+            foreach (var (label, key) in MenuLabels(code)) label.text = T(key);
+            titleText.ForceMeshUpdate();
+            mushroom.anchoredPosition = new Vector2(titleText.textBounds.max.x + 72f, 8f);
+            RefreshDisplayControls();
+            if (resolutionPicker.gameObject.activeSelf) OpenResolutionPicker();
+            if (_confirmationAction != ConfirmationAction.None) RefreshConfirmationText();
+        }
+
+        // The editor uses these bindings to measure the same labels with every published language.
+        public IEnumerable<(TMP_Text label, string key)> MenuLabels(string code)
+        {
+            yield return (titleText, "settings.title");
+            yield return (music.Label, "settings.music");
+            yield return (sound.Label, "settings.sound");
+            yield return (fullscreen.Label, "settings.display.mode");
+            yield return (resolution.Label, "settings.resolution");
+            yield return (resolutionTitle, "settings.resolution.choose");
+            yield return (resolutionBack, "settings.back");
+            yield return (applyButtonText, "settings.display.apply");
+            yield return (language.Label, "settings.language");
+            yield return (language.Value, "settings.language.name." + code);
+            yield return (closeButtonText, "settings.back");
+            yield return (quitButtonText, "settings.quit");
+            yield return (resetButtonText, "settings.reset");
+        }
+
+        private string T(string key)
+        {
+            var text = _currentStrings?.GetEntry(key)?.Value;
+            return string.IsNullOrWhiteSpace(text) ? _koreanStrings?.GetEntry(key)?.Value ?? key : text;
+        }
+
+        private string Mode(bool full) => T(full ? "settings.fullscreen" : "settings.display.windowed");
+
+        private void RefreshDisplayControls()
+        {
+            bool sizeChanged = _pendingDisplay.Size != _committedDisplay.Size;
+            bool modeChanged = _pendingDisplay.Fullscreen != _committedDisplay.Fullscreen;
+            Color pending = new Color32(255, 194, 82, 255);
+            resolution.Value.text = $"{_pendingDisplay.Width} × {_pendingDisplay.Height}";
+            resolution.Value.color = sizeChanged ? pending : Color.white;
+            fullscreen.Value.text = Mode(_pendingDisplay.Fullscreen);
+            fullscreen.Value.color = modeChanged ? pending : Color.white;
+            applyButton.interactable = sizeChanged || modeChanged;
+            applyButtonText.color = applyButton.interactable
+                ? new Color32(184, 245, 138, 255) : new Color32(147, 168, 192, 255);
+        }
+
+        private void BeginDisplayPreview()
+        {
+            if (!applyButton.interactable || !menu.interactable) return;
+            _displayPreviewActive = true;
+            GameSettingsStore.ApplyDisplaySettings(_pendingDisplay);
+            RefreshDisplayControls();
+            _remainingSeconds = DisplayConfirmationSeconds;
             ShowConfirmation(ConfirmationAction.DisplayPreview);
             _displayConfirmationRoutine = StartCoroutine(DisplayConfirmationCountdown());
         }
 
         private IEnumerator DisplayConfirmationCountdown()
         {
-            int remaining = DisplayConfirmationSeconds;
-            while (remaining > 0 && _confirmationAction == ConfirmationAction.DisplayPreview)
+            while (_remainingSeconds > 0)
             {
-                if (confirmationBodyText != null)
-                    confirmationBodyText.text = T("settings.display.confirm_body", "Keep these display settings?") +
-                        "\n" + remaining;
-                if (confirmationConfirmText != null)
-                    confirmationConfirmText.text = T("settings.confirm.keep", "Keep") + " (" + remaining + ")";
                 yield return new WaitForSecondsRealtime(1f);
-                remaining--;
+                if (--_remainingSeconds > 0) UpdateCountdownText();
             }
             _displayConfirmationRoutine = null;
-            if (_confirmationAction == ConfirmationAction.DisplayPreview) CancelConfirmation();
+            CancelConfirmation();
         }
 
-        private void OnLanguageSelectionChanged()
+        private void StopCountdown()
         {
-            BuildLanguageOptions();
-            RefreshLocalizedContent();
+            if (_displayConfirmationRoutine == null) return;
+            StopCoroutine(_displayConfirmationRoutine);
+            _displayConfirmationRoutine = null;
         }
 
-        private void RefreshLocalizedContent()
-        {
-            SetText(titleText, "settings.title", "설정");
-            SetText(audioHeadingText, "settings.audio", "사운드");
-            SetText(musicLabelText, "settings.music", "배경 음악");
-            SetText(soundLabelText, "settings.sound", "효과음");
-            SetText(displayHeadingText, "settings.display", "화면");
-            SetText(resolutionLabelText, "settings.resolution", "해상도");
-            SetText(fullscreenLabelText, "settings.fullscreen", "전체 화면");
-            SetText(languageHeadingText, "settings.language", "언어");
-            SetText(closeButtonText, "ui.close", "닫기");
-            SetText(quitButtonText, "settings.quit", "게임 종료");
-            SetText(resetButtonText, "settings.reset", "데이터 초기화");
-            SetText(languageHintText, "settings.language.fallback",
-                "한국어·영어 외 언어는 한국어로 표시됩니다.");
-            SetText(fullscreenToggleText, _committedDisplay.Fullscreen ? "settings.on" : "settings.off",
-                _committedDisplay.Fullscreen ? "ON" : "OFF");
-            RefreshDisplayControls();
-            if (_confirmationAction != ConfirmationAction.None) RefreshConfirmationText();
-            ApplyRuntimeFont();
-        }
-
-        private void RefreshDisplayControls()
-        {
-            RefreshResolutionDropdownValue();
-            if (fullscreenToggleText != null)
-            {
-                bool fullscreen = _displayPreviewActive ? _pendingDisplay.Fullscreen : _committedDisplay.Fullscreen;
-                fullscreenToggleText.text = T(fullscreen ? "settings.on" : "settings.off", fullscreen ? "ON" : "OFF");
-            }
-            if (fullscreenIconOn != null) fullscreenIconOn.SetActive(_displayPreviewActive ? _pendingDisplay.Fullscreen : _committedDisplay.Fullscreen);
-            if (fullscreenIconOff != null) fullscreenIconOff.SetActive(!(_displayPreviewActive ? _pendingDisplay.Fullscreen : _committedDisplay.Fullscreen));
-            RefreshLanguageDropdownValue();
-        }
-
-        private static SettingsLanguageOption[] LoadLanguageOptions()
-        {
-            const string prefix = "settings.language.name.";
-            string[] keys = LocalizationCatalog.KeysWithPrefix(prefix);
-            if (keys.Length == 0)
-            {
-                return new[]
-                {
-                    new SettingsLanguageOption { code = "ko", displayName = "한국어", displayNameKey = prefix + "ko", hasTranslation = true },
-                    new SettingsLanguageOption { code = "en", displayName = "English", displayNameKey = prefix + "en", hasTranslation = true }
-                };
-            }
-
-            var options = new List<SettingsLanguageOption>(keys.Length);
-            foreach (string key in keys)
-            {
-                string code = key.Substring(prefix.Length);
-                if (!LocaleCode.TryNormalize(code, out code)) continue;
-                options.Add(new SettingsLanguageOption
-                {
-                    code = code,
-                    displayNameKey = key,
-                    displayName = LocalizationCatalog.Get(key, code),
-                    hasTranslation = code == "ko" || code == "en"
-                });
-            }
-            options.Sort((left, right) =>
-            {
-                string leftName = LocalizationCatalog.Get(left.displayNameKey, left.displayName);
-                string rightName = LocalizationCatalog.Get(right.displayNameKey, right.displayName);
-                int nameOrder = string.Compare(leftName, rightName, StringComparison.CurrentCultureIgnoreCase);
-                return nameOrder != 0 ? nameOrder : string.Compare(left.code, right.code, StringComparison.Ordinal);
-            });
-            return options.ToArray();
-        }
-
-        private static string FormatResolution(int width, int height) => width + " × " + height;
-
-        private void ApplyRuntimeFont()
-        {
-            TMP_FontAsset font = LocalizedTypography.GetFont(null);
-            if (font == null) return;
-            foreach (TMP_Text text in GetComponentsInChildren<TMP_Text>(true))
-            {
-                if (text == null) continue;
-                text.font = font;
-                text.fontWeight = FontWeight.Bold;
-                LocalizedTypography.ApplyOutline(text);
-            }
-        }
-
-        private static void SetText(TMP_Text target, string key, string fallback)
-        {
-            if (target != null) target.text = LocalizationCatalog.Get(key, fallback);
-        }
-
-        private static string T(string key, string fallback) => LocalizationCatalog.Get(key, fallback);
+        private void UpdateCountdownText() =>
+            confirmationConfirmButtonText.text = string.Format(T("settings.confirm.keep"), _remainingSeconds);
 
         private void ShowConfirmation(ConfirmationAction action)
         {
+            _selectionBeforePrompt = EventSystem.current?.currentSelectedGameObject;
+            menu.interactable = false;
+            if (action == ConfirmationAction.DisplayPreview) menu.alpha = 0f;
             _confirmationAction = action;
-            HideDropdowns();
-            if (confirmationCancelButton != null) confirmationCancelButton.gameObject.SetActive(true);
-            if (confirmationWarningIcon != null)
-                confirmationWarningIcon.SetActive(action == ConfirmationAction.ResetProgress);
-            if (confirmationRoot != null) confirmationRoot.SetActive(true);
+            confirmationCancelButton.gameObject.SetActive(true);
+            confirmationWarningIcon.SetActive(action == ConfirmationAction.ResetProgress);
+            confirmationRoot.SetActive(true);
             RefreshConfirmationText();
-            if (confirmationRoot != null) confirmationRoot.transform.SetAsLastSibling();
+            EventSystem.current?.SetSelectedGameObject(confirmationCancelButton.gameObject);
         }
 
         private void RefreshConfirmationText()
@@ -459,61 +371,76 @@ namespace CursorHunter.App
             switch (_confirmationAction)
             {
                 case ConfirmationAction.Quit:
-                    SetText(confirmationTitleText, "settings.quit.confirm_title", "게임 종료");
-                    SetText(confirmationBodyText, "settings.quit.confirm_body", "게임을 종료할까요?");
-                    SetText(confirmationConfirmText, "settings.confirm.quit", "종료");
+                    confirmationTitleText.text = T("settings.quit.confirm_title");
+                    confirmationBodyText.text = T("settings.quit.confirm_body");
+                    confirmationConfirmButtonText.text = T("settings.confirm.quit");
                     break;
                 case ConfirmationAction.ResetProgress:
-                    SetText(confirmationTitleText, "settings.reset.confirm_title", "데이터 초기화");
-                    SetText(confirmationBodyText, "settings.reset.confirm_body",
-                        "모든 게임 진행도를 초기화할까요? 이 작업은 되돌릴 수 없습니다.");
-                    SetText(confirmationConfirmText, "settings.confirm.reset", "초기화");
+                    confirmationTitleText.text = T("settings.reset.confirm_title");
+                    confirmationBodyText.text = T("settings.reset.confirm_body");
+                    confirmationConfirmButtonText.text = T("settings.confirm.reset");
                     break;
                 case ConfirmationAction.DisplayPreview:
-                    SetText(confirmationTitleText, "settings.display.confirm_title", "화면 설정");
-                    if (confirmationBodyText != null)
-                        confirmationBodyText.text = T("settings.display.confirm_body", "Keep these display settings?") +
-                            "\n" + DisplayConfirmationSeconds;
-                    if (confirmationConfirmText != null)
-                        confirmationConfirmText.text = T("settings.confirm.keep", "유지") +
-                            " (" + DisplayConfirmationSeconds + ")";
+                    confirmationTitleText.text = T("settings.display.confirm_title");
+                    confirmationBodyText.text = FormatDisplayPreview(_committedDisplay, _pendingDisplay,
+                        Mode(_committedDisplay.Fullscreen), Mode(_pendingDisplay.Fullscreen), T("settings.display.confirm_body"));
+                    UpdateCountdownText();
                     break;
-                default:
+                case ConfirmationAction.LanguageFailed:
+                    confirmationTitleText.text = T("settings.language");
+                    confirmationBodyText.text = LocalizationCatalog.Get("ui.language.failed", "언어를 변경하지 못했습니다. 다시 시도해 주세요.");
+                    confirmationConfirmButtonText.text = T("settings.confirm.ok");
+                    break;
+                case ConfirmationAction.ResetFailed:
+                    confirmationTitleText.text = T("settings.reset.failed_title");
+                    confirmationBodyText.text = T("settings.reset.failed_body");
+                    confirmationConfirmButtonText.text = T("settings.confirm.ok");
                     break;
             }
-            SetText(confirmationCancelText, "settings.confirm.cancel", "취소");
-            ApplyRuntimeFont();
+            confirmationCancelButtonText.text = T(_displayPreviewActive ? "settings.display.revert" : "settings.confirm.cancel");
+            FitConfirmation(confirmationBodyText);
+        }
+
+        public static string FormatDisplayPreview(GameSettingsStore.DisplaySettings before,
+            GameSettingsStore.DisplaySettings after, string previousMode, string newMode, string notice)
+        {
+            string size = $"{after.Width} × {after.Height}";
+            if (before.Size != after.Size) size = $"{before.Width} × {before.Height}  →  " + size;
+            string mode = before.Fullscreen == after.Fullscreen ? newMode : $"{previousMode}  →  {newMode}";
+            return $"{size}\n{mode}\n<size=85%><color=#C5D7EC>{notice}</color></size>";
+        }
+
+        public static void FitConfirmation(TMP_Text body)
+        {
+            var rect = body.rectTransform;
+            float preferred = body.GetPreferredValues(body.text, rect.rect.width, Mathf.Infinity).y;
+            float height = Mathf.Clamp(Mathf.Ceil(preferred), 140f, 230f);
+            rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+            var card = (RectTransform)rect.parent;
+            card.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height + 280f);
         }
 
         private void ConfirmAction()
         {
             switch (_confirmationAction)
             {
-                case ConfirmationAction.None:
-                    if (confirmationRoot != null) confirmationRoot.SetActive(false);
-                    if (confirmationCancelButton != null) confirmationCancelButton.gameObject.SetActive(true);
-                    break;
                 case ConfirmationAction.Quit:
                     GameSettingsStore.SaveAudioPreferences();
-                    _confirmationAction = ConfirmationAction.None;
+                    DismissConfirmation();
                     Application.Quit();
                     break;
                 case ConfirmationAction.ResetProgress:
                     ResetProgressAndRestart();
                     break;
                 case ConfirmationAction.DisplayPreview:
-                    if (_displayConfirmationRoutine != null)
-                    {
-                        StopCoroutine(_displayConfirmationRoutine);
-                        _displayConfirmationRoutine = null;
-                    }
+                    StopCountdown();
                     _committedDisplay = _pendingDisplay;
                     _displayPreviewActive = false;
                     GameSettingsStore.SaveDisplaySettings(_committedDisplay);
-                    _confirmationAction = ConfirmationAction.None;
-                    if (confirmationRoot != null) confirmationRoot.SetActive(false);
-                    BuildResolutionOptions();
-                    RefreshDisplayControls();
+                    DismissConfirmation();
+                    break;
+                default:
+                    DismissConfirmation();
                     break;
             }
         }
@@ -542,45 +469,40 @@ namespace CursorHunter.App
 
         private void ShowResetFailure()
         {
-            _confirmationAction = ConfirmationAction.None;
-            if (confirmationWarningIcon != null) confirmationWarningIcon.SetActive(false);
-            SetText(confirmationTitleText, "settings.reset.failed_title", "초기화 실패");
-            SetText(confirmationBodyText, "settings.reset.failed_body", "진행도를 초기화하지 못했습니다. 저장 상태를 확인해 주세요.");
-            SetText(confirmationConfirmText, "settings.confirm.ok", "확인");
-            SetText(confirmationCancelText, "settings.confirm.cancel", "닫기");
-            if (confirmationCancelButton != null) confirmationCancelButton.gameObject.SetActive(false);
-            if (confirmationRoot != null) confirmationRoot.SetActive(true);
+            _confirmationAction = ConfirmationAction.ResetFailed;
+            confirmationWarningIcon.SetActive(false);
+            RefreshConfirmationText();
+            confirmationCancelButton.gameObject.SetActive(false);
+            EventSystem.current?.SetSelectedGameObject(confirmationConfirmButton.gameObject);
         }
 
         private void CancelConfirmation()
         {
-            if (_displayConfirmationRoutine != null)
-            {
-                StopCoroutine(_displayConfirmationRoutine);
-                _displayConfirmationRoutine = null;
-            }
+            StopCountdown();
             if (_displayPreviewActive) RevertDisplayPreview();
+            DismissConfirmation();
+        }
+
+        private void DismissConfirmation()
+        {
             _confirmationAction = ConfirmationAction.None;
-            if (confirmationWarningIcon != null) confirmationWarningIcon.SetActive(false);
-            if (confirmationRoot != null) confirmationRoot.SetActive(false);
-            if (confirmationCancelButton != null) confirmationCancelButton.gameObject.SetActive(true);
+            confirmationRoot.SetActive(false);
+            menu.interactable = true;
+            menu.alpha = 1f;
             RefreshDisplayControls();
+            EventSystem.current?.SetSelectedGameObject(_selectionBeforePrompt == applyButton.gameObject
+                ? resolution.Control.gameObject : _selectionBeforePrompt);
         }
 
         private void RevertDisplayPreview()
         {
             GameSettingsStore.ApplyDisplaySettings(_committedDisplay);
-            _displayPreviewActive = false;
             _pendingDisplay = _committedDisplay;
-            _suppressEvents = true;
-            if (fullscreenToggle != null) fullscreenToggle.SetIsOnWithoutNotify(_committedDisplay.Fullscreen);
-            _suppressEvents = false;
+            _displayPreviewActive = false;
         }
 
         private void CloseSettings()
         {
-            if (_displayPreviewActive) CancelConfirmation();
-            GameSettingsStore.SaveAudioPreferences();
             AppUiRootController root = FindFirstObjectByType<AppUiRootController>();
             if (root != null) root.CloseSettings();
             else gameObject.SetActive(false);

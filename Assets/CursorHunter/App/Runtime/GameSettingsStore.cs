@@ -24,6 +24,7 @@ namespace CursorHunter.App
             public int Width { get; }
             public int Height { get; }
             public bool Fullscreen { get; }
+            public Vector2Int Size => new Vector2Int(Width, Height);
         }
 
         public static float MusicVolume => Mathf.Clamp01(PlayerPrefs.GetFloat(MusicVolumeKey, 1f));
@@ -50,6 +51,13 @@ namespace CursorHunter.App
             float clamped = Mathf.Clamp01(value);
             PlayerPrefs.SetFloat(SoundVolumeKey, clamped);
             SoundEffects.SetMasterVolume(clamped);
+        }
+
+        // A player may have resized the window since the last save. Undo must restore that window.
+        public static DisplaySettings CurrentDisplaySettings()
+        {
+            if (Application.isEditor || Screen.width <= 0 || Screen.height <= 0) return ReadDisplaySettings();
+            return new DisplaySettings(Screen.width, Screen.height, Screen.fullScreen);
         }
 
         public static DisplaySettings ReadDisplaySettings()

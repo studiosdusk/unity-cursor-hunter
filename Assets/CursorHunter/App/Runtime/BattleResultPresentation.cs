@@ -126,7 +126,17 @@ namespace CursorHunter.App
 
         private void OnScreenChanged(UiScreenId previous, UiScreenId current)
         {
-            if (current != UiScreenId.Combat) Hide();
+            if (current == UiScreenId.Settings)
+            {
+                _buttonSequence?.Pause();
+                _diceFeedbackSequence?.Pause();
+            }
+            else if (current != UiScreenId.Combat) Hide();
+            else if (previous == UiScreenId.Settings)
+            {
+                _buttonSequence?.Play();
+                _diceFeedbackSequence?.Play();
+            }
         }
 
         public void Show(RunResult result, IReadOnlyList<string> discoveries = null)
@@ -311,7 +321,7 @@ namespace CursorHunter.App
 
         private void Update()
         {
-            if (_phase == Phase.Hidden) return;
+            if (_phase == Phase.Hidden || (uiRoot != null && uiRoot.CurrentScreen == UiScreenId.Settings)) return;
             FitLayout();
             if (_phase == Phase.Ready || _phase == Phase.Buttons || _phase == Phase.RelicDiscovery) return;
             _clock += Time.unscaledDeltaTime;
@@ -574,7 +584,9 @@ namespace CursorHunter.App
                     Vector2.down * (panelHeight * .29f), new Vector2(100f, 42f), 34f);
                 scrollHint.color = new Color(1f, 1f, 1f, .8f);
             }
-            _relicDiscoveryOverlay.AddConfirm("RelicDiscoveryConfirm", upgradeButton.image?.sprite, "OK", DismissRelicDiscovery);
+            var confirm = _relicDiscoveryOverlay.AddConfirm("RelicDiscoveryConfirm", upgradeButton.image?.sprite,
+                string.Empty, DismissRelicDiscovery);
+            LocalizedTmpLabel.Attach(confirm.GetComponentInChildren<TMP_Text>(true), "ui.common.confirm", "확인");
         }
 
         private void CreateRelicAwardCard(

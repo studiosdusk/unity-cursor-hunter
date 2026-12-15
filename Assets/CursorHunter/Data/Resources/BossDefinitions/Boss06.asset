@@ -15,6 +15,9 @@ MonoBehaviour:
   stage: 6
   bossId: boss.06
   displayName: 촛불정령
+  localizedNames:
+  - locale: en
+    text: Candle Spirit
   visualPrefab: {fileID: 5015741243905073674, guid: c7281a8eb6bbc4717b8acc7a6e2a1abb, type: 3}
   maxHealth: 4807
   moveSpeed: 0.6

@@ -1,4 +1,5 @@
 using System;
+using CursorHunter.Data;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
@@ -52,6 +53,7 @@ namespace CursorHunter.Progression
         private void OnEnable()
         {
             Initialize();
+            LocalizationCatalog.Changed += Refresh;
             if (progression != null)
                 progression.RelicStateChanged += Refresh;
             Refresh();
@@ -59,6 +61,7 @@ namespace CursorHunter.Progression
 
         private void OnDisable()
         {
+            LocalizationCatalog.Changed -= Refresh;
             if (progression != null)
                 progression.RelicStateChanged -= Refresh;
             HideTooltip();
@@ -69,6 +72,16 @@ namespace CursorHunter.Progression
             if (_initialized)
                 return;
 
+            var title = transform.Find("ArtifactTitle");
+            if (title != null)
+            {
+                var heading = title.GetComponent<TMP_Text>();
+                LocalizedUiFont.Bind(heading);
+                LocalizedTmpLabel.Attach(heading, "relic.ui.title", "유물 보관소");
+            }
+            LocalizedUiFont.Bind(collectionCount);
+            LocalizedUiFont.Bind(tooltipTitle);
+            LocalizedUiFont.Bind(tooltipDescription);
             _canvasRect = transform as RectTransform;
             if (tooltipPanel != null)
                 _tooltipBaseRotation = tooltipPanel.localRotation;
@@ -116,7 +129,7 @@ namespace CursorHunter.Progression
             }
 
             if (collectionCount != null)
-                collectionCount.SetText("보유 {0:00} / {1:00}", ownedCount, validCount);
+                collectionCount.text = LocalizationCatalog.Format("relic.ui.owned", "보유 {0:00} / {1:00}", ownedCount, validCount);
             if (_hoveredSlot != null && progression.TryGetRelicView(_hoveredSlot.RelicId, out RelicViewState hovered))
                 RefreshTooltipText(hovered);
         }
@@ -161,7 +174,7 @@ namespace CursorHunter.Progression
         private void RefreshTooltipText(RelicViewState view)
         {
             SetTooltipText(tooltipTitle, view.IsOwned ? view.Presentation.TextKey + ".title" : null,
-                view.IsOwned ? string.Empty : "미획득 유물");
+                view.IsOwned ? string.Empty : LocalizationCatalog.Get("relic.ui.unknown", "미획득 유물"));
             SetTooltipText(tooltipDescription, view.IsOwned ? view.Presentation.TextKey + ".description" : null,
                 view.IsOwned ? string.Empty : "???", view.IsOwned ? progression.RelicEffectStatus(view.Presentation.Id) : null);
         }

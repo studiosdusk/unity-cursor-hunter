@@ -15,6 +15,9 @@ MonoBehaviour:
   stage: 8
   bossId: boss.08
   displayName: 가시선인장
+  localizedNames:
+  - locale: en
+    text: Thorn Cactus
   visualPrefab: {fileID: 3536296425710491461, guid: db4dbf00d3f0f420e991e828a0929161, type: 3}
   maxHealth: 10107
   moveSpeed: 0.6

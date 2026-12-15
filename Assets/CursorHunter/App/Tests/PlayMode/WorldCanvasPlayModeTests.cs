@@ -15,7 +15,7 @@ using UnityEngine.UI;
 
 namespace CursorHunter.App.Tests
 {
-    public sealed class WorldCanvasPlayModeTests
+    public sealed class WorldCanvasPlayModeTests : ResearchStartFixture
     {
         [UnityTest]
         public IEnumerator TouchSwipesCancelPurchasesAndInfoTapsToggleTheTooltip()
@@ -317,8 +317,9 @@ namespace CursorHunter.App.Tests
 
                 app.ShowSettings();
                 yield return null;
-                Assert.That(world.gameObject.activeSelf, Is.False);
-                app.ShowTrait();
+                Assert.That(app.CurrentScreen, Is.EqualTo(UiScreenId.Settings));
+                Assert.That(world.gameObject.activeSelf, Is.True, "Opening settings preserves the current page.");
+                app.CloseSettings();
                 yield return null;
                 Assert.That(world.gameObject.activeInHierarchy, Is.True);
                 Assert.That(worldButton.image.sprite.name, Is.EqualTo("Btn_MenuButton_Rectangle00_s"));
@@ -336,7 +337,11 @@ namespace CursorHunter.App.Tests
                 Assert.That(tooltip.gameObject.activeSelf, Is.False);
                 ExecuteEvents.Execute(forest.transform.Find("Info").gameObject, pointer, ExecuteEvents.pointerEnterHandler);
                 Assert.That(tooltip.gameObject.activeSelf, Is.True);
-                Assert.That(tooltip.Find("Details/Stats").GetComponent<TMP_Text>().text, Does.Contain("1.00"));
+                // The forest has no modifiers. Its translated tooltip contains just the stage name.
+                Assert.That(tooltip.Find("Details").gameObject.activeSelf, Is.False);
+                Assert.That(tooltip.Find("Details/Stats").GetComponent<TMP_Text>().text, Is.Empty);
+                Assert.That(tooltip.GetComponentsInChildren<TMP_Text>().Any(label =>
+                    label.text == forest.transform.Find("StageName").GetComponent<TMP_Text>().text), Is.True);
                 desert.OnPointerEnter(pointer);
                 Assert.That(desert.transform.Find("Unlock").gameObject.activeInHierarchy, Is.True);
                 Assert.That(tooltip.gameObject.activeSelf, Is.False);

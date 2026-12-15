@@ -179,6 +179,22 @@ MonoBehaviour:
     m_Localized: Gemstones from normal monster kills +20%
     m_Metadata:
       m_Items: []
+  - m_Id: 10204089177595904
+    m_Localized: Relic Collection
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10204089177595905
+    m_Localized: Owned {0:00} / {1:00}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10204089177595906
+    m_Localized: Undiscovered relic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10204089177595907
+    m_Localized: NEW
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

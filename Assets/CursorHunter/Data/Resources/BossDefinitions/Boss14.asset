@@ -15,6 +15,9 @@ MonoBehaviour:
   stage: 14
   bossId: boss.14
   displayName: 악마벌
+  localizedNames:
+  - locale: en
+    text: Demon Wasp
   visualPrefab: {fileID: 5584616142698708564, guid: 0c29e4082cb004692991fe754b38a2b1, type: 3}
   maxHealth: 93939
   moveSpeed: 0.6

@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using CursorHunter.App;
+using CursorHunter.Data;
 using CursorHunter.Progression;
 using CursorHunter.Progression.ResearchPrototype;
 using NUnit.Framework;
@@ -17,8 +18,54 @@ using UnityEngine.Localization.Settings;
 
 namespace CursorHunter.App.Tests
 {
-    public sealed class ProgressionTopMenuPlayModeTests
+    public sealed class ProgressionTopMenuPlayModeTests : ResearchStartFixture
     {
+        [UnityTest]
+        public IEnumerator KoreanThemeRestoresClonedAndHiddenLabelsWithoutChangingLayout()
+        {
+            var previous = LocalizationCatalog.Language;
+            var root = new GameObject("UI typography", typeof(RectTransform));
+            try
+            {
+                LocalizationCatalog.SetLanguage("ko");
+                var theme = LocalizedTypography.Settings;
+                var label = new GameObject("Cost", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TMP_Text>();
+                label.transform.SetParent(root.transform, false);
+                label.font = theme.koreanUiFont;
+                label.fontStyle = FontStyles.Bold;
+                label.extraPadding = true;
+                label.color = Color.green;
+                label.fontSize = 32;
+                var original = label.fontSharedMaterial;
+                var numeric = Object.Instantiate(label, root.transform);
+                numeric.font = LocalizedTypography.GetNumericFont();
+                var numericMaterial = numeric.fontSharedMaterial;
+                LocalizedUiFont.BindScreen(root);
+                Assert.That(numeric.fontSharedMaterial, Is.SameAs(numericMaterial));
+                Assert.That(label.fontSharedMaterial, Is.SameAs(theme.koreanUiFont.material));
+                Assert.That(label.extraPadding, Is.False);
+                var copy = Object.Instantiate(label, root.transform);
+                copy.gameObject.SetActive(false);
+                LocalizationCatalog.SetLanguage("en");
+                copy.gameObject.SetActive(true);
+                Assert.That(copy.fontSharedMaterial, Is.SameAs(original));
+                Assert.That(copy.fontStyle, Is.EqualTo(FontStyles.Bold));
+                Assert.That(copy.extraPadding, Is.True);
+                LocalizationCatalog.SetLanguage("ko-KR");
+                Assert.That(copy.fontSharedMaterial, Is.SameAs(theme.koreanUiFont.material));
+                Assert.That(copy.extraPadding, Is.False);
+                Assert.That(copy.fontStyle, Is.EqualTo(FontStyles.Normal));
+                Assert.That(copy.color, Is.EqualTo(Color.green));
+                Assert.That(copy.fontSize, Is.EqualTo(32f));
+                yield return null;
+            }
+            finally
+            {
+                Object.Destroy(root);
+                LocalizationCatalog.SetLanguage(previous);
+            }
+        }
+
         [UnityTest]
         public IEnumerator ContentsInfoShowsSelectedMenuDefinitionAndUpdatesLanguage()
         {
@@ -108,8 +155,12 @@ namespace CursorHunter.App.Tests
                 menu.ShowRelics();
                 Assert.That(popup.gameObject.activeSelf, Is.False, "Changing sections closes the stale popup.");
                 info.onClick.Invoke();
-                scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<AppUiRootController>(true))
-                    .Single().ShowSettings();
+                var app = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<AppUiRootController>(true)).Single();
+                app.ShowSettings();
+                Assert.That(popup.gameObject.activeInHierarchy, Is.True, "Keep the current tutorial under settings.");
+                app.CloseSettings();
+                Assert.That(popup.gameObject.activeInHierarchy, Is.True);
+                app.EnterCombat();
                 Assert.That(popup.gameObject.activeSelf, Is.False, "Leaving the menu closes the popup.");
             }
             finally

@@ -5,6 +5,7 @@
     "CursorHunter.Progression",
     "CursorHunter.Contracts",
     "CursorHunter.Data",
+    "CursorHunter.Localization.Editor",
     "CursorHunter.App",
     "Unity.TextMeshPro",
     "UnityEngine.UI",

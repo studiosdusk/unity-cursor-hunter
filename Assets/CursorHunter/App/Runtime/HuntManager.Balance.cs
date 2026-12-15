@@ -16,8 +16,6 @@ namespace CursorHunter.App
 
         public bool HasCombatBalanceSettings => _combatBalanceSettings != null;
         public bool IsCombatRunActive => combatRunController != null && combatRunController.IsRunActive;
-        public bool IsBossCombatActive => combatRunController != null &&
-            combatRunController.IsRunActive && combatRunController.IsBossRun;
         public int ActiveBossBalanceStage => IsBossCombatActive ? _lastBossStage : 0;
         public bool IsCombatBalanceTestActive => combatRunController != null &&
             combatRunController.IsRunActive && _balanceRunId.IsValid &&

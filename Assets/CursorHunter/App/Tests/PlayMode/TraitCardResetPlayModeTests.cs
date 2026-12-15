@@ -13,7 +13,7 @@ using UnityEngine.UI;
 
 namespace CursorHunter.App.Tests
 {
-    public sealed class TraitCardResetPlayModeTests
+    public sealed class TraitCardResetPlayModeTests : ResearchStartFixture
     {
         private const string Key = "cursor_hunter.progression.v1";
         private readonly string[] keys = { Key, Key + ".before-v6" };

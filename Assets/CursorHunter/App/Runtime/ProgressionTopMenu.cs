@@ -30,6 +30,8 @@ namespace CursorHunter.App
 
         private void Awake()
         {
+            LocalizedUiFont.BindScreen(topMenu);
+            LocalizedUiFont.BindScreen(bottomMenu);
             var info = topMenu != null ? topMenu.transform.Find("Menus/Contents_Info") : null;
             var popup = transform.Find("Popup_Tutorial");
             contentsInfoButton = info != null ? info.GetComponent<Button>() : null;
@@ -48,8 +50,11 @@ namespace CursorHunter.App
             if (fieldButton != null) fieldButton.onClick.AddListener(ShowFields);
             if (petButton != null) petButton.onClick.AddListener(ShowPets);
             if (petCanvas != null) petCanvas.EggResearchRequested += ShowEggResearch;
-            if (petButton != null)
-                petButton.GetComponentInChildren<TextMeshProUGUI>(true).gameObject.AddComponent<LocalizedTmpLabel>().Bind("ui.pets.tab", "펫");
+            BindTab(researchButton, "ui.menu.research", "연구");
+            BindTab(relicButton, "ui.menu.relic", "유물");
+            BindTab(talentButton, "ui.menu.trait", "특성");
+            BindTab(worldButton, "ui.menu.world", "월드");
+            BindTab(petButton, "ui.pets.tab", "펫");
             if (worldButton != null) worldButton.onClick.AddListener(ShowWorld);
             if (stageActionButton != null) stageActionButton.onClick.AddListener(ShowFields);
             if (battleActionButton != null) battleActionButton.onClick.AddListener(StartBattle);
@@ -58,6 +63,20 @@ namespace CursorHunter.App
             if (bottomStageButton != null) bottomStageButton.onClick.AddListener(ShowFields);
             if (bottomBattleButton != null) bottomBattleButton.onClick.AddListener(StartBattle);
         }
+        private static void BindTab(Button button, string key, string fallback)
+        {
+            if (button == null) return;
+            var label = button.GetComponentInChildren<TextMeshProUGUI>(true);
+            if (label == null) return;
+            if (!label.enableAutoSizing)
+            {
+                label.fontSizeMax = label.fontSize;
+                label.fontSizeMin = label.fontSize * 0.65f;
+                label.enableAutoSizing = true;
+            }
+            LocalizedTmpLabel.Attach(label, key, fallback);
+        }
+
         private void OnEnable()
         {
             if (app != null) app.ScreenChanged += OnScreenChanged;
@@ -147,7 +166,22 @@ namespace CursorHunter.App
             selected = section;
             ApplyScreen(app == null || app.CurrentScreen == UiScreenId.Trait);
         }
-        private void OnScreenChanged(UiScreenId previous, UiScreenId current) => ApplyScreen(current == UiScreenId.Trait);
+        private void OnScreenChanged(UiScreenId previous, UiScreenId current)
+        {
+            if (previous == UiScreenId.Title && current == UiScreenId.Trait)
+                selected = 0;
+            if ((previous == UiScreenId.Settings || current == UiScreenId.Settings) &&
+                traitCardCanvas != null && traitCardCanvas.activeInHierarchy)
+                traitCardCanvas.GetComponentInChildren<TraitCardCanvas>()?.SetPresentationPaused(current == UiScreenId.Settings);
+            if (current == UiScreenId.Settings)
+            {
+                // Dismiss transient button hover state, keeping the active page and any modal alive.
+                if (topMenu != null) topMenu.SetActive(false);
+                if (bottomMenu != null) bottomMenu.SetActive(false);
+                return;
+            }
+            ApplyScreen(current == UiScreenId.Trait);
+        }
         private void ApplyScreen(bool visible)
         {
             if (!visible && contentsPopup != null) contentsPopup.Hide();

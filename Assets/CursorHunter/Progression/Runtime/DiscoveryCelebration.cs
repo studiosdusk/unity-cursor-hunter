@@ -22,7 +22,7 @@ namespace CursorHunter.Progression
         public DiscoveryCelebration(RectTransform parent, string prefix, TraitScreenController progression,
             TMP_FontAsset font, bool reduceMotion = false, float awardCenterY = .08f)
         {
-            this.font = font != null ? font : LocalizedTypography.GetFont(null);
+            this.font = font != null ? font : LocalizedTypography.GetDefaultUiFont();
             root = new GameObject(prefix + "Celebration", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
             var rect = (RectTransform)root.transform;
             rect.SetParent(parent, false);
@@ -127,6 +127,7 @@ namespace CursorHunter.Progression
             label.raycastTarget = false;
             label.text = value;
             LocalizedTypography.ApplyOutline(label);
+            LocalizedUiFont.Bind(label);
             return label;
         }
 
