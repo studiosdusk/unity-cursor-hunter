@@ -66,6 +66,202 @@ namespace CursorHunter.App.Tests
             scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<T>(true)).Single();
 
         [UnityTest]
+        public IEnumerator BankUsesLastClearedBossAndStoresTheTenthPaymentOnce()
+        {
+            var profile = new TraitProgressionStore.SaveData
+            {
+                version = 18, highestBossStageCleared = 2, highestBossRewarded = 2, bossPoints = 2,
+                hasNewTraitCardProgress = true, newTraitCards = new TraitCardProgressData
+                    { ownedIds = new List<string> { "trait_card.piggy_bank" } },
+                piggyBank = new TraitProgressionStore.PiggyBankSaveData { paidCount = 9 }
+            };
+            PlayerPrefs.SetString(Key, JsonUtility.ToJson(profile));
+            yield return Load();
+            var state = Find<TraitScreenController>();
+            var bank = TraitCardCombatLoadout.Capture(state).Effects.OfType<PiggyBankTraitSnapshot>().Single();
+            Assert.That(bank.Progress.Remaining, Is.EqualTo(1));
+            Assert.That(bank.Rewards.Count, Is.EqualTo(1), "Only garnet is currently harvestable.");
+            Assert.That(bank.Rewards[0].Amount, Is.EqualTo(2600L));
+            var request = new RunRequest(RunId.Create(), 1, 1, RunMode.NormalField, "", 1, 15);
+            var payout = new RunResult(request, RunEndReason.TimeExpired, RunSettlementPolicy.Eligible,
+                15f, 250, 2600L, 3000L, bank.Rewards, null, piggyBankProgress: new PiggyBankProgressSnapshot(10));
+            long before = state.GetResearchGemstoneBalance(0);
+            string save = PlayerPrefs.GetString(Key);
+            PlayerPrefs.SetString(Key, "{\"version\":999}");
+            LogAssert.Expect(LogType.Warning, "Trait progression changed in memory but could not be saved.");
+            Assert.That(state.GrantSettledRun(payout), Is.False);
+            Assert.That(state.GetResearchGemstoneBalance(0), Is.EqualTo(before));
+            Assert.That(state.PiggyBankProgress.PaidCount, Is.EqualTo(9));
+            PlayerPrefs.SetString(Key, save);
+            Assert.That(state.GrantSettledRun(payout), Is.True);
+            Assert.That(state.GrantSettledRun(payout), Is.True);
+            yield return Close();
+            yield return Load();
+            state = Find<TraitScreenController>();
+            Assert.That(state.GrantSettledRun(payout), Is.True);
+            Assert.That(state.PiggyBankProgress.Remaining, Is.Zero);
+            Assert.That(state.GetResearchGemstoneBalance(0), Is.EqualTo(before + 2600));
+            Assert.That(state.ExperiencePoints, Is.Zero);
+            Assert.That(state.BossPoints, Is.EqualTo(2));
+            yield return Close();
+        }
+
+        [UnityTest]
+        public IEnumerator MenuBulbsTrackOtherTabsWhileResearchIsHidden()
+        {
+            var rabbit = PetDefinition.Catalog[0];
+            long balance = rabbit.price[0];
+            var data = new TraitProgressionStore.SaveData
+            {
+                version = 19, highestBossStageCleared = 2, highestBossRewarded = 2, bossPoints = 2,
+                garnetBalance = balance, gemstoneBalances = new List<long> { balance, 0, 0, 0, 0, 0 },
+                hasNewTraitCardProgress = true, newTraitCards = new TraitCardProgressData { points = 1 },
+                ownedRelicIds = new List<string> { RelicInformation.RainbowFeatherId },
+                unseenRelicIds = new List<string> { RelicInformation.RainbowFeatherId }
+            };
+            PlayerPrefs.SetString(Key, JsonUtility.ToJson(data));
+            yield return Load();
+            var menu = Find<ProgressionTopMenu>();
+            var state = Find<TraitScreenController>();
+            menu.ShowPets();
+            yield return null;
+            bool Lit(string field)
+            {
+                var button = (Button)typeof(ProgressionTopMenu).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)
+                    .GetValue(menu);
+                var icon = button.transform.Find("Available").GetComponent<Image>();
+                return icon.isActiveAndEnabled && icon.sprite != null && !icon.raycastTarget;
+            }
+            foreach (string tab in new[] { "researchButton", "relicButton", "talentButton", "petButton", "worldButton" })
+                Assert.That(Lit(tab), Is.True, tab);
+            Assert.That(state.TryPurchasePet(rabbit), Is.True);
+            yield return null;
+            Assert.That(Lit("researchButton") || Lit("petButton"), Is.False);
+            Assert.That(Lit("worldButton") && Lit("relicButton") && Lit("talentButton"), Is.True);
+            Assert.That(state.TryChooseStage(state.WorldStages[1], true), Is.True);
+            yield return null;
+            Assert.That(Lit("worldButton"), Is.False);
+            Assert.That(state.MarkRelicSeen(RelicInformation.RainbowFeatherId), Is.True);
+            yield return null;
+            Assert.That(Lit("relicButton"), Is.False);
+            Assert.That(Lit("talentButton"), Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator AllFourteenCardsFromLevelPointsAndNotifications()
+        {
+            yield return Load();
+            var state = Find<TraitScreenController>();
+            var menu = Find<ProgressionTopMenu>();
+            bool Hint(string field)
+            {
+                var button = (Button)typeof(ProgressionTopMenu).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)
+                    .GetValue(menu);
+                return button.transform.Find("Available").gameObject.activeSelf;
+            }
+            Assert.That(state.GrantRunRewards(null, new[] { RelicInformation.RainbowFeatherId },
+                ProgressionLevelCurve.TotalExperienceForLevel(106)), Is.True);
+            yield return null;
+            Assert.That(state.PlayerLevel, Is.EqualTo(106));
+            Assert.That(Hint("relicButton") && Hint("talentButton"), Is.True);
+            Assert.That(state.MarkRelicSeen(RelicInformation.RainbowFeatherId), Is.True);
+            var draft = state.TraitCards;
+            Assert.That(draft.Points, Is.EqualTo(105));
+            Assert.That(state.PrepareTraitCards(), Is.True);
+            for (int i = 1; i <= 14; i++)
+            {
+                Assert.That(draft.RevealCost, Is.EqualTo(i));
+                Assert.That(state.RevealTraitCards(), Is.True);
+                Assert.That(draft.CandidateIds.Count, Is.EqualTo(Mathf.Min(3, 15 - i)));
+                Assert.That(state.SelectTraitCard(draft.CandidateIds[0]), Is.True);
+            }
+            Assert.That(draft.Points, Is.Zero);
+            Assert.That(draft.Complete, Is.True);
+            yield return null;
+            Assert.That(Hint("relicButton") || Hint("talentButton"), Is.False);
+            yield return Close();
+            yield return Load();
+            state = Find<TraitScreenController>();
+            Assert.That(state.TraitCards.Complete, Is.True);
+            Assert.That(state.TraitCards.Points, Is.Zero);
+        }
+
+        [UnityTest]
+        public IEnumerator ThirdCompletedFieldGuaranteesOneUnownedCarrierAcrossReloads()
+        {
+            yield return Load();
+            var state = Find<TraitScreenController>();
+            RunResult Field() => new RunResult(
+                new RunRequest(RunId.Create(), 1, 1, RunMode.NormalField, "", 42, 15),
+                RunEndReason.TimeExpired, RunSettlementPolicy.Eligible, 15, 0, 0, 0);
+            Assert.That(state.GrantRunRewards(null, new[] { RelicInformation.RainbowFeatherId }), Is.True);
+            var first = Field();
+            Assert.That(state.GrantSettledRun(first), Is.True);
+            Assert.That(state.GrantSettledRun(first), Is.True);
+            var exit = new RunResult(new RunRequest("aborted-field", 15), RunEndReason.UserExit,
+                RunSettlementPolicy.Discard, 1, 0, 0, 0);
+            Assert.That(state.GrantSettledRun(exit), Is.False);
+            Assert.That(state.IsThirdFieldRun, Is.False);
+            var second = Field();
+            string saved = PlayerPrefs.GetString(Key);
+            PlayerPrefs.SetString(Key, "{\"version\":999}");
+            LogAssert.Expect(LogType.Warning, "Trait progression changed in memory but could not be saved.");
+            Assert.That(state.GrantSettledRun(second), Is.False);
+            Assert.That(state.IsThirdFieldRun, Is.False);
+            PlayerPrefs.SetString(Key, saved);
+            Assert.That(state.GrantSettledRun(second), Is.True);
+            yield return Close();
+            yield return Load();
+            state = Find<TraitScreenController>();
+            Assert.That(state.IsThirdFieldRun, Is.True);
+            var hunt = Find<HuntManager>();
+            typeof(HuntManager).GetField("playEntranceSequence", BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(hunt, false);
+            hunt.BeginPrototypeRun();
+            var combat = Find<CombatRunController>();
+            MonsterCombatTarget[] Carriers() => Object.FindObjectsByType<MonsterCombatTarget>(FindObjectsSortMode.None)
+                .Where(t => t.IsActive && t.RunId == combat.CurrentRunId && !string.IsNullOrEmpty(t.CarriedRelicId)).ToArray();
+            var carrier = Carriers().Single();
+            string id = carrier.CarriedRelicId;
+            Assert.That(state.OwnsRelic(id), Is.False);
+            Assert.That(combat.TryApplySkillDamage(combat.CurrentRunId, carrier, 5000), Is.True);
+            combat.AdvanceTime(4f);
+            Assert.That(Carriers(), Is.Empty);
+            combat.AdvanceTime(15f);
+            Assert.That(state.OwnsRelic(id), Is.True);
+            Assert.That(state.IsThirdFieldRun, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator EmptyFieldResultsCountButFullRelicCollectionHasNoCarrier()
+        {
+            yield return Load();
+            var state = Find<TraitScreenController>();
+            var ids = Resources.LoadAll<RelicDefinition>(RelicDefinitionResources.ResourcePath)
+                .Select(x => x.stableId).ToArray();
+            Assert.That(ids, Has.Length.EqualTo(RelicDefinitionResources.ExpectedCount));
+            Assert.That(state.GrantRunRewards(null, ids), Is.True);
+            var hunt = Find<HuntManager>();
+            var combat = Find<CombatRunController>();
+            typeof(HuntManager).GetField("playEntranceSequence", BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(hunt, false);
+            for (int i = 0; i < 2; i++)
+            {
+                hunt.BeginPrototypeRun();
+                combat.AdvanceTime(combat.RemainingSeconds);
+                hunt.ResetPrototypeRun();
+            }
+            Assert.That(state.IsThirdFieldRun, Is.True);
+            hunt.BeginPrototypeRun();
+            var active = Object.FindObjectsByType<MonsterCombatTarget>(FindObjectsSortMode.None)
+                .Where(t => t.IsActive && t.RunId == combat.CurrentRunId).ToArray();
+            Assert.That(active, Is.Not.Empty);
+            Assert.That(active.All(t => string.IsNullOrEmpty(t.CarriedRelicId)), Is.True);
+            combat.AdvanceTime(combat.RemainingSeconds);
+            Assert.That(state.IsThirdFieldRun, Is.False);
+        }
+
+        [UnityTest]
         public IEnumerator PreviewFloatsAboveAStationaryShadow()
         {
             yield return Load();
@@ -124,12 +320,33 @@ namespace CursorHunter.App.Tests
             var screen = Find<PetCollectionScreen>();
             var pets = PetDefinition.Catalog;
             Assert.That(pets.Count, Is.EqualTo(7));
+            Assert.That(pets.Select(p => p.targetCount), Is.EqualTo(Enumerable.Range(1, 7)));
+            Assert.That(pets.Select(p => p.damage), Is.EqualTo(new[] {4, 9, 19, 34, 58, 96, 270000}));
+            Assert.That(pets.Select(p => p.moveSpeed), Is.EqualTo(new[] {4.5f, 6f, 8.4f, 11.2f, 14.8f, 19.5f, 48f}));
+            Assert.That(pets.Select(p => p.attackInterval), Is.EqualTo(new[] {1.6f, 1.45f, 1.35f, 1.2f, 1.05f, .9f, .4f}));
+            for (int i = 1; i < 6; i++)
+                for (int tier = 0; tier < i; tier++)
+                    Assert.That(pets[i].price[tier], Is.GreaterThan(pets[i - 1].price[tier]));
             Assert.That(pets.Select(p => p.price.Length), Is.EqualTo(new[] {1, 2, 3, 4, 5, 6, 0}));
             Assert.That(state.EquippedPet, Is.Null);
             Assert.That(state.TryPurchasePet(pets[6]), Is.False);
             Assert.That(state.TryResearchDragonEgg(), Is.False);
             var petTab = menu.transform.Find("TopMenu/Menus/Button_MainMenu/Button_Pets").GetComponent<Button>();
             Assert.That(petTab.isActiveAndEnabled, Is.True);
+            var bulbs = menu.transform.Find("TopMenu").GetComponentsInChildren<Image>(true)
+                .Where(x => x.name == "Available").ToArray();
+            Assert.That(bulbs.Length, Is.EqualTo(5));
+            Assert.That(bulbs.All(x => x.sprite != null && !x.raycastTarget), Is.True);
+            foreach (var bulb in bulbs)
+            {
+                var left = (RectTransform)bulb.transform.parent.Find("Icon");
+                Assert.That(left, Is.Not.Null, bulb.transform.parent.name);
+                var right = bulb.rectTransform;
+                Assert.That(Vector2.Scale(right.rect.size, right.localScale),
+                    Is.EqualTo(Vector2.Scale(left.rect.size, left.localScale) * .5f));
+                Assert.That(right.anchoredPosition, Is.EqualTo(new Vector2(-left.anchoredPosition.x, left.anchoredPosition.y)));
+            }
+            var petHint = petTab.transform.Find("Available").gameObject;
             ClickAt(petTab, (RectTransform)petTab.transform);
             yield return null;
             Assert.That(screen.isActiveAndEnabled, Is.True);
@@ -138,6 +355,8 @@ namespace CursorHunter.App.Tests
             var preview = gallery.Find("Preview");
 
             Assert.That(state.TryChangeCurrenciesForTesting(0, true), Is.True);
+            yield return null;
+            Assert.That(petHint.activeSelf, Is.False);
             var next = gallery.Find("Next pet").GetComponent<Button>();
             var previous = gallery.Find("Previous pet").GetComponent<Button>();
             var details = screen.transform.Find("Pet details");
@@ -161,7 +380,9 @@ namespace CursorHunter.App.Tests
             Assert.That(state.OwnsPet(pets[0].stableId), Is.False);
             Assert.That(menu.transform.Find("PetDiscoveryCelebration"), Is.Null);
             Assert.That(preview.GetComponentInChildren<Graphic>().color, Is.EqualTo(Color.black));
-            Assert.That(state.TryChangeCurrenciesForTesting(10000, false), Is.True);
+            Assert.That(state.TryChangeCurrenciesForTesting(1000000, false), Is.True);
+            yield return null;
+            Assert.That(petHint.activeSelf, Is.True);
             ClickAt(next, (RectTransform)next.transform);
             Assert.That(state.EquippedPet, Is.Null);
             Assert.That(action.interactable, Is.False);
@@ -179,6 +400,14 @@ namespace CursorHunter.App.Tests
                     next.onClick.Invoke();
                     Assert.That(state.EquippedPet, Is.SameAs(pets[i - 1]));
                 }
+                if (i == 1)
+                {
+                    menu.ShowResearch();
+                    yield return null;
+                    menu.ShowPets();
+                    Assert.That(name.text, Is.EqualTo(pets[1].DisplayName));
+                    Assert.That(state.EquippedPet, Is.SameAs(pets[0]));
+                }
                 // Allow the reactivated purchase row to register for pointer hits.
                 yield return null;
                 Assert.That(preview.GetComponentInChildren<Graphic>().color, Is.EqualTo(Color.black), pets[i].name);
@@ -192,7 +421,7 @@ namespace CursorHunter.App.Tests
                 Assert.That(prices.Length, Is.EqualTo(pets[i].price.Length));
                 for (int gem = 0; gem < prices.Length; gem++)
                 {
-                    Assert.That(prices[gem].text, Is.EqualTo(pets[i].price[gem].ToString("N0", CultureInfo.InvariantCulture)));
+                    Assert.That(prices[gem].text, Is.EqualTo(CompactAmount.Format(pets[i].price[gem])));
                     Assert.That(prices[gem].transform.parent.Find("Gem").GetComponent<Image>().sprite,
                         Is.SameAs(gems.GetIcon(PetDefinition.Currencies[gem])));
                 }
@@ -236,8 +465,11 @@ namespace CursorHunter.App.Tests
             }
             next.onClick.Invoke();
             Assert.That(state.EquippedPet, Is.SameAs(pets[5]));
-            Assert.That(name.text, Is.EqualTo(pets[6].DisplayName));
-            Assert.That(preview.GetComponentInChildren<Graphic>().color, Is.EqualTo(Color.black), "Unhatched dragon");
+            Assert.That(name.text, Is.EqualTo("XXX"));
+            Assert.That(preview.gameObject.activeSelf, Is.True, "Unhatched dragon silhouette");
+            Assert.That(preview.GetComponentInChildren<Graphic>().color, Is.EqualTo(Color.black));
+            Assert.That(padlock.isActiveAndEnabled, Is.True);
+            Assert.That(details.Find("Stats").gameObject.activeSelf, Is.False);
             Assert.That(action.GetComponentsInChildren<TextMeshProUGUI>().Any(label => label.name == "Amount"), Is.False);
             for (int i = 0; i < 6; i++) previous.onClick.Invoke();
             Assert.That(menu.transform.Find("PetDiscoveryCelebration"), Is.Null);
@@ -265,9 +497,123 @@ namespace CursorHunter.App.Tests
         private static void AssertStatsOnly(Transform details)
         {
             Assert.That(details.GetComponentsInChildren<TMP_Text>().Select(t => t.name),
-                Is.EquivalentTo(new[] { "Stats heading", "Attack label", "Attack", "Speed label", "Attack speed" }));
+                Is.EquivalentTo(new[] { "Stats heading", "Attack label", "Attack", "Speed label", "Attack speed",
+                    "Targets label", "Targets", "Movement label", "Movement" }));
             Assert.That(details.GetComponentsInChildren<Button>(), Is.Empty);
             Assert.That(details.Find("Icon_Lock").gameObject.activeSelf, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator CompanionHitsDistinctTargetsInRangeAndUsesPlayerCriticalChance()
+        {
+            var catalog = PetDefinition.Catalog;
+            var save = new TraitProgressionStore.SaveData
+            {
+                version = 17,
+                ownedPets = catalog.Select(p => p.stableId).ToList(),
+                equippedPet = catalog[0].stableId,
+                ownedRelicIds = new List<string> { "relic.thief_shoes" }
+            };
+            PlayerPrefs.SetString(Key, JsonUtility.ToJson(save));
+            yield return Load();
+            var state = Find<TraitScreenController>();
+            var hunt = Find<HuntManager>();
+            var combat = Find<CombatRunController>();
+            const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;
+            typeof(HuntManager).GetField("playEntranceSequence", flags).SetValue(hunt, false);
+            foreach (var definition in new[] { catalog[0], catalog[6] })
+            {
+                Assert.That(state.TryEquipPet(definition), Is.True);
+                hunt.BeginPrototypeRun();
+                var pet = Object.FindFirstObjectByType<PetSkillController>();
+                Assert.That(typeof(PetSkillController).GetField("_teleports", flags).GetValue(pet),
+                    Is.EqualTo(definition.IsDragon));
+                var runtime = typeof(PetSkillController).GetField("_runtime", flags).GetValue(pet);
+                float speed = (float)runtime.GetType().GetProperty("MoveSpeedWorldUnitsPerSecond", flags).GetValue(runtime);
+                Assert.That(speed, Is.EqualTo(definition.moveSpeed * 1.3f).Within(.001f));
+                var root = (Transform)typeof(PetSkillController).GetField("petRoot", flags).GetValue(pet);
+                root.position = new Vector3(100, 100);
+                var targets = new List<MonsterCombatTarget>();
+                try
+                {
+                    for (int i = 0; i < 9; i++)
+                    {
+                        var go = new GameObject("Companion target");
+                        go.transform.position = root.position + Vector3.right * (i == 8 ? 30f : i * .02f);
+                        go.AddComponent<CircleCollider2D>().radius = .005f;
+                        var target = go.AddComponent<MonsterCombatTarget>();
+                        target.EnsureCombatCollider();
+                        target.Initialize(new SpawnSnapshot("test.pet", "test.pet", 5000000, 1, 1, 1, 0), combat.CurrentRunId);
+                        targets.Add(target);
+                    }
+                    typeof(PetSkillController).GetField("_target", flags).SetValue(pet, targets[0]);
+                    var impact = typeof(PetSkillController).GetMethod("ResolveImpact", flags);
+                    foreach (float chance in new[] { 0f, 100f })
+                    {
+                        typeof(PlayerCombatStatsRuntime).GetField("criticalChancePercent", flags)
+                            .SetValue(combat.PlayerCombatStatsRuntime, chance);
+                        var before = targets.Select(t => t.CurrentHealth).ToArray();
+                        impact.Invoke(pet, new object[] { 0f });
+                        for (int i = 0; i < targets.Count; i++)
+                        {
+                            long damage = i < definition.targetCount
+                                ? (long)(definition.damage * (chance == 0 ? 1f : 1.5f)) : 0;
+                            Assert.That(before[i] - targets[i].CurrentHealth, Is.EqualTo(damage), definition.name + " " + i);
+                        }
+                    }
+                    foreach (var t in targets.Skip(1)) t.Unregister();
+                    long remaining = targets[0].CurrentHealth;
+                    impact.Invoke(pet, new object[] { 1f });
+                    Assert.That(remaining - targets[0].CurrentHealth, Is.EqualTo(definition.damage * 1.5f));
+                }
+                finally
+                {
+                    foreach (var t in targets) { t.Unregister(); Object.Destroy(t.gameObject); }
+                    hunt.ResetPrototypeRun();
+                }
+                yield return null;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator EggPriceRejectsShortWalletAndRollsBackFailureWithBookDiscount()
+        {
+            yield return Load();
+            var map = Find<ResearchTestMap>();
+            Assert.That(map.TryGetLayoutFingerprint(out var layout), Is.True);
+            long[] costs = { 1970670, 1131624, 281697, 14266, 8415, 204 };
+            var data = new TraitProgressionStore.SaveData
+            {
+                version = 17, researchLayoutFingerprint = layout,
+                researchRanks = map.nodes.Select(n => new TraitProgressionStore.ResearchRankEntry
+                    { placementId = n.placementId, rank = n.definition.MaxRank }).ToList(),
+                ownedPets = PetDefinition.Catalog.Take(6).Select(p => p.stableId).ToList(),
+                ownedRelicIds = new List<string> { "relic.ancient_book" }
+            };
+            yield return Close();
+            for (int missing = 0; missing <= 6; missing++)
+            {
+                data.gemstoneBalances = costs.ToList();
+                if (missing < 6) data.gemstoneBalances[missing]--;
+                data.garnetBalance = data.gemstoneBalances[0];
+                PlayerPrefs.SetString(Key, JsonUtility.ToJson(data));
+                yield return Load();
+                var state = Find<TraitScreenController>();
+                Assert.That(state.AllResearchMastered && state.AllShopPetsOwned, Is.True);
+                if (missing == 6) PlayerPrefs.SetString(Key, "{\"version\":999}");
+                Assert.That(state.TryResearchDragonEgg(), Is.False);
+                Assert.That(state.HasFieldEgg, Is.False);
+                for (int i = 0; i < 6; i++)
+                    Assert.That(state.GetResearchGemstoneBalance(i), Is.EqualTo(data.gemstoneBalances[i]));
+                if (missing == 6)
+                {
+                    PlayerPrefs.SetString(Key, JsonUtility.ToJson(data));
+                    Assert.That(state.TryResearchDragonEgg(), Is.True);
+                    for (int i = 0; i < 6; i++) Assert.That(state.GetResearchGemstoneBalance(i), Is.Zero);
+                    Assert.That(state.TryResearchDragonEgg(), Is.False);
+                }
+                yield return Close();
+            }
         }
 
         [UnityTest]
@@ -315,15 +661,15 @@ namespace CursorHunter.App.Tests
             foreach (var pet in PetDefinition.Catalog.Where(p => !p.IsDragon))
             {
                 Assert.That(icon.color, Is.EqualTo(Color.black));
-                Assert.That(nodeRect.Find("Name").gameObject.activeSelf, Is.False);
+                Assert.That(nodeRect.Find("Name"), Is.Null);
                 Assert.That(eggButton.interactable, Is.False);
                 Assert.That(state.TryResearchDragonEgg(), Is.False);
-                Assert.That(state.TryHatchDragonEgg(), Is.False);
+                Assert.That(state.OwnsPet(PetDefinition.DragonId), Is.False);
                 Assert.That(state.HasFieldEgg, Is.False);
                 Assert.That(state.TryPurchasePet(pet), Is.True, pet.name);
             }
             Assert.That(icon.color, Is.EqualTo(Color.white));
-            Assert.That(nodeRect.Find("Name").gameObject.activeSelf, Is.True);
+            Assert.That(nodeRect.Find("Name"), Is.Null);
             Assert.That(eggButton.interactable, Is.True);
             var menu = Find<ProgressionTopMenu>();
             menu.ShowPets();
@@ -338,7 +684,14 @@ namespace CursorHunter.App.Tests
             var viewport = map.GetComponentInChildren<ResearchMapNavigation>().viewport;
             Vector2 eggCenter = viewport.InverseTransformPoint(nodeRect.TransformPoint(nodeRect.rect.center));
             Assert.That(Vector2.Distance(eggCenter, viewport.rect.center), Is.LessThan(1f));
+            eggNode.OnPointerEnter(new PointerEventData(Find<EventSystem>()));
+            Assert.That(map.tooltipRoot.activeSelf, Is.True);
+            Assert.That(map.tooltipRoot.GetComponentsInChildren<TMP_Text>().Count(t => t.name == "CostAmount"), Is.EqualTo(6));
+            long[] price = {2119000, 1216800, 302900, 15340, 9048, 219};
+            var balances = Enumerable.Range(0, 6).Select(i => state.GetResearchGemstoneBalance(i)).ToArray();
             ClickAt(eggButton, nodeRect);
+            for (int i = 0; i < price.Length; i++)
+                Assert.That(state.GetResearchGemstoneBalance(i), Is.EqualTo(balances[i] - price[i]));
             Assert.That(state.HasFieldEgg, Is.True);
             Assert.That(state.TryResearchDragonEgg(), Is.False);
             yield return Close();
@@ -359,29 +712,101 @@ namespace CursorHunter.App.Tests
             Assert.That(FindEgg(), Is.SameAs(egg));
             hunt.ResetPrototypeRun();
             Assert.That(state.HasFieldEgg, Is.True);
+            typeof(HuntManager).GetField("playEntranceSequence", BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(hunt, false);
+            hunt.BeginPrototypeRun();
+            combat.AdvanceTime(30f);
+            Assert.That(combat.IsRunActive, Is.False);
+            Assert.That(state.HasFieldEgg && !state.EggBroken, Is.True);
+            hunt.ResetPrototypeRun();
             hunt.BeginPrototypeRun();
             float deadline = Time.realtimeSinceStartup + 12f;
             while (combat.IsEntering && Time.realtimeSinceStartup < deadline) yield return null;
             Assert.That(combat.IsRunning, Is.True, "The field entrance must finish before striking the egg.");
-            if (state.HasFieldEgg)
+            egg = FindEgg();
+            Assert.That(egg, Is.Not.Null);
+            Assert.That(egg.CurrentHealth, Is.EqualTo(CombatRunController.DragonEggHealth));
+            AssertEggFitsAtCommonAspectRatios(combat, egg.GetComponent<PolygonCollider2D>());
+            Assert.That(combat.DurationSeconds, Is.EqualTo(30f).Within(.01f));
+            Assert.That(Find<MonsterSpawner>().ActiveSpawnedCount, Is.Zero);
+            Assert.That(Object.FindFirstObjectByType<PetSkillController>(), Is.Not.Null);
+            Assert.That(combat.TryApplySkillDamage(combat.CurrentRunId, egg, 50000), Is.False);
+            Assert.That(combat.TryApplyPetDamage(combat.CurrentRunId, egg, 100), Is.True);
+            long afterPet = egg.CurrentHealth;
+            string pending = PlayerPrefs.GetString(Key);
+            PlayerPrefs.SetString(Key, "{\"version\":999}");
+            LogAssert.Expect(LogType.Warning, "Trait progression changed in memory but could not be saved.");
+            LogAssert.Expect(LogType.Warning, $"Run '{combat.CurrentRunId}' produced rewards, but progression settlement could not be saved.");
+            var cursor = new GameObject("Test cursor").AddComponent<CircleCollider2D>();
+            try
             {
-                egg = FindEgg();
-                Assert.That(egg, Is.Not.Null);
-                Assert.That(combat.TryApplySkillDamage(combat.CurrentRunId, egg, 1), Is.True);
+                cursor.transform.position = egg.transform.position + Vector3.right * 100f;
+                combat.TryAttack(cursor);
+                Assert.That(egg.CurrentHealth, Is.EqualTo(afterPet));
+                var shell = egg.GetComponent<PolygonCollider2D>();
+                Assert.That(shell.OverlapPoint(shell.bounds.min), Is.False);
+                cursor.transform.position = shell.bounds.center;
+                for (int i = 0; combat.IsRunning && i < 98; i++)
+                {
+                    combat.TryAttack(cursor);
+                    // Manual clock stepping does not tick the pet's MonoBehaviour.
+                    if (combat.IsRunning && i % 3 == 0)
+                        combat.TryApplyPetDamage(combat.CurrentRunId, egg, state.EquippedPet.damage);
+                    if (combat.IsRunning) combat.AdvanceTime(.301f);
+                }
+                Assert.That(combat.IsRunActive, Is.False);
+                Assert.That(combat.EffectiveDamage, Is.EqualTo(CombatRunController.DragonEggHealth));
+                Assert.That(combat.DefeatedCount, Is.Zero);
             }
-            yield return null;
-            Assert.That(state.EquippedPet.stableId, Is.EqualTo(PetDefinition.DragonId));
+            finally
+            {
+                PlayerPrefs.SetString(Key, pending);
+                Object.Destroy(cursor.gameObject);
+            }
+            Assert.That(state.HasFieldEgg && !state.EggBroken, Is.True);
+            Assert.That(hunt.TrySavePendingRunRewards(), Is.True);
+            Assert.That(hunt.TrySavePendingRunRewards(), Is.True);
+            Assert.That(state.OwnsPet(PetDefinition.DragonId), Is.False);
+            Assert.That(state.EggBroken, Is.True);
             Assert.That(state.HasFieldEgg, Is.False);
-            Assert.That(Object.FindFirstObjectByType<PetSkillController>().name, Is.EqualTo(PetDefinition.DragonId));
+            Assert.That(state.BossPoints, Is.Zero);
             hunt.ResetPrototypeRun();
             yield return Close();
             yield return Load();
             state = Find<TraitScreenController>();
+            Assert.That(state.EggBroken && !state.HasFieldEgg, Is.True);
+            menu = Find<ProgressionTopMenu>();
+            menu.ShowPets();
+            pets = Find<PetCollectionScreen>();
+            var arrow = pets.transform.Find("Pet gallery/Next pet").GetComponent<Button>();
+            arrow.onClick.Invoke();
+            yield return null;
+            var free = pets.transform.Find("Pet details/Pet action").GetComponent<Button>();
+            Assert.That(free.interactable, Is.True);
+            Assert.That(free.GetComponentInChildren<TMP_Text>().text, Is.EqualTo(LocalizationCatalog.Get("ui.pets.tame", "길들이기")));
+            Assert.That(pets.transform.Find("Pet gallery/Preview").GetComponentInChildren<Graphic>().color, Is.EqualTo(Color.black));
+            Assert.That(pets.transform.Find("Pet details/Icon_Lock").gameObject.activeSelf, Is.True);
+            Assert.That(pets.transform.Find("Pet details/Stats").gameObject.activeSelf, Is.False);
+            Assert.That(state.OwnsPet(PetDefinition.DragonId), Is.False);
+            Assert.That(menu.transform.Find("TopMenu/Menus/Button_MainMenu/Button_Pets/Available").gameObject.activeSelf, Is.True);
+            var wallet = Enumerable.Range(0, 6).Select(i => state.GetResearchGemstoneBalance(i)).ToArray();
+            ClickAt(free, (RectTransform)free.transform);
+            Assert.That(state.TryPurchasePet(PetDefinition.Find(PetDefinition.DragonId)), Is.False);
             Assert.That(state.EquippedPet.stableId, Is.EqualTo(PetDefinition.DragonId));
-            Find<ProgressionTopMenu>().ShowPets();
+            Assert.That(wallet, Is.EqualTo(Enumerable.Range(0, 6).Select(i => state.GetResearchGemstoneBalance(i))));
+            yield return null;
+            var obtain = menu.transform.Find("PetDiscoveryCelebration/PetDiscoveryPanel/PetDiscoveryConfirm").GetComponent<Button>();
+            ClickAt(obtain, (RectTransform)obtain.transform);
+            yield return null;
+            var creditsEnd = menu.transform.Find("EndingCelebration/EndingPanel/EndingConfirm").GetComponent<Button>();
+            Assert.That(state.DragonCreditsPending, Is.True);
+            ClickAt(creditsEnd, (RectTransform)creditsEnd.transform);
+            Assert.That(state.DragonCreditsPending, Is.False);
+            Assert.That(menu.transform.Find("TopMenu/Menus/Button_MainMenu/Button_Pets/Available").gameObject.activeSelf, Is.False);
             var dragonPreview = Find<PetCollectionScreen>().transform.Find("Pet gallery/Preview");
             AssertStatsOnly(Find<PetCollectionScreen>().transform.Find("Pet details"));
             Assert.That(dragonPreview.GetComponentInChildren<Graphic>().color, Is.EqualTo(Color.white));
+            Assert.That(pets.transform.Find("Pet details/Stats/Movement").GetComponent<TMP_Text>().text, Is.EqualTo("∞"));
             Find<HuntManager>().BeginPrototypeRun();
             Assert.That(FindEgg(), Is.Null);
             yield return null;
@@ -407,6 +832,41 @@ namespace CursorHunter.App.Tests
             var hit = HitAt(area);
             Assert.That(ExecuteEvents.GetEventHandler<IPointerClickHandler>(hit), Is.SameAs(expected.gameObject), hit.name);
             ExecuteEvents.ExecuteHierarchy(hit, new PointerEventData(Find<EventSystem>()), ExecuteEvents.pointerClickHandler);
+        }
+
+        private static void AssertEggFitsAtCommonAspectRatios(CombatRunController combat, PolygonCollider2D shell)
+        {
+            var camera = Camera.main;
+            Assert.That(camera, Is.Not.Null);
+            float original = camera.aspect;
+            try
+            {
+                foreach (float aspect in new[] { 4f / 3, 16f / 10, 16f / 9, 21f / 9 })
+                {
+                    camera.aspect = aspect;
+                    combat.AdvanceTime(.001f);
+                    Physics2D.SyncTransforms();
+                    var bounds = shell.bounds;
+                    var min = camera.WorldToViewportPoint(bounds.min);
+                    var max = camera.WorldToViewportPoint(bounds.max);
+                    Assert.That(min.x, Is.GreaterThanOrEqualTo(.04f));
+                    Assert.That(max.x, Is.LessThanOrEqualTo(.96f));
+                    Assert.That(min.y, Is.GreaterThanOrEqualTo(.06f));
+                    Assert.That(max.y, Is.LessThanOrEqualTo(.86f));
+                    var field = combat.Battlefield.WorldBounds;
+                    float bottom = Mathf.Max(field.yMin, camera.ViewportToWorldPoint(new Vector3(0, .06f, 0)).y);
+                    float top = Mathf.Min(field.yMax, camera.ViewportToWorldPoint(new Vector3(0, .86f, 0)).y);
+                    Assert.That(bounds.size.y / (top - bottom), Is.EqualTo(.75f).Within(.01f));
+                    Assert.That(shell.OverlapPoint(bounds.center), Is.True);
+                    Assert.That(shell.OverlapPoint(bounds.max), Is.False);
+                }
+            }
+            finally
+            {
+                camera.aspect = original;
+                combat.AdvanceTime(.001f);
+                Physics2D.SyncTransforms();
+            }
         }
 
         private static MonsterCombatTarget FindEgg() =>

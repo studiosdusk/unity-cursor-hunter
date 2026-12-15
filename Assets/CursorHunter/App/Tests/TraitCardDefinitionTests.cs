@@ -177,8 +177,6 @@ namespace CursorHunter.App.Tests
                 Assert.That(piggy.TryValidate(out error), Is.False);
                 piggy.gameplay.piggyBank.killThreshold = 150;
                 Assert.That(piggy.TryValidate(out error), Is.True, error);
-                piggy.gameplay.piggyBank.rewardMultiplier = 0;
-                Assert.That(piggy.TryValidate(out error), Is.False);
             }
             finally { Object.DestroyImmediate(piggy); }
         }

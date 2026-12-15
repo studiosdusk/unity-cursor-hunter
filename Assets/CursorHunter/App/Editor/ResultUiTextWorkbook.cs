@@ -35,7 +35,8 @@ namespace CursorHunter.App.Editor
             "ui.result.rewards.heading", "ui.result.experience",
             "ui.result.gem.garnet", "ui.result.gem.topaz", "ui.result.gem.amethyst", "ui.result.gem.sapphire", "ui.result.gem.diamond", "ui.result.gem.dragon",
             "ui.result.hint", "ui.result.empty.gems", "ui.result.confirm", "ui.result.action.retry.failed",
-            "ui.result.relic.discovery"
+            "ui.result.relic.discovery", "ui.result.boss.point",
+            "ui.result.action.dragon", "ui.egg.hatch", "ui.egg.dragon", "ui.egg.equipped", "ui.egg.retry"
         };
         private static readonly HashSet<string> FormattedKeys = new HashSet<string>(StringComparer.Ordinal)
         {

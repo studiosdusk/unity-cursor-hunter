@@ -1,6 +1,102 @@
 {
     "entries": [
         {
+            "key": "ui.traits.bank_remaining",
+            "ko": "남은 횟수 {0}회",
+            "en": "Rewards left {0}",
+            "translations": []
+        },
+        {
+            "key": "ui.pets.tame",
+            "ko": "길들이기",
+            "en": "Tame",
+            "translations": []
+        },
+        {
+            "key": "ui.pets.thanks",
+            "ko": "함께 모험해 주셔서 감사합니다",
+            "en": "Thank you for adventuring with us",
+            "translations": []
+        },
+        {
+            "key": "ui.pets.created_by",
+            "ko": "제작",
+            "en": "Created by",
+            "translations": []
+        },
+        {
+            "key": "ui.result.action.dragon",
+            "ko": "부화 준비",
+            "en": "Prepare to hatch",
+            "translations": []
+        },
+        {
+            "key": "ui.egg.name",
+            "ko": "용의 알",
+            "en": "Dragon Egg",
+            "translations": []
+        },
+        {
+            "key": "ui.egg.hatch",
+            "ko": "부화 완료",
+            "en": "Hatched!",
+            "translations": []
+        },
+        {
+            "key": "ui.egg.dragon",
+            "ko": "베이비 드래곤 부화 완료",
+            "en": "Baby Dragon hatched!",
+            "translations": []
+        },
+        {
+            "key": "ui.egg.equipped",
+            "ko": "베이비 드래곤이 동행합니다.",
+            "en": "Baby Dragon has joined you.",
+            "translations": []
+        },
+        {
+            "key": "ui.egg.retry",
+            "ko": "다음 일반 전투에서 다시 도전하세요.",
+            "en": "Try again in your next field battle.",
+            "translations": []
+        },
+        {
+            "key": "ui.pets.egg_description",
+            "ko": "다음 일반 전투에서 알을 깨면 베이비 드래곤이 부화합니다.",
+            "en": "Break the egg in your next field battle to hatch Baby Dragon.",
+            "translations": []
+        },
+        {
+            "key": "ui.pets.egg_price",
+            "ko": "가격",
+            "en": "Price",
+            "translations": []
+        },
+        {
+            "key": "ui.world.point_help",
+            "ko": "보스 포인트 · 각 보스 첫 처치 시 1점",
+            "en": "Boss points · Earn 1 per first clear",
+            "translations": []
+        },
+        {
+            "key": "ui.result.boss.point",
+            "ko": "보스 포인트",
+            "en": "Boss point",
+            "translations": []
+        },
+        {
+            "key": "ui.pets.targets",
+            "ko": "공격 대상",
+            "en": "Targets",
+            "translations": []
+        },
+        {
+            "key": "ui.pets.movement",
+            "ko": "이동 속도",
+            "en": "Move speed",
+            "translations": []
+        },
+        {
             "key": "ui.pets.tab",
             "ko": "펫",
             "en": "Pets",
@@ -58,12 +154,6 @@
             "key": "ui.pets.short",
             "ko": "잼스톤 부족",
             "en": "Not enough gems",
-            "translations": []
-        },
-        {
-            "key": "ui.pets.egg_done",
-            "ko": "용의 알 · 연구 완료",
-            "en": "Dragon egg · Researched",
             "translations": []
         },
         {

@@ -147,7 +147,7 @@ namespace CursorHunter.App.Tests
             var orb = old.skills.Single(item => item.id == "skill.magic_ball");
             orb.upgrades = new[] { new SkillStatUpgradeInformation { statId = "radius", delta = 1 } };
             Assert.That(document.UpgradeResearchBalanceOverride(old), Is.True);
-            Assert.That(old.monsters[8].hitPoints, Is.EqualTo(180));
+            Assert.That(old.monsters[8].hitPoints, Is.EqualTo(297));
             Assert.That(old.monsters[8].gemstoneId, Is.EqualTo("gem.diamond"));
             Assert.That(old.stats.normalFieldDurationSeconds, Is.EqualTo(15));
             Assert.That(old.rules.bossFieldDurationSeconds, Is.EqualTo(41));
@@ -157,13 +157,18 @@ namespace CursorHunter.App.Tests
             Assert.That(old.monsters[8].hitPoints, Is.EqualTo(456));
         }
 
-        [Test]
-        public void Version5BalancePatchUpdatesOnlyUneditedMonsterHealthAndOnlyOnce()
+        [TestCase(5)]
+        [TestCase(6)]
+        [TestCase(7)]
+        public void PreviousBalancePatchUpdatesOnlyUneditedMonsterHealthAndOnlyOnce(int version)
         {
             var document = GameDataDocument.Load();
             var saved = GameDataDocument.Load().information;
-            saved.balanceVersion = 5;
-            long[] previousHealth = { 10, 15, 20, 30, 45, 60, 85, 100, 120, 180 };
+            saved.balanceVersion = version;
+            long[] previousHealth = version == 5
+                ? new long[] { 10, 15, 20, 30, 45, 60, 85, 100, 120, 180 }
+                : version == 6 ? new long[] { 10, 23, 30, 45, 68, 90, 128, 150, 180, 270 }
+                : new long[] { 10, 26, 34, 52, 78, 99, 150, 165, 198, 297 };
             for (int i = 0; i < saved.monsters.Length; i++)
                 saved.monsters[i].hitPoints = previousHealth[i];
             saved.monsters[0].hitPoints = 14;
@@ -171,11 +176,11 @@ namespace CursorHunter.App.Tests
             saved.monsters[1].spawnIntervalSeconds = 3;
 
             Assert.That(document.UpgradeResearchBalanceOverride(saved), Is.True);
-            Assert.That(saved.balanceVersion, Is.EqualTo(6));
+            Assert.That(saved.balanceVersion, Is.EqualTo(8));
             Assert.That(GameInformationJson.TryDeserialize(GameInformationJson.Serialize(saved), out var reloaded, out var error), Is.True, error);
             Assert.That(document.UpgradeResearchBalanceOverride(reloaded), Is.False);
             Assert.That(reloaded.monsters.Select(m => m.hitPoints),
-                Is.EqualTo(new long[] { 14, 23, 30, 45, 68, 90, 128, 207, 180, 270 }));
+                Is.EqualTo(new long[] { 14, 26, 34, 78, 117, 149, 225, 207, 297, 446 }));
             Assert.That(reloaded.monsters.Single(m => m.id == "monster.02").spawnIntervalSeconds, Is.EqualTo(3));
         }
 
@@ -184,7 +189,7 @@ namespace CursorHunter.App.Tests
         {
             string[] gems = { "garnet", "topaz", "topaz", "amethyst", "amethyst", "sapphire", "sapphire", "diamond", "diamond", "dragon" };
             int[] amounts = { 8, 6, 6, 4, 4, 2, 2, 2, 2, 1 };
-            int[] health = { 10, 23, 30, 45, 68, 90, 128, 150, 180, 270 };
+            int[] health = { 10, 26, 34, 78, 117, 149, 225, 248, 297, 446 };
             var snapshot = GameDataDocument.Load().information.ToCombatSnapshot("base");
             Assert.That(snapshot.Monsters.Count, Is.EqualTo(gems.Length));
             for (int i = 0; i < gems.Length; i++)
@@ -229,8 +234,8 @@ namespace CursorHunter.App.Tests
                 Assert.That(combat.TryCompleteRun(RunEndReason.TimeExpired, RunSettlementPolicy.Eligible, out var result), Is.True);
                 var earned = result.Rewards.ToDictionary(item => item.CurrencyId, item => item.Amount);
                 Assert.That(earned, Is.EqualTo(new Dictionary<string, long> {
-                    { "gem.garnet", 8 }, { "gem.topaz", 12 }, { "gem.amethyst", 8 },
-                    { "gem.sapphire", 4 }, { "gem.diamond", 4 }, { "gem.dragon", 1 }
+                    { "gem.garnet", 8 }, { "gem.topaz", 15 }, { "gem.amethyst", 13 },
+                    { "gem.sapphire", 6 }, { "gem.diamond", 6 }, { "gem.dragon", 1 }
                 }));
             }
             finally { UnityEngine.Object.DestroyImmediate(root); }

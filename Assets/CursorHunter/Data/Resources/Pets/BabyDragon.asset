@@ -18,7 +18,9 @@ MonoBehaviour:
   englishName: Baby Dragon
   portrait: {fileID: 21300000, guid: 55c6e7b9e287cc04bb9ebd189f1424c6, type: 3}
   skeleton: {fileID: 11400000, guid: 1397bd6bf2c8fb24987114547a28b61f, type: 2}
-  damage: 28
-  attackInterval: 1.2
+  damage: 270000
+  attackInterval: 0.4
+  targetCount: 7
+  moveSpeed: 48.0
   price:
   eggIcon: {fileID: 21300000, guid: 89bb94bff3c0941c68d7c5b201275290, type: 3}

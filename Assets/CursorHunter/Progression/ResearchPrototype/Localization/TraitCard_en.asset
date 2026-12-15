@@ -135,7 +135,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6124436007673856
-    m_Localized: Earn a currency reward for every {count} normal monsters defeated.
+    m_Localized: Every {count} normal kills in a run earn gems from the last boss
+      you beat. Up to 10 times.
     m_Metadata:
       m_Items: []
   - m_Id: 7999760450445312

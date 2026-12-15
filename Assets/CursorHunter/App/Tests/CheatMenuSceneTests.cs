@@ -30,6 +30,7 @@ namespace CursorHunter.App.Tests
                     ["reset_relics"] = "유물 진행 상황 초기화", ["grant_currencies"] = "모든 재화 999,999 지급",
                     ["clear_currencies"] = "모든 재화 0으로", ["increase_user_level"] = "유저 레벨 1 올리기",
                     ["reset_all_progress"] = "모든 진행도 초기화",
+                    ["master_all_research"] = "모든 연구 활성", ["clear_all_bosses"] = "모든 보스 처치",
                     ["grant_gold_trait_cards"] = "모든 황금 특성 카드 획득",
                     ["guarantee_diamond_next_reroll"] = "다음 특성카드 재설정 시 다이아 카드 등장!" };
                 foreach (var entry in expected)

@@ -117,7 +117,6 @@ namespace CursorHunter.App.Tests
             var objects = new List<GameObject>();
             TraitCardDefinition card = null;
             int originalThreshold = 0;
-            int originalMultiplier = 0;
             try
             {
                 foreach (string key in keys) PlayerPrefs.DeleteKey(key);
@@ -127,12 +126,9 @@ namespace CursorHunter.App.Tests
                 var progression = Find<TraitScreenController>(scene);
                 card = progression.GetTraitCard("trait_card.piggy_bank");
                 originalThreshold = card.gameplay.piggyBank.killThreshold;
-                originalMultiplier = card.gameplay.piggyBank.rewardMultiplier;
                 card.gameplay.piggyBank.killThreshold = 3;
-                card.gameplay.piggyBank.rewardMultiplier = 7;
                 var loadout = TraitCardCombatLoadout.Capture(progression);
                 Assert.That(loadout.Effects.OfType<PiggyBankTraitSnapshot>().Single().KillThreshold, Is.EqualTo(3));
-                Assert.That(loadout.Effects.OfType<PiggyBankTraitSnapshot>().Single().RewardMultiplier, Is.EqualTo(7));
                 var root = new GameObject("PiggySoCombat"); objects.Add(root);
                 var combat = root.AddComponent<CombatRunController>();
                 var request = new RunRequest(RunId.Create(), 1, 1, RunMode.NormalField, string.Empty, 1, 30);
@@ -140,7 +136,7 @@ namespace CursorHunter.App.Tests
                 Assert.That(combat.ConfigureTraitEffects(loadout.Effects), Is.True);
                 Assert.That(combat.CommitStart(), Is.True);
                 int payouts = 0;
-                combat.PiggyBankPaid += (_, rewards) => { payouts++; Assert.That(rewards.Single().Amount, Is.EqualTo(21)); };
+                combat.PiggyBankPaid += (_, rewards) => { payouts++; Assert.That(rewards.Single(x => x.CurrencyId == "gem.garnet").Amount, Is.EqualTo(1200)); };
                 for (int i = 0; i < 3; i++)
                 {
                     var victim = new GameObject("PiggySoVictim"); objects.Add(victim);
@@ -152,7 +148,7 @@ namespace CursorHunter.App.Tests
             }
             finally
             {
-                if (card != null) { card.gameplay.piggyBank.killThreshold = originalThreshold; card.gameplay.piggyBank.rewardMultiplier = originalMultiplier; }
+                if (card != null) { card.gameplay.piggyBank.killThreshold = originalThreshold; }
                 foreach (var obj in objects) if (obj != null) Object.Destroy(obj);
                 if (scene.IsValid() && scene.isLoaded) SceneManager.UnloadSceneAsync(scene);
                 for (int i = 0; i < keys.Length; i++)
@@ -424,7 +420,11 @@ namespace CursorHunter.App.Tests
         public IEnumerator MainCombatUsesCapturedEffectsAndSettlesChestExperienceAndRewardOnce()
         {
 #if UNITY_EDITOR
-            string[] keys = { Key, Key + ".before-v6", Key + ".before-v12" };
+            // The chest must be the only Dragon Stone source, even after an all-monsters balance preview.
+            string[] keys = {
+                Key, Key + ".before-v6", Key + ".before-v12",
+                "cursor_hunter.balance_patch.game_data.v1", "cursor_hunter.balance_patch.progression.v1"
+            };
             var previous = keys.Select(k => PlayerPrefs.HasKey(k) ? PlayerPrefs.GetString(k) : null).ToArray();
             Scene scene = default;
             HuntManager hunt = null;
@@ -484,7 +484,12 @@ namespace CursorHunter.App.Tests
                 Assert.That(chest.MonsterId, Is.EqualTo(chestCard.gameplay.treasureChest.monsterDefinition.MonsterId));
                 Assert.That(chest.GarnetReward, Is.EqualTo(chestCard.gameplay.treasureChest.monsterDefinition.GarnetReward));
                 var spawner = Find<MonsterSpawner>(scene);
-                Assert.That(spawner.CurrentSpawnPlan.Entries.Any(entry => entry.Snapshot.BonusDropCurrencyId == "gem.dragon"), Is.False);
+                // Only enabled, positive-quantity rolls can supply a HUD currency.
+                var suppliers = spawner.CurrentSpawnPlan.Entries.Select(entry => entry.Snapshot)
+                    .Where(row => spawner.IsSpeciesEnabled(row.MonsterId) &&
+                        row.BonusDropCurrencyId == "gem.dragon" && row.BonusDropAmount > 0 &&
+                        row.BonusDropChancePercent > 0).Select(row => row.MonsterId).ToArray();
+                Assert.That(suppliers, Is.Empty, "This profile should unlock dragon stones only through its chest.");
                 var gemstoneList = Find<CombatGemstoneList>(scene);
                 Assert.That(gemstoneList.GetComponentsInChildren<GemstoneIconView>()
                     .Any(icon => icon.GemstoneId == "gem.dragon"), Is.True,

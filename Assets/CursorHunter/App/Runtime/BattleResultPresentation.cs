@@ -41,6 +41,8 @@ namespace CursorHunter.App
         [SerializeField] private TMP_FontAsset relicDiscoveryFont;
         [SerializeField] private TMP_Text subtitle;
         [SerializeField] private TMP_Text rewardHeading;
+        [SerializeField] private Sprite bossPointIcon;
+        private const string BossPoint = "boss.point";
         [SerializeField] private TMP_Text hint;
         [SerializeField] private TMP_Text emptyRewards;
         [SerializeField] private RectTransform rewardRows;
@@ -93,6 +95,23 @@ namespace CursorHunter.App
 
         private void Awake()
         {
+            if (bossPointIcon != null && rewards.Length > 0)
+            {
+                // The medal follows the same layout, localization and counting animation as gems.
+                var template = rewards[0];
+                var group = Instantiate(template.group, rewardRows, false);
+                group.name = "Reward_boss_point";
+                var icon = (RectTransform)group.transform.GetChild(template.icon.GetSiblingIndex());
+                icon.GetComponent<Image>().sprite = bossPointIcon;
+                Array.Resize(ref rewards, rewards.Length + 1);
+                rewards[rewards.Length - 1] = new RewardRow
+                {
+                    currencyId = BossPoint, group = group, icon = icon,
+                    name = group.transform.GetChild(template.name.transform.GetSiblingIndex()).GetComponent<TMP_Text>(),
+                    amount = group.transform.GetChild(template.amount.transform.GetSiblingIndex()).GetComponent<TMP_Text>()
+                };
+                rewards[rewards.Length - 1].amount.color = new Color32(255, 202, 74, 255);
+            }
             upgradeButton.onClick.AddListener(OpenUpgrades);
             retryButton.onClick.AddListener(Retry);
             skipButton.onClick.AddListener(CompleteReveal);
@@ -235,14 +254,17 @@ namespace CursorHunter.App
                     title,
                     retired ? "ui.result.retired.title" : "ui.result.title",
                     retired ? "사냥 중도 포기" : "전투 종료");
-            subtitle.gameObject.SetActive(_navigationFailed || result.SettlementPolicy == RunSettlementPolicy.Discard);
-            SetLocalizedText(
-                subtitle,
-                _navigationFailed ? "ui.result.action.retry.failed" : retired && boss ? "ui.result.boss.retired.subtitle" :
-                    boss && !result.BossDefeated ? "ui.result.boss.failed.subtitle" : "ui.result.test.no.reward",
-                _navigationFailed ? "진행을 완료하지 못했습니다. 다시 눌러 재시도하세요." : retired && boss ? "보스 처치 전에 포기하여 획득한 보상이 없습니다." : boss && !result.BossDefeated
-                    ? "시간 안에 토벌하지 못했습니다. 강화 후 다시 도전하세요."
-                    : "테스트 전투 · 보상 미지급");
+            bool showSubtitle = _navigationFailed ||
+                (result.SettlementPolicy == RunSettlementPolicy.Discard && !(boss && retired));
+            subtitle.gameObject.SetActive(showSubtitle);
+            if (!showSubtitle)
+                subtitle.text = string.Empty;
+            else if (_navigationFailed)
+                SetLocalizedText(subtitle, "ui.result.action.retry.failed", "진행을 완료하지 못했습니다. 다시 눌러 재시도하세요.");
+            else if (boss && !result.BossDefeated)
+                SetLocalizedText(subtitle, "ui.result.boss.failed.subtitle", "시간 안에 토벌하지 못했습니다. 강화 후 다시 도전하세요.");
+            else
+                SetLocalizedText(subtitle, "ui.result.test.no.reward", "테스트 전투 · 보상 미지급");
 
             TMP_Text upgradeLabel = upgradeButton.GetComponentInChildren<TMP_Text>(true);
             if (upgradeLabel != null)
@@ -300,6 +322,7 @@ namespace CursorHunter.App
 
         private static string GemFallback(string currencyId) => currencyId switch
         {
+            BossPoint => "보스 포인트",
             "gem.garnet" => "가넷",
             "gem.topaz" => "토파즈",
             "gem.amethyst" => "자수정",
@@ -661,14 +684,14 @@ namespace CursorHunter.App
         {
             if (row.displayed == value) return;
             row.displayed = value;
-            row.amount.text = "+" + value.ToString("N0", CultureInfo.InvariantCulture);
+            row.amount.text = "+" + CompactAmount.Format(value);
         }
 
         private void SetExperienceAmount(long value)
         {
             if (experienceAmount == null || _displayedExperience == value) return;
             _displayedExperience = value;
-            experienceAmount.text = "+" + value.ToString("N0", CultureInfo.InvariantCulture);
+            experienceAmount.text = "+" + CompactAmount.Format(value);
         }
 
         private void ResizeResult()
@@ -678,7 +701,7 @@ namespace CursorHunter.App
             float availableHeight = rewardRows.rect.height;
             float rowHeight = Mathf.Min(150f, (availableHeight - spacing * (count - 1)) / count);
             float textSize = Mathf.Lerp(64f, 30f, Mathf.Clamp01((_visibleRewardCount - 1) / 5f));
-            float iconSize = Mathf.Clamp(rowHeight * 0.8f, 38f, 100f);
+            float iconSize = Mathf.Min(rowHeight * 0.8f, 100f);
             foreach (RewardRow row in rewards)
             {
                 if (row.group == null) continue;
@@ -714,6 +737,8 @@ namespace CursorHunter.App
 
         public static long GetEarned(RunResult result, string currencyId)
         {
+            if (currencyId == BossPoint)
+                return result.GrantsBossPoint ? 1L : 0L;
             long amount = 0;
             bool found = false;
             if (result.Rewards != null)

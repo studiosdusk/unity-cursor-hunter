@@ -16,10 +16,10 @@ MonoBehaviour:
   bossId: boss.09
   displayName: 일개미
   visualPrefab: {fileID: 5612695387504037353, guid: 18ea0d5bd3b0b48529af5e507c52c795, type: 3}
-  maxHealth: 14656
+  maxHealth: 22800
   moveSpeed: 0.6
-  visualScale: 2.1
-  hitArea: {x: 1.8, y: 2.1}
+  visualScale: 3.15
+  hitArea: {x: 2.7, y: 3.15}
   movementMode: 0
   specialAbility: 0
   abilityInterval: 4
@@ -27,12 +27,14 @@ MonoBehaviour:
   abilityStrength: 0
   clearRewards:
   - currencyId: gem.garnet
-    amount: 8157
+    amount: 80000
   - currencyId: gem.topaz
-    amount: 2855
+    amount: 32000
   - currencyId: gem.amethyst
-    amount: 1224
+    amount: 6500
   - currencyId: gem.sapphire
-    amount: 489
+    amount: 320
   - currencyId: gem.diamond
-    amount: 204
+    amount: 100
+  - currencyId: gem.dragon
+    amount: 9

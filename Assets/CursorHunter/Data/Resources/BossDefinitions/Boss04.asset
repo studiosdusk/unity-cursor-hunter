@@ -16,10 +16,10 @@ MonoBehaviour:
   bossId: boss.04
   displayName: 골렘
   visualPrefab: {fileID: 1262332049845763274, guid: cbdaa21cc641e4c6284c48dbb9017356, type: 3}
-  maxHealth: 2286
+  maxHealth: 4500
   moveSpeed: 0.45
-  visualScale: 2
-  hitArea: {x: 1.8, y: 2.1}
+  visualScale: 3
+  hitArea: {x: 2.7, y: 3.15}
   movementMode: 0
   specialAbility: 2
   abilityInterval: 4.0
@@ -27,8 +27,14 @@ MonoBehaviour:
   abilityStrength: 0.5
   clearRewards:
   - currencyId: gem.garnet
-    amount: 2197
+    amount: 8000
   - currencyId: gem.topaz
-    amount: 769
+    amount: 2200
   - currencyId: gem.amethyst
-    amount: 330
+    amount: 450
+  - currencyId: gem.sapphire
+    amount: 30
+  - currencyId: gem.diamond
+    amount: 12
+  - currencyId: gem.dragon
+    amount: 4

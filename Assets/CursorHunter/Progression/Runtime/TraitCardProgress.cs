@@ -52,7 +52,8 @@ namespace CursorHunter.Progression
         public long RevealCost => (long)Level + 1;
         public bool Revealed => state.revealed;
         public bool Complete => state.ownedIds.Count == catalog.Count;
-        public bool CanReveal => !Complete && !Revealed && state.candidateIds.Count > 0 && Points >= RevealCost;
+        public bool CanAffordReveal => !Complete && !Revealed && Points >= RevealCost;
+        public bool CanReveal => CanAffordReveal && state.candidateIds.Count > 0;
         public bool CanReroll => !Complete && Revealed && state.candidateIds.Count > 0 && RemainingRerolls > 0;
         public IReadOnlyList<string> OwnedIds => state.ownedIds.AsReadOnly();
         public IReadOnlyList<string> CandidateIds => state.candidateIds.AsReadOnly();
@@ -98,13 +99,12 @@ namespace CursorHunter.Progression
         internal string SelectedStageId => state.selectedStageId;
         internal bool OwnsStage(string id) => state.purchasedStageIds.Contains(id);
 
-        internal bool CommitStage(string id, bool purchase, int cost)
+        internal bool CommitStage(string id, bool purchase)
         {
             var next = state.Copy();
             if (purchase)
             {
-                if (cost < 0 || next.points < cost || next.purchasedStageIds.Contains(id)) return false;
-                next.points -= cost;
+                if (next.purchasedStageIds.Contains(id)) return false;
                 next.purchasedStageIds.Add(id);
             }
             next.selectedStageId = id;
@@ -191,9 +191,14 @@ namespace CursorHunter.Progression
             return Commit(next);
         }
 
-        public bool Reset()
+        public bool Reset(bool resetStages = false)
         {
             var next = new TraitCardProgressData();
+            if (!resetStages)
+            {
+                next.selectedStageId = state.selectedStageId;
+                next.purchasedStageIds = new List<string>(state.purchasedStageIds);
+            }
             Deal(next);
             return Commit(next);
         }

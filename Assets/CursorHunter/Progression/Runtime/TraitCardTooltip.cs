@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using CursorHunter.Data;
 using DG.Tweening;
 using TMPro;
@@ -25,7 +24,6 @@ namespace CursorHunter.Progression
         private Tween tween;
         private Quaternion baseRotation;
         private Color? normalTitleColor;
-        private static readonly Regex Words = new Regex(@"\S+");
 
         private void Awake()
         {
@@ -35,12 +33,15 @@ namespace CursorHunter.Progression
             if (tooltipRoot != null) tooltipRoot.SetActive(false);
         }
 
-        public void Show(TraitCardDefinition card, RectTransform anchor)
+        private int remaining;
+
+        public void Show(TraitCardDefinition card, RectTransform anchor, int remainingPayments = 10)
         {
             if (!isActiveAndEnabled || card == null || anchor == null || tooltipRoot == null || tooltipPanel == null ||
                 title == null || description == null) return;
             Hide();
             definition = card;
+            remaining = remainingPayments;
             if (normalTitleColor == null) normalTitleColor = title.color;
             title.color = card.rank == TraitCardRank.Diamond ? diamondTitleColor :
                 card.rank == TraitCardRank.Gold ? goldTitleColor : normalTitleColor.Value;
@@ -76,7 +77,13 @@ namespace CursorHunter.Progression
         private void SetDescription(string value)
         {
             if (description != null && definition != null)
-                description.text = Words.Replace(TraitCardTextFormatter.Format(value, definition.gameplay), "<nobr>$0</nobr>");
+            {
+                LocalizedTypography.ApplyLineBreaks(description);
+                description.text = TraitCardTextFormatter.Format(value, definition.gameplay);
+                if (definition.gameplay.effectKind == TraitCardEffectKind.PiggyBank)
+                    description.text += "\n" + string.Format(
+                        LocalizationCatalog.Get("ui.traits.bank_remaining", "남은 횟수 {0}회"), remaining);
+            }
         }
 
         private void PositionTooltip(RectTransform anchor)

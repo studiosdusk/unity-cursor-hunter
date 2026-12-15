@@ -19,7 +19,9 @@ namespace CursorHunter.Data
         public Sprite portrait;
         public SkeletonDataAsset skeleton;
         [Min(1)] public int damage;
-        [Min(.5f)] public float attackInterval;
+        [Min(.4f)] public float attackInterval;
+        [Min(1)] public int targetCount = 1;
+        [Min(.01f)] public float moveSpeed = 4f;
         [Tooltip("가넷, 토파즈, 자수정, 사파이어, 다이아몬드, 드래곤 스톤 순서")]
         public long[] price = Array.Empty<long>();
         public Sprite eggIcon;

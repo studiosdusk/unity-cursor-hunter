@@ -334,7 +334,7 @@ namespace CursorHunter.Combat
     {
         [Min(1)] public int SimultaneousHits;
         [Min(0.01f)] public float DamageMultiplier;
-        [Min(0.5f)] public float AttackIntervalSeconds;
+        [Min(0.4f)] public float AttackIntervalSeconds;
         [Min(0.01f)] public float MoveSpeedWorldUnitsPerSecond;
         [Min(0.01f)] public float DetectionRadiusWorldUnits;
         [Min(0.01f)] public float AttackRangeWorldUnits;
@@ -354,7 +354,7 @@ namespace CursorHunter.Combat
                 upgrades, "simultaneousHits");
             float attackInterval = SkillStatMath.Add(
                 basis.AttackIntervalSeconds, upgrades,
-                "attackIntervalSeconds", 0.5f);
+                "attackIntervalSeconds", 0.4f);
             AttackIntervalSeconds = attackInterval;
             MoveSpeedWorldUnitsPerSecond = SkillStatMath.Add(
                 basis.MoveSpeedWorldUnitsPerSecond, upgrades,

@@ -89,8 +89,8 @@ namespace CursorHunter.Combat
         private TrackEntry _attackTrack;
         private bool _impactResolved;
         private bool _visualsPaused;
-        private float _lastVisualSortingY;
-        private bool _hasVisualSortingY;
+        private bool _teleports;
+        private BlinkFlash _blink;
         private Vector3 _spawnPosition;
         private Vector3 _authoredPosition;
         private bool _hasAuthoredPosition;
@@ -164,20 +164,24 @@ namespace CursorHunter.Combat
         }
 
         public bool StartCompanion(CombatRunController combat, RunId run, ulong seed,
-            SkeletonDataAsset species, int damage, float interval, Vector3? hatchPosition = null)
+            SkeletonDataAsset species, int damage, float interval, int targets, float moveSpeed,
+            bool teleports = false)
         {
-            if (species == null || combat == null || !run.IsValid || damage <= 0 || interval < .5f) return false;
+            if (species == null || combat == null || !run.IsValid || damage <= 0 || interval < .4f ||
+                targets < 1 || !(moveSpeed > 0f)) return false;
             var model = SkeletonAnimation.NewSkeletonAnimationGameObject(species);
             petRoot = model.skeletonRenderer.transform;
             petRoot.SetParent(transform, false);
             var setup = species.GetSkeletonData(false);
             petRoot.localScale = Vector3.one * (1.6f / Mathf.Max(.1f, setup.Height * species.scale));
-            baseStat.SimultaneousHits = 1;
+            baseStat.SimultaneousHits = targets;
+            baseStat.MoveSpeedWorldUnitsPerSecond = moveSpeed;
             baseStat.DamageMultiplier = damage;
             baseStat.AttackIntervalSeconds = interval;
             petRoot.gameObject.SetActive(false);
             if (!ConfigureForRun(combat, run, seed)) return false;
-            if (hatchPosition.HasValue) _spawnPosition = hatchPosition.Value;
+            _teleports = teleports;
+            if (_teleports) _blink ??= new BlinkFlash(transform);
             return true;
         }
 
@@ -204,6 +208,11 @@ namespace CursorHunter.Combat
             float delta = Mathf.Max(0f, now - _lastElapsedSeconds);
             _lastElapsedSeconds = now;
             UpdateEffects(now);
+            if (_teleports)
+            {
+                _blink?.Tick(now);
+                TrackBlinkTarget(now);
+            }
 
             if (_attackPending)
             {
@@ -211,6 +220,14 @@ namespace CursorHunter.Combat
                 {
                     _impactResolved = true;
                     ResolveImpact(now);
+                    if (!_configured || !_combat.IsRunning) return;
+                    if (_teleports && !IsValidTarget(_target))
+                    {
+                        // Arrive at the next enemy on the killing frame. Its attack
+                        // still has to wait for the existing cooldown.
+                        TrackBlinkTarget(now);
+                        return;
+                    }
                 }
                 // Combat time and Spine playback can advance at different rates.
                 // Keep locomotion locked until the actual attack finishes as well.
@@ -225,8 +242,8 @@ namespace CursorHunter.Combat
 
             Vector2 petPosition = petRoot.position;
             if (!IsValidTarget(_target)) _target = null;
-            // Keep a valid target. Only scan while idle, at most ten times a second.
-            if (_target == null && now >= _nextScanAt)
+            // Walking pets only scan while idle, at most ten times a second.
+            if (!_teleports && _target == null && now >= _nextScanAt)
             {
                 SelectNearestTarget(petPosition);
                 _nextScanAt = now + ScanIntervalSeconds;
@@ -239,6 +256,7 @@ namespace CursorHunter.Combat
                 if (distanceSquared > AttackRange *
                     AttackRange)
                 {
+                    if (_teleports) return;
                     float distance = Mathf.Sqrt(distanceSquared);
                     float step = Mathf.Min(delta * MoveSpeed,
                         distance - AttackRange * 0.9f);
@@ -285,7 +303,6 @@ namespace CursorHunter.Combat
         {
             petRoot.position = _spawnPosition;
             petRoot.gameObject.SetActive(true);
-            RefreshVisualSorting();
             _visible = true;
             _currentAnimation = null;
             if (_animation != null) _animation.timeScale = 1f;
@@ -304,17 +321,64 @@ namespace CursorHunter.Combat
             MonsterCombatTarget.CollectActiveForRun(_runId, _eligibleTargets);
             if (_eligibleTargets.Count == 0) return;
             Physics2D.SyncTransforms();
-            float bestDistanceSquared = DetectionRadius *
-                DetectionRadius;
+            float bestDistanceSquared = _teleports ? float.PositiveInfinity : DetectionRadius * DetectionRadius;
             for (int i = 0; i < _eligibleTargets.Count; i++)
             {
                 MonsterCombatTarget candidate = _eligibleTargets[i];
+                // A lone objective may spawn across the arena. Track it immediately,
+                // but still require melee range at both wind-up and impact.
+                if (_combat.IsBossTarget(candidate.MonsterId) || candidate == _combat.DragonEgg)
+                {
+                    _target = candidate;
+                    return;
+                }
                 Vector2 point = candidate.GetClosestHitPoint(petPosition);
                 float distanceSquared = (point - petPosition).sqrMagnitude;
                 if (distanceSquared > bestDistanceSquared) continue;
                 bestDistanceSquared = distanceSquared;
                 _target = candidate;
             }
+        }
+
+        private void TrackBlinkTarget(float now)
+        {
+            Vector2 start = petRoot.position;
+            bool acquire = !IsValidTarget(_target);
+            if (acquire)
+            {
+                _target = null;
+                // A target killed by another skill must never transfer a pending hit.
+                if (_attackPending)
+                {
+                    _attackPending = false;
+                    _attackTrack = null;
+                    PlayAnimation("Idle", true);
+                }
+                SelectNearestTarget(start);
+                if (_target == null) return;
+            }
+
+            Vector2 edge = _target.GetClosestHitPoint(start);
+            if (!acquire && (edge - start).sqrMagnitude <= AttackRange * AttackRange) return;
+            // Approach from the side, including on large raid hitboxes. Snap back
+            // inside the field near a wall without losing melee contact.
+            Vector2 center = _target.transform.position;
+            if (_target.TryGetHitEffectBounds(out Bounds body)) center = body.center;
+            float side = start.x < center.x ? -1f : 1f;
+            Vector2 outward = Vector2.right * side;
+            edge = _target.GetClosestHitPoint(center + outward * (body.extents.x + AttackRange));
+            Vector2 destination = edge + outward * (AttackRange * .62f);
+            if (Battlefield != null)
+            {
+                destination = Battlefield.Clamp(destination, GroundInset);
+                if ((_target.GetClosestHitPoint(destination) - destination).sqrMagnitude > AttackRange * AttackRange)
+                    destination = Battlefield.Clamp(edge, Battlefield.GroundMargin);
+            }
+
+            petRoot.position = new Vector3(destination.x, destination.y, petRoot.position.z);
+            Face(center);
+            if ((destination - start).sqrMagnitude > .01f)
+                _blink?.Play(start, destination, now, SpatialScale);
         }
 
         private void MoveTowards(Vector2 destination, float distance)
@@ -326,13 +390,11 @@ namespace CursorHunter.Combat
             Face(end);
             Vector3 position = petRoot.position;
             petRoot.position = new Vector3(end.x, end.y, position.z);
-            RefreshVisualSorting();
         }
 
         private void ConfigureVisualSorting()
         {
             _sortingCamera = worldCamera != null ? worldCamera : Camera.main;
-            _hasVisualSortingY = false;
             if (_visualSortingGroup == null)
             {
                 _visualSortingGroup = petRoot.GetComponent<SortingGroup>();
@@ -340,9 +402,11 @@ namespace CursorHunter.Combat
                     _visualSortingGroup =
                         petRoot.gameObject.AddComponent<SortingGroup>();
             }
-            // Monster VisualRoot uses the Default Sorting Layer.
-            if (_visualSortingGroup.sortingLayerID != 0)
-                _visualSortingGroup.sortingLayerID = 0;
+            // Skill and some projectile renderers sort above the default world
+            // layer. Keep the whole rig together, below the screen-space HUD.
+            _visualSortingGroup.sortAtRoot = true;
+            _visualSortingGroup.sortingLayerName = "UI";
+            _visualSortingGroup.sortingOrder = short.MaxValue;
 
             ConfigureGroundRingSorting();
         }
@@ -363,7 +427,7 @@ namespace CursorHunter.Combat
                         ring.gameObject.AddComponent<SortingGroup>();
             }
 
-            // A nested group normally inherits the pet's 0..199 order.
+            // A nested group normally inherits the pet's foreground order.
             // Sort at root keeps the child ring behind every monster group.
             if (!_groundRingSortingGroup.sortAtRoot)
                 _groundRingSortingGroup.sortAtRoot = true;
@@ -371,22 +435,6 @@ namespace CursorHunter.Combat
                 _groundRingSortingGroup.sortingLayerID = 0;
             if (_groundRingSortingGroup.sortingOrder != GroundRingSortingOrder)
                 _groundRingSortingGroup.sortingOrder = GroundRingSortingOrder;
-        }
-
-        internal void RefreshVisualSorting()
-        {
-            if (_visualSortingGroup == null || _sortingCamera == null) return;
-
-            float worldY = petRoot.position.y;
-            if (_hasVisualSortingY && _lastVisualSortingY == worldY) return;
-
-            int order = ViewportVisualSorting.OrderAt(
-                _sortingCamera, petRoot.position);
-            if (_visualSortingGroup.sortingOrder != order)
-                _visualSortingGroup.sortingOrder = order;
-
-            _lastVisualSortingY = worldY;
-            _hasVisualSortingY = true;
         }
 
         private void Face(Vector2 destination)
@@ -412,10 +460,12 @@ namespace CursorHunter.Combat
             _attackPending = true;
             _impactResolved = false;
             _impactAt = now + Mathf.Max(0f, impactDelaySeconds);
-            _attackEndsAt = now + Mathf.Max(
-                attackAnimationSeconds, impactDelaySeconds);
+            float animationWindow = Mathf.Min(attackAnimationSeconds, _runtime.AttackIntervalSeconds * .9f);
+            _attackEndsAt = now + Mathf.Max(animationWindow, impactDelaySeconds);
             _nextAttackAt = now + _runtime.AttackIntervalSeconds;
             _attackTrack = PlayAnimation("Attack", false);
+            if (_attackTrack != null && animationWindow > 0f && _runtime.AttackIntervalSeconds < .5f)
+                _attackTrack.TimeScale = Mathf.Max(1f, _attackTrack.Animation.Duration / animationWindow);
             return true;
         }
 
@@ -577,6 +627,8 @@ namespace CursorHunter.Combat
             }
             _activeEffects.Clear();
             _eligibleTargets.Clear();
+            _teleports = false;
+            _blink?.Hide();
             _target = null;
             _combat = null;
             _runId = default;
@@ -597,6 +649,72 @@ namespace CursorHunter.Combat
         }
 
         private void OnDisable() => StopSkill();
+
+        // Two reusable mint starbursts, driven by the combat clock (also freezes
+        // on pause). Repeated teleports restart them without spawning objects.
+        private sealed class BlinkFlash
+        {
+            private const float Lifetime = .23f;
+            private const int Spokes = 6;
+            private readonly SpriteRenderer[] sparks = new SpriteRenderer[Spokes * 2];
+            private readonly Vector3[] origins = new Vector3[2];
+            private float startedAt;
+            private float size;
+            private bool playing;
+
+            internal BlinkFlash(Transform parent)
+            {
+                for (int i = 0; i < sparks.Length; i++)
+                {
+                    var spark = new GameObject("Pet blink", typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
+                    spark.transform.SetParent(parent, false);
+                    spark.transform.localRotation = Quaternion.Euler(0f, 0f, i * 360f / Spokes);
+                    spark.sprite = TraitCircleBallSprites.Glow;
+                    spark.sortingLayerName = "UI";
+                    spark.sortingOrder = short.MaxValue - 1;
+                    sparks[i] = spark;
+                }
+                Hide();
+            }
+
+            internal void Play(Vector2 from, Vector2 to, float now, float scale)
+            {
+                startedAt = now;
+                size = scale;
+                playing = true;
+                for (int i = 0; i < sparks.Length; i++)
+                {
+                    var spark = sparks[i];
+                    spark.enabled = true;
+                    if (i == 0 || i == Spokes)
+                        origins[i / Spokes] = spark.transform.parent.InverseTransformPoint(
+                            (i == 0 ? from : to) + Vector2.up * (.55f * size));
+                }
+                Tick(now);
+            }
+
+            internal void Tick(float now)
+            {
+                if (!playing) return;
+                float t = (now - startedAt) / Lifetime;
+                if (t >= 1f) { Hide(); return; }
+                for (int i = 0; i < sparks.Length; i++)
+                {
+                    var spark = sparks[i];
+                    float length = (i < Spokes ? 1f - t : 1f - (1f - t) * (1f - t));
+                    spark.transform.localScale = new Vector3(.35f, 1.35f, 1f) * (size * (1f - .4f * t));
+                    spark.color = new Color(.49f, 1f, .94f, 1f - t);
+                    spark.transform.localPosition = origins[i < Spokes ? 0 : 1] +
+                        spark.transform.localRotation * Vector3.up * (size * (.33f + length));
+                }
+            }
+
+            internal void Hide()
+            {
+                playing = false;
+                foreach (var spark in sparks) spark.enabled = false;
+            }
+        }
 
         private sealed class ImpactEffect
         {

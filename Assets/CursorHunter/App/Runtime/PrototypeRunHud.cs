@@ -72,7 +72,7 @@ namespace CursorHunter.App
             _editorPlaytimeElapsed = 0d;
             _editorStageElapsed = 0d;
             _editorObservedBossTier = progressionController != null
-                ? progressionController.CurrentBossProgressTier
+                ? progressionController.HighestBossStageCleared
                 : 0;
 #endif
         }
@@ -125,11 +125,10 @@ namespace CursorHunter.App
                     typeof(Image));
                 clockObject.transform.SetParent(canvas.transform, false);
                 RectTransform clockRect = clockObject.GetComponent<RectTransform>();
-                clockRect.anchorMin = new Vector2(0f, 1f);
-                clockRect.anchorMax = new Vector2(0f, 1f);
-                clockRect.pivot = new Vector2(0f, 1f);
-                clockRect.anchoredPosition = new Vector2(24f, -24f);
-                clockRect.sizeDelta = new Vector2(420f, 48f);
+                // Keep this editor-only timer in the gutter above the menu, including on 4:3.
+                clockRect.anchorMin = new Vector2(.02f, .97f);
+                clockRect.anchorMax = new Vector2(.32f, 1f);
+                clockRect.offsetMin = clockRect.offsetMax = Vector2.zero;
 
                 Image clockBackground = clockObject.GetComponent<Image>();
                 clockBackground.color = new Color(0.025f, 0.06f, 0.11f, 0.82f);
@@ -152,6 +151,10 @@ namespace CursorHunter.App
                     TextAnchor.MiddleCenter);
                 _editorPlaytimeText.color = new Color(0.84f, 0.91f, 1f, 1f);
                 _editorPlaytimeText.fontStyle = FontStyles.Bold;
+                _editorPlaytimeText.enableAutoSizing = true;
+                _editorPlaytimeText.fontSizeMin = 9f;
+                _editorPlaytimeText.fontSizeMax = 16f;
+                _editorPlaytimeText.textWrappingMode = TextWrappingModes.NoWrap;
             }
 
             if (progressionController == null)
@@ -161,7 +164,7 @@ namespace CursorHunter.App
             }
 
             int bossTier = progressionController != null
-                ? progressionController.CurrentBossProgressTier
+                ? progressionController.HighestBossStageCleared
                 : 0;
             if (_editorObservedBossTier < 0)
             {
@@ -170,6 +173,7 @@ namespace CursorHunter.App
             else if (bossTier != _editorObservedBossTier)
             {
                 _editorObservedBossTier = bossTier;
+                _editorPlaytimeLastSecond = -1;
                 _editorStageElapsed = 0d;
             }
 
@@ -198,7 +202,7 @@ namespace CursorHunter.App
             long stageSeconds = Math.Max(0L, (long)_editorStageElapsed);
             int stageMinutes = (int)(stageSeconds / 60 % 60);
             int stageRemainder = (int)(stageSeconds % 60);
-            int displayedBoss = Mathf.Clamp(bossTier + 1, 1, 5);
+            int displayedBoss = Mathf.Clamp(bossTier + 1, 1, 20);
             long stageHours = stageSeconds / 3600;
             _editorPlaytimeText.text = LocalizationCatalog.Format(
                 "ui.timer.total.and.stage",
@@ -324,7 +328,7 @@ namespace CursorHunter.App
                     _timerText.text += "\n" + LocalizationCatalog.Format(
                         "ui.combat.hud.garnet",
                         "가넷 +{0}",
-                        combat.GarnetEarned.ToString("N0", System.Globalization.CultureInfo.InvariantCulture));
+                        CompactAmount.Format(combat.GarnetEarned));
             }
             _timerText.gameObject.SetActive(true);
             ShowRelicEffects(combat);
@@ -430,15 +434,15 @@ namespace CursorHunter.App
                 LocalizationCatalog.Format(
                     "ui.result.defeated",
                     "처치 수 {0}",
-                    result.DefeatedCount.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)) + "\n" +
+                    CompactAmount.Format(result.DefeatedCount)) + "\n" +
                 LocalizationCatalog.Format(
                     "ui.result.garnet",
                     "가넷 +{0}",
-                    result.GarnetEarned.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)) + "\n" +
+                    CompactAmount.Format(result.GarnetEarned)) + "\n" +
                 LocalizationCatalog.Format(
                     "ui.result.damage",
                     "총 피해 {0}",
-                    result.EffectiveDamage.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)) +
+                    CompactAmount.Format(result.EffectiveDamage)) +
                 rewardText;
             _resultPanel.SetActive(true);
 

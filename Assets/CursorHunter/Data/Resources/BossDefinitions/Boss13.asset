@@ -16,10 +16,10 @@ MonoBehaviour:
   bossId: boss.13
   displayName: 기계잠자리
   visualPrefab: {fileID: 4536260963548740011, guid: c7bd331f086894ef285ecdee59d72805, type: 3}
-  maxHealth: 64785
+  maxHealth: 49500
   moveSpeed: 0.6
-  visualScale: 2.2
-  hitArea: {x: 1.8, y: 2.1}
+  visualScale: 3.3
+  hitArea: {x: 2.7, y: 3.15}
   movementMode: 0
   specialAbility: 0
   abilityInterval: 4
@@ -27,14 +27,14 @@ MonoBehaviour:
   abilityStrength: 0
   clearRewards:
   - currencyId: gem.garnet
-    amount: 23298
+    amount: 280000
   - currencyId: gem.topaz
-    amount: 8154
+    amount: 140000
   - currencyId: gem.amethyst
-    amount: 3495
+    amount: 32000
   - currencyId: gem.sapphire
-    amount: 1398
+    amount: 1300
   - currencyId: gem.diamond
-    amount: 582
+    amount: 600
   - currencyId: gem.dragon
-    amount: 233
+    amount: 13

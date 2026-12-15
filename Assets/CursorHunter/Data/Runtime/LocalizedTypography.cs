@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
 
@@ -13,6 +14,29 @@ namespace CursorHunter.Data
         private static readonly Color OutlineColor = new Color32(14, 16, 21, 255);
         private static readonly Dictionary<Material, Material> OutlinedMaterials = new Dictionary<Material, Material>();
         private static readonly Dictionary<Font, TMP_FontAsset> Fonts = new Dictionary<Font, TMP_FontAsset>();
+
+        // Leave words and CJK punctuation to TMP. Keep amounts with their units even
+        // when the number is highlighted. Process the display string, never the catalog.
+        private sealed class LineBreaks : ITextPreprocessor
+        {
+            internal static readonly LineBreaks Instance = new LineBreaks();
+            private static readonly Regex Units = new Regex(
+                @"<[^>\r\n]+>|(?<amount>\d(?:</(?:color|b|i|size)>)*)(?: )(?=(?:%|초|분|시간|개|마리|장|배|단계|레벨|秒|分|個|[sS]\b|(?:seconds?|secs?|minutes?|min|ms|times?|points?|secondes?|secondi|segundos?|Sekunden?|секунд(?:ы|у)?|сек)\b))",
+                RegexOptions.CultureInvariant);
+
+            public string PreprocessText(string text)
+            {
+                if (string.IsNullOrEmpty(text) || !text.Contains(' ')) return text;
+                return Units.Replace(text, match => match.Groups["amount"].Success
+                    ? match.Groups["amount"].Value + "\u00a0" : match.Value);
+            }
+        }
+
+        public static void ApplyLineBreaks(TMP_Text label)
+        {
+            if (label == null || label.textPreprocessor != null) return;
+            label.textPreprocessor = LineBreaks.Instance;
+        }
 
         public static TMP_FontAsset GetNumericFont()
         {
@@ -64,6 +88,7 @@ namespace CursorHunter.Data
         public static void ApplyOutline(TMP_Text text)
         {
             if (text == null || text.fontSharedMaterial == null) return;
+            ApplyLineBreaks(text);
             Material source = text.fontSharedMaterial;
             if (!source.HasProperty(ShaderUtilities.ID_OutlineWidth) || !source.HasProperty(ShaderUtilities.ID_OutlineColor)) return;
             if (!OutlinedMaterials.TryGetValue(source, out var outlined) || outlined == null)
@@ -217,6 +242,7 @@ namespace CursorHunter.Data
         {
             if (text == null) return;
             Load();
+            LocalizedTypography.ApplyLineBreaks(text);
             var label = text.GetComponent<LocalizedTmpLabel>();
             if (string.IsNullOrEmpty(fallback))
             {

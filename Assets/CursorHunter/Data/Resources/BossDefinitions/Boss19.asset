@@ -16,10 +16,10 @@ MonoBehaviour:
   bossId: boss.19
   displayName: 해골전사
   visualPrefab: {fileID: 8184650464135539371, guid: dc82b4de80bbd483c85ed7657c9d5c48, type: 3}
-  maxHealth: 602123
+  maxHealth: 265000
   moveSpeed: 0.6
-  visualScale: 2.3
-  hitArea: {x: 1.8, y: 2.1}
+  visualScale: 3.45
+  hitArea: {x: 2.7, y: 3.15}
   movementMode: 0
   specialAbility: 0
   abilityInterval: 4
@@ -27,14 +27,14 @@ MonoBehaviour:
   abilityStrength: 0
   clearRewards:
   - currencyId: gem.garnet
-    amount: 112455
+    amount: 520000
   - currencyId: gem.topaz
-    amount: 39359
+    amount: 250000
   - currencyId: gem.amethyst
-    amount: 16868
+    amount: 60000
   - currencyId: gem.sapphire
-    amount: 6747
+    amount: 3100
   - currencyId: gem.diamond
-    amount: 2811
+    amount: 1700
   - currencyId: gem.dragon
-    amount: 1125
+    amount: 50

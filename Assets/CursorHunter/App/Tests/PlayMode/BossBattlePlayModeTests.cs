@@ -182,7 +182,7 @@ namespace CursorHunter.App.Tests
                 for (int hit = 0; hit < 3; hit++)
                 {
                     _combat.ResumeRun();
-                    Assert.That(_combat.TryApplySkillDamage(_combat.CurrentRunId, _spawner.BossTarget, 100), Is.True);
+                    Assert.That(_combat.TryApplySkillDamage(_combat.CurrentRunId, _spawner.BossTarget, 10), Is.True);
                     _combat.PauseRun();
                     yield return null;
                     Assert.That(value.rectTransform.localScale.x, Is.GreaterThan(baseScale.x));
@@ -197,7 +197,7 @@ namespace CursorHunter.App.Tests
                 Assert.That(value.rectTransform.localScale, Is.EqualTo(baseScale), "Unchanged HP must not retrigger it.");
 
                 _combat.ResumeRun();
-                Assert.That(_combat.TryApplySkillDamage(_combat.CurrentRunId, _spawner.BossTarget, 100), Is.True);
+                Assert.That(_combat.TryApplySkillDamage(_combat.CurrentRunId, _spawner.BossTarget, 10), Is.True);
                 _combat.PauseRun();
                 yield return null;
                 Assert.That(value.rectTransform.localScale.x, Is.GreaterThan(baseScale.x));
@@ -238,6 +238,7 @@ namespace CursorHunter.App.Tests
             Assert.That(slider.gameObject.activeSelf, Is.False);
             Assert.That(_hunt.HighestBossStageCleared, Is.Zero);
             Assert.That(Get<TMP_Text>(_result, "title").text, Does.Contain("토벌 실패"));
+            Assert.That(Get<TMP_Text>(_result, "subtitle").gameObject.activeSelf, Is.True);
             Assert.That(Object.FindFirstObjectByType<GemstoneCollectionController>().ActiveCount, Is.Zero,
                 "Failed boss attempts must not launch a clear-reward burst.");
             yield return Ready();
@@ -277,11 +278,12 @@ namespace CursorHunter.App.Tests
                     Assert.That(boss.transform.Find("HitArea").GetComponent<Collider2D>().enabled, Is.False);
                     Assert.That(_combat.TryApplySkillDamage(run, boss, 1), Is.False);
                     Assert.That(collection.ActiveCount, Is.InRange(100, 128), "Loot must start with the death visual.");
-                    Assert.That(animator.GetCurrentAnimatorStateInfo(0).IsName("Dead"), Is.True, $"Stage {stage}");
+                    if (stage != 20) Assert.That(animator.GetCurrentAnimatorStateInfo(0).IsName("Dead"), Is.True, $"Stage {stage}");
                     float elapsed = _combat.ElapsedSeconds;
                     yield return new WaitForSecondsRealtime(.1f);
                     Assert.That(boss != null, Is.True, $"Stage {stage}: death cannot disappear on the next frame.");
-                    Assert.That(animator.GetCurrentAnimatorStateInfo(0).normalizedTime, Is.InRange(.01f, .99f));
+                    if (stage == 20) Assert.That(boss.GetComponentInChildren<DragonRaidVisual>().DeathProgress, Is.InRange(.01f, .99f));
+                    else Assert.That(animator.GetCurrentAnimatorStateInfo(0).normalizedTime, Is.InRange(.01f, .99f));
                     Assert.That(_combat.ElapsedSeconds, Is.EqualTo(elapsed));
                     Assert.That(_result.IsVisible, Is.False);
                     if (Environment.GetEnvironmentVariable("CURSOR_HUNTER_BOSS_DEATH_CAPTURE") == "1" &&
@@ -378,12 +380,12 @@ namespace CursorHunter.App.Tests
             Get<RunCoordinator>(_hunt, "_runCoordinator").Completed += value => completed = value;
             KillBoss();
             Assert.That(completed.BossDefeated, Is.True);
-            Assert.That(completed.Rewards.Count, Is.EqualTo(3));
-            Assert.That(completed.Rewards.Single(x => x.CurrencyId == "gem.topaz").Amount, Is.EqualTo(350));
-            Assert.That(completed.Rewards.Single(x => x.CurrencyId == "gem.amethyst").Amount, Is.EqualTo(150));
+            Assert.That(completed.Rewards.Single().Amount, Is.EqualTo(1200));
+            Assert.That(completed.Rewards.Single().CurrencyId, Is.EqualTo("gem.garnet"));
             long[] balances = Get<long[]>(progression, "_gemstoneBalances");
-            Assert.That(balances[1], Is.EqualTo(previousBalances[1] + 350));
-            Assert.That(balances[2], Is.EqualTo(previousBalances[2] + 150));
+            Assert.That(balances[0], Is.EqualTo(previousBalances[0] + 1200));
+            Assert.That(balances.Skip(1), Is.EqualTo(previousBalances.Skip(1)));
+            Assert.That(((TraitScreenController)progression).BossPoints, Is.EqualTo(1));
             Assert.That(_hunt.HighestBossStageCleared, Is.EqualTo(1));
             string saved = PlayerPrefs.GetString(ProfileKey);
             Assert.That(saved, Does.Contain("highestBossStageCleared\":1"));
@@ -413,6 +415,30 @@ namespace CursorHunter.App.Tests
         }
 
         [UnityTest]
+        public IEnumerator FinalBossRecoilsWithoutMovingItsHitboxAndTeleportsOnCooldown()
+        {
+            var settings = _hunt.CaptureCombatBalanceSettings();
+            settings.UsePlayerProgression = false;
+            foreach (var skill in settings.Skills) skill.Enabled = false;
+            Assert.That(_hunt.TrySetCombatBalanceSettings(settings, out string error), Is.True, error);
+            _hunt.BeginBossStage(20);
+            var boss = _spawner.BossTarget;
+            var body = boss.GetComponentInChildren<DragonRaidVisual>().transform.GetChild(0);
+            var restScale = body.localScale;
+            var origin = boss.transform.position;
+            Assert.That(_combat.TryApplySkillDamage(_combat.CurrentRunId, boss, 2L), Is.True);
+            Assert.That(body.localScale.y, Is.LessThan(restScale.y));
+            Assert.That(boss.transform.position, Is.EqualTo(origin));
+            _combat.AdvanceTime(.3f);
+            yield return null;
+            Assert.That(body.localScale.y, Is.EqualTo(restScale.y).Within(.001f));
+            _combat.AdvanceTime(4f);
+            yield return null;
+            yield return null;
+            Assert.That(boss.transform.position, Is.Not.EqualTo(origin));
+        }
+
+        [UnityTest]
         public IEnumerator TwentyClearsStopAtTwentyAndNormalRunHidesBossHealth()
         {
             Set(_hunt, "connectTraitScreenToCombat", true);
@@ -428,7 +454,9 @@ namespace CursorHunter.App.Tests
                 Assert.That(_hunt.HighestBossStageCleared, Is.EqualTo(stage));
                 if (stage == 20)
                     foreach (string id in new[] { "garnet", "topaz", "amethyst", "sapphire", "diamond", "dragon" })
-                        Assert.That(_combat.GetResourceEarned("gem." + id), Is.GreaterThan(0));
+                        Assert.That(_combat.GetResourceEarned("gem." + id), Is.EqualTo(999_000L));
+                if (stage == 19)
+                    Assert.That(Get<TraitScreenController>(_hunt, "progressionController").OwnsPet(PetDefinition.DragonId), Is.False);
                 if (stage < 20) _hunt.ContinueFromResult();
             }
             if (Environment.GetEnvironmentVariable("CURSOR_HUNTER_BOSS_CAPTURE") == "1")
@@ -441,6 +469,8 @@ namespace CursorHunter.App.Tests
             foreach (string id in new[] { "garnet", "topaz", "amethyst", "sapphire", "diamond", "dragon" })
                 Assert.That(collection.Shown("gem." + id), Is.EqualTo(_combat.GetResourceEarned("gem." + id)));
             Assert.That(Get<Button>(_result, "retryButton").GetComponentInChildren<TMP_Text>(true).text, Is.EqualTo("일반 전투"));
+            _hunt.BeginBossRun();
+            Assert.That(_combat.IsRunActive, Is.False, "The last boss cannot be repeated.");
             _hunt.ContinueFromResult();
             Assert.That(_combat.IsRunActive, Is.True);
             Assert.That(_combat.IsBossRun, Is.False);
@@ -457,13 +487,19 @@ namespace CursorHunter.App.Tests
             var tornado = map.nodes.Single(node => node.definition.IsLiveSkillUnlock &&
                 node.definition.gameplay.targetId == TornadoSkillController.SkillId);
             string tornadoPlacement = tornado.placementId;
-            Assert.That(progression.TryChangeCurrenciesForTesting(1000, false), Is.True);
-            foreach (var node in tornado.prerequisites.Concat(new[] { tornado }))
+            Assert.That(progression.TryChangeCurrenciesForTesting(1000000, false), Is.True);
+            // Prime the prerequisite path and purchase the live multi-gem unlock through the map.
+            var ranks = Get<Dictionary<string, int>>(progression, "_researchRanks");
+            void UnlockPath(ResearchTestNode node)
             {
-                Assert.That(node.TryGetCost(0, out var cost), Is.True);
-                Assert.That(progression.TryPurchaseResearchRank(node.placementId, 0, cost.currencyId, cost.amount),
-                    Is.True, node.placementId);
+                if (ranks.ContainsKey(node.placementId)) return;
+                ranks[node.placementId] = node.rank = 1;
+                foreach (var prerequisite in node.prerequisites) UnlockPath(prerequisite);
             }
+            foreach (var prerequisite in tornado.prerequisites) UnlockPath(prerequisite);
+            Assert.That(map.CanPurchase(tornado), Is.True);
+            map.Purchase(tornado);
+            Assert.That(progression.GetResearchRank(tornadoPlacement), Is.EqualTo(1));
             _hunt.BeginBossRun();
             Assert.That(_combat.CaptureSkillBalanceSettings().Single(x => x.SkillId == TornadoSkillController.SkillId).Enabled, Is.True);
             RunResult firstClear = default;
@@ -583,16 +619,37 @@ namespace CursorHunter.App.Tests
         }
 
         [UnityTest]
-        public IEnumerator ReplayingStageOneDoesNotUnlockStageTwoResearch()
+        public IEnumerator VictoryCannotRestartOrPayForAnAlreadyClearedStage()
         {
             Set(_hunt, "connectTraitScreenToCombat", true);
             _hunt.BeginBossRun();
             KillBoss();
+            yield return Ready();
+            var progress = Get<TraitScreenController>(_hunt, "progressionController");
+            Assert.That(_result.GetComponentsInChildren<Button>(true).Any(b => b.name == "RepeatBoss"), Is.False);
+            var medalRow = Get<RectTransform>(_result, "rewardRows").Find("Reward_boss_point");
+            Assert.That(medalRow.gameObject.activeInHierarchy, Is.True);
+            Assert.That(medalRow.GetComponentInChildren<Image>().sprite.name, Is.EqualTo("UI_Rewards_Badge_01_Gold"));
+            Assert.That(medalRow.GetComponentsInChildren<TMP_Text>().Select(t => t.text), Does.Contain("보스 포인트"));
+            long wallet = progress.GetResearchGemstoneBalance(0);
+            _hunt.ReplayLastRun();
             _hunt.BeginBossStage(1);
-            KillBoss();
+            Assert.That(_combat.IsRunActive, Is.False);
+            var request = new RunRequest(RunId.Create(), 1, 1, RunMode.Boss, "boss.01", 42, 30, 1);
+            var duplicate = new RunResult(request, RunEndReason.BossDefeated, RunSettlementPolicy.Eligible, 10, 1, 100, 1);
+            Assert.That(progress.GrantBossClear(duplicate), Is.False);
+            Assert.That(progress.GetResearchGemstoneBalance(0), Is.EqualTo(wallet));
+            Assert.That(progress.BossPoints, Is.EqualTo(1));
             Assert.That(_hunt.HighestBossStageCleared, Is.EqualTo(1));
             Assert.That(PlayerPrefs.GetString(ProfileKey), Does.Contain("\"unlockedBossTier\":1"));
-            yield return null;
+
+            _hunt.ResetBossProgress();
+            _hunt.BeginBossRun();
+            KillBoss();
+            yield return Ready();
+            Assert.That(progress.BossPoints, Is.EqualTo(1));
+            Assert.That(progress.GetResearchGemstoneBalance(0), Is.EqualTo(wallet));
+            Assert.That(medalRow.gameObject.activeInHierarchy, Is.False);
         }
 
         [UnityTest]
@@ -614,7 +671,7 @@ namespace CursorHunter.App.Tests
             Assert.That(_hunt.HighestBossStageCleared, Is.EqualTo(1));
             Assert.That(PlayerPrefs.GetString(ProfileKey), Does.Contain("\"unlockedBossTier\":1"));
             Assert.That(_spawner.BossTarget.MonsterId, Is.EqualTo("boss.02"));
-            Assert.That(PlayerPrefs.GetString(ProfileKey), Does.Contain("\"garnetBalance\":" + (initialGarnet + 1000)));
+            Assert.That(PlayerPrefs.GetString(ProfileKey), Does.Contain("\"garnetBalance\":" + (initialGarnet + 1200)));
             yield return null;
         }
 
@@ -639,7 +696,8 @@ namespace CursorHunter.App.Tests
             Physics2D.SyncTransforms();
             CircleCollider2D cursor = Get<CircleCollider2D>(flame, "sourceCursorHitArea");
             Assert.That(boss.TryGetHitEffectBounds(out Bounds bounds), Is.True);
-            boss.transform.position += cursor.bounds.center - bounds.center;
+            cursor.transform.position += bounds.center - cursor.bounds.center;
+            _combat.AdvanceTime(2f);
             Physics2D.SyncTransforms();
             typeof(FlameExhaustSkillController).GetMethod("LateUpdate",
                 BindingFlags.Instance | BindingFlags.NonPublic).Invoke(flame, null);
@@ -754,12 +812,10 @@ namespace CursorHunter.App.Tests
         {
             PlayerSnapshot();
             object progression = Get<object>(_hunt, "progressionController");
-            var purchased = Get<HashSet<string>>(progression, "_purchased");
-            object catalog = Get<object>(Get<object>(progression, "_document"), "progression");
-            foreach (object category in Get<Array>(catalog, "categories"))
-                foreach (object node in Get<Array>(category, "nodes"))
-                    purchased.Add(Get<string>(node, "id"));
-            Assert.That(purchased.Count, Is.GreaterThan(50));
+            var ranks = Get<Dictionary<string, int>>(progression, "_researchRanks");
+            foreach (var node in Get<ResearchTestMap>(progression, "researchMap").nodes)
+                ranks[node.placementId] = node.rank = node.definition.MaxRank;
+            Assert.That(ranks.Count, Is.GreaterThan(50));
         }
 
         private string[] CapturePurchasedSkills()
@@ -767,8 +823,7 @@ namespace CursorHunter.App.Tests
             var skills = _combat.CaptureSkillBalanceSettings();
             Assert.That(skills.Count, Is.EqualTo(6));
             foreach (SkillBalanceSettings skill in skills)
-                Assert.That(skill.Enabled, Is.EqualTo(skill.SkillId != HeadshotSkillController.SkillId),
-                    "Headshot has no growth unlock; all six purchasable skills must be enabled: " + skill.SkillId);
+                Assert.That(skill.Enabled, Is.True, "All six skill unlocks must be active: " + skill.SkillId);
             return skills.Select(JsonUtility.ToJson).ToArray();
         }
 
@@ -824,7 +879,7 @@ namespace CursorHunter.App.Tests
             yield return null;
             Assert.That(Slider().value, Is.EqualTo((float)remaining / 1000).Within(.001));
             Assert.That(Slider().GetComponentsInChildren<TMP_Text>(true).Single(x => x.name == "Text_Value").text,
-                Does.EndWith(" / 2,000"));
+                Does.EndWith(" / 2k"));
 
             RunResult completed = default;
             Get<RunCoordinator>(_hunt, "_runCoordinator").Completed += value => completed = value;
@@ -922,13 +977,15 @@ namespace CursorHunter.App.Tests
                 var visual = target.transform.Find("VisualRoot/SpawnPopup").GetChild(0);
                 Assert.That(visual.name, Is.EqualTo(boss.VisualPrefab.name));
                 var animator = visual.GetComponentInChildren<Animator>();
-                foreach (string state in new[] { "Idle", "Walk", "Hit", "Dead" })
+                if (stage == 20) Assert.That(visual.GetComponent<DragonRaidVisual>(), Is.Not.Null);
+                else foreach (string state in new[] { "Idle", "Walk", "Hit", "Dead" })
                     Assert.That(animator.HasState(0, Animator.StringToHash(state)), Is.True, $"{stage}: {state}");
                 yield return null;
                 Assert.That(target.TryGetHitEffectBounds(out Bounds bounds), Is.True);
                 Assert.That(bounds.size.x, Is.GreaterThan(0.1f));
                 Assert.That(bounds.size.y, Is.GreaterThan(0.1f));
-                Assert.That(visual.GetComponentsInChildren<SpriteRenderer>().Any(x => x.enabled && x.sprite != null), Is.True);
+                if (stage == 20) Assert.That(visual.GetComponentInChildren<MeshRenderer>().bounds.size.x, Is.GreaterThan(.1f));
+                else Assert.That(visual.GetComponentsInChildren<SpriteRenderer>().Any(x => x.enabled && x.sprite != null), Is.True);
                 TMP_Text title = Slider().GetComponentsInChildren<TMP_Text>(true).Single(x => x.name == "Text_Title");
                 Assert.That(title.text, Is.EqualTo(boss.DefaultDisplayName));
                 if (Environment.GetEnvironmentVariable("CURSOR_HUNTER_BOSS_ROSTER_CAPTURE") == "1")
@@ -1169,9 +1226,13 @@ namespace CursorHunter.App.Tests
             yield return Ready();
             Assert.That(Get<TMP_Text>(_result, "emptyRewards").gameObject.activeSelf, Is.True);
             Assert.That(Get<TMP_Text>(_result, "title").text, Is.EqualTo("보스 1단계 · 중도 포기"));
-            Assert.That(Get<TMP_Text>(_result, "subtitle").text, Does.Not.Contain("시간 안에"));
+            TMP_Text subtitle = Get<TMP_Text>(_result, "subtitle");
+            Assert.That(subtitle.gameObject.activeSelf, Is.False);
+            Assert.That(subtitle.text, Is.Empty);
             LocalizationCatalog.SetLanguage("en");
             Assert.That(Get<TMP_Text>(_result, "title").text, Is.EqualTo("Boss Stage 1 · Retired"));
+            Assert.That(subtitle.gameObject.activeSelf, Is.False);
+            Assert.That(subtitle.text, Is.Empty);
             LocalizationCatalog.SetLanguage("ko");
             Button retry = Get<Button>(_result, "retryButton");
             Assert.That(retry.GetComponentInChildren<TMP_Text>(true).text, Is.EqualTo("같은 단계 재도전"));
@@ -1258,6 +1319,7 @@ namespace CursorHunter.App.Tests
             RetireButton().onClick.Invoke();
             Assert.That(Get<RunResult>(_result, "_currentResult").EndReason, Is.EqualTo(RunEndReason.TimeExpired));
             Assert.That(RetireButton().interactable, Is.False);
+            yield return ConfirmRelicDiscovery();
             yield return Ready();
         }
 

@@ -188,10 +188,8 @@ namespace CursorHunter.Data
     [Serializable]
     public sealed class TraitCardPiggyBankEffect
     {
-        [Min(1), Tooltip("저금통이 발동하기까지 처치할 일반 몬스터 수입니다. 전투가 바뀌어도 누적됩니다.")]
+        [Min(1), Tooltip("일반 전투 한 판 안에서 저금통을 발동하는 데 필요한 처치 수입니다.")]
         public int killThreshold = 100;
-        [Min(1), Tooltip("저금통 발동 시 누적한 기본 젬스톤에 곱하는 배율입니다.")]
-        public int rewardMultiplier = 10;
     }
 
     [Serializable]
@@ -370,8 +368,8 @@ namespace CursorHunter.Data
             switch (gameplay.effectKind)
             {
                 case TraitCardEffectKind.PiggyBank:
-                    if (gameplay.piggyBank == null || gameplay.piggyBank.killThreshold < 1 || gameplay.piggyBank.rewardMultiplier < 1)
-                    { error = "Piggy bank kill threshold and reward multiplier must be positive."; return false; }
+                    if (gameplay.piggyBank == null || gameplay.piggyBank.killThreshold < 1)
+                    { error = "Piggy bank kill threshold must be positive."; return false; }
                     break;
                 case TraitCardEffectKind.BattleRewardMultiplier:
                     var reward = gameplay.rewardMultiplier;

@@ -257,7 +257,7 @@ namespace CursorHunter.Progression
         private void RefreshCounters()
         {
             var state = progression.TraitCards;
-            if (pointsText != null) pointsText.text = state.Points.ToString(CultureInfo.InvariantCulture);
+            if (pointsText != null) pointsText.text = CursorHunter.Contracts.CompactAmount.Format(state.Points);
             if (levelText != null) levelText.text = string.Format(CultureInfo.InvariantCulture, levelTextFormat, state.Level);
             if (revealCostText != null) revealCostText.text = state.Complete ? "—" : state.RevealCost.ToString();
             if (revealButton != null) revealButton.interactable = !busy && (state.Revealed ? state.CanReroll : state.CanReveal);
@@ -334,7 +334,7 @@ namespace CursorHunter.Progression
             if (hoveredOwnedIcon != null && hoveredOwnedIcon != icon) hoveredOwnedIcon.SetHovered(false);
             hoveredOwnedIcon = icon;
             icon.SetHovered(true);
-            if (ownedTooltip != null) ownedTooltip.Show(definition, icon.transform as RectTransform);
+            if (ownedTooltip != null) ownedTooltip.Show(definition, icon.transform as RectTransform, progression.PiggyBankProgress.Remaining);
         }
 
         private void HideOwnedTooltip()

@@ -143,6 +143,30 @@ MonoBehaviour:
     m_Key: ui.result.relic.discovery
     m_Metadata:
       m_Items: []
+  - m_Id: 9674670407147520
+    m_Key: ui.result.action.dragon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9674670407147521
+    m_Key: ui.egg.hatch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9674670407147522
+    m_Key: ui.egg.dragon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9674670407147523
+    m_Key: ui.egg.equipped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9674670407147524
+    m_Key: ui.egg.retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9674670407147525
+    m_Key: ui.result.boss.point
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

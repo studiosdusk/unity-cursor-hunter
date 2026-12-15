@@ -16,10 +16,10 @@ MonoBehaviour:
   bossId: boss.08
   displayName: 가시선인장
   visualPrefab: {fileID: 3536296425710491461, guid: db4dbf00d3f0f420e991e828a0929161, type: 3}
-  maxHealth: 10107
+  maxHealth: 17500
   moveSpeed: 0.6
-  visualScale: 2.1
-  hitArea: {x: 1.8, y: 2.1}
+  visualScale: 3.15
+  hitArea: {x: 2.7, y: 3.15}
   movementMode: 0
   specialAbility: 0
   abilityInterval: 4
@@ -27,10 +27,14 @@ MonoBehaviour:
   abilityStrength: 0
   clearRewards:
   - currencyId: gem.garnet
-    amount: 6275
+    amount: 50000
   - currencyId: gem.topaz
-    amount: 2196
+    amount: 18000
   - currencyId: gem.amethyst
-    amount: 941
+    amount: 4000
   - currencyId: gem.sapphire
-    amount: 376
+    amount: 200
+  - currencyId: gem.diamond
+    amount: 60
+  - currencyId: gem.dragon
+    amount: 8

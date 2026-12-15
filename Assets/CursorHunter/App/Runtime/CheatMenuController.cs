@@ -32,6 +32,7 @@ namespace CursorHunter.App
         [SerializeField] private ResearchTestMap researchMap;
 
         private readonly List<(Button button, UnityAction action)> listeners = new List<(Button, UnityAction)>();
+        private Button clearBossesButton;
         private bool bound, restarting;
 
         private void Awake()
@@ -44,6 +45,8 @@ namespace CursorHunter.App
             Keyboard keyboard = Keyboard.current;
             if (keyboard != null && keyboard.equalsKey.wasPressedThisFrame && !keyboard.shiftKey.isPressed &&
                 !IsEditingText()) Toggle();
+            if (clearBossesButton != null && clearBossesButton.gameObject.activeInHierarchy)
+                clearBossesButton.interactable = hunt != null && !hunt.IsBossCombatActive;
         }
 
         private void OnDestroy()
@@ -118,6 +121,7 @@ namespace CursorHunter.App
                 bool available = rows.TryGetValue(binding.id, out CheatRow row) && row.enabled;
                 binding.button.gameObject.SetActive(available);
                 if (!available) continue;
+                if (row.action == CheatAction.ClearAllBosses) clearBossesButton = binding.button;
                 UnityAction listener = () => Execute(row);
                 binding.button.onClick.AddListener(listener);
                 listeners.Add((binding.button, listener));
@@ -143,11 +147,18 @@ namespace CursorHunter.App
                         return;
                     }
                     if (row.action == CheatAction.ResetTraitCards)
-                        success = hunt.TryResetTraitCardProgress();
+                        success = hunt.TryResetTraitCardProgress(resetStages: true);
                     else if (hunt.TrySavePendingRunRewards())
                     {
                         switch (row.action)
                         {
+                            case CheatAction.MasterAllResearch:
+                                success = progression.TryMasterAllResearchForTesting();
+                                break;
+                            case CheatAction.ClearAllBosses:
+                                // Let a live raid settle its own first-clear rewards.
+                                success = !hunt.IsBossCombatActive && progression.TryClearAllBossesForTesting();
+                                break;
                             case CheatAction.ResetResearch:
                                 success = researchMap != null && researchMap.progression == progression && researchMap.TryResetResearchProgress();
                                 break;

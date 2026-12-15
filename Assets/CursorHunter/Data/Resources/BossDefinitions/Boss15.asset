@@ -16,25 +16,25 @@ MonoBehaviour:
   bossId: boss.15
   displayName: 맹독거미
   visualPrefab: {fileID: 8190506557098578190, guid: 1aef6cba791c34c18b1c50cec9857ce3, type: 3}
-  maxHealth: 136211
+  maxHealth: 66000
   moveSpeed: 0.6
-  visualScale: 2.2
-  hitArea: {x: 1.8, y: 2.1}
+  visualScale: 3.3
+  hitArea: {x: 2.7, y: 3.15}
   movementMode: 0
-  specialAbility: 0
+  specialAbility: 3
   abilityInterval: 4
   abilityDuration: 0
   abilityStrength: 0
   clearRewards:
   - currencyId: gem.garnet
-    amount: 39374
+    amount: 345000
   - currencyId: gem.topaz
-    amount: 13781
+    amount: 170000
   - currencyId: gem.amethyst
-    amount: 5906
+    amount: 40000
   - currencyId: gem.sapphire
-    amount: 2362
+    amount: 2100
   - currencyId: gem.diamond
-    amount: 984
+    amount: 1100
   - currencyId: gem.dragon
-    amount: 394
+    amount: 33

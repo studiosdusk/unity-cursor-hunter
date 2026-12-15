@@ -57,8 +57,8 @@ public class DamageText_Root : MonoBehaviour
         text.vertexBufferAutoSizeReduction = false;
         Renderer renderer = text.GetComponent<Renderer>();
         if (renderer != null) renderer.sortingOrder = sortingOrder;
-        // Warm all digits and maximum-length mesh buffers in both styles.
-        text.SetText("1234567890123456789");
+        // Warm the compact amount glyphs as well as the mesh buffers in both styles.
+        text.SetText("1234567890.kMBTQaQi");
         text.ForceMeshUpdate(true);
         text.gameObject.SetActive(false);
     }
@@ -75,6 +75,12 @@ public class DamageText_Root : MonoBehaviour
 
     public void SetDamage(long damage)
     {
+        if (damage >= 1000)
+        {
+            _selected.Text.SetText(CursorHunter.Contracts.CompactAmount.Format(damage));
+            _selected.Text.ForceMeshUpdate();
+            return;
+        }
         int start = _numberBuffer.Length;
         do
         {

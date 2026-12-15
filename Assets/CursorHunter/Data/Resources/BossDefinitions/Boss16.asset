@@ -16,10 +16,10 @@ MonoBehaviour:
   bossId: boss.16
   displayName: 돌전갈
   visualPrefab: {fileID: 6641928488224301989, guid: ddcca9ea8b52f4595b2dbcbac175782d, type: 3}
-  maxHealth: 197506
+  maxHealth: 72000
   moveSpeed: 0.6
-  visualScale: 2.3
-  hitArea: {x: 1.8, y: 2.1}
+  visualScale: 3.45
+  hitArea: {x: 2.7, y: 3.15}
   movementMode: 0
   specialAbility: 0
   abilityInterval: 4
@@ -27,14 +27,14 @@ MonoBehaviour:
   abilityStrength: 0
   clearRewards:
   - currencyId: gem.garnet
-    amount: 51186
+    amount: 380000
   - currencyId: gem.topaz
-    amount: 17915
+    amount: 180000
   - currencyId: gem.amethyst
-    amount: 7678
+    amount: 44000
   - currencyId: gem.sapphire
-    amount: 3071
+    amount: 2300
   - currencyId: gem.diamond
-    amount: 1280
+    amount: 1200
   - currencyId: gem.dragon
-    amount: 512
+    amount: 37

@@ -1,3 +1,4 @@
+using CursorHunter.Contracts;
 using System;
 using System.Globalization;
 using DG.Tweening;
@@ -83,7 +84,7 @@ namespace CursorHunter.App
         {
             if (_text == null) { Shown = value; return; }
             if (Shown == value && _text.text != null && _text.text.Length > 0) return;
-            Shown = value; _text.text = value.ToString(CultureInfo.InvariantCulture);
+            Shown = value; _text.text = CompactAmount.Format(value);
         }
         public void Snap(long amount)
         {

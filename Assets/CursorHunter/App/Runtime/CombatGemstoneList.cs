@@ -27,7 +27,7 @@ namespace CursorHunter.App
             public void SetAmount(long amount)
             {
                 if (amountText == null || _displayedAmount == amount) return;
-                amountText.text = amount.ToString(CultureInfo.InvariantCulture);
+                amountText.text = CompactAmount.Format(amount);
                 _displayedAmount = amount;
             }
         }

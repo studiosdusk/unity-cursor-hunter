@@ -16,10 +16,10 @@ MonoBehaviour:
   bossId: boss.14
   displayName: 악마벌
   visualPrefab: {fileID: 5584616142698708564, guid: 0c29e4082cb004692991fe754b38a2b1, type: 3}
-  maxHealth: 93939
+  maxHealth: 59000
   moveSpeed: 0.6
-  visualScale: 2.2
-  hitArea: {x: 1.8, y: 2.1}
+  visualScale: 3.3
+  hitArea: {x: 2.7, y: 3.15}
   movementMode: 0
   specialAbility: 0
   abilityInterval: 4
@@ -27,14 +27,14 @@ MonoBehaviour:
   abilityStrength: 0
   clearRewards:
   - currencyId: gem.garnet
-    amount: 30288
+    amount: 315000
   - currencyId: gem.topaz
-    amount: 10601
+    amount: 150000
   - currencyId: gem.amethyst
-    amount: 4543
+    amount: 36000
   - currencyId: gem.sapphire
-    amount: 1817
+    amount: 1900
   - currencyId: gem.diamond
-    amount: 757
+    amount: 1000
   - currencyId: gem.dragon
-    amount: 303
+    amount: 31

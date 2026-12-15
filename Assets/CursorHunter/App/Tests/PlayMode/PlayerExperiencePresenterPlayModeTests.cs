@@ -102,7 +102,7 @@ namespace CursorHunter.App.Tests
                 Assert.That(presenter.DisplayedExperience, Is.EqualTo(280), "Discarded runs return to the saved total.");
                 hud.Reset();
                 Assert.That(progression.GrantRunRewards(null, null, long.MaxValue), Is.True);
-                Assert.That(level.text, Is.EqualTo("25"));
+                Assert.That(level.text, Is.EqualTo("106"));
                 Assert.That(amount.text, Is.EqualTo("MAX"));
                 Assert.That(slider.value, Is.EqualTo(1));
                 request = Start(combat);

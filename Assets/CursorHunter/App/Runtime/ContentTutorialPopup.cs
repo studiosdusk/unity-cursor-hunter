@@ -90,6 +90,7 @@ namespace CursorHunter.App
             if (current == null) return;
             if (textLoad != null) StopCoroutine(textLoad);
             title.text = description.text = string.Empty;
+            LocalizedTypography.ApplyLineBreaks(description);
             var font = LocalizedTypography.GetFont(null);
             if (font != null) { title.font = font; description.font = font; }
             textLoad = StartCoroutine(LoadText(current));

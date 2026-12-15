@@ -16,19 +16,25 @@ MonoBehaviour:
   bossId: boss.03
   displayName: 눈요정
   visualPrefab: {fileID: 7769163388410658323, guid: 6b3d913f0654749b0a6e53692ec8044a, type: 3}
-  maxHealth: 1577
+  maxHealth: 2800
   moveSpeed: 0.7
-  visualScale: 2
-  hitArea: {x: 1.8, y: 2.1}
+  visualScale: 3
+  hitArea: {x: 2.7, y: 3.15}
   movementMode: 0
-  specialAbility: 3
+  specialAbility: 0
   abilityInterval: 4.0
   abilityDuration: 1
   abilityStrength: 0.5
   clearRewards:
   - currencyId: gem.garnet
-    amount: 1690
+    amount: 4500
   - currencyId: gem.topaz
-    amount: 592
+    amount: 1400
   - currencyId: gem.amethyst
-    amount: 254
+    amount: 180
+  - currencyId: gem.sapphire
+    amount: 20
+  - currencyId: gem.diamond
+    amount: 8
+  - currencyId: gem.dragon
+    amount: 3

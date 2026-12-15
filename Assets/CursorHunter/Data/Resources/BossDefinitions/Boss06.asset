@@ -16,10 +16,10 @@ MonoBehaviour:
   bossId: boss.06
   displayName: 촛불정령
   visualPrefab: {fileID: 5015741243905073674, guid: c7281a8eb6bbc4717b8acc7a6e2a1abb, type: 3}
-  maxHealth: 4807
+  maxHealth: 9400
   moveSpeed: 0.6
-  visualScale: 2.1
-  hitArea: {x: 1.8, y: 2.1}
+  visualScale: 3.15
+  hitArea: {x: 2.7, y: 3.15}
   movementMode: 0
   specialAbility: 0
   abilityInterval: 4
@@ -27,10 +27,14 @@ MonoBehaviour:
   abilityStrength: 0
   clearRewards:
   - currencyId: gem.garnet
-    amount: 3713
+    amount: 20000
   - currencyId: gem.topaz
-    amount: 1300
+    amount: 7000
   - currencyId: gem.amethyst
-    amount: 557
+    amount: 1400
   - currencyId: gem.sapphire
-    amount: 223
+    amount: 60
+  - currencyId: gem.diamond
+    amount: 25
+  - currencyId: gem.dragon
+    amount: 6

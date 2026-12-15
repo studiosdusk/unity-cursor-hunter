@@ -35,6 +35,19 @@ namespace CursorHunter.Data
             { "monster.10", 180 }
         };
 
+        private static readonly Dictionary<string, long> Version6MonsterHealth = new Dictionary<string, long>(StringComparer.Ordinal)
+        {
+            { "monster.02", 23 }, { "monster.03", 30 }, { "monster.04", 45 },
+            { "monster.05", 68 }, { "monster.06", 90 }, { "monster.07", 128 },
+            { "monster.08", 150 }, { "monster.09", 180 }, { "monster.10", 270 }
+        };
+
+        private static readonly Dictionary<string, long> Version7MonsterHealth = new Dictionary<string, long>(StringComparer.Ordinal)
+        {
+            { "monster.04", 52 }, { "monster.05", 78 }, { "monster.06", 99 }, { "monster.07", 150 },
+            { "monster.08", 165 }, { "monster.09", 198 }, { "monster.10", 297 }
+        };
+
         public static GameDataDocument Load()
         {
             var asset = Resources.Load<TextAsset>(RuntimeResourcePath);
@@ -49,7 +62,7 @@ namespace CursorHunter.Data
         public bool UpgradeResearchBalanceOverride(GameInformation saved)
         {
             const int tieredResearchVersion = 5;
-            const int monsterHealthVersion = 6;
+            const int monsterHealthVersion = 8;
             int targetVersion = Math.Min(information.balanceVersion, monsterHealthVersion);
             if (targetVersion < tieredResearchVersion || saved.balanceVersion >= targetVersion)
                 return false;
@@ -58,9 +71,15 @@ namespace CursorHunter.Data
                 ApplyTieredResearchDefaults(saved);
             else
             {
+                var defaults = saved.balanceVersion switch
+                {
+                    5 => Version5MonsterHealth,
+                    6 => Version6MonsterHealth,
+                    _ => Version7MonsterHealth
+                };
                 foreach (var monster in saved.monsters)
                 {
-                    if (!Version5MonsterHealth.TryGetValue(monster.id, out long previous) || monster.hitPoints != previous)
+                    if (!defaults.TryGetValue(monster.id, out long previous) || monster.hitPoints != previous)
                         continue;
                     var basis = Array.Find(information.monsters, item => item.id == monster.id);
                     if (basis != null) monster.hitPoints = basis.hitPoints;

@@ -260,7 +260,7 @@ namespace CursorHunter.App
         }
         private void HandlePiggyBankPaid(RunId runId, IReadOnlyList<ResourceRewardSnapshot> rewards)
         {
-            if (!Owns(runId) || rewards == null) return;
+            if (!Owns(runId) || _completedRunId == runId || rewards == null) return;
             var amounts = new long[bindings.Length];
             foreach (var reward in rewards)
             {
@@ -499,11 +499,8 @@ namespace CursorHunter.App
                 LaunchBossBurst();
                 return;
             }
-            if (result.SettlementPolicy != RunSettlementPolicy.Eligible)
-            {
-                _piggyPresentation?.Clear();
-                Array.Clear(_piggyPending, 0, _piggyPending.Length);
-            }
+            _piggyPresentation?.Clear();
+            Array.Clear(_piggyPending, 0, _piggyPending.Length);
             _finishing = true; _finishLeft = _live.finishDuration;
             if (_active == 0 || _finishLeft <= 0f) FinishNow();
         }
@@ -523,19 +520,26 @@ namespace CursorHunter.App
             Vector2 center = new Vector2(
                 Mathf.Clamp(_bossRewardOrigin.x, bounds.xMin + radius + 24f, bounds.xMax - radius - 24f),
                 Mathf.Clamp(_bossRewardOrigin.y, bounds.yMin + radius + 24f, bounds.yMax - radius - 100f));
-            int rows = 0;
-            for (int i = 0; i < bindings.Length; i++)
-                if (_finalAmounts[i] > _piggyPending[i] && _sprites[i] != null) rows++;
+            // Share the burst across currencies. Reassign unused slots from tiny rare-gem rewards.
             int budget = Math.Min(_pool.Length, Math.Min(_live.budget.maxActive, _live.bossBurst.count));
+            var flights = new int[bindings.Length];
+            while (budget > 0)
+            {
+                int before = budget;
+                for (int i = 0; i < bindings.Length && budget > 0; i++)
+                {
+                    if (_sprites[i] == null || flights[i] >= _finalAmounts[i] - _piggyPending[i]) continue;
+                    flights[i]++;
+                    budget--;
+                }
+                if (budget == before) break;
+            }
             int slot = 0;
             for (int row = 0; row < bindings.Length; row++)
             {
-                long amount = Math.Max(0L, _finalAmounts[row] - _piggyPending[row]);
-                if (amount <= 0 || _sprites[row] == null) continue;
-                int count = (int)Math.Min(amount, Math.Max(1, (budget - slot) / Math.Max(1, rows)));
-                count = Math.Min(count, budget - slot);
-                rows--;
-                if (count <= 0) continue;
+                int count = flights[row];
+                if (count == 0) continue;
+                long amount = _finalAmounts[row] - _piggyPending[row];
                 _counters[row].Snap(0L);
                 _counters[row].Actual = _finalAmounts[row];
                 long each = amount / count, extra = amount % count;
@@ -739,6 +743,12 @@ namespace CursorHunter.App
 
         public void Enqueue(long[] amounts)
         {
+            if (_queue.Count > 0)
+            {
+                var pending = _queue.Peek();
+                for (int i = 0; i < amounts.Length; i++) pending[i] += amounts[i];
+                return;
+            }
             _queue.Enqueue(amounts);
             if (!_playing) StartNext();
         }

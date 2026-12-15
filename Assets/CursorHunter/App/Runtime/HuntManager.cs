@@ -157,7 +157,6 @@ namespace CursorHunter.App
             SubscribeToCoordinator();
             if (combatRunController != null)
             {
-                combatRunController.DragonEggBroken += OnDragonEggBroken;
                 combatRunController.PresentationReset += ClearCompanion;
             }
             RefreshRetireButton();
@@ -369,7 +368,8 @@ namespace CursorHunter.App
             RelicCombatModifiers relicModifiers = progressionSnapshot == null
                 ? default
                 : RelicCombatModifiers.From(progressionSnapshot.Relics);
-            float runDurationSeconds = GetRunDuration(
+            bool eggEncounter = boss == null && connectTraitScreenToCombat && progressionController.HasFieldEgg;
+            float runDurationSeconds = eggEncounter ? 30f : GetRunDuration(
                 boss == null ? RunMode.NormalField : RunMode.Boss,
                 progressionSnapshot,
                 durationSeconds,
@@ -378,7 +378,8 @@ namespace CursorHunter.App
             balanceVersion = Mathf.Max(1, balanceVersion);
 
             SpawnPlan spawnPlan;
-            if (boss != null)
+            if (eggEncounter) spawnPlan = null;
+            else if (boss != null)
             {
                 spawnPlan = new SpawnPlan(new[] { new SpawnPlanEntry(
                     boss.CreateSnapshot(), boss.VisualPrefab) }, 1);
@@ -396,6 +397,12 @@ namespace CursorHunter.App
                 return;
             }
 
+            bool claimed = boss != null && connectTraitScreenToCombat && progressionController.HasClaimedBossReward(boss.Stage);
+            ResourceRewardSnapshot[] clearRewards = null;
+            if (boss != null && !claimed)
+                clearRewards = connectTraitScreenToCombat && boss.Stage != BossDefinition.StageCount
+                    ? boss.CreateClearRewards(progressionController.CanHarvestGemstone) : boss.CreateClearRewards();
+
             RunRequest runRequest = new RunRequest(
                 RunId.Create(),
                 schemaVersion,
@@ -405,19 +412,24 @@ namespace CursorHunter.App
                 CreateRunSeed(),
                 runDurationSeconds,
                 boss == null ? 0 : boss.Stage,
-                boss == null ? null : boss.CreateClearRewards(),
-                boss == null ? 0L : boss.ExperienceReward,
+                clearRewards,
+                boss == null || claimed ? 0L : boss.ExperienceReward,
                 fieldTier: world == null && boss == null && connectTraitScreenToCombat && progressionController != null
                     ? progressionController.SelectedFieldTier : 1,
                 worldExperienceMultiplier: world != null ? world.monsterExperienceMultiplier : 1f,
                 worldMonsterProductionMultiplier: world != null ? world.monsterProductionMultiplier : 1f,
                 worldGemstoneMultiplier: world != null ? world.gemstoneMultiplier : 1f,
-                worldPetDamageMultiplier: world != null ? world.petDamageMultiplier : 1f,
+                worldPetDamageMultiplier: !eggEncounter && world != null ? world.petDamageMultiplier : 1f,
                 worldSkillDamageMultiplier: world != null ? world.skillDamageMultiplier : 1f,
-                shareMonsterCapacity: world != null && world.sharedMonsterAliveLimit > 0);
+                shareMonsterCapacity: world != null && world.sharedMonsterAliveLimit > 0,
+                isDragonEggRun: eggEncounter,
+                guaranteeUnownedRelic: boss == null && !eggEncounter && connectTraitScreenToCombat &&
+                    progressionController.IsThirdFieldRun,
+                bossRewardsClaimed: claimed,
+                relicDropMultiplier: connectTraitScreenToCombat ? progressionController.RelicDropMultiplier : 1f);
 
             TraitCardCombatLoadout traitLoadout = null;
-            if (connectTraitScreenToCombat)
+            if (connectTraitScreenToCombat && !eggEncounter)
             {
                 try { traitLoadout = TraitCardCombatLoadout.Capture(progressionController); }
                 catch (Exception exception)
@@ -474,6 +486,9 @@ namespace CursorHunter.App
             _lastStartedStage = stage;
             _lastRunWasBoss = boss != null;
             _lastBossStage = boss == null ? 0 : boss.Stage;
+#if UNITY_EDITOR
+            StartGrowthSample();
+#endif
             _lastBossSucceeded = false;
             // Keep the exact progression copy used by Combat available to
             // the Field HUD's read-only summary. The UI never re-reads live
@@ -481,7 +496,7 @@ namespace CursorHunter.App
             if (_runUsesTraitScreen && progressionController != null)
             {
                 progressionController.SetActiveRunSnapshot(progressionSnapshot);
-                StartPets(runRequest);
+                SetCompanion(progressionController.EquippedPet, runRequest.RunId, runRequest.Seed);
             }
 
             if (uiRootController != null)
@@ -505,7 +520,8 @@ namespace CursorHunter.App
             }
             if (bossHealth != null)
             {
-                if (boss != null) bossHealth.Show(combatRunController, monsterSpawner.BossTarget, boss);
+                if (eggEncounter) bossHealth.Show(combatRunController, combatRunController.DragonEgg, null);
+                else if (boss != null) bossHealth.Show(combatRunController, monsterSpawner.BossTarget, boss);
                 else bossHealth.Hide();
             }
             RefreshRetireButton();
@@ -635,7 +651,7 @@ namespace CursorHunter.App
         /// <summary>Progression UI button: resets trait cards, points, player XP, and the cached XP display.</summary>
         public void ResetTraitCardProgress() => TryResetTraitCardProgress();
 
-        public bool TryResetTraitCardProgress()
+        public bool TryResetTraitCardProgress(bool resetStages = false)
         {
             ResolveReferences();
             if (progressionController == null)
@@ -643,7 +659,7 @@ namespace CursorHunter.App
                 Debug.LogWarning("특성 카드 초기화에 필요한 진행도 컨트롤러가 없습니다.", this);
                 return false;
             }
-            if (!TrySavePendingRunRewards() || !progressionController.TryResetTraitCardProgress())
+            if (!TrySavePendingRunRewards() || !progressionController.TryResetTraitCardProgress(resetStages))
             {
                 Debug.LogWarning("특성 카드와 유저 경험치 초기화를 저장하지 못했습니다. 다시 시도해 주세요.", this);
                 return false;
@@ -694,13 +710,12 @@ namespace CursorHunter.App
         /// <summary>Reuses the last field selection with a fresh RunId and current progression snapshot.</summary>
         public void ReplayLastRun()
         {
-            if (_lastRunWasBoss) StartBossStage(_lastBossStage, _lastWorld);
-            else BeginRun(_lastStartedStage, null, _lastWorld);
+            if (!_lastRunWasBoss) BeginRun(_lastStartedStage, null, _lastWorld);
+            else if (!_lastBossSucceeded) StartBossStage(_lastBossStage, _lastWorld);
         }
 
         private void Update()
         {
-            UpdateHatch();
             if (runHud != null)
                 runHud.SetTraitConnectionEnabled(connectTraitScreenToCombat);
             ReconcileInspectionPause();
@@ -781,6 +796,7 @@ namespace CursorHunter.App
                 runHud.ShowResult(result, discoveries);
             }
 #if UNITY_EDITOR
+            if (_pendingRunSettlement.RunId != result.RunId) EndGrowthSample(result);
             FinishBalanceRun(result);
 #endif
         }
@@ -804,6 +820,7 @@ namespace CursorHunter.App
                 runHud.ShowResult(result, discoveries);
             }
 #if UNITY_EDITOR
+            if (_pendingRunSettlement.RunId != result.RunId) EndGrowthSample(result);
             FinishBalanceRun(result);
 #endif
         }
@@ -819,7 +836,8 @@ namespace CursorHunter.App
                  (result.RelicAwards == null || result.RelicAwards.Count == 0) &&
                  result.ExperienceEarned <= 0L &&
                  result.PiggyBankProgress == null &&
-                 !result.BossDefeated) ||
+                 !result.BossDefeated && !result.DragonEggHatched &&
+                 !(result.Mode == RunMode.NormalField && !result.IsDragonEggRun && result.EndReason == RunEndReason.TimeExpired)) ||
                 progressionController == null ||
                 _settledRunIds.Contains(result.RunId))
             {
@@ -830,6 +848,9 @@ namespace CursorHunter.App
             if (progressionController.GrantSettledRun(result, discoveries))
             {
                 _settledRunIds.Add(result.RunId);
+#if UNITY_EDITOR
+                EndGrowthSample(result);
+#endif
                 if (_pendingRunSettlement.RunId == result.RunId)
                     _pendingRunSettlement = default;
             }
@@ -846,7 +867,6 @@ namespace CursorHunter.App
         /// <summary>Keep the result available until its currency and relic payout is saved.</summary>
         public bool TrySavePendingRunRewards()
         {
-            if (!TrySaveHatch()) return false;
             if (!_pendingRunSettlement.RunId.IsValid) return true;
             SettleRunRewards(_pendingRunSettlement);
             return !_pendingRunSettlement.RunId.IsValid;
@@ -854,11 +874,10 @@ namespace CursorHunter.App
 
         private void OnDisable()
         {
-            TrySaveHatch();
+            TrySavePendingRunRewards();
             ClearCompanion();
             if (combatRunController != null)
             {
-                combatRunController.DragonEggBroken -= OnDragonEggBroken;
                 combatRunController.PresentationReset -= ClearCompanion;
             }
             CancelEntrancePresentation();

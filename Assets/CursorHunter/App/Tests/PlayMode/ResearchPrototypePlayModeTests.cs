@@ -384,7 +384,7 @@ namespace CursorHunter.App.Tests
                         Is.EqualTo(map.tooltipPanel.rect.width * .5f - 24f).Within(.01f), "Price stays aligned to the tooltip's right edge.");
                     Assert.That(value.anchoredPosition.x - value.rect.width * .5f -
                         (icon.anchoredPosition.x + icon.rect.width * .5f), Is.EqualTo(12f).Within(.01f));
-                    Assert.That(map.costValue.text, Is.EqualTo(price.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)));
+                    Assert.That(map.costValue.text, Is.EqualTo(CursorHunter.Contracts.CompactAmount.Format(price)));
                     Assert.That(map.costValue.isTextTruncated, Is.False);
                     if (price == long.MaxValue) Assert.That(map.tooltipPanel.rect.width, Is.GreaterThan(initialWidth));
                 }

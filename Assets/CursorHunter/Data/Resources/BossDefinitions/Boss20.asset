@@ -14,27 +14,30 @@ MonoBehaviour:
   m_EditorClassIdentifier: CursorHunter.Data::CursorHunter.Data.BossDefinition
   stage: 20
   bossId: boss.20
-  displayName: 흡혈귀
-  visualPrefab: {fileID: 9044999127572725984, guid: e1143b50ff6d34d998b51fac230e4f67, type: 3}
-  maxHealth: 873079
+  displayName: 베이비 드래곤
+  localizedNames:
+  - locale: en
+    text: Baby Dragon
+  visualPrefab: {fileID: 1000, guid: f3a383a5171b4aa7b0b281dbd3d81550, type: 3}
+  maxHealth: 500000000
   moveSpeed: 0.6
-  visualScale: 2.3
-  hitArea: {x: 1.8, y: 2.1}
+  visualScale: 3.45
+  hitArea: {x: 2.7, y: 3.15}
   movementMode: 0
-  specialAbility: 0
+  specialAbility: 3
   abilityInterval: 4
   abilityDuration: 0
   abilityStrength: 0
   clearRewards:
   - currencyId: gem.garnet
-    amount: 146192
+    amount: 999000
   - currencyId: gem.topaz
-    amount: 51167
+    amount: 999000
   - currencyId: gem.amethyst
-    amount: 21929
+    amount: 999000
   - currencyId: gem.sapphire
-    amount: 8772
+    amount: 999000
   - currencyId: gem.diamond
-    amount: 3655
+    amount: 999000
   - currencyId: gem.dragon
-    amount: 1462
+    amount: 999000

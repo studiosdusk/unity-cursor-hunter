@@ -18,7 +18,9 @@ MonoBehaviour:
   englishName: Spellbook
   portrait: {fileID: 21300000, guid: cc4c9479d69595c40a7a4742cb1d7867, type: 3}
   skeleton: {fileID: 11400000, guid: 499a512099f370c46aa5a25da06d0d6b, type: 2}
-  damage: 10
-  attackInterval: 1.4
-  price: 5802000000000000f00000000000000064000000000000001800000000000000
+  damage: 34
+  attackInterval: 1.2
+  targetCount: 4
+  moveSpeed: 11.2
+  price: 50460000000000008813000000000000e8030000000000006400000000000000
   eggIcon: {fileID: 0}

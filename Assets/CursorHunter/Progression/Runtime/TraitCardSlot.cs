@@ -1,6 +1,5 @@
 using System;
 using System.Collections;
-using System.Text.RegularExpressions;
 using CursorHunter.Data;
 using TMPro;
 using UnityEngine;
@@ -78,7 +77,6 @@ namespace CursorHunter.Progression
         private Sprite normalFrame;
         private Color normalFrameColor, normalTitleColor, normalDescriptionColor, normalGlowColor;
         private Texture normalBurst;
-        private static readonly Regex Words = new Regex(@"\S+");
         public string CardId => definition == null ? null : definition.stableId;
         public UnityEngine.UI.Image Icon => visuals.icon;
         public bool IsSelectable => selectable;
@@ -240,11 +238,12 @@ namespace CursorHunter.Progression
         private void SetDescription(string text)
         {
             if (description != null && definition != null)
-                // Preserve whole Korean words locally, without changing the project's TMP settings.
-                description.text = Words.Replace(TraitCardTextFormatter.HighlightNumbers(
+            {
+                LocalizedTypography.ApplyLineBreaks(description);
+                description.text = TraitCardTextFormatter.HighlightNumbers(
                     TraitCardTextFormatter.Format(text, definition.gameplay),
-                    ColorUtility.ToHtmlStringRGB(ShowsDiamond ? diamond.numberColor : ShowsGold ? gold.numberColor : numberColor)),
-                    "<nobr>$0</nobr>");
+                    ColorUtility.ToHtmlStringRGB(ShowsDiamond ? diamond.numberColor : ShowsGold ? gold.numberColor : numberColor));
+            }
         }
         private void Unsubscribe()
         {

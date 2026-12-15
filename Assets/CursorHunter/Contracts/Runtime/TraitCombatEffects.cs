@@ -302,35 +302,38 @@ namespace CursorHunter.Contracts
     /// <summary>Unpaid savings from completed eligible runs, copied into each run.</summary>
     public sealed class PiggyBankProgressSnapshot
     {
-        private readonly IReadOnlyList<ResourceRewardSnapshot> _savings;
-        public PiggyBankProgressSnapshot(int kills, IReadOnlyList<ResourceRewardSnapshot> savings)
-        {
-            Kills = kills;
-            var copy = new ResourceRewardSnapshot[savings == null ? 0 : savings.Count];
-            var ids = new HashSet<string>(StringComparer.Ordinal);
-            bool valid = kills >= 0 && kills < int.MaxValue;
-            for (int i = 0; i < copy.Length; i++)
-            {
-                copy[i] = savings[i];
-                valid &= copy[i].IsValid && copy[i].CurrencyId.StartsWith("gem.", StringComparison.Ordinal) && ids.Add(copy[i].CurrencyId);
-            }
-            IsValid = valid;
-            _savings = Array.AsReadOnly(copy);
-        }
-        public int Kills { get; }
-        public IReadOnlyList<ResourceRewardSnapshot> Savings => _savings;
-        public bool IsValid { get; }
+        public const int Limit = 10;
+        public PiggyBankProgressSnapshot(int paidCount) => PaidCount = paidCount;
+        public int PaidCount { get; }
+        public int Remaining => Math.Max(0, Limit - PaidCount);
+        public bool IsValid => PaidCount >= 0 && PaidCount <= Limit;
     }
 
     public readonly struct PiggyBankTraitSnapshot : ITraitCombatEffectSnapshot
     {
-        public PiggyBankTraitSnapshot(string cardId, PiggyBankProgressSnapshot progress, int killThreshold, int rewardMultiplier)
-        { CardId = cardId ?? string.Empty; Progress = progress; KillThreshold = killThreshold; RewardMultiplier = rewardMultiplier; }
+        public PiggyBankTraitSnapshot(string cardId, PiggyBankProgressSnapshot progress, int killThreshold,
+            IReadOnlyList<ResourceRewardSnapshot> rewards)
+        {
+            CardId = cardId ?? string.Empty;
+            Progress = progress;
+            KillThreshold = killThreshold;
+            var copy = new ResourceRewardSnapshot[rewards?.Count ?? 0];
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            bool valid = TraitSnapshotValidation.HasId(cardId) && progress != null && progress.IsValid &&
+                killThreshold > 0 && copy.Length > 0;
+            for (int i = 0; i < copy.Length; i++)
+            {
+                copy[i] = rewards[i];
+                valid &= copy[i].IsValid && copy[i].CurrencyId.StartsWith("gem.", StringComparison.Ordinal) && ids.Add(copy[i].CurrencyId);
+            }
+            Rewards = Array.AsReadOnly(copy);
+            IsValid = valid;
+        }
         public string CardId { get; }
         public PiggyBankProgressSnapshot Progress { get; }
         public int KillThreshold { get; }
-        public int RewardMultiplier { get; }
-        public bool IsValid => TraitSnapshotValidation.HasId(CardId) && Progress != null && Progress.IsValid && KillThreshold > 0 && RewardMultiplier > 0;
+        public IReadOnlyList<ResourceRewardSnapshot> Rewards { get; }
+        public bool IsValid { get; }
     }
 
     internal static class TraitSnapshotValidation

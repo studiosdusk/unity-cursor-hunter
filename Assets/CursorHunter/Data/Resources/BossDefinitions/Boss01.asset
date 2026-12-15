@@ -16,10 +16,10 @@ MonoBehaviour:
   bossId: boss.01
   displayName: 그루터기
   visualPrefab: {fileID: 5377580900226821509, guid: 76b40faaa9f5b364486f174c85bc38f5, type: 3}
-  maxHealth: 750
+  maxHealth: 480
   moveSpeed: 0.6
-  visualScale: 2
-  hitArea: {x: 1.8, y: 2.1}
+  visualScale: 3
+  hitArea: {x: 2.7, y: 3.15}
   movementMode: 0
   specialAbility: 0
   abilityInterval: 4.0
@@ -27,8 +27,14 @@ MonoBehaviour:
   abilityStrength: 0.5
   clearRewards:
   - currencyId: gem.garnet
-    amount: 1000
+    amount: 1200
   - currencyId: gem.topaz
-    amount: 350
+    amount: 180
   - currencyId: gem.amethyst
-    amount: 150
+    amount: 30
+  - currencyId: gem.sapphire
+    amount: 6
+  - currencyId: gem.diamond
+    amount: 2
+  - currencyId: gem.dragon
+    amount: 1

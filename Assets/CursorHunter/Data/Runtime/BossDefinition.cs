@@ -8,7 +8,7 @@ namespace CursorHunter.Data
     [CreateAssetMenu(fileName = "Boss01", menuName = "Cursor Hunter/Data/Boss Definition")]
     public sealed class BossDefinition : ScriptableObject
     {
-        public const int StageCount = 20;
+        public const int StageCount = RunRequest.FinalBossStage;
         public const float DurationSeconds = 30f;
 
         [SerializeField, Range(1, StageCount)] private int stage = 1;
@@ -17,7 +17,7 @@ namespace CursorHunter.Data
         [SerializeField] private LocalizedText[] localizedNames = Array.Empty<LocalizedText>();
         [SerializeField] private GameObject visualPrefab;
         [Header("Common boss stats")]
-        [SerializeField, Min(1)] private long maxHealth = 750;
+        [SerializeField, Min(1)] private long maxHealth = 450;
         [SerializeField, Min(0)] private long experienceReward = 40;
         [SerializeField, Min(0.01f)] private float moveSpeed = 0.6f;
         [SerializeField, Min(0.01f)] private float visualScale = 2f;
@@ -38,9 +38,7 @@ namespace CursorHunter.Data
         [Header("Clear rewards (all listed gemstones are guaranteed)")]
         [SerializeField] private GemstoneReward[] clearRewards =
         {
-            new GemstoneReward { currencyId = "gem.garnet", amount = 1000 },
-            new GemstoneReward { currencyId = "gem.topaz", amount = 350 },
-            new GemstoneReward { currencyId = "gem.amethyst", amount = 150 }
+            new GemstoneReward { currencyId = "gem.garnet", amount = 1200 }
         };
 
         public int Stage => stage;
@@ -65,12 +63,15 @@ namespace CursorHunter.Data
                 specialAbilityDurationSeconds: abilityDuration, specialAbilityStrength: abilityStrength);
         }
 
-        public ResourceRewardSnapshot[] CreateClearRewards()
+        public ResourceRewardSnapshot[] CreateClearRewards(Predicate<string> available = null)
         {
             if (!HasValidRewards()) throw new InvalidOperationException($"Invalid boss rewards: {bossId}");
             var result = new List<ResourceRewardSnapshot>(clearRewards.Length);
             foreach (GemstoneReward reward in clearRewards)
-                if (reward.amount > 0) result.Add(new ResourceRewardSnapshot(reward.currencyId, reward.amount));
+            {
+                if (reward.amount > 0 && (available == null || available(reward.currencyId)))
+                    result.Add(new ResourceRewardSnapshot(reward.currencyId, reward.amount));
+            }
             return result.ToArray();
         }
 

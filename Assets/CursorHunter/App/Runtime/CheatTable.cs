@@ -14,7 +14,9 @@ namespace CursorHunter.App
         IncreaseUserLevel = 5,
         ResetAllProgress = 6,
         GrantGoldTraitCards = 7,
-        GuaranteeDiamondOnNextReroll = 8
+        GuaranteeDiamondOnNextReroll = 8,
+        MasterAllResearch = 9,
+        ClearAllBosses = 10
     }
 
     [Serializable]

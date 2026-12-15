@@ -24,19 +24,51 @@ namespace CursorHunter.App
         [SerializeField] private LocalizeStringEvent raidStageLabel, battleWorldLabel;
         [SerializeField] private HuntManager huntManager;
         [SerializeField] private Sprite selectedSprite, normalSprite;
+        [SerializeField] private Sprite hintBulb;
+        private readonly GameObject[] hints = new GameObject[5];
+        private int hintRevision = -1;
         private int selected, beforeWorld;
         private Button contentsInfoButton;
         private ContentTutorialPopup contentsPopup;
 
         private void Awake()
         {
+            var tabs = new[] { researchButton, relicButton, talentButton, petButton, worldButton };
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                if (tabs[i] == null || hintBulb == null) continue;
+                var icon = new GameObject("Available", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+                icon.transform.SetParent(tabs[i].transform, false);
+                icon.GetComponent<LayoutElement>().ignoreLayout = true;
+                var image = icon.GetComponent<Image>();
+                image.sprite = hintBulb;
+                var edge = icon.AddComponent<Outline>();
+                edge.effectColor = new Color32(29, 22, 38, 255);
+                edge.effectDistance = new Vector2(1.8f, -1.8f);
+                image.color = new Color32(255, 231, 85, 255);
+                image.preserveAspect = true;
+                image.raycastTarget = false;
+                var rect = image.rectTransform;
+                // Mirror the authored tab icon, including its scale, at the opposite corner.
+                var tabIcon = tabs[i].transform.Find("Icon") as RectTransform;
+                rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
+                rect.sizeDelta = tabIcon != null ? tabIcon.rect.size : new Vector2(64f, 64f);
+                rect.localScale = (tabIcon != null ? tabIcon.localScale : Vector3.one) * .5f;
+                rect.anchoredPosition = tabIcon != null
+                    ? new Vector2(-tabIcon.anchoredPosition.x, tabIcon.anchoredPosition.y)
+                    : new Vector2(-8f, -3f);
+                icon.SetActive(false);
+                hints[i] = icon;
+            }
+            if (topMenu != null)
+                foreach (var button in topMenu.GetComponentsInChildren<Button>(true))
+                    if (!button.TryGetComponent<MenuButtonHoverScale>(out _))
+                        button.gameObject.AddComponent<MenuButtonHoverScale>();
             var info = topMenu != null ? topMenu.transform.Find("Menus/Contents_Info") : null;
             var popup = transform.Find("Popup_Tutorial");
             contentsInfoButton = info != null ? info.GetComponent<Button>() : null;
             if (contentsInfoButton != null && popup != null)
             {
-                if (contentsInfoButton.GetComponent<MenuButtonHoverScale>() == null)
-                    contentsInfoButton.gameObject.AddComponent<MenuButtonHoverScale>();
                 contentsPopup = gameObject.AddComponent<ContentTutorialPopup>();
                 contentsPopup.Configure(popup.gameObject);
                 contentsInfoButton.onClick.AddListener(ShowContentsInfo);
@@ -60,11 +92,13 @@ namespace CursorHunter.App
         }
         private void OnEnable()
         {
+            hintRevision = -1;
             if (app != null) app.ScreenChanged += OnScreenChanged;
             if (progression != null)
             {
                 progression.TraitCardStateChanged += RefreshBattleDestinations;
                 progression.BossProgressChanged += RefreshBattleDestinations;
+                progression.PetStateChanged += RefreshBattleDestinations;
             }
         }
         private void Start() => ApplyScreen(app == null || app.CurrentScreen == UiScreenId.Trait);
@@ -76,6 +110,7 @@ namespace CursorHunter.App
             {
                 progression.TraitCardStateChanged -= RefreshBattleDestinations;
                 progression.BossProgressChanged -= RefreshBattleDestinations;
+                progression.PetStateChanged -= RefreshBattleDestinations;
             }
         }
         private void OnDestroy()
@@ -108,7 +143,11 @@ namespace CursorHunter.App
         public void LeaveWorld() => Select(beforeWorld);
         public void ShowWorld() => Select(4);
         public void StartBattle() { if (huntManager != null) huntManager.BeginPrototypeRun(); }
-        public void StartBoss() { if (huntManager != null) huntManager.BeginBossRun(); }
+        public void StartBoss()
+        {
+            if (huntManager == null || huntManager.AllBossesCleared) return;
+            huntManager.BeginBossRun();
+        }
 
         private void ShowContentsInfo()
         {
@@ -132,8 +171,19 @@ namespace CursorHunter.App
         private void RefreshBattleDestinations()
         {
             if (bottomMenu == null || !bottomMenu.activeInHierarchy) return;
-            if (raidStageLabel != null && huntManager != null)
+            if (bossButton != null && huntManager != null)
+                bossButton.gameObject.SetActive(!huntManager.AllBossesCleared);
+            if (raidStageLabel != null && huntManager != null && !huntManager.AllBossesCleared)
             {
+                var text = raidStageLabel.GetComponent<TMP_Text>();
+                if (text != null)
+                {
+                    if (!text.enableAutoSizing) text.fontSizeMax = text.fontSize;
+                    text.fontSizeMin = 16f;
+                    text.enableAutoSizing = true;
+                    text.textWrappingMode = TextWrappingModes.NoWrap;
+                }
+                raidStageLabel.SetEntry("stage.ui.raid_stage");
                 raidStageLabel.StringReference.Arguments = new object[] { huntManager.NextBossStage };
                 raidStageLabel.RefreshString();
             }
@@ -153,6 +203,7 @@ namespace CursorHunter.App
             if (!visible && contentsPopup != null) contentsPopup.Hide();
             if (topMenu != null) topMenu.SetActive(visible);
             if (bottomMenu != null) bottomMenu.SetActive(visible);
+            hintRevision = -1;
             if (visible) RefreshBattleDestinations();
             if (researchMap != null) researchMap.SetActive(visible && selected == 0);
             if (artifactCanvas != null) artifactCanvas.SetActive(visible && selected == 1);
@@ -168,6 +219,28 @@ namespace CursorHunter.App
             SetSelected(petButton, selected == 3);
             SetSelected(worldButton, selected == 4);
         }
+        // Read once after purchases/rollbacks, including bulk research. Hidden tabs do not prepare a draft.
+        private void LateUpdate()
+        {
+            if (topMenu == null || !topMenu.activeInHierarchy || progression == null ||
+                hintRevision == progression.MenuStateRevision) return;
+            hintRevision = progression.MenuStateRevision;
+            bool available = !progression.IsProfileLoadBlocked;
+            bool world = false, pet = false;
+            if (available)
+            {
+                foreach (var stage in progression.WorldStages)
+                    if (progression.CanUnlockStage(stage)) { world = true; break; }
+                foreach (var entry in PetDefinition.Catalog)
+                    if (progression.CanPurchasePet(entry)) { pet = true; break; }
+            }
+            hints[0]?.SetActive(available && progression.CanBuyAnyResearch());
+            hints[1]?.SetActive(available && progression.HasNewRelics);
+            hints[2]?.SetActive(available && (progression.TraitCards.CanAffordReveal || progression.TraitCards.Revealed));
+            hints[3]?.SetActive(pet);
+            hints[4]?.SetActive(world);
+        }
+
         private void SetSelected(Button button, bool isSelected)
         {
             if (button == null || button.image == null) return;

@@ -217,7 +217,7 @@ namespace CursorHunter.Progression.ResearchPrototype
                         return Math.Max(production, local);
                     case ResearchEffectKind.MonsterValue:
                         long reward = monster == null ? 0 : monster.gemstoneId == "gem.garnet" ? monster.garnetReward : monster.gemstoneAmount;
-                        return reward + (float)total;
+                        return (reward + (float)total) * (float)MonsterEconomy.GemMultiplier(effect.targetId);
                     case ResearchEffectKind.FieldDuration:
                         float duration = effect.templateTier == 0 ? Math.Max(fieldSeconds, local) : fieldSeconds;
                         float bonus = (float)(effect.templateTier == 0 ? otherRanks : total);

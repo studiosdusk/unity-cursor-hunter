@@ -43,6 +43,7 @@ namespace CursorHunter.Progression.ResearchPrototype
         public RectTransform tooltipPanel;
         public ResearchMapNavigation navigation;
         private ResearchTestNode hoveredNode;
+        private bool hoveringEgg;
         private LocalizedString localizedTitle, localizedDescription, localizedCostLabel, localizedFree, localizedMax, localizedUnlocked;
         private string freeText = "", maxText = "", unlockedText = "", descriptionText = "";
         private string boundTextKey;
@@ -147,7 +148,7 @@ namespace CursorHunter.Progression.ResearchPrototype
             RefreshNodes();
             RefreshWallet();
             if (tooltipRoot != null) tooltipRoot.SetActive(false);
-            if (wallet != null) wallet.text = Garnet.ToString("N0", Invariant);
+            if (wallet != null) wallet.text = CompactAmount.Format(Garnet);
         }
         private void Update()
         {
@@ -164,7 +165,7 @@ namespace CursorHunter.Progression.ResearchPrototype
         private void RefreshWallet()
         {
             lastGarnet = Garnet;
-            if (wallet != null) wallet.text = lastGarnet.ToString("N0", Invariant);
+            if (wallet != null) wallet.text = CompactAmount.Format(lastGarnet);
             for (int i = 0; i < lastBalances.Length; i++)
             {
                 long balance = GetCostBalance(CurrencyIds[i]);
@@ -192,7 +193,9 @@ namespace CursorHunter.Progression.ResearchPrototype
 
         private void SetWalletRow(TextMeshProUGUI label, int index, long balance)
         {
-            label.text = balance.ToString("N0", Invariant);
+            if (!label.TryGetComponent<WalletAmount>(out var value))
+                value = label.gameObject.AddComponent<WalletAmount>();
+            value.Set(label, balance);
             label.transform.parent.gameObject.SetActive(balance > 0 || progression.IsGemstoneAvailable(index));
         }
 
@@ -282,6 +285,7 @@ namespace CursorHunter.Progression.ResearchPrototype
         {
             if (node == null || !node.IsUnlocked || node.definition == null || !node.definition.TryValidate(out _)) return;
             bool opening = tooltipRoot != null && (!tooltipRoot.activeSelf || hoveredNode != node);
+            hoveringEgg = false;
             hoveredNode = node;
             if (tooltipRoot != null) tooltipRoot.SetActive(true);
             var d = node.definition;
@@ -306,9 +310,36 @@ namespace CursorHunter.Progression.ResearchPrototype
             ResizeCostLayout(max);
             PositionTooltip(node);
             rankInfo.text = node.rank + " / " + d.MaxRank;
-            if (wallet != null) wallet.text = Garnet.ToString("N0", Invariant);
+            if (wallet != null) wallet.text = CompactAmount.Format(Garnet);
             if (opening) AnimateTooltip();
         }
+        internal void ShowEggPrice()
+        {
+            if (dragonEggNode == null || !progression.AllShopPetsOwned || progression.EggResearched ||
+                !progression.TryGetEggPrice(out var price)) return;
+            if (hoveredNode != null) HideTooltip(hoveredNode);
+            hoveringEgg = true;
+            tooltipRoot.SetActive(true);
+            ConfigureDescriptionLayout(true);
+            title.text = LocalizationCatalog.Get("ui.pets.egg_node", "용의 알 연구");
+            effectDescription.text = LocalizationCatalog.Get("ui.pets.egg_description", "다음 일반 전투에서 알을 깨면 베이비 드래곤이 부화합니다.");
+            costLabel.text = LocalizationCatalog.Get("ui.pets.egg_price", "가격");
+            if (afterValue != null) afterValue.gameObject.SetActive(false);
+            if (arrow != null) arrow.SetActive(false);
+            DisplayPrice(null, false, price, true);
+            ResizeCostLayout(false);
+            PositionTooltip(dragonEggNode);
+            AnimateTooltip();
+        }
+
+        internal void HideEggPrice()
+        {
+            if (!hoveringEgg) return;
+            hoveringEgg = false;
+            StopTooltipAnimation();
+            tooltipRoot.SetActive(false);
+        }
+
         private Sprite CostIcon(string currencyId)
         {
             var catalog = GemstoneIconCatalog.LoadDefault();
@@ -317,9 +348,14 @@ namespace CursorHunter.Progression.ResearchPrototype
 
         private void UpdateCostDisplay(ResearchTestNode node, bool max)
         {
+            bool valid = node.TryGetPrice(node.rank, out var price);
+            DisplayPrice(node, max, price, valid);
+        }
+
+        private void DisplayPrice(ResearchTestNode node, bool max, ResearchPrice price, bool valid)
+        {
             shownPriceCount = 0;
             ResearchCost first = default;
-            bool valid = node.TryGetPrice(node.rank, out var price);
             float discount = progression != null ? progression.ResearchDiscountPercent : 0f;
             if (!max && valid)
             {
@@ -348,8 +384,8 @@ namespace CursorHunter.Progression.ResearchPrototype
                 if (shownPriceCount == 1 && gemIcon.TryGetComponent<Image>(out var image)) image.sprite = CostIcon(first.currencyId);
             }
             costValue.alignment = TextAlignmentOptions.Center;
-            costValue.text = max ? (node.definition.UsesUnlockPresentation ? unlockedText : maxText) :
-                !valid ? "—" : first.amount == 0 ? freeText : first.amount.ToString("N0", Invariant);
+            costValue.text = max ? (node == null || node.definition.UsesUnlockPresentation ? unlockedText : maxText) :
+                !valid ? "—" : first.amount == 0 ? freeText : CompactAmount.Price(first.amount, GetCostBalance(first.currencyId));
             costValue.color = max ? new Color(.94f, .82f, .51f) : first.amount == 0 ? Color.white :
                 CanPurchase(node) ? new Color(.65f, .91f, .75f) : new Color(1f, .48f, .48f);
             if (!multiple) return;
@@ -373,7 +409,7 @@ namespace CursorHunter.Progression.ResearchPrototype
                 var view = extraCostViews[slot++];
                 view.Icon.sprite = CostIcon(cost.currencyId);
                 view.Icon.gameObject.SetActive(view.Icon.sprite != null);
-                view.Value.text = cost.amount.ToString("N0", Invariant);
+                view.Value.text = CompactAmount.Price(cost.amount, GetCostBalance(cost.currencyId));
                 view.Value.color = GetCostBalance(cost.currencyId) >= cost.amount
                     ? new Color(.65f, .91f, .75f) : new Color(1f, .48f, .48f);
                 view.Value.gameObject.SetActive(true);
@@ -609,6 +645,7 @@ namespace CursorHunter.Progression.ResearchPrototype
         }
         public void DismissTooltipForNavigation()
         {
+            HideEggPrice();
             if (hoveredNode == null) return;
             ResearchTestNode node = hoveredNode;
             SetNodeHover(node, false);
@@ -616,6 +653,7 @@ namespace CursorHunter.Progression.ResearchPrototype
         }
         public void RefreshTooltipAfterNavigation()
         {
+            if (hoveringEgg && dragonEggNode != null) PositionTooltip(dragonEggNode);
             if (hoveredNode != null && tooltipRoot != null && tooltipRoot.activeSelf)
                 PositionTooltip(hoveredNode);
         }
@@ -639,7 +677,7 @@ namespace CursorHunter.Progression.ResearchPrototype
             tooltipTween = null;
             if (tooltipPanel != null) tooltipPanel.localRotation = tooltipBaseRotation;
         }
-        private void PositionTooltip(ResearchTestNode node)
+        private void PositionTooltip(Component node)
         {
             if (tooltipPanel == null || !(transform is RectTransform viewport) ||
                 !(node.transform is RectTransform nodeRect) || tooltipPanel.parent == null) return;
@@ -766,6 +804,7 @@ namespace CursorHunter.Progression.ResearchPrototype
             }
             animations.Clear();
             hoveredNodes.Clear();
+            hoveringEgg = false;
             StopTooltipAnimation();
             hoveredNode = null;
             if (tooltipRoot != null) tooltipRoot.SetActive(false);
@@ -774,7 +813,7 @@ namespace CursorHunter.Progression.ResearchPrototype
         {
             switch (format)
             {
-                case ResearchValueDisplay.Number: return delta.ToString("0.##", Invariant);
+                case ResearchValueDisplay.Number: return delta >= 1000f ? CompactAmount.Format((long)delta) : delta.ToString("0.##", Invariant);
                 case ResearchValueDisplay.Seconds:
                     string unit = LocalizationCatalog.Get("ui.unit.seconds.suffix", "초");
                     return delta.ToString("0.##", Invariant) + (unit.Trim() == "초" ? "초" : unit);

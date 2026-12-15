@@ -152,8 +152,8 @@ namespace CursorHunter.App
             long current = maximum ? 0 : total - ProgressionLevelCurve.TotalExperienceForLevel(level);
             if (levelText != null) levelText.text = level.ToString(CultureInfo.InvariantCulture);
             if (experienceText != null)
-                experienceText.text = maximum ? "MAX" : current.ToString(CultureInfo.InvariantCulture) +
-                    " / " + required.ToString(CultureInfo.InvariantCulture);
+                experienceText.text = maximum ? "MAX" : CompactAmount.Format(current) +
+                    " / " + CompactAmount.Format(required);
             if (experienceSlider != null)
                 experienceSlider.SetValueWithoutNotify(maximum ? 1 : (float)((double)current / required));
         }

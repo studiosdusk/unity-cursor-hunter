@@ -16,7 +16,7 @@ namespace CursorHunter.App.Tests
         [TestCase(6)] [TestCase(7)] [TestCase(8)] [TestCase(9)] [TestCase(10)]
         [TestCase(11)] [TestCase(12)] [TestCase(13)] [TestCase(14)] [TestCase(15)]
         [TestCase(16)] [TestCase(17)] [TestCase(18)] [TestCase(19)] [TestCase(20)]
-        public void LaterBossesKeepDistinctDedicatedVisualsAndNoSpecialAbility(int stage)
+        public void LaterBossesKeepDistinctDedicatedVisualsAndStageAbilities(int stage)
         {
             var bosses = Resources.LoadAll<BossDefinition>("BossDefinitions");
             BossDefinition boss = bosses.Single(x => x.Stage == stage);
@@ -28,9 +28,16 @@ namespace CursorHunter.App.Tests
                 Assert.That(source, Is.Not.SameAs(Original(other.VisualPrefab)), other.name);
             Assert.That(AssetDatabase.GetAssetPath(boss.VisualPrefab), Does.StartWith("Assets/CursorHunter/Combat/Prefabs/Monsters/BossVisuals/"));
             SpawnSnapshot snapshot = boss.CreateSnapshot();
-            Assert.That(snapshot.SpecialAbility, Is.EqualTo(MonsterSpecialAbility.None));
+            Assert.That(snapshot.SpecialAbility, Is.EqualTo(stage % 5 == 0
+                ? MonsterSpecialAbility.Teleport : MonsterSpecialAbility.None));
             Assert.That(snapshot.MovementMode, Is.EqualTo(MonsterMovementMode.BoundedWander));
             Assert.That(snapshot.MoveSpeed, Is.EqualTo(0.6f).Within(0.001));
+            if (stage == 20)
+            {
+                Assert.That(boss.VisualPrefab.GetComponent<DragonRaidVisual>(), Is.Not.Null);
+                Assert.That(boss.GetDisplayName("en"), Is.EqualTo("Baby Dragon"));
+                return;
+            }
             var animator = boss.VisualPrefab.GetComponentInChildren<Animator>(true);
             Assert.That(animator, Is.Not.Null);
             Assert.That(animator.runtimeAnimatorController, Is.Not.Null);
@@ -55,13 +62,23 @@ namespace CursorHunter.App.Tests
                 Assert.That(spawn.IsValid, Is.True);
                 Assert.That(spawn.PackSize, Is.EqualTo(1));
                 Assert.That(spawn.AliveLimit, Is.EqualTo(1));
+                Assert.That(spawn.SpecialAbility == MonsterSpecialAbility.Teleport, Is.EqualTo(boss.Stage % 5 == 0));
+                Assert.That(spawn.HitAreaWidth, Is.EqualTo(2.7f).Within(.001f));
+                Assert.That(spawn.HitAreaHeight, Is.EqualTo(3.15f).Within(.001f));
+                float previousScale = 2f + .1f * ((boss.Stage - 1) / 5);
+                Assert.That(spawn.VisualScale, Is.EqualTo(previousScale * 1.5f).Within(.001f));
                 Assert.That(spawn.BonusDropAmount, Is.Zero);
                 Assert.That(spawn.GarnetReward, Is.Zero, "The boss run owns the reward list.");
                 var rewards = boss.CreateClearRewards();
-                Assert.That(rewards.Length, Is.EqualTo(boss.Stage >= 13 ? 6 : boss.Stage >= 9 ? 5 : boss.Stage >= 5 ? 4 : 3));
+                Assert.That(rewards.Length, Is.EqualTo(6));
+                if (boss.Stage == BossDefinition.StageCount)
+                    Assert.That(rewards.All(x => x.Amount == 999_000L), Is.True);
                 Assert.That(rewards.Select(x => x.CurrencyId).Distinct().Count(), Is.EqualTo(rewards.Length));
                 Assert.That(rewards.All(x => x.IsValid), Is.True);
-                Assert.That(rewards.Single(x => x.CurrencyId == "gem.garnet").Amount, Is.GreaterThanOrEqualTo(1000));
+                Assert.That(rewards.Single(x => x.CurrencyId == "gem.garnet").Amount, Is.GreaterThanOrEqualTo(400));
+                var firstGem = boss.CreateClearRewards(id => id == "gem.garnet");
+                Assert.That(firstGem.Length, Is.EqualTo(1));
+                Assert.That(firstGem[0].CurrencyId, Is.EqualTo("gem.garnet"));
             }
             Assert.That(HuntManager.GetRunDuration(RunMode.Boss, null), Is.EqualTo(30));
         }
@@ -139,7 +156,8 @@ namespace CursorHunter.App.Tests
             {
                 string[] ids = { "garnet", "topaz", "amethyst", "sapphire", "diamond", "dragon" };
                 var rewards = ids.Select((id, i) => new ResourceRewardSnapshot("gem." + id, 100 + i)).ToArray();
-                var request = new RunRequest(RunId.Create(), 4, 1, RunMode.Boss, "boss.20", 1, 30, 20, rewards);
+                var request = new RunRequest(RunId.Create(), 4, 1, RunMode.Boss, "boss.20", 1, 30, 20, rewards,
+                    worldGemstoneMultiplier: 2f);
                 rewards[0] = new ResourceRewardSnapshot("gem.garnet", 9999);
                 Assert.That(request.BossClearRewards[0].Amount, Is.EqualTo(100), "Copy at run start.");
                 var combat = go.AddComponent<CombatRunController>();
