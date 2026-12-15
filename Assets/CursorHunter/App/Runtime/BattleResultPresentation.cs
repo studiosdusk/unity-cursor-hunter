@@ -116,6 +116,9 @@ namespace CursorHunter.App
             retryButton.onClick.AddListener(Retry);
             skipButton.onClick.AddListener(CompleteReveal);
             resultSkipButton.onClick.AddListener(CompleteReveal);
+            // Full-panel skip targets are not visible buttons and should not sound on entry.
+            UiButtonAudioFeedback.Attach(skipButton)?.SetHoverEnabled(false);
+            UiButtonAudioFeedback.Attach(resultSkipButton)?.SetHoverEnabled(false);
             if (progression == null)
                 progression = FindFirstObjectByType<TraitScreenController>(FindObjectsInactive.Include);
             Hide();

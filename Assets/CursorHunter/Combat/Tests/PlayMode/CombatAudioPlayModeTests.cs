@@ -48,13 +48,13 @@ namespace CursorHunter.Combat.Tests
         }
 
         [UnityTest]
-        public IEnumerator CatalogHasFiveDistinctCombatClipsAndNoCriticalOrNormalDefeatClip()
+        public IEnumerator CatalogHasDistinctCursorAndCombatClipsAndNoCriticalOrNormalDefeatClip()
         {
-            var cues = new[] { SoundCue.CombatHit, SoundCue.CombatBossDeath, SoundCue.GemCommon,
+            var cues = new[] { SoundCue.CursorHit, SoundCue.CombatHit, SoundCue.CombatBossDeath, SoundCue.GemCommon,
                 SoundCue.Thunder, SoundCue.Laser };
             var clips = cues.Select(Clip).ToArray();
             Assert.That(clips.All(clip => clip != null && clip.length > 0f), Is.True);
-            Assert.That(clips.Distinct().Count(), Is.EqualTo(5));
+            Assert.That(clips.Distinct().Count(), Is.EqualTo(6));
             Assert.That(Clip(SoundCue.CombatCritical), Is.Null);
             Assert.That(Clip(SoundCue.CombatDeath), Is.Null);
             Assert.That(Clip(SoundCue.GemBonus), Is.SameAs(Clip(SoundCue.GemCommon)));
@@ -70,6 +70,7 @@ namespace CursorHunter.Combat.Tests
             Assert.That(combat.TryApplySkillDamage(request.RunId, first, 1), Is.True);
             Assert.That(combat.TryApplySkillDamage(request.RunId, second, 1), Is.True);
             Assert.That(Playing(SoundCue.CombatHit), Is.EqualTo(1));
+            Assert.That(Playing(SoundCue.CursorHit), Is.Zero);
             Assert.That(Playing(SoundCue.CombatCritical), Is.Zero);
             var source = Sources().Single(s => s.isPlaying && s.clip == Clip(SoundCue.CombatHit));
             Assert.That(combat.PauseRun(), Is.True);
@@ -97,16 +98,18 @@ namespace CursorHunter.Combat.Tests
             Assert.That(combat.TryAttack(cursor, false), Is.True);
             Assert.That(first.CurrentHealth, Is.LessThan(first.MaxHealth));
             Assert.That(first.IsDead, Is.False);
-            Assert.That(Playing(SoundCue.CombatHit), Is.EqualTo(1));
+            Assert.That(Playing(SoundCue.CursorHit), Is.EqualTo(1));
+            Assert.That(Playing(SoundCue.CombatHit), Is.Zero);
             Assert.That(Playing(SoundCue.CombatCritical), Is.Zero);
-            Assert.That(Clip(SoundCue.CombatHit).name, Is.EqualTo("CombatHit"));
+            Assert.That(Clip(SoundCue.CursorHit).name, Is.EqualTo("CursorHit_Claw02"));
 
             SoundEffects.StopOwner(combat);
             yield return new WaitForSecondsRealtime(0.12f);
             cursor.transform.position = Vector3.right * 5f;
             Assert.That(combat.TryAttack(cursor, false), Is.True);
             Assert.That(lethal.IsDead, Is.True);
-            Assert.That(Playing(SoundCue.CombatHit), Is.EqualTo(1));
+            Assert.That(Playing(SoundCue.CursorHit), Is.EqualTo(1));
+            Assert.That(Playing(SoundCue.CombatHit), Is.Zero);
             Assert.That(Playing(SoundCue.CombatCritical), Is.Zero);
             Assert.That(Playing(SoundCue.CombatDeath), Is.Zero);
         }
@@ -123,7 +126,8 @@ namespace CursorHunter.Combat.Tests
 
             Assert.That(combat.TryAttack(cursor, false), Is.True);
             Assert.That(boss.IsDead, Is.True);
-            Assert.That(Playing(SoundCue.CombatHit), Is.EqualTo(1));
+            Assert.That(Playing(SoundCue.CursorHit), Is.EqualTo(1));
+            Assert.That(Playing(SoundCue.CombatHit), Is.Zero);
             Assert.That(Playing(SoundCue.CombatBossDeath), Is.EqualTo(1));
             Assert.That(Playing(SoundCue.CombatCritical), Is.Zero);
             yield return null;
@@ -158,6 +162,7 @@ namespace CursorHunter.Combat.Tests
             Assert.That(method.Invoke(combat, new object[] { request.RunId, target, 1L, SoundCue.MagicBall }), Is.True);
             Assert.That(Playing(SoundCue.MagicBall), Is.EqualTo(1));
             Assert.That(Playing(SoundCue.CombatHit), Is.EqualTo(1));
+            Assert.That(Playing(SoundCue.CursorHit), Is.Zero);
             Assert.That(Playing(SoundCue.CombatCritical), Is.Zero);
             yield return null;
         }

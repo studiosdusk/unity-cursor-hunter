@@ -6177,6 +6177,7 @@ namespace CursorHunter.Progression
                         option.description, 14, TextAnchor.MiddleCenter, inkColor, false);
                 }
                 Button choose = card.gameObject.AddComponent<Button>();
+                UiButtonAudioFeedback.Attach(choose);
                 choose.targetGraphic = cardImage;
                 choose.interactable = revealed;
                 choose.transition = Selectable.Transition.ColorTint;
@@ -6365,6 +6366,7 @@ namespace CursorHunter.Progression
                 hitImage.color = new Color(1f, 1f, 1f, 0f);
                 hitImage.raycastTarget = true;
                 Button choose = hitArea.gameObject.AddComponent<Button>();
+                UiButtonAudioFeedback.Attach(choose);
                 choose.targetGraphic = hitImage;
                 choose.transition = Selectable.Transition.None;
                 choose.interactable = unlocked;
@@ -6805,6 +6807,7 @@ namespace CursorHunter.Progression
             }
 
             Button detailButton = card.gameObject.AddComponent<Button>();
+            UiButtonAudioFeedback.Attach(detailButton);
             detailButton.targetGraphic = cardImage;
             detailButton.transition = Selectable.Transition.ColorTint;
             ColorBlock detailColors = detailButton.colors;
@@ -12484,6 +12487,7 @@ namespace CursorHunter.Progression
         private void Awake()
         {
             _rect = transform as RectTransform;
+            if (TryGetComponent<Button>(out var button)) UiButtonAudioFeedback.Attach(button);
         }
 
         private void OnDisable()
@@ -12515,10 +12519,6 @@ namespace CursorHunter.Progression
         public void OnPointerDown(PointerEventData eventData)
         {
             AnimateTo(pressedScale);
-            if (eventData != null && eventData.button == PointerEventData.InputButton.Left)
-            {
-                TraitAudioFeedback.PlayClick();
-            }
         }
 
         public void OnPointerUp(PointerEventData eventData)

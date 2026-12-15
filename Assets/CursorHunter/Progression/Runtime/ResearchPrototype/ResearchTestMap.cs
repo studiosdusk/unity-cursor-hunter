@@ -660,6 +660,7 @@ namespace CursorHunter.Progression.ResearchPrototype
             }
             else for (int i = 0; i < price.Count; i++) SpendPreview(price[i]);
             node.rank++;
+            TraitAudioFeedback.PlayUpgrade();
             RefreshWallet();
             RefreshNodes();
             if (Application.isPlaying)

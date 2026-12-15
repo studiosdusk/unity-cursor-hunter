@@ -41,7 +41,12 @@ namespace CursorHunter.Progression
                 }
         }
 
-        public void OnPointerEnter(PointerEventData eventData) { if (owner != null) owner.HoverOwnedIcon(this, true); }
+        public void OnPointerEnter(PointerEventData eventData)
+        {
+            if (owner == null) return;
+            TraitAudioFeedback.PlayHover(eventData);
+            owner.HoverOwnedIcon(this, true);
+        }
         public void OnPointerExit(PointerEventData eventData) { if (owner != null) owner.HoverOwnedIcon(this, false); }
 
         internal void SetHovered(bool hovered)

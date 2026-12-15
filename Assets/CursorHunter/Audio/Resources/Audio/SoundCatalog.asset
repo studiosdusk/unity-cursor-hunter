@@ -152,13 +152,13 @@ MonoBehaviour:
     maxVoices: 1
     priority: 60
   - cue: 23
-    clip: {fileID: 8300000, guid: 5d0b3bfb931c4e02b9a880d61ab5d096, type: 3}
+    clip: {fileID: 8300000, guid: 0f96c8c2e7f84f27a14ab0ea674b6903, type: 3}
     volume: 1
     minimumInterval: 0.12
     maxVoices: 1
     priority: 80
   - cue: 24
-    clip: {fileID: 8300000, guid: 195384be1d4b42ac9e4762ef70bee8f1, type: 3}
+    clip: {fileID: 8300000, guid: 5eccaaaba1a8454297df758a0ce61450, type: 3}
     volume: 1
     minimumInterval: 0.08
     maxVoices: 2
@@ -182,19 +182,19 @@ MonoBehaviour:
     maxVoices: 1
     priority: 24
   - cue: 28
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 175f5bac5172438ca579af6fb874a4ac, type: 3}
     volume: 1
     minimumInterval: 0.05
     maxVoices: 1
     priority: 128
   - cue: 29
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 6d435d4b412842a48e7fcbe411069a41, type: 3}
     volume: 1
     minimumInterval: 0.05
     maxVoices: 1
     priority: 128
   - cue: 30
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: f11282275efa4451be7e9e6db2045651, type: 3}
     volume: 1
     minimumInterval: 0.05
     maxVoices: 1
@@ -224,7 +224,7 @@ MonoBehaviour:
     maxVoices: 3
     priority: 48
   - cue: 35
-    clip: {fileID: 8300000, guid: c1918f79431c4aa99ef4cbe1442c6d50, type: 3}
+    clip: {fileID: 8300000, guid: a15c78a183b64ccfaacd60793a11dbff, type: 3}
     volume: 1
     minimumInterval: 0.04
     maxVoices: 2
@@ -277,3 +277,21 @@ MonoBehaviour:
     minimumInterval: 0.5
     maxVoices: 1
     priority: 8
+  - cue: 44
+    clip: {fileID: 8300000, guid: 2705a7ce13a14bf99534a8155b04e921, type: 3}
+    volume: 1
+    minimumInterval: 0.08
+    maxVoices: 1
+    priority: 128
+  - cue: 45
+    clip: {fileID: 8300000, guid: f11282275efa4451be7e9e6db2045651, type: 3}
+    volume: 1
+    minimumInterval: 0.05
+    maxVoices: 1
+    priority: 24
+  - cue: 46
+    clip: {fileID: 8300000, guid: 3f92472d03a24c6582c7fde6dd899623, type: 3}
+    volume: 1
+    minimumInterval: 0.08
+    maxVoices: 2
+    priority: 160

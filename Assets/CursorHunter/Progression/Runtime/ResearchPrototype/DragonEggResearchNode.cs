@@ -81,6 +81,7 @@ namespace CursorHunter.Progression.ResearchPrototype
             if (anchor.upgradeIndicator != null)
                 view.upgradeIndicator = Instantiate(anchor.upgradeIndicator, rect, false);
             view.button = root.GetComponent<Button>();
+            UiButtonAudioFeedback.Attach(view.button);
             view.button.targetGraphic = view.border;
             view.button.transition = Selectable.Transition.None;
             view.button.onClick.AddListener(view.Research);
@@ -97,7 +98,11 @@ namespace CursorHunter.Progression.ResearchPrototype
 
         private void Research()
         {
-            if (map.progression.TryResearchDragonEgg()) map.HideEggPrice();
+            if (map.progression.TryResearchDragonEgg())
+            {
+                TraitAudioFeedback.PlayUpgrade();
+                map.HideEggPrice();
+            }
             else map.ShowEggPrice();
         }
 

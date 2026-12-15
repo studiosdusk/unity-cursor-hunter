@@ -56,6 +56,7 @@ namespace CursorHunter.Progression
 
         public void OnPointerEnter(PointerEventData eventData)
         {
+            TraitAudioFeedback.PlayHover(eventData);
             PlayHover(true);
             if (_owner != null)
                 _owner.Hover(this, true);

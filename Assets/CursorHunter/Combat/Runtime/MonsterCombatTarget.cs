@@ -761,13 +761,13 @@ namespace CursorHunter.Combat
                 _deathRunId = _runId;
                 killed = true;
                 if (cursorAttack || critical || hitSound.HasValue && SoundEffects.HasClip(hitSound.Value))
-                    CombatAudioFeedback.PlayMonsterHit(critical && !cursorAttack, audioOwner, hitSound);
+                    CombatAudioFeedback.PlayMonsterHit(cursorAttack, critical, audioOwner, hitSound);
                 CombatAudioFeedback.PlayMonsterDeath(boss, audioOwner);
                 StartDeathAnimation();
                 return true;
             }
 
-            CombatAudioFeedback.PlayMonsterHit(critical && !cursorAttack, audioOwner, hitSound);
+            CombatAudioFeedback.PlayMonsterHit(cursorAttack, critical, audioOwner, hitSound);
             PlayHitAnimation();
             _traitChestHitFeedback?.Play(false);
             _traitBombFeedback?.OnHit();

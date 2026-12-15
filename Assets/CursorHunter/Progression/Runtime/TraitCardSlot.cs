@@ -254,9 +254,17 @@ namespace CursorHunter.Progression
         private void OnDisable() { Unsubscribe(); selectable = hoverable = false; ResetHover(); SetBurst(1); }
         public void OnPointerClick(PointerEventData e)
         {
-            if (e.button == PointerEventData.InputButton.Left && selectable && !flip.IsRevealPending) select?.Invoke(this);
+            if (e.button == PointerEventData.InputButton.Left && selectable && !flip.IsRevealPending)
+            {
+                TraitAudioFeedback.PlayClick();
+                select?.Invoke(this);
+            }
         }
-        public void OnPointerEnter(PointerEventData e) => Hover(true);
+        public void OnPointerEnter(PointerEventData e)
+        {
+            if (hoverable && !flip.IsRevealPending) TraitAudioFeedback.PlayHover(e);
+            Hover(true);
+        }
         public void OnPointerExit(PointerEventData e) => Hover(false);
     }
 }
