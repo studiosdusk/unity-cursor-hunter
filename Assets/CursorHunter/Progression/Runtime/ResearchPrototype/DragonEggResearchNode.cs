@@ -1,13 +1,13 @@
 using CursorHunter.Data;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 namespace CursorHunter.Progression.ResearchPrototype
 {
     // The capstone follows the active board. It has its own saved state so adding it
     // never changes the layout fingerprint or discards an existing player's ranks.
-    public sealed class DragonEggResearchNode : MonoBehaviour
+    public sealed class DragonEggResearchNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
         private const float FrameScale = 3f;
         private const float Gap = 50f;
@@ -15,7 +15,6 @@ namespace CursorHunter.Progression.ResearchPrototype
         private Button button;
         private Image frame, border, icon;
         private GameObject upgradeIndicator;
-        private LocalizedTmpLabel caption;
         private ResearchTestMap map;
 
         internal static DragonEggResearchNode Create(ResearchTestMap map)
@@ -85,26 +84,21 @@ namespace CursorHunter.Progression.ResearchPrototype
             view.button.targetGraphic = view.border;
             view.button.transition = Selectable.Transition.None;
             view.button.onClick.AddListener(view.Research);
-            var label = new GameObject("Name", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-            label.transform.SetParent(rect, false);
-            label.rectTransform.anchorMin = new Vector2(-.12f, -.18f);
-            label.rectTransform.anchorMax = new Vector2(1.12f, 0f);
-            label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
-            label.font = map.title.font;
-            LocalizedUiFont.Bind(label);
-            label.alignment = TextAlignmentOptions.Center;
-            label.enableAutoSizing = true;
-            label.fontSizeMin = 12f;
-            label.fontSizeMax = 30f;
-            label.color = Color.white;
-            label.raycastTarget = false;
-            view.caption = label.gameObject.AddComponent<LocalizedTmpLabel>();
             return view;
+        }
+
+        public void OnPointerEnter(PointerEventData data) => map.ShowEggPrice();
+        public void OnPointerExit(PointerEventData data) => map.HideEggPrice();
+
+        private void OnDisable()
+        {
+            if (map != null) map.HideEggPrice();
         }
 
         private void Research()
         {
-            if (map.progression.TryResearchDragonEgg()) Refresh();
+            if (map.progression.TryResearchDragonEgg()) map.HideEggPrice();
+            else map.ShowEggPrice();
         }
 
         internal void Refresh()
@@ -116,11 +110,9 @@ namespace CursorHunter.Progression.ResearchPrototype
             border.color = done ? new Color(.48f, .27f, .07f) : new Color(.12f, .18f, .27f);
             icon.color = revealed ? Color.white : Color.black;
             button.interactable = revealed && !done;
-            if (upgradeIndicator != null) upgradeIndicator.SetActive(button.interactable);
-            caption.gameObject.SetActive(revealed);
-            if (!revealed) return;
-            if (done) caption.Bind("ui.pets.egg_done", "용의 알 · 연구 완료");
-            else caption.Bind("ui.pets.egg_node", "용의 알 연구");
+            if (upgradeIndicator != null)
+                upgradeIndicator.SetActive(button.interactable && progression.TryGetEggPrice(out var price) &&
+                    progression.CanResearchDragonEgg(price));
         }
     }
 }

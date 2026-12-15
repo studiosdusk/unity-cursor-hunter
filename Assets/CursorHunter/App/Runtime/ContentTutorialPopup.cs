@@ -46,6 +46,7 @@ namespace CursorHunter.App
                 description.color = Color.white;
                 if (font != null) description.font = font;
                 LocalizedUiFont.Bind(description);
+                LocalizedTypography.ApplyLineBreaks(description);
                 description.richText = true;
                 description.overrideColorTags = false;
             }
@@ -96,6 +97,7 @@ namespace CursorHunter.App
         {
             if (current == null) return;
             if (textLoad != null) StopCoroutine(textLoad);
+            title.text = description.text = string.Empty;
             textLoad = StartCoroutine(LoadText(current));
         }
 

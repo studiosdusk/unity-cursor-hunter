@@ -49,21 +49,21 @@
 
 ## 기능별 원본
 
-[기능별 엑셀](../../Assets/CursorHunter/Data/Authoring) 12개에 2026년 12월 13일 기준 1,009개 키를 관리한다. 공개 언어는 모든 키에 번역이 필요하다. 값만 수정할 때는 키와 행의 용도를 유지한다. 단위 앞 공백, 줄바꿈, `{0:00}`이나 `{seconds}` 같은 자리표시자는 표시 결과에 영향을 준다. 어순에 맞춰 인수의 위치를 바꿀 수 있다.
+[기능별 엑셀](../../Assets/CursorHunter/Data/Authoring) 12개에 2026년 12월 15일 기준 1,031개 키를 관리한다. 공개 언어는 모든 키에 번역이 필요하다. 값만 수정할 때는 키와 행의 용도를 유지한다. 단위 앞 공백, 줄바꿈, `{0:00}`이나 `{seconds}` 같은 자리표시자는 표시 결과에 영향을 준다. 어순에 맞춰 인수의 위치를 바꿀 수 있다.
 
 | 엑셀 | Unity 테이블 | 키 수 | 담당 문구 |
 |---|---|---:|---|
 | SettingsText | Settings | 47 | 설정, 해상도 목록, 언어 이름과 확인창 |
-| CommonText | Common | 250 | 탭, 재화, 공통 상태, 저장 복구 |
+| CommonText | Common | 258 | 탭, 재화, 공통 상태, 저장 복구 |
 | ResearchText | Research | 436 | 연구 제목·설명, 툴팁 |
 | RelicText | Relic | 44 | 유물 20종과 보관소 |
 | TraitCardText | TraitCard | 41 | 특성 카드와 공개·재설정·획득 상태 |
-| PetText | Pet | 19 | 펫 이름, 도감, 구매와 획득 |
-| StageText | WorldStage | 33 | 스테이지, 입장과 해금 |
+| PetText | Pet | 26 | 펫 이름, 도감, 구매와 획득 |
+| StageText | WorldStage | 34 | 스테이지, 입장과 해금 |
 | TutorialText | Tutorial | 10 | 메뉴별 도움말 |
 | CombatText | Combat | 19 | 전투 표시, 포기와 유물 효과 |
 | BossNames | BossNames | 20 | 단계와 보스 ID로 연결한 이름 |
-| ResultUIText | ResultUI | 32 | 전투 결과, 보상과 복귀 |
+| ResultUIText | ResultUI | 38 | 전투 결과, 보상과 복귀 |
 | InfoText | Info | 58 | 전체 정보창 항목, 상태와 수치 서식 |
 
 - 연구 정의의 제목과 설명은 새 노드의 초안으로만 쓴다. 새 정의를 만든 뒤 `<textKey>.title`과 `<textKey>.description`을 ResearchText에 추가한다. 기존 한국어 미리보기와 실제 표시는 테이블을 우선한다.

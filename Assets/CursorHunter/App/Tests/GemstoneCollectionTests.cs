@@ -137,7 +137,7 @@ namespace CursorHunter.App.Tests
             Assert.That(_controller.Shown(Ids[0]), Is.EqualTo(84));
             Assert.That(_controller.PendingAmount(Ids[0]), Is.Zero);
         }
-        [Test] public void ResultCanOpenWhilePiggyBankStillAddsItsGems()
+        [Test] public void SettlementFlushesPiggyBankBeforeResultAndIgnoresLatePayments()
         {
             var paid = typeof(GemstoneCollectionController).GetMethod("HandlePiggyBankPaid", BindingFlags.Instance | BindingFlags.NonPublic);
             paid.Invoke(_controller, new object[] { _combat.CurrentRunId, new[] { new ResourceRewardSnapshot(Ids[0], 50) } });
@@ -146,7 +146,8 @@ namespace CursorHunter.App.Tests
                 RunSettlementPolicy.Eligible, 30f, 1, 50, 0, new[] { new ResourceRewardSnapshot(Ids[0], 50) });
             _controller.CompleteRun(result);
             Assert.That(_controller.IsFinishing, Is.False);
-            Assert.That(_controller.Shown(Ids[0]), Is.Zero);
+            Assert.That(_controller.Shown(Ids[0]), Is.EqualTo(50));
+            paid.Invoke(_controller, new object[] { result.RunId, new[] { new ResourceRewardSnapshot(Ids[0], 50) } });
             Advance(4f);
             Assert.That(_controller.Shown(Ids[0]), Is.EqualTo(50));
         }
@@ -240,7 +241,7 @@ namespace CursorHunter.App.Tests
                 Assert.That(current, Is.GreaterThanOrEqualTo(previous)); previous=current;
             }
             Assert.That(previous, Is.EqualTo(long.MaxValue));
-            Assert.That(_bindings[1].amountText.text, Is.EqualTo("9223372036854775807"));
+            Assert.That(_bindings[1].amountText.text, Is.EqualTo("9.22Qi"));
             Assert.That((_controller.EmittedMedium,_controller.EmittedSmall), Is.EqualTo((1L,2L)));
         }
         [TestCase(RunSettlementPolicy.Eligible)]

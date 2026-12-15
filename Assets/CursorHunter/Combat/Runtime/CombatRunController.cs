@@ -140,8 +140,13 @@ namespace CursorHunter.Combat
         public RelicDropRulesCombatSnapshot RelicDropRules => _relicDropRules;
         public RelicCombatModifiers RelicModifiers => _relicModifiers;
         public LuckyDiceEffect RolledLuckyDiceEffect { get; private set; }
+        // A chest would add gems to the final raid's fixed award. Do not spawn a chest
+        // whose contents would have to be discarded at settlement.
         public IReadOnlyList<TreasureChestTraitSnapshot> TraitChestSpawns =>
-            _traitEffects != null ? _traitEffects.Chests : Array.Empty<TreasureChestTraitSnapshot>();
+            _traitEffects != null && !HasFixedRaidPayout
+                ? _traitEffects.Chests : Array.Empty<TreasureChestTraitSnapshot>();
+        private bool HasFixedRaidPayout => _runRequest.Mode == RunMode.Boss &&
+            _runRequest.BossStage == RunRequest.FinalBossStage;
         public float AreaSkillRadiusMultiplier =>
             _relicModifiers.AreaSkillRadiusMultiplier;
 
@@ -233,6 +238,7 @@ namespace CursorHunter.Combat
                 return;
             }
 
+            if (DragonEgg != null) FitEgg();
             _elapsedSeconds += deltaSeconds;
             _traitEffects?.Advance(Mathf.Min(_elapsedSeconds, _durationSeconds), _durationSeconds);
             if (_traitEffects != null)
@@ -330,8 +336,11 @@ namespace CursorHunter.Combat
             _experienceEarned = 0;
             _effectiveDamage = 0;
             _rewardSequence = 0;
+#if UNITY_EDITOR
+            _growthBase = null;
+#endif
             _resourceRewards.Clear();
-            _piggySavings.Clear();
+            _piggyPayments = 0;
             _piggyPaid.Clear();
             _piggyKills = 0;
             _fractionalRewardRemainders.Clear();
@@ -488,7 +497,14 @@ namespace CursorHunter.Combat
             _uniqueTargets.Clear();
             _attackTargets.Clear();
 
-            if (attackCollider is CircleCollider2D)
+            if (_runRequest.IsDragonEggRun)
+            {
+                // Holding the cursor on the shell is required, even for a fully upgraded attack radius.
+                ResetAttackPath();
+                if (DragonEgg != null && eggShell.OverlapPoint(attackCollider.bounds.center))
+                    _attackTargets.Add(DragonEgg);
+            }
+            else if (attackCollider is CircleCollider2D)
             {
                 Bounds bounds = attackCollider.bounds;
                 Vector2 center = bounds.center;
@@ -824,15 +840,10 @@ namespace CursorHunter.Combat
             _traitEffects = effects;
             // Apply run-long range bonuses before the first combat frame or entrance preview.
             playerCombatStatsRuntime.SetTraitRangeMultiplier(effects.CursorRangeMultiplier);
-            _piggySavings.Clear();
+            _piggyPayments = 0;
             _piggyPaid.Clear();
             _piggyKills = 0;
-            if (effects.PiggyBank.HasValue)
-            {
-                var progress = effects.PiggyBank.Value.Progress;
-                _piggyKills = progress.Kills;
-                foreach (var reward in progress.Savings) _piggySavings.Add(reward.CurrencyId, reward.Amount);
-            }
+            _piggyPayments = effects.PiggyBank?.Progress.PaidCount ?? 0;
             return true;
         }
 
@@ -916,7 +927,8 @@ namespace CursorHunter.Combat
             RunSettlementPolicy settlementPolicy,
             out RunResult result)
         {
-            if (!_isRunning || _isEntering)
+            if (!_isRunning || _isEntering || (endReason == RunEndReason.DragonEggHatched &&
+                (!_runRequest.IsDragonEggRun || DragonEgg == null || DragonEgg.CurrentHealth > 0)))
             {
                 result = default;
                 return false;
@@ -1029,7 +1041,7 @@ namespace CursorHunter.Combat
                 _relicAwards,
                 _experienceEarned,
                 settlementPolicy == RunSettlementPolicy.Eligible && _traitEffects?.PiggyBank != null
-                    ? CapturePiggyBankProgress() : null,
+                    ? new PiggyBankProgressSnapshot(_piggyPayments) : null,
                 luckyDiceRoll, settlementPolicy == RunSettlementPolicy.Eligible && luckyDiceSucceeded, luckyDiceMultiplier);
         }
 
@@ -1042,6 +1054,8 @@ namespace CursorHunter.Combat
         private bool ApplyBundleWithHitSound(ICombatTarget target, long skillDamage,
             CombatDamageSource source, bool isPetDamage, bool canTriggerKillExplosion, SoundCue? hitSound)
         {
+            if (_runRequest.IsDragonEggRun &&
+                ((source != CombatDamageSource.CursorAttack && !isPetDamage) || !ReferenceEquals(target, DragonEgg))) return false;
             bool wasCritical = RollCriticalHit();
             bool execute = TryRollLowHealthExecute(target);
             float burstMultiplier = 1f;
@@ -1148,11 +1162,10 @@ namespace CursorHunter.Combat
                 return true;
             }
 
-            if (fieldEgg != null && ReferenceEquals(target, fieldEgg))
+            if (DragonEgg != null && ReferenceEquals(target, DragonEgg))
             {
-                Vector3 hatchPosition = fieldEgg.transform.position;
-                ClearFieldEgg();
-                DragonEggBroken?.Invoke(_runRequest.RunId, hatchPosition);
+                _completionRequested = true;
+                CompletionRequested?.Invoke(RunEndReason.DragonEggHatched);
                 return true;
             }
 
@@ -1204,7 +1217,6 @@ namespace CursorHunter.Combat
             string bonusId = target.BonusDropCurrencyId;
             long bonusAmount = !string.IsNullOrWhiteSpace(bonusId) && target.BonusDropAmount > 0L &&
                 TraitEffectRoll.Pass(_random, target.BonusDropChancePercent) ? target.BonusDropAmount : 0L;
-            long baseBonusAmount = bonusAmount;
             // Normalize a bonus in the base currency before validating or committing anything.
             if (bonusId == "gem.garnet")
             {
@@ -1215,8 +1227,8 @@ namespace CursorHunter.Combat
                 }
                 bonusAmount = 0L;
             }
-            if (!TryResolveGemReward("gem.garnet", garnetReward, normalMonsterKill, doubleGems, out garnetReward) ||
-                !TryResolveGemReward(bonusId, bonusAmount, normalMonsterKill, doubleGems, out bonusAmount) ||
+            if (!TryResolveGemReward("gem.garnet", garnetReward, normalMonsterKill, doubleGems, out garnetReward, monsterTarget?.MonsterId) ||
+                !TryResolveGemReward(bonusId, bonusAmount, normalMonsterKill, doubleGems, out bonusAmount, monsterTarget?.MonsterId) ||
                 (normalMonsterKill && !TryApplyFeverGemstoneReward(bonusId, ref garnetReward, ref bonusAmount)))
             {
                 RequestAbort(RunEndReason.NumericOverflow);
@@ -1250,7 +1262,7 @@ namespace CursorHunter.Combat
             if (garnetReward > 0L || bonusAmount > 0L || !string.IsNullOrEmpty(carriedRelic) || experienceReward > 0L)
                 NotifyKillReward(rewardPosition, hasRewardPosition, garnetReward, bonusId, bonusAmount, carriedRelic, experienceReward);
             if (normalMonsterKill && _traitEffects.PiggyBank.HasValue &&
-                !TryAccumulatePiggyBank(target.GarnetReward, bonusId, baseBonusAmount))
+                !TryAccumulatePiggyBank())
             {
                 RequestAbort(RunEndReason.NumericOverflow);
                 return true;
@@ -1268,7 +1280,10 @@ namespace CursorHunter.Combat
             int i = 0;
             foreach (ResourceRewardSnapshot reward in _runRequest.BossClearRewards)
             {
-                if (!TryResolveGemReward(reward.CurrencyId, reward.Amount, false, doubleGems, out long amount) ||
+                // The final raid pays the exact six authored amounts regardless of world or clover.
+                long amount = reward.Amount;
+                if ((!HasFixedRaidPayout &&
+                    !TryResolveGemReward(reward.CurrencyId, reward.Amount, false, doubleGems, out amount)) ||
                     !TryAddNonNegative(GetResourceEarned(reward.CurrencyId), amount, out _))
                 {
                     RequestAbort(RunEndReason.NumericOverflow);
@@ -1373,9 +1388,27 @@ namespace CursorHunter.Combat
                 _relicDropRules.Resolution != "sumFixedChanceThenWeightedPick")
                 return;
 
+            if (_runRequest.GuaranteeUnownedRelic)
+            {
+                // Reservoir sampling keeps every currently unowned relic equally likely.
+                string selected = null;
+                int candidates = 0;
+                foreach (var entry in _relicSnapshots)
+                {
+                    if (entry.Owned || _profileOwnsRelic?.Invoke(entry.RelicId) == true) continue;
+                    if (_relicRandom.NextFloat(0f, ++candidates) < 1f) selected = entry.RelicId;
+                }
+                if (selected != null)
+                {
+                    _relicCarrier = target;
+                    target.CarryRelic(selected, _resolveRelicIcon?.Invoke(selected));
+                }
+                return;
+            }
+
             float bonus = _relicModifiers.RelicDropChanceBonusPercent;
             float totalChance = SumEligibleRelicDropChance(_relicSnapshots, bonus);
-            if (totalChance <= 0f || !PassesRelicDropRoll(_relicRandom.NextFloat(0f, 100f), Math.Min(100f, totalChance)))
+            if (totalChance <= 0f || !PassesRelicDropRoll(_relicRandom.NextFloat(0f, 100f), Math.Min(100f, totalChance * _runRequest.RelicDropMultiplier)))
                 return;
             string relic = SelectRelicDropCandidate(_relicSnapshots, _relicRandom.NextFloat(0f, totalChance), bonus);
             // A profile change during this run must not redistribute a removed relic's chance to the others.
@@ -1520,7 +1553,7 @@ namespace CursorHunter.Combat
         }
 
         private bool TryResolveGemReward(string currencyId, long amount,
-            bool normalMonsterKill, bool doubleGems, out long resolvedAmount)
+            bool normalMonsterKill, bool doubleGems, out long resolvedAmount, string species = null)
         {
             resolvedAmount = amount;
             if (amount <= 0L || currencyId == null || !currencyId.StartsWith("gem.", StringComparison.Ordinal))
@@ -1529,11 +1562,19 @@ namespace CursorHunter.Combat
             {
                 decimal multiplier = (decimal)_runRequest.WorldGemstoneMultiplier;
                 if (normalMonsterKill)
-                    multiplier *= (1m + (decimal)_relicModifiers.MonsterKillRewardPercent / 100m) *
+                    multiplier *= MonsterEconomy.GemMultiplier(species) *
+                        (1m + (decimal)_relicModifiers.MonsterKillRewardPercent / 100m) *
                         (decimal)_runRequest.FieldGemstoneRewardMultiplier * (decimal)_relicModifiers.FieldRewardMultiplier;
                 if (!TryScaleReward(currencyId, amount, multiplier, out resolvedAmount)) return false;
             }
             catch (OverflowException) { resolvedAmount = 0L; return false; }
+#if UNITY_EDITOR
+            if (normalMonsterKill && _growthBase != null)
+            {
+                _growthBase.TryGetValue(currencyId, out var raw);
+                _growthBase[currencyId] = raw + amount * MonsterEconomy.GemMultiplier(species);
+            }
+#endif
             return !doubleGems || TryAddNonNegative(resolvedAmount, resolvedAmount, out resolvedAmount);
         }
 
@@ -1633,50 +1674,44 @@ namespace CursorHunter.Combat
             return rewards;
         }
 
-        private readonly Dictionary<string, long> _piggySavings = new Dictionary<string, long>(StringComparer.Ordinal);
+#if UNITY_EDITOR
+        // Observe the ordinary, pre-world economy without advancing any gameplay RNG.
+        private Dictionary<string, decimal> _growthBase;
+        public void BeginGrowthSample() => _growthBase = new Dictionary<string, decimal>(StringComparer.Ordinal);
+        public void ReadGrowthSample(string currency, out long raw, out long world, out long bank)
+        {
+            decimal value = 0;
+            _growthBase?.TryGetValue(currency, out value);
+            raw = (long)Math.Min(value, long.MaxValue);
+            long adjusted = (long)Math.Min(value * (decimal)_runRequest.WorldGemstoneMultiplier, long.MaxValue);
+            world = adjusted - raw;
+            _piggyPaid.TryGetValue(currency, out bank);
+        }
+#endif
         private readonly Dictionary<string, long> _piggyPaid = new Dictionary<string, long>(StringComparer.Ordinal);
         private int _piggyKills;
+        private int _piggyPayments;
 
-        private bool TryAccumulatePiggyBank(long garnet, string bonusId, long bonus)
+        private bool TryAccumulatePiggyBank()
         {
-            if (!TrySavePiggyReward("gem.garnet", garnet) || !TrySavePiggyReward(bonusId, bonus)) return false;
-            if (++_piggyKills < _traitEffects.PiggyBank.Value.KillThreshold) return true;
-            int rewardMultiplier = _traitEffects.PiggyBank.Value.RewardMultiplier;
-            var paid = new List<ResourceRewardSnapshot>(_piggySavings.Count);
-            foreach (var entry in _piggySavings)
+            var bank = _traitEffects.PiggyBank.Value;
+            if (_piggyPayments >= PiggyBankProgressSnapshot.Limit || ++_piggyKills < bank.KillThreshold) return true;
+            foreach (var reward in bank.Rewards)
             {
-                if (entry.Value > long.MaxValue / rewardMultiplier) return false;
-                long amount = entry.Value * rewardMultiplier;
-                if (!TryAddNonNegative(GetResourceEarned(entry.Key), amount, out _) ||
-                    !TryAddNonNegative(_piggyPaid.TryGetValue(entry.Key, out long old) ? old : 0L, amount, out _)) return false;
-                if (entry.Key == "gem.garnet" && !TryAddNonNegative(_garnetEarned, amount, out _)) return false;
-                paid.Add(new ResourceRewardSnapshot(entry.Key, amount));
+                string id = reward.CurrencyId;
+                if (!TryAddNonNegative(GetResourceEarned(id), reward.Amount, out _) ||
+                    (id == "gem.garnet" && !TryAddNonNegative(_garnetEarned, reward.Amount, out _))) return false;
             }
-            foreach (var reward in paid)
+            foreach (var reward in bank.Rewards)
             {
                 TryRecordReward(reward.CurrencyId, reward.Amount);
                 _piggyPaid[reward.CurrencyId] = (_piggyPaid.TryGetValue(reward.CurrencyId, out long old) ? old : 0L) + reward.Amount;
                 if (reward.CurrencyId == "gem.garnet") _garnetEarned += reward.Amount;
             }
             _piggyKills = 0;
-            _piggySavings.Clear();
-            PiggyBankPaid?.Invoke(_runRequest.RunId, paid.AsReadOnly());
+            ++_piggyPayments;
+            PiggyBankPaid?.Invoke(_runRequest.RunId, bank.Rewards);
             return true;
-        }
-
-        private bool TrySavePiggyReward(string id, long amount)
-        {
-            if (amount <= 0L || string.IsNullOrEmpty(id) || !id.StartsWith("gem.", StringComparison.Ordinal)) return true;
-            if (!TryAddNonNegative(_piggySavings.TryGetValue(id, out long current) ? current : 0L, amount, out long total)) return false;
-            _piggySavings[id] = total;
-            return true;
-        }
-
-        private PiggyBankProgressSnapshot CapturePiggyBankProgress()
-        {
-            var savings = new List<ResourceRewardSnapshot>(_piggySavings.Count);
-            foreach (var entry in _piggySavings) savings.Add(new ResourceRewardSnapshot(entry.Key, entry.Value));
-            return new PiggyBankProgressSnapshot(_piggyKills, savings);
         }
 
         private ResourceRewardSnapshot[] CreateResourceRewardsWithoutPiggy()

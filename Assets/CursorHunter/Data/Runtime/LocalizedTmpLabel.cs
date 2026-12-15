@@ -69,6 +69,7 @@ namespace CursorHunter.Data
             if (_text == null) _text = GetComponent<TMP_Text>();
             if (pending && LocalizationCatalog.TryFindLabel(fallback, out key)) pending = false;
             if (_text == null || string.IsNullOrEmpty(key)) return;
+            LocalizedTypography.ApplyLineBreaks(_text);
             if (!TryGetComponent<LocalizedUiFont>(out _)) ApplyLocaleFont();
             _text.text = _formatArguments == null
                 ? LocalizationCatalog.Get(key, fallback)

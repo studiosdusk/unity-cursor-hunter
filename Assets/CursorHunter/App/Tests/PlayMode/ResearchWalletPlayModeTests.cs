@@ -114,7 +114,7 @@ namespace CursorHunter.App.Tests
             yield return null;
             Assert.That(map.TryGetLayoutFingerprint(out string fingerprint), Is.True);
             var attack = StartingAttack(map);
-            var radius = map.nodes.Single(node => node.definition.gameplay.kind == ResearchEffectKind.CursorStat &&
+            var radius = map.nodes.First(node => node.definition.gameplay.kind == ResearchEffectKind.CursorStat &&
                 node.definition.gameplay.target == ResearchStat.Radius && node.prerequisites.Contains(attack));
             string attackId = attack.placementId, radiusId = radius.placementId;
             long attackDelta = (long)(attack.definition.ranks[0].levelDelta + attack.definition.ranks[1].levelDelta);
@@ -234,7 +234,7 @@ namespace CursorHunter.App.Tests
             Assert.That(layout.childCount, Is.EqualTo(6));
             Assert.That(map.transform.Find("GemstonePanel").gameObject.activeSelf, Is.False);
             string[] ids = { "gem.garnet", "gem.topaz", "gem.amethyst", "gem.sapphire", "gem.diamond", "gem.dragon" };
-            string[] balances = { "1,500", "42", "3", "4", "5", "6" };
+            string[] balances = { "1.5k", "42", "3", "4", "5", "6" };
             for (int i = 0; i < ids.Length; i++)
             {
                 var row = layout.GetChild(i);
@@ -243,7 +243,7 @@ namespace CursorHunter.App.Tests
                 Assert.That(map.gemstoneValues[i].transform.parent, Is.EqualTo(row));
                 Assert.That(map.gemstoneValues[i].text, Is.EqualTo(balances[i]));
             }
-            Assert.That(map.gemstoneValues[0].text, Is.EqualTo("1,500"));
+            Assert.That(map.gemstoneValues[0].text, Is.EqualTo("1.5k"));
             Assert.That(map.gemstoneValues[1].text, Is.EqualTo("42"));
             var first = StartingAttack(map);
             string attackId = first.placementId;
@@ -258,13 +258,13 @@ namespace CursorHunter.App.Tests
             Assert.That(initialCost.currencyId, Is.EqualTo("gem.garnet"));
             long cost = initialCost.amount;
             map.Select(first);
-            Assert.That(map.costValue.text, Is.EqualTo(cost.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)));
+            Assert.That(map.costValue.text, Is.EqualTo(CursorHunter.Contracts.CompactAmount.Format(cost)));
             map.Purchase(first);
             Assert.That(first.rank, Is.EqualTo(1));
             Assert.That(map.progression.CreateCursorCombatStatBonusesSnapshot().AttackPowerDelta, Is.EqualTo(firstAttackDelta));
             Assert.That(map.progression.CreateCombatSnapshot().Combat.AttackPower, Is.EqualTo(baseAttack + firstAttackDelta));
             Assert.That(map.progression.GetResearchGemstoneBalance(0), Is.EqualTo(1500 - cost));
-            Assert.That(map.gemstoneValues[0].text, Is.EqualTo((1500 - cost).ToString("N0", System.Globalization.CultureInfo.InvariantCulture)));
+            Assert.That(map.gemstoneValues[0].text, Is.EqualTo(CursorHunter.Contracts.CompactAmount.Format(1500 - cost)));
             Assert.That(TraitProgressionStore.TryLoad(out var saved), Is.True);
             Assert.That(saved.garnetBalance, Is.EqualTo(1500 - cost));
             Assert.That(saved.researchRanks.Single(x => x.placementId == first.placementId).rank, Is.EqualTo(1));
@@ -308,7 +308,7 @@ namespace CursorHunter.App.Tests
             yield return null;
             Assert.That(combatStats.HasRunSnapshot, Is.True);
             Assert.That(combatStats.AttackPower, Is.EqualTo(baseAttack + firstAttackDelta), "The purchased live rank changes the real combat stat exactly once.");
-            Assert.That(map.gemstoneValues[0].text, Is.EqualTo((1500 - cost).ToString("N0", System.Globalization.CultureInfo.InvariantCulture)));
+            Assert.That(map.gemstoneValues[0].text, Is.EqualTo(CursorHunter.Contracts.CompactAmount.Format(1500 - cost)));
 #else
             yield return null;
 #endif

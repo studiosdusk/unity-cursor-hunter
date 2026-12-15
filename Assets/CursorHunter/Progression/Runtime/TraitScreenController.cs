@@ -1091,6 +1091,18 @@ namespace CursorHunter.Progression
         }
 
         private int _highestBossStageCleared;
+        private int _highestBossRewarded;
+        private int _completedIntroFields;
+        public bool IsThirdFieldRun { get { EnsureProgressionState(); return _completedIntroFields == 2; } }
+        private long _bossPoints;
+        public long BossPoints { get { EnsureProgressionState(); return _bossPoints; } }
+
+        public bool HasClaimedBossReward(int stage)
+        {
+            EnsureProgressionState();
+            return stage <= _highestBossRewarded;
+        }
+
         public event Action BossProgressChanged;
         private readonly HashSet<string> _settledBossRunIds = new HashSet<string>(StringComparer.Ordinal);
         public int HighestBossStageCleared
@@ -1121,25 +1133,33 @@ namespace CursorHunter.Progression
             EnsureProgressionState();
             if (!result.BossDefeated || result.SettlementPolicy != RunSettlementPolicy.Eligible ||
                 !result.RunId.IsValid || result.BossStage < 1 || result.BossStage > 20 ||
-                result.BossStage > _highestBossStageCleared + 1) return false;
+                result.Mode != RunMode.Boss) return false;
             if (_settledBossRunIds.Contains(result.RunId.Value)) return true;
-            if (result.PiggyBankProgress != null && !result.PiggyBankProgress.IsValid) return false;
+            if (result.BossStage != _highestBossStageCleared + 1 || _bossPoints == long.MaxValue) return false;
+            if (result.PiggyBankProgress != null && (!result.PiggyBankProgress.IsValid ||
+                result.PiggyBankProgress.PaidCount < _piggyBankProgress.PaidCount)) return false;
             var previousPiggy = _piggyBankProgress;
             if (result.PiggyBankProgress != null) _piggyBankProgress = result.PiggyBankProgress;
             int previousStage = _highestBossStageCleared;
             int previousTier = unlockedBossTier;
+            int previousRewarded = _highestBossRewarded;
             _highestBossStageCleared = Math.Max(previousStage, result.BossStage);
-            // Replaying a cleared stage must not unlock the next research tier.
+            _highestBossRewarded = Math.Max(_highestBossRewarded, result.BossStage);
+            // A development-only boss reset preserves claimed medals.
+            bool firstClear = result.BossStage > previousRewarded;
+            if (firstClear) _bossPoints++;
             unlockedBossTier = Mathf.Max(previousTier, Mathf.Clamp(result.BossStage, 0, 5));
             _settledBossRunIds.Add(result.RunId.Value);
             if (GrantRunRewards(
                     result.Rewards, result.RelicAwards, result.ExperienceEarned,
                     isBossRun: true, discoveries: discoveries))
             {
-                if (_highestBossStageCleared != previousStage) BossProgressChanged?.Invoke();
+                BossProgressChanged?.Invoke();
                 return true;
             }
             _highestBossStageCleared = previousStage;
+            _highestBossRewarded = previousRewarded;
+            if (firstClear) _bossPoints--;
             unlockedBossTier = previousTier;
             _piggyBankProgress = previousPiggy;
             _settledBossRunIds.Remove(result.RunId.Value);
@@ -1317,6 +1337,16 @@ namespace CursorHunter.Progression
                 (useNewResearchSystem && !IsAuthorizedResearchPurchase(placementId, expectedRank, price)) ||
                 !loadSavedProgress || _document == null || _document.progression.savedProgressPolicy == "fileOnly") return false;
 
+            return TryPayResearchPrice(price, () => _researchRanks[placementId] = expectedRank + 1, () =>
+            {
+                if (expectedRank == 0) _researchRanks.Remove(placementId);
+                else _researchRanks[placementId] = expectedRank;
+            });
+        }
+
+        private bool TryPayResearchPrice(ResearchPrice price, Action apply, Action rollback)
+        {
+            EnsureGemstoneBalanceCapacity();
             var indices = new int[price.Count];
             var previousBalances = new long[price.Count];
             var nextBalances = new long[price.Count];
@@ -1339,13 +1369,12 @@ namespace CursorHunter.Progression
                 _gemstoneBalances[index] = nextBalances[i];
                 if (index == 0) _garnetBalance = _gemstoneBalances[index];
             }
-            _researchRanks[placementId] = expectedRank + 1;
+            apply();
             if (!SaveProgressionState())
             {
                 for (int i = 0; i < price.Count; i++) _gemstoneBalances[indices[i]] = previousBalances[i];
                 _garnetBalance = previousGarnet;
-                if (expectedRank == 0) _researchRanks.Remove(placementId);
-                else _researchRanks[placementId] = expectedRank;
+                rollback();
                 return false;
             }
             RefreshGemstonePanel();
@@ -1488,7 +1517,7 @@ namespace CursorHunter.Progression
             _purchased.Clear();
             ownedPets.Clear();
             equippedPetId = null;
-            eggResearched = false;
+            eggResearched = eggBroken = dragonCreditsPending = false;
             _researchRanks.Clear();
             _researchLayoutFingerprint = useNewResearchSystem && researchMap != null &&
                 researchMap.TryGetLayoutFingerprint(out string layout) ? layout : null;
@@ -1503,9 +1532,12 @@ namespace CursorHunter.Progression
             _unseenRelicIds.Clear();
             _rainbowFeatherLevelCount = 0;
             _experiencePoints = 0L;
+            _bossPoints = 0;
+            _highestBossRewarded = 0;
+            _completedIntroFields = 0;
             _newTraitCardData = new TraitCardProgressData();
             _newTraitCards = null;
-            _piggyBankProgress = new PiggyBankProgressSnapshot(0, null);
+            _piggyBankProgress = new PiggyBankProgressSnapshot(0);
             _selectedFieldTier = 1;
             _availableTraitCards = 0;
             _traitCardDrawCount = 0;
@@ -1526,6 +1558,8 @@ namespace CursorHunter.Progression
             if (data.ownedPets != null) ownedPets.UnionWith(data.ownedPets);
             equippedPetId = data.equippedPet != null && ownedPets.Contains(data.equippedPet) ? data.equippedPet : null;
             eggResearched = data.eggResearched || ownedPets.Contains(PetDefinition.DragonId);
+            eggBroken = eggResearched && (data.eggBroken || ownedPets.Contains(PetDefinition.DragonId));
+            dragonCreditsPending = data.dragonCreditsPending && ownedPets.Contains(PetDefinition.DragonId);
             string savedLayout = data.researchLayoutFingerprint;
             if (string.IsNullOrEmpty(savedLayout) && researchMap != null)
                 savedLayout = researchMap.legacyResearchLayoutFingerprint;
@@ -1562,6 +1596,9 @@ namespace CursorHunter.Progression
                 foreach (string id in data.ownedTraitCardIds)
                     if (!string.IsNullOrWhiteSpace(id)) _ownedTalentIds.Add(id);
             _highestBossStageCleared = data.highestBossStageCleared;
+            _bossPoints = data.bossPoints;
+            _highestBossRewarded = data.highestBossRewarded;
+            _completedIntroFields = data.completedIntroFields;
             _settledBossRunIds.Clear();
             foreach (string id in data.settledBossRunIds) _settledBossRunIds.Add(id);
             EnsureGemstoneBalanceCapacity();
@@ -1621,7 +1658,7 @@ namespace CursorHunter.Progression
                         _spentCurrencyByNode[id] = data.spentCurrencyIds[i];
                 }
                 _garnetBalance = _gemstoneBalances[0];
-                if (saveResearchLayout)
+                if (saveResearchLayout || data.version < TraitProgressionStore.CurrentVersion)
                 {
                     // Clear and stamp together only after all other progression has been restored.
                     // If persistence fails, the in-memory reset stays in effect and is retried.
@@ -1709,9 +1746,22 @@ namespace CursorHunter.Progression
             _garnetBalance = _gemstoneBalances[0];
         }
 
+        public int MenuStateRevision { get; private set; }
+        public bool HasNewRelics => _unseenRelicIds.Count != 0;
+
+        public bool CanBuyAnyResearch()
+        {
+            if (researchMap?.nodes == null || IsProfileLoadBlocked) return false;
+            foreach (var node in researchMap.nodes)
+                if (researchMap.CanPurchase(node)) return true;
+            return !EggResearched && AllShopPetsOwned && AllResearchMastered &&
+                TryGetEggPrice(out var price) && CanResearchDragonEgg(price);
+        }
+
         private bool SaveProgressionState(TraitCardProgressData cardStateOverride = null)
         {
             if (_retiredProfile || IsProfileLoadBlocked) return false;
+            MenuStateRevision++;
             // Preview sessions can change their in-memory profile without writing the player's save.
             if (!loadSavedProgress || _document?.progression.savedProgressPolicy == "fileOnly") return true;
             bool saved = TraitProgressionStore.Save(CaptureProgressionSnapshot(cardStateOverride));
@@ -1729,10 +1779,15 @@ namespace CursorHunter.Progression
         private TraitProgressionStore.SaveData CaptureProgressionSnapshot(TraitCardProgressData cardStateOverride)
         {
             var snapshot = new TraitProgressionStore.SaveData();
+            snapshot.bossPoints = _bossPoints;
+            snapshot.highestBossRewarded = _highestBossRewarded;
+            snapshot.completedIntroFields = _completedIntroFields;
             snapshot.piggyBank = CapturePiggyBank();
             snapshot.ownedPets = new List<string>(ownedPets);
             snapshot.equippedPet = equippedPetId;
             snapshot.eggResearched = eggResearched;
+            snapshot.eggBroken = eggBroken;
+            snapshot.dragonCreditsPending = dragonCreditsPending;
             snapshot.CaptureWallet(_garnetBalance, _gemstoneBalances);
             snapshot.CaptureResearch(_researchRanks, _researchLayoutFingerprint);
             snapshot.CaptureLegacyPurchases(_purchased, _spentByNode, _spentCurrencyByNode, _spentNodeCosts);
@@ -3906,8 +3961,7 @@ namespace CursorHunter.Progression
             }
 
             GameInformation information = CreateGameInformation();
-            _combatStatValues[0].text = information.stats.attackPower.ToString(
-                "N0", CultureInfo.InvariantCulture);
+            _combatStatValues[0].text = CompactAmount.Format((long)information.stats.attackPower);
             _combatStatValues[1].text = FormatCompactNumber(
                 information.stats.attackRadiusWorldUnits);
             _combatStatValues[2].text = FormatCompactNumber(
@@ -4039,7 +4093,7 @@ namespace CursorHunter.Progression
             long balance = GetGemstoneBalance(gemstoneIndex);
             TextMeshProUGUI value = CreateText(
                 CreateRect("Value", row, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-12f, 0f), new Vector2(118f, 34f), new Vector2(1f, 0.5f)),
-                balance.ToString("N0", CultureInfo.InvariantCulture),
+                CompactAmount.Format(balance),
                 17,
                 TextAnchor.MiddleRight,
                 inkColor,
@@ -4110,6 +4164,12 @@ namespace CursorHunter.Progression
         /// Returns whether an enabled ordinary monster supplies the gemstone.
         /// Combat receives the same flag through the JSON snapshot.
         /// </summary>
+        public bool CanHarvestGemstone(string currencyId)
+        {
+            int index = GetGemstoneIndexById(currencyId);
+            return index >= 0 && IsGemstoneAvailable(index);
+        }
+
         public bool IsGemstoneAvailable(int gemstoneIndex)
         {
             TraitGemstoneDefinition gemstone = GetGemstoneDefinition(gemstoneIndex);
@@ -9781,8 +9841,8 @@ namespace CursorHunter.Progression
                 long owned = GetGemstoneBalance(gemIndex);
                 _tooltipCostIcons[i].sprite = GetGemstoneIcon(gemIndex);
                 _tooltipCostAmounts[i].SetText(
-                    requirement.Amount.ToString("N0", CultureInfo.InvariantCulture) + " / " +
-                    owned.ToString("N0", CultureInfo.InvariantCulture));
+                    CompactAmount.Format(requirement.Amount) + " / " +
+                    CompactAmount.Format(owned));
                 _tooltipCostAmounts[i].color = owned >= requirement.Amount ? inkColor : new Color(1f, 0.56f, 0.50f);
             }
             Sprite currencySprite = null;
@@ -10133,10 +10193,10 @@ namespace CursorHunter.Progression
                 string title = gemstone == null
                     ? GetGemstoneLocalizedName(requirement.GemstoneId, requirement.GemstoneId)
                     : GetGemstoneLocalizedName(gemstone.Id, gemstone.Title);
-                string part = requirement.Amount.ToString("N0", CultureInfo.InvariantCulture) + " " + title;
+                string part = CompactAmount.Format(requirement.Amount) + " " + title;
                 if (includeBalance)
-                    part = LocalizationCatalog.Format("ui.summary.balance_cost", "{0} (보유 {1:N0})", part,
-                        GetGemstoneBalance(GetGemstoneIndexById(requirement.GemstoneId)));
+                    part = LocalizationCatalog.Format("ui.summary.balance_cost", "{0} (보유 {1})", part,
+                        CompactAmount.Format(GetGemstoneBalance(GetGemstoneIndexById(requirement.GemstoneId))));
                 parts.Add(part);
             }
             return string.Join(" · ", parts);
@@ -10539,7 +10599,6 @@ namespace CursorHunter.Progression
             testModeFreeUpgrades = false;
             unlockedBossTier = 0;
             _highestBossStageCleared = 0;
-            _settledBossRunIds.Clear();
             var spentNodeIds = new HashSet<string>(_spentByNode.Keys, StringComparer.Ordinal);
             foreach (string nodeId in _spentNodeCosts.Keys) spentNodeIds.Add(nodeId);
             foreach (string nodeId in spentNodeIds)
@@ -10957,7 +11016,7 @@ namespace CursorHunter.Progression
             string reward = definition.garnetReward > 0 ? LocalizationCatalog.Format(
                 "ui.monster.reward.garnet",
                 "처치 보상: 가넷 {0}개",
-                definition.garnetReward.ToString("N0", CultureInfo.InvariantCulture)) : string.Empty;
+                CompactAmount.Format(definition.garnetReward)) : string.Empty;
             if (definition.gemstoneAmount > 0 &&
                 definition.gemstoneChancePercent > 0f)
             {
@@ -10968,7 +11027,7 @@ namespace CursorHunter.Progression
                     GetGemstoneLocalizedName(
                         definition.gemstoneId,
                         definition.gemstoneId),
-                    definition.gemstoneAmount.ToString("N0", CultureInfo.InvariantCulture));
+                    CompactAmount.Format(definition.gemstoneAmount));
                 if (definition.gemstoneChancePercent < 100f)
                 {
                     reward += LocalizationCatalog.Format(

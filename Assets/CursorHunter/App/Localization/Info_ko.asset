@@ -252,7 +252,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1733735473154
-    m_Localized: "{0} (\uBCF4\uC720 {1:N0})"
+    m_Localized: "{0} (\uBCF4\uC720 {1})"
     m_Metadata:
       m_Items: []
   references:

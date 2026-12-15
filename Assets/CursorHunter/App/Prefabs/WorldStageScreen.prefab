@@ -1982,7 +1982,7 @@ PrefabInstance:
     - target: {fileID: 2021042681208401763, guid: 38fc05908f6084ae5b22a939fc9e5ee3, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 1aeffc3dc317d4367bf0a09c36096a30, type: 3}
+      objectReference: {fileID: 21300000, guid: 893a364236c03441e8824c9ea389e70e, type: 3}
     - target: {fileID: 2021042681208401763, guid: 38fc05908f6084ae5b22a939fc9e5ee3, type: 3}
       propertyPath: m_PreserveAspect
       value: 1

@@ -15,7 +15,7 @@ namespace CursorHunter.Progression
         private TraitCardProgress _newTraitCards;
         private TraitCardDefinition[] _newTraitDefinitions;
         private bool _guaranteeDiamondOnNextReroll;
-        private PiggyBankProgressSnapshot _piggyBankProgress = new PiggyBankProgressSnapshot(0, null);
+        private PiggyBankProgressSnapshot _piggyBankProgress = new PiggyBankProgressSnapshot(0);
         public PiggyBankProgressSnapshot PiggyBankProgress
         {
             get { EnsureProgressionState(); return _piggyBankProgress; }
@@ -23,19 +23,12 @@ namespace CursorHunter.Progression
 
         private static PiggyBankProgressSnapshot ReadPiggyBank(TraitProgressionStore.PiggyBankSaveData data)
         {
-            if (data == null) return new PiggyBankProgressSnapshot(0, null);
-            var rewards = new List<ResourceRewardSnapshot>();
-            foreach (var item in data.savings) rewards.Add(new ResourceRewardSnapshot(item.currencyId, item.amount));
-            return new PiggyBankProgressSnapshot(data.kills, rewards);
+            return new PiggyBankProgressSnapshot(data?.paidCount ?? 0);
         }
 
-        private TraitProgressionStore.PiggyBankSaveData CapturePiggyBank()
-        {
-            var data = new TraitProgressionStore.PiggyBankSaveData { kills = _piggyBankProgress.Kills };
-            foreach (var reward in _piggyBankProgress.Savings)
-                data.savings.Add(new TraitProgressionStore.PiggyBankSavedReward { currencyId = reward.CurrencyId, amount = reward.Amount });
-            return data;
-        }
+        private TraitProgressionStore.PiggyBankSaveData CapturePiggyBank() =>
+            new TraitProgressionStore.PiggyBankSaveData { paidCount = _piggyBankProgress.PaidCount };
+
         public event Action TraitCardStateChanged;
         public event Action TraitCardProgressReset;
         public bool UsesNewTraitCardSystem => useNewTraitCardSystem;
@@ -112,13 +105,13 @@ namespace CursorHunter.Progression
         }
 
         /// <summary>Saves fresh cards, zero trait points, and level-one XP as one profile update.</summary>
-        public bool TryResetTraitCardProgress()
+        public bool TryResetTraitCardProgress(bool resetStages = false)
         {
             var cards = TraitCards;
             long previousExperience = _experiencePoints;
             _experiencePoints = 0;
             bool saved = false;
-            try { saved = cards.Reset(); }
+            try { saved = cards.Reset(resetStages); }
             finally
             {
                 if (!saved) _experiencePoints = previousExperience;
@@ -144,14 +137,27 @@ namespace CursorHunter.Progression
             EnsureProgressionState();
             if (!result.RunId.IsValid || result.SettlementPolicy != RunSettlementPolicy.Eligible) return false;
             if (_settledBossRunIds.Contains(result.RunId.Value)) return true;
+            if (result.IsDragonEggRun)
+            {
+                if (!result.DragonEggHatched) return true;
+                _settledBossRunIds.Add(result.RunId.Value);
+                if (TryHatchDragonEgg()) return true;
+                _settledBossRunIds.Remove(result.RunId.Value);
+                return false;
+            }
             if (result.BossDefeated) return TrySettleBossClear(result, discoveries);
-            if (result.PiggyBankProgress != null && !result.PiggyBankProgress.IsValid) return false;
+            if (result.PiggyBankProgress != null && (!result.PiggyBankProgress.IsValid ||
+                result.PiggyBankProgress.PaidCount < _piggyBankProgress.PaidCount)) return false;
             var previousPiggy = _piggyBankProgress;
             if (result.PiggyBankProgress != null) _piggyBankProgress = result.PiggyBankProgress;
+            int previousCount = _completedIntroFields;
+            if (result.Mode == RunMode.NormalField && result.EndReason == RunEndReason.TimeExpired && previousCount < 3)
+                _completedIntroFields++;
             _settledBossRunIds.Add(result.RunId.Value);
             if (GrantRunRewards(result.Rewards, result.RelicAwards, result.ExperienceEarned,
                     result.Mode == RunMode.Boss, discoveries)) return true;
             _settledBossRunIds.Remove(result.RunId.Value);
+            _completedIntroFields = previousCount;
             _piggyBankProgress = previousPiggy;
             return false;
         }

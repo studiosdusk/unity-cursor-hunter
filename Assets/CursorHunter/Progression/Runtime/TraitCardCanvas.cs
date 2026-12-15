@@ -279,7 +279,7 @@ namespace CursorHunter.Progression
         {
             showingFailure = false;
             var state = progression.TraitCards;
-            if (pointsText != null) pointsText.text = state.Points.ToString(CultureInfo.InvariantCulture);
+            if (pointsText != null) pointsText.text = CursorHunter.Contracts.CompactAmount.Format(state.Points);
             if (levelText != null) levelText.text = levelTextFormat == "{0}" ? state.Level.ToString(CultureInfo.InvariantCulture) :
                 LocalizationCatalog.Format("trait_card.ui.level", levelTextFormat, state.Level);
             if (revealCostText != null) revealCostText.text = state.Complete ? "—" : state.RevealCost.ToString();
@@ -359,7 +359,7 @@ namespace CursorHunter.Progression
             if (hoveredOwnedIcon != null && hoveredOwnedIcon != icon) hoveredOwnedIcon.SetHovered(false);
             hoveredOwnedIcon = icon;
             icon.SetHovered(true);
-            if (ownedTooltip != null) ownedTooltip.Show(definition, icon.transform as RectTransform);
+            if (ownedTooltip != null) ownedTooltip.Show(definition, icon.transform as RectTransform, progression.PiggyBankProgress.Remaining);
         }
 
         private void HideOwnedTooltip()

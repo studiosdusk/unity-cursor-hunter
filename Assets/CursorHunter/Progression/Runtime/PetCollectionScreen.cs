@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using CursorHunter.Data;
+using CursorHunter.Contracts;
 using CursorHunter.Progression.ResearchPrototype;
 using Spine.Unity;
 using TMPro;
@@ -23,6 +24,7 @@ namespace CursorHunter.Progression
         [SerializeField] private Sprite shadowSprite;
         [SerializeField] private Material spineMaterial;
 
+        private TextMeshProUGUI targetsLabel, targets, movementLabel, movement;
         private TextMeshProUGUI title, statsTitle, atk, speed, atkLabel, speedLabel, status, actionLabel;
         private TextMeshProUGUI[] wallet;
         private readonly RectTransform[] priceRows = new RectTransform[2];
@@ -36,7 +38,7 @@ namespace CursorHunter.Progression
         private SkeletonGraphic model;
         private Image shadow;
         private PetDefinition displayed;
-        private int index;
+        private int index = -1;
         private Vector2 modelCenter;
         private Vector2 lastSize;
         public event Action EggResearchRequested;
@@ -62,15 +64,21 @@ namespace CursorHunter.Progression
 
             details = Box("Pet details", transform, .71f, .30f, .976f, .74f, panelFrame, Navy);
             padlock = Box("Icon_Lock", details, .30f, .30f, .70f, .70f, lockIcon, Color.white, false);
-            stats = Area("Stats", details, 0f, .58f, 1f, 1f);
-            statsTitle = Text("Stats heading", stats, .06f, .62f, .94f, .93f, 35, Color.white);
-            atkLabel = Text("Attack label", stats, .07f, .36f, .53f, .60f, 29, Muted);
-            speedLabel = Text("Speed label", stats, .07f, .095f, .53f, .335f, 29, Muted);
-            atk = Text("Attack", stats, .54f, .36f, .94f, .60f, 35, Color.white);
-            speed = Text("Attack speed", stats, .53f, .095f, .94f, .335f, 29, Color.white);
-            status = Text("Status", details, .06f, .50f, .94f, .60f, 29, Color.white);
-            atkLabel.alignment = speedLabel.alignment = TextAlignmentOptions.MidlineLeft;
-            atk.alignment = speed.alignment = TextAlignmentOptions.MidlineRight;
+            stats = Area("Stats", details, 0f, .44f, 1f, 1f);
+            statsTitle = Text("Stats heading", stats, .06f, .79f, .94f, .98f, 35, Color.white);
+            void StatRow(string label, string name, float bottom, out TextMeshProUGUI caption, out TextMeshProUGUI value)
+            {
+                caption = Text(label, stats, .07f, bottom, .52f, bottom + .175f, 29, Muted);
+                value = Text(name, stats, .52f, bottom, .94f, bottom + .175f, 29, Color.white);
+                caption.alignment = TextAlignmentOptions.MidlineLeft;
+                value.alignment = TextAlignmentOptions.MidlineRight;
+            }
+            StatRow("Attack label", "Attack", .59f, out atkLabel, out atk);
+            StatRow("Speed label", "Attack speed", .40f, out speedLabel, out speed);
+            StatRow("Targets label", "Targets", .21f, out targetsLabel, out targets);
+            StatRow("Movement label", "Movement", .02f, out movementLabel, out movement);
+            movement.rectTransform.pivot = new Vector2(1f, .5f);
+            status = Text("Status", details, .04f, .36f, .96f, .44f, 27, Color.white);
             BuildAction(details);
             LocalizedUiFont.BindScreen(gameObject);
         }
@@ -120,12 +128,13 @@ namespace CursorHunter.Progression
 
         private void OnEnable()
         {
-            var owned = progression.EquippedPet;
-            index = owned != null ? owned.order - 1 : 0;
+            // Reopening the shop must preserve a preview, including a not-yet-owned pet.
+            if (index < 0) index = (progression.EquippedPet?.order ?? 1) - 1;
             progression.PetStateChanged += Refresh;
             progression.TraitCardStateChanged += Refresh;
             LocalizationCatalog.Changed += Refresh;
             Refresh();
+            if (progression.DragonCreditsPending) ShowCredits();
         }
 
         private void OnDisable()
@@ -149,7 +158,7 @@ namespace CursorHunter.Progression
         {
             if (purchase != null || !action.isActiveAndEnabled || !action.interactable) return;
             var pet = PetDefinition.Catalog[index];
-            if (pet.IsDragon) EggResearchRequested?.Invoke();
+            if (pet.IsDragon && !progression.EggBroken) EggResearchRequested?.Invoke();
             else if (progression.TryPurchasePet(pet)) ShowPurchase(pet);
             Refresh();
         }
@@ -175,10 +184,49 @@ namespace CursorHunter.Progression
             heading.gameObject.AddComponent<LocalizedTmpLabel>().Bind("ui.pets.obtained", "펫 획득!");
             purchaseName = purchase.AddText("Name", panel, pet.DisplayName, Vector2.up * (size.y * .245f),
                 new Vector2(size.x * .9f, size.y * .12f), 64f);
-            var confirm = purchase.AddConfirm("PetDiscoveryConfirm", discoveryConfirmFrame, string.Empty, ClosePurchase);
+            var confirm = purchase.AddConfirm("PetDiscoveryConfirm", discoveryConfirmFrame, string.Empty, ConfirmPurchase);
             confirm.GetComponentInChildren<TMP_Text>().gameObject.AddComponent<LocalizedTmpLabel>().Bind("ui.result.confirm", "확인");
             confirm.navigation = new Navigation { mode = Navigation.Mode.None };
             confirm.Select();
+        }
+
+        private void ConfirmPurchase()
+        {
+            ClosePurchase();
+            if (progression.DragonCreditsPending) ShowCredits();
+        }
+
+        private void ShowCredits()
+        {
+            if (purchase != null) return;
+            gallery.gameObject.SetActive(false);
+            purchase = new DiscoveryCelebration((RectTransform)transform.parent, "Ending", progression, font);
+            var panel = purchase.Panel;
+            var size = panel.sizeDelta;
+            var roll = Area("Credits", panel, .04f, .21f, .96f, 1f);
+            roll.gameObject.AddComponent<RectMask2D>();
+            var content = Area("Scroll", roll, 0, 0, 1, 1);
+            Text("Game", content, 0, .72f, 1, .94f, 76, Color.white).text = "Cursor Hunter";
+            Text("By", content, 0, .51f, 1, .61f, 31, Muted).text = L("created_by", "제작");
+            Text("Studio", content, 0, .34f, 1, .51f, 52, Color.white).text = "Dusk Studios";
+            Text("Thanks", content, 0, .08f, 1, .24f, 38, Color.white).text = L("thanks", "함께 모험해 주셔서 감사합니다");
+            var confirm = purchase.AddConfirm("EndingConfirm", discoveryConfirmFrame, string.Empty, () =>
+            {
+                if (progression.TryCompleteDragonCredits()) ClosePurchase();
+            });
+            confirm.GetComponentInChildren<TMP_Text>().gameObject.AddComponent<LocalizedTmpLabel>().Bind("ui.result.confirm", "확인");
+            confirm.Select();
+            StartCoroutine(ScrollCredits(purchase, content, size.y * .79f));
+        }
+
+        private System.Collections.IEnumerator ScrollCredits(DiscoveryCelebration ending, RectTransform content, float height)
+        {
+            for (float time = 0; time < 4.5f && purchase == ending; time += Time.unscaledDeltaTime)
+            {
+                content.anchoredPosition = Vector2.down * (height * (1f - Mathf.SmoothStep(0, 1, time / 4.5f)));
+                yield return null;
+            }
+            if (purchase == ending) content.anchoredPosition = Vector2.zero;
         }
 
         private void ClosePurchase()
@@ -195,9 +243,9 @@ namespace CursorHunter.Progression
             var pet = PetDefinition.Catalog[index];
             bool owned = progression.OwnsPet(pet.stableId);
             // Browsing an earlier companion must not move the shop's unlock boundary.
-            bool locked = !owned && (pet.IsDragon ? !progression.AllShopPetsOwned :
-                index > 0 && !progression.OwnsPet(PetDefinition.Catalog[index - 1].stableId));
-            title.text = locked ? "XXX" : pet.DisplayName;
+            bool secret = pet.IsDragon && !progression.EggBroken;
+            bool locked = !pet.IsDragon && !owned && index > 0 && !progression.OwnsPet(PetDefinition.Catalog[index - 1].stableId);
+            title.text = locked || secret ? "XXX" : pet.DisplayName;
             if (purchaseName != null) purchaseName.text = pet.DisplayName;
             previous.interactable = index > 0;
             next.interactable = index + 1 < PetDefinition.Catalog.Count;
@@ -205,37 +253,50 @@ namespace CursorHunter.Progression
             if (displayed != pet) CreatePreview(pet);
             model.color = owned ? Color.white : Color.black;
 
-            details.anchorMin = new Vector2(.71f, owned ? .41f : .30f);
-            details.anchorMax = new Vector2(.976f, owned ? .63f : .74f);
-            stats.anchorMin = new Vector2(0f, owned ? 0f : .58f);
-            padlock.gameObject.SetActive(locked);
-            stats.gameObject.SetActive(!locked);
-            status.gameObject.SetActive(!owned && !locked);
-            action.gameObject.SetActive(!owned && !locked);
-            if (locked || owned) action.interactable = false;
-            if (locked) return;
+            bool shortcut = secret && progression.AllShopPetsOwned && progression.AllResearchMastered && !progression.EggResearched;
+            bool offer = shortcut || (!locked && !secret && !owned);
+            bool twoRows = offer && !pet.IsDragon && pet.price.Length > 3;
+            bool shortOfGems = offer && !pet.IsDragon && !progression.CanPurchasePet(pet);
+            // Reserve separate bands, including the two-row price and its insufficient funds hint.
+            float buttonTop = twoRows ? .345f : .255f;
+            float statsBottom = offer ? buttonTop + (shortOfGems ? .115f : .025f) : .06f;
+            details.anchorMin = new Vector2(.71f, offer ? .235f : .35f);
+            details.anchorMax = new Vector2(.976f, offer ? .805f : .69f);
+            stats.anchorMin = new Vector2(0f, statsBottom);
+            stats.anchorMax = new Vector2(1f, .96f);
+            bool hideStats = locked || (pet.IsDragon && !owned);
+            padlock.anchorMin = new Vector2(.30f, offer ? .40f : .30f);
+            padlock.anchorMax = new Vector2(.70f, offer ? .80f : .70f);
+            padlock.gameObject.SetActive(hideStats);
+            stats.gameObject.SetActive(!hideStats);
+            action.image.rectTransform.anchorMax = new Vector2(.94f, buttonTop);
+            status.rectTransform.anchorMin = new Vector2(.04f, buttonTop + .008f);
+            status.rectTransform.anchorMax = new Vector2(.96f, buttonTop + .106f);
+            status.gameObject.SetActive(shortOfGems);
+            action.gameObject.SetActive(offer);
+            if (!offer)
+                foreach (var row in priceRows) row.gameObject.SetActive(false);
+            action.interactable = shortcut || (offer && progression.CanPurchasePet(pet));
+            if (offer)
+            {
+                status.text = shortOfGems ? L("short", "잼스톤 부족") : string.Empty;
+                if (pet.IsDragon) actionLabel.text = shortcut
+                    ? L("egg_research", "알 연구 보기") : L("tame", "길들이기");
+                RefreshPrice(pet);
+            }
+            if (hideStats) return;
 
             statsTitle.text = L("stats", "펫 능력치");
             atkLabel.text = L("attack", "공격력");
             speedLabel.text = L("speed", "공격 속도");
-            atk.text = pet.damage.ToString();
+            atk.text = CompactAmount.Format(pet.damage);
             speed.text = string.Format(L("interval", "{0}초마다"), pet.attackInterval.ToString("0.##", CultureInfo.InvariantCulture));
-            if (owned) return;
-
-            if (pet.IsDragon)
-            {
-                if (progression.HasFieldEgg) status.text = L("egg_in_field", "일반 필드에서 알을 깨세요");
-                else if (!progression.AllResearchMastered) status.text = L("egg_condition", "모든 일반 연구를 완료하세요");
-                else status.text = L("egg_node", "용의 알 연구");
-                actionLabel.text = L("egg_research", "알 연구 보기");
-                action.interactable = !progression.HasFieldEgg && (progression.EggResearched || progression.AllResearchMastered);
-            }
-            else
-            {
-                action.interactable = progression.CanPurchasePet(pet);
-                status.text = action.interactable ? string.Empty : L("short", "젬스톤 부족");
-            }
-            RefreshPrice(pet);
+            targetsLabel.text = L("targets", "공격 대상");
+            targets.text = pet.targetCount.ToString();
+            movementLabel.text = L("movement", "이동 속도");
+            // The infinity glyph has a much smaller ink height than the digits in this font.
+            movement.rectTransform.localScale = Vector3.one * (pet.IsDragon ? 2f : 1f);
+            movement.text = pet.IsDragon ? "∞" : pet.moveSpeed.ToString("0.0", CultureInfo.InvariantCulture);
         }
 
         private void CreatePreview(PetDefinition pet)
@@ -271,7 +332,6 @@ namespace CursorHunter.Progression
         {
             int count = pet.IsDragon ? 0 : pet.price.Length;
             int columns = count > 3 ? (count + 1) / 2 : 3;
-            action.image.rectTransform.anchorMax = new Vector2(.94f, count > 3 ? .42f : .36f);
             actionLabel.gameObject.SetActive(count == 0);
             Color ink = action.interactable ? Navy : Color.white;
             actionLabel.color = ink;
@@ -285,7 +345,7 @@ namespace CursorHunter.Progression
                 var row = priceRows[i / columns];
                 if (cell.parent != row) cell.SetParent(row, false);
                 cell.SetSiblingIndex(i % columns);
-                amounts[i].text = pet.price[i].ToString("N0", CultureInfo.InvariantCulture);
+                amounts[i].text = CompactAmount.Price(pet.price[i], progression.GetResearchGemstoneBalance(i));
                 amounts[i].fontSizeMax = count <= 2 ? 48 : 32;
                 amounts[i].color = progression.GetResearchGemstoneBalance(i) < pet.price[i]
                     ? new Color(1f, .71f, .64f) : ink;
@@ -328,7 +388,7 @@ namespace CursorHunter.Progression
 
         private void LateUpdate()
         {
-            if (model == null || purchase != null) return;
+            if (model == null || purchase != null || !stage.gameObject.activeSelf) return;
             Vector2 size = stage.rect.size;
             if (size != lastSize && size.x > 0 && size.y > 0)
             {
@@ -390,7 +450,8 @@ namespace CursorHunter.Progression
             var label = Area(name, parent, x, y, right, top).gameObject.AddComponent<TextMeshProUGUI>();
             label.font = font;
             label.enableAutoSizing = true;
-            label.fontSizeMin = 14;
+            label.fontSizeMin = 10;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
             label.fontSizeMax = points;
             label.alignment = TextAlignmentOptions.Center;
             label.color = color;

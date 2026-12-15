@@ -1,3 +1,4 @@
+using CursorHunter.Contracts;
 using System.Collections.Generic;
 using System.Globalization;
 using CursorHunter.Data;
@@ -6,6 +7,7 @@ using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
 using UnityEngine.Localization.Tables;
@@ -54,6 +56,16 @@ namespace CursorHunter.App
             back.onClick.AddListener(() => menu.LeaveWorld());
             home.onClick.AddListener(() => menu.ShowResearch());
             help.onClick.AddListener(() => ShowMessage(messageKey == "instructions" ? null : "instructions"));
+            // Only the badge in the world wallet handles hover, not other CurrencyList instances.
+            var badge = points.transform.parent.Find("Icon").GetComponent<Image>();
+            badge.raycastTarget = true;
+            var events = badge.gameObject.AddComponent<EventTrigger>();
+            var enter = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
+            var exit = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
+            enter.callback.AddListener(_ => ShowMessage("point_help"));
+            exit.callback.AddListener(_ => { if (messageKey == "point_help") Dismiss(); });
+            events.triggers.Add(enter);
+            events.triggers.Add(exit);
             tooltipRotation = tooltip.localRotation;
             minimumTooltipHeight = tooltip.rect.height;
             tooltipVerticalPadding = minimumTooltipHeight - tooltipBody.rectTransform.rect.height;
@@ -81,6 +93,7 @@ namespace CursorHunter.App
                 LocalizedUiFont.BindScreen(gameObject);
             }
             progression.TraitCardStateChanged += Refresh;
+            progression.BossProgressChanged += Refresh;
             LocalizationCatalog.Changed += ChangeLanguage;
             LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
             ChangeLanguage();
@@ -98,7 +111,11 @@ namespace CursorHunter.App
         private void OnDisable()
         {
             restoreHover = false;
-            if (progression != null) progression.TraitCardStateChanged -= Refresh;
+            if (progression != null)
+            {
+                progression.TraitCardStateChanged -= Refresh;
+                progression.BossProgressChanged -= Refresh;
+            }
             LocalizationCatalog.Changed -= ChangeLanguage;
             LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
             Dismiss();
@@ -122,14 +139,16 @@ namespace CursorHunter.App
         }
 
         private string Text(string key) => local?.GetEntry(key)?.Value ?? korean?.GetEntry(key)?.Value ?? string.Empty;
-        private string Ui(string key) => Text("stage.ui." + key);
+        private string Ui(string key) => key == "point_help"
+            ? LocalizationCatalog.Get("ui.world.point_help", "보스 포인트 · 각 보스 첫 처치 시 1점")
+            : Text("stage.ui." + key);
         private string Format(string key, object value) => string.Format(CultureInfo.InvariantCulture, Ui(key), value);
 
         private void Refresh()
         {
             var selected = progression.SelectedWorldStage;
             selectedName.text = Format("selected", Text(selected.textKey + ".name"));
-            points.text = progression.TraitCards.Points.ToString(CultureInfo.InvariantCulture);
+            points.text = CompactAmount.Format(progression.BossPoints);
             backLabel.text = LocalizationCatalog.Get("ui.back", string.Empty);
             homeLabel.text = Ui("home");
             helpLabel.text = Ui("help");
@@ -181,8 +200,9 @@ namespace CursorHunter.App
         private void RefreshPurchase(WorldStageCard card)
         {
             var stage = card.Stage;
-            bool pointsMissing = progression.IsStageUnlocked(stage.prerequisite) && progression.TraitCards.Points < stage.pointCost;
-            card.ShowPurchase(stage.pointCost, progression.CanUnlockStage(stage), pointsMissing ? Ui("insufficient_points") : "");
+            string notice = !progression.IsStageUnlocked(stage.prerequisite) ? Ui("prerequisite_required")
+                : progression.BossPoints < stage.pointCost ? Ui("insufficient_points") : string.Empty;
+            card.ShowPurchase(stage.pointCost, progression.CanUnlockStage(stage), notice);
         }
 
         private void RefreshInfo(WorldStageCard card)

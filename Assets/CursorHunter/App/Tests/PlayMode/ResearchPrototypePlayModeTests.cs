@@ -395,12 +395,21 @@ namespace CursorHunter.App.Tests
                     Canvas.ForceUpdateCanvases();
                     map.costValue.ForceMeshUpdate();
                     AssertCenteredPrice();
-                    Assert.That(map.costValue.text, Is.EqualTo(price.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)));
+                    Assert.That(map.costValue.text, Is.EqualTo(CursorHunter.Contracts.CompactAmount.Format(price)));
                     Assert.That(map.costValue.isTextTruncated, Is.False);
-                    if (price == long.MaxValue) Assert.That(map.tooltipPanel.rect.width, Is.GreaterThan(initialWidth));
                 }
+                // The compact price and the balance would both read 9.22Qi. Show the exact price in this case.
+                map.testGarnet = long.MaxValue - 1;
+                map.Select(node);
+                Canvas.ForceUpdateCanvases();
+                map.costValue.ForceMeshUpdate();
+                AssertCenteredPrice();
+                Assert.That(map.costValue.text, Is.EqualTo(long.MaxValue.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)));
+                Assert.That(map.costValue.isTextTruncated, Is.False);
+                Assert.That(map.tooltipPanel.rect.width, Is.GreaterThan(initialWidth));
                 definition.ranks[0].garnetCost = 100;
-                // Stress the entire comparison line, including a large current value.
+                // Number abbreviates large totals. Use unabridged percentages to force a wide comparison.
+                definition.presentation.valueDisplay = ResearchValueDisplay.PercentPoints;
                 for (int i = 0; i < definition.ranks.Length; i++) definition.ranks[i].levelDelta = 1234567890123456f;
                 node.rank = 1;
                 map.Select(node);
@@ -411,6 +420,7 @@ namespace CursorHunter.App.Tests
                 Assert.That(map.beforeValue.isTextTruncated, Is.False);
                 Assert.That(map.tooltipPanel.rect.width, Is.GreaterThan(initialWidth));
                 AssertCenteredPrice();
+                definition.presentation.valueDisplay = original.presentation.valueDisplay;
                 for (int i = 0; i < definition.ranks.Length; i++) definition.ranks[i].levelDelta = original.ranks[i].levelDelta;
                 node.rank = definition.ranks.Length;
                 map.Select(node);

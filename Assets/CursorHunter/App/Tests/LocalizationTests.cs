@@ -14,6 +14,54 @@ namespace CursorHunter.App.Tests
         [SetUp] public void Setup() { _language = LocalizationCatalog.Language; }
         [TearDown] public void Cleanup() { LocalizationCatalog.SetLanguage(_language); }
 
+        [TestCase("ko", "공격 간격 <color=#89ff66>1.5</color> 초 감소", "공격 간격 <color=#89ff66>1.5</color>\u00a0초 감소")]
+        [TestCase("en", "Every 15 seconds\n+10 % damage", "Every 15\u00a0seconds\n+10\u00a0% damage")]
+        [TestCase("fr", "Durée 3 secondes", "Durée 3\u00a0secondes")]
+        [TestCase("ja", "敵を倒すと、攻撃力が上がる。", "敵を倒すと、攻撃力が上がる。")]
+        [TestCase("zh-Hans", "击败怪物，获得奖励。", "击败怪物，获得奖励。")]
+        public void LocalizedWrappingKeepsUnitsAndPreservesAuthorText(string locale, string source, string display)
+        {
+            LocalizationCatalog.SetLanguage(locale);
+            var go = new GameObject("localized", typeof(TextMeshProUGUI));
+            try
+            {
+                var label = go.GetComponent<TextMeshProUGUI>();
+                LocalizedTypography.ApplyLineBreaks(label);
+                label.text = source;
+                Assert.That(label.textPreprocessor.PreprocessText(source), Is.EqualTo(display));
+                Assert.That(label.text, Is.EqualTo(source));
+                Assert.That(TMP_Settings.useModernHangulLineBreakingRules, Is.True);
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
+        [TestCase("ko", "몬스터의", "공격력이")]
+        [TestCase("en", "Defeat", "monsters")]
+        [TestCase("en", "Wait for", "5 seconds")]
+        [TestCase("ko", "대기 시간", "10 초마다")]
+        public void RenderedLineMovesWholeWordOrUnitToNextLine(string locale, string first, string next)
+        {
+            LocalizationCatalog.SetLanguage(locale);
+            var canvas = new GameObject("Canvas", typeof(Canvas));
+            try
+            {
+                var label = new GameObject("Body", typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
+                label.transform.SetParent(canvas.transform, false);
+                label.font = LocalizedTypography.GetFont(null);
+                label.fontSize = 24f;
+                label.textWrappingMode = TextWrappingModes.Normal;
+                LocalizedTypography.ApplyLineBreaks(label);
+                float width = Mathf.Max(label.GetPreferredValues(first + " " + next.Substring(0, 2)).x,
+                    label.GetPreferredValues(next).x) + 1f;
+                label.rectTransform.sizeDelta = new Vector2(width, 200);
+                label.text = first + " " + next;
+                label.ForceMeshUpdate(true);
+                Assert.That(label.textInfo.lineCount, Is.EqualTo(2));
+                Assert.That(label.textInfo.lineInfo[1].firstCharacterIndex, Is.EqualTo(first.Length + 1));
+            }
+            finally { Object.DestroyImmediate(canvas); }
+        }
+
         [Test]
         public void NewLanguagesNormalizeAndNotifyOnlyWhenChanged()
         {

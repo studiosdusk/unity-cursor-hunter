@@ -97,6 +97,9 @@ namespace CursorHunter.Contracts
             Mode = request.Mode;
             BossId = request.BossId;
             BossStage = request.BossStage;
+            GrantsBossPoint = request.Mode == RunMode.Boss && !request.BossRewardsClaimed &&
+                endReason == RunEndReason.BossDefeated && settlementPolicy == RunSettlementPolicy.Eligible;
+            IsDragonEggRun = request.IsDragonEggRun;
             EndReason = endReason;
             SettlementPolicy = settlementPolicy;
             ElapsedSeconds = elapsedSeconds;
@@ -122,6 +125,9 @@ namespace CursorHunter.Contracts
         public RunMode Mode { get; }
         public string BossId { get; }
         public int BossStage { get; }
+        public bool GrantsBossPoint { get; }
+        public bool IsDragonEggRun { get; }
+        public bool DragonEggHatched => IsDragonEggRun && EndReason == RunEndReason.DragonEggHatched;
         public bool BossDefeated => Mode == RunMode.Boss && EndReason == RunEndReason.BossDefeated;
         public RunEndReason EndReason { get; }
         public RunSettlementPolicy SettlementPolicy { get; }

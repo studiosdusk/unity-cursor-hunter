@@ -88,15 +88,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795784
-    m_Localized: 'Spend trait points to unlock stages in order.
+    m_Localized: 'Earn 1 boss point the first time you defeat each boss.
 
 
-      Select an
-      unlocked stage to battle and raid there.
+      Unlock
+      worlds in order. Space also requires clearing boss stage 17.
 
 
-      Trait points are also used
-      to reveal trait cards.'
+      Fight
+      monsters and bosses in the world you select.'
     m_Metadata:
       m_Items: []
   references:

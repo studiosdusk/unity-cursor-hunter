@@ -95,15 +95,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 430956561
-    m_Localized: Not enough trait points
+    m_Localized: Not enough boss points
     m_Metadata:
       m_Items: []
   - m_Id: 430956562
-    m_Localized: Unlock the previous stage first
+    m_Localized: Unlock previous world first
     m_Metadata:
       m_Items: []
   - m_Id: 430956563
-    m_Localized: Trait points  {0}
+    m_Localized: Boss points  {0}
     m_Metadata:
       m_Items: []
   - m_Id: 430956565
@@ -114,9 +114,13 @@ MonoBehaviour:
     m_Localized: Help
     m_Metadata:
       m_Items: []
+  - m_Id: 5382585352970244
+    m_Localized: "20 \xB7 Hatch Dragon"
+    m_Metadata:
+      m_Items: []
   - m_Id: 430956567
-    m_Localized: Select a map and press Start Battle. Spend trait points earned by
-      leveling up to unlock stages in order.
+    m_Localized: Earn 1 boss point the first time you defeat each boss. Unlock worlds
+      in order. Space also requires boss stage 17.
     m_Metadata:
       m_Items: []
   - m_Id: 430956568

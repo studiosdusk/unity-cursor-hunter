@@ -112,7 +112,7 @@ namespace CursorHunter.Combat.Tests
             var target = new FakeTarget();
             Show(target, long.MaxValue);
             TMP_Text text = ActiveText();
-            Assert.That(text.GetParsedText(), Is.EqualTo("9223372036854775807"));
+            Assert.That(text.GetParsedText(), Is.EqualTo("9.22Qi"));
             Show(target, 1L);
             Assert.That(_manager.ActiveCount, Is.EqualTo(2));
             Assert.That(_manager.MergedCount, Is.Zero);
@@ -220,6 +220,45 @@ namespace CursorHunter.Combat.Tests
             Assert.That(captured.DamageTextScale, Is.EqualTo(1.5f));
             Show(target, 20L, true);
             Assert.That(_manager.ActiveCount, Is.EqualTo(2), "An ordinary critical keeps its own number.");
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void CompactDamageUsesOriginalDigitStyleAndMatchingUnitInk(bool critical)
+        {
+            Show(new FakeTarget(), 1234L, critical);
+            TMP_Text text = ActiveText();
+            Assert.That(text.GetParsedText(), Is.EqualTo("1.23k"));
+            foreach (char symbol in "0123456789.kMBTQaQi")
+                Assert.That(text.font.HasCharacter(symbol), Is.True, symbol.ToString());
+            Assert.That(text.font.faceInfo.familyName, Is.EqualTo("MuseoModerno"));
+            Assert.That(text.font.faceInfo.pointSize, Is.EqualTo(critical ? 64 : 46));
+            Assert.That(text.fontStyle, Is.EqualTo(critical ? FontStyles.Normal : FontStyles.Bold));
+            Assert.That(text.fontSharedMaterial.mainTexture, Is.SameAs(text.font.atlasTexture));
+            // These are bitmap faces. Tinting the vertices would also tint their outlines.
+            Color32 color = Color.white;
+            var pixels = text.font.atlasTexture.GetPixels32();
+            var face = critical ? new Color32(252, 75, 90, 255) : color;
+            var edge = critical ? color : new Color32(23, 38, 61, 255);
+            foreach (char symbol in "08.kMBTQai")
+            {
+                var rect = text.font.characterLookupTable[symbol].glyph.glyphRect;
+                bool hasFill = false, hasEdge = false;
+                for (int y = rect.y - 5; y < rect.y + rect.height + 5; y++)
+                for (int x = rect.x - 5; x < rect.x + rect.width + 5; x++)
+                {
+                    var pixel = pixels[y * text.font.atlasWidth + x];
+                    hasFill |= pixel.Equals(face);
+                    hasEdge |= pixel.Equals(edge);
+                }
+                Assert.That(hasFill && hasEdge, Is.True, symbol.ToString());
+            }
+            for (int i = 0; i < text.textInfo.characterCount; i++)
+            {
+                var glyph = text.textInfo.characterInfo[i];
+                Assert.That(glyph.materialReferenceIndex, Is.Zero);
+                Assert.That(text.textInfo.meshInfo[0].colors32[glyph.vertexIndex], Is.EqualTo(color));
+            }
         }
 
         [Test]

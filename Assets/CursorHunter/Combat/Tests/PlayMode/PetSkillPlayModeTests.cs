@@ -104,10 +104,9 @@ namespace CursorHunter.Combat.Tests
             target.transform.position = _pet.transform.position + Vector3.right * 4f;
             SortingGroup sortingGroup = _pet.GetComponent<SortingGroup>();
             Assert.That(sortingGroup, Is.Not.Null);
-            Assert.That(sortingGroup.sortingLayerID, Is.Zero);
-            Assert.That(sortingGroup.sortingOrder,
-                Is.EqualTo(ExpectedSortingOrder(
-                    Camera.main, _pet.transform.position)));
+            Assert.That(sortingGroup.sortAtRoot, Is.True);
+            Assert.That(sortingGroup.sortingLayerName, Is.EqualTo("UI"));
+            Assert.That(sortingGroup.sortingOrder, Is.EqualTo(short.MaxValue));
             SortingGroup ringSortingGroup = ring.GetComponent<SortingGroup>();
             Assert.That(ring.transform.parent, Is.EqualTo(_pet.transform));
             Assert.That(ring.layer, Is.Zero);
@@ -128,18 +127,10 @@ namespace CursorHunter.Combat.Tests
             Assert.That(clonedEffect, Is.Not.Null);
             Assert.That(clonedEffect.main.loop, Is.False);
 
-            int originalOrder = sortingGroup.sortingOrder;
             _pet.transform.position += Vector3.down;
-            RefreshSorting(skill);
-            Assert.That(sortingGroup.sortingOrder, Is.GreaterThan(originalOrder));
+            yield return null;
+            Assert.That(sortingGroup.sortingOrder, Is.EqualTo(short.MaxValue));
             Assert.That(ringSortingGroup.sortingOrder, Is.EqualTo(-1));
-            int lowerOrder = sortingGroup.sortingOrder;
-            sortingGroup.sortingOrder = -7;
-            _pet.transform.position += Vector3.right;
-            RefreshSorting(skill);
-            Assert.That(sortingGroup.sortingOrder, Is.EqualTo(-7),
-                "Moving only on X must not recalculate camera depth.");
-            sortingGroup.sortingOrder = lowerOrder;
 
             Assert.That(combat.PauseRun(), Is.True);
             combat.AdvanceTime(2f);
@@ -159,6 +150,61 @@ namespace CursorHunter.Combat.Tests
             Assert.Ignore("The sandbox scene is loaded through the Editor PlayMode runner.");
             yield break;
 #endif
+        }
+
+        [UnityTest]
+        public IEnumerator RaidTargetOutsideFieldDetectionRangeIsPursuedBeforeAnyDamage()
+        {
+            Vector3 spawn = Vector3.zero;
+            CreateIsolatedPet(spawn);
+            Assert.That(_combat.TryAbortRun(RunEndReason.UserExit, default, out _), Is.True);
+            var request = new RunRequest(RunId.Create(), 1, 1, RunMode.Boss, "pet-test", 2, 30, bossStage: 20);
+            Assert.That(_combat.PrepareRun(request, new CombatSnapshot(10L, 1f, .2f, 1)), Is.True);
+            Assert.That(_combat.ConfigureSkills(new[]
+            {
+                new SkillCombatSnapshot(PetSkillController.SkillId, true)
+            }), Is.True);
+            Assert.That(_combat.CommitStart(), Is.True);
+            var boss = CreateTarget(Vector3.right * 15f);
+            yield return Tick(.05f);
+            Assert.That(CurrentTarget, Is.SameAs(boss));
+            Assert.That(_pet.transform.position.x, Is.GreaterThan(0f));
+            Assert.That(boss.CurrentHealth, Is.EqualTo(boss.MaxHealth));
+            for (int i = 0; i < 50 && boss.CurrentHealth == boss.MaxHealth; ++i)
+                yield return Tick(.1f);
+            Assert.That(boss.CurrentHealth, Is.LessThan(boss.MaxHealth));
+        }
+
+        [UnityTest]
+        public IEnumerator DragonBlinksToNearestEnemyAndRetargetsOnKillWithoutSkippingCooldown()
+        {
+            var spawn = new Vector3(30f, 0f, 0f);
+            CreateIsolatedPet(spawn);
+            SetField(_skill, "_teleports", true);
+            var far = CreateTarget(spawn + Vector3.right * 32f);
+            var near = CreateTarget(spawn + Vector3.right * 12f, health: 1L);
+            yield return Tick(.01f);
+            Assert.That(CurrentTarget, Is.SameAs(near));
+            Assert.That(Vector2.Distance(near.GetClosestHitPoint(_pet.transform.position), _pet.transform.position),
+                Is.InRange(.1f, 1.5f));
+            yield return Tick(.2f);
+            Assert.That(CurrentTarget, Is.SameAs(far));
+            Assert.That(Vector2.Distance(far.GetClosestHitPoint(_pet.transform.position), _pet.transform.position),
+                Is.InRange(.1f, 1.5f));
+            yield return Tick(.3f);
+            Assert.That(far.CurrentHealth, Is.EqualTo(far.MaxHealth));
+            Assert.That(_combat.PauseRun(), Is.True);
+            var before = _pet.transform.position;
+            far.transform.position = spawn;
+            yield return Tick(1f);
+            Assert.That(_pet.transform.position, Is.EqualTo(before));
+            Assert.That(_combat.ResumeRun(), Is.True);
+            Physics2D.SyncTransforms();
+            yield return Tick(1f);
+            Assert.That(Vector2.Distance(far.GetClosestHitPoint(_pet.transform.position), _pet.transform.position),
+                Is.InRange(.1f, 1.5f));
+            yield return Tick(.2f);
+            Assert.That(far.CurrentHealth, Is.LessThan(far.MaxHealth));
         }
 
         [UnityTest]
@@ -404,7 +450,7 @@ namespace CursorHunter.Combat.Tests
             Assert.That(_combat.CommitStart(), Is.True);
         }
 
-        private MonsterCombatTarget CreateTarget(Vector3 position, float radius = 0.5f)
+        private MonsterCombatTarget CreateTarget(Vector3 position, float radius = 0.5f, long health = 1000L)
         {
             var root = new GameObject("Pet test enemy");
             root.transform.SetParent(_combatRoot.transform, false);
@@ -413,7 +459,7 @@ namespace CursorHunter.Combat.Tests
             hitArea.radius = radius;
             hitArea.isTrigger = true;
             var target = root.AddComponent<MonsterCombatTarget>();
-            target.Initialize(new SpawnSnapshot("pet-test", "pet-test", 1000L,
+            target.Initialize(new SpawnSnapshot("pet-test", "pet-test", health,
                 1f, 1, 80, 0L), _combat.CurrentRunId);
             return target;
         }
@@ -430,22 +476,6 @@ namespace CursorHunter.Combat.Tests
                 BindingFlags.NonPublic | BindingFlags.Instance);
             Assert.That(field, Is.Not.Null, name);
             field.SetValue(instance, value);
-        }
-
-        private static void RefreshSorting(PetSkillController skill)
-        {
-            MethodInfo method = typeof(PetSkillController).GetMethod(
-                "RefreshVisualSorting",
-                BindingFlags.NonPublic | BindingFlags.Instance);
-            Assert.That(method, Is.Not.Null);
-            method.Invoke(skill, null);
-        }
-
-        private static int ExpectedSortingOrder(Camera camera, Vector3 position)
-        {
-            float viewportY = camera.WorldToViewportPoint(position).y;
-            return Mathf.Clamp(Mathf.RoundToInt((1f - viewportY) * 199f),
-                0, 199);
         }
     }
 }

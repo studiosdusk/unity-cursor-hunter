@@ -97,6 +97,7 @@ namespace CursorHunter.App.Tests
                 ["reset_relics"] = "유물 진행 상황 초기화", ["grant_currencies"] = "모든 재화 999,999 지급",
                 ["clear_currencies"] = "모든 재화 0으로", ["increase_user_level"] = "유저 레벨 1 올리기",
                 ["reset_all_progress"] = "모든 진행도 초기화",
+                ["master_all_research"] = "모든 연구 활성", ["clear_all_bosses"] = "모든 보스 처치",
                 ["grant_gold_trait_cards"] = "모든 황금 특성 카드 획득",
                 ["guarantee_diamond_next_reroll"] = "다음 특성카드 재설정 시 다이아 카드 등장!" };
             foreach (var entry in requiredLabels)
@@ -122,7 +123,7 @@ namespace CursorHunter.App.Tests
             Assert.That(authoredButtons.Select(button => button.transform.parent), Is.EqualTo(authoredParents));
             Canvas.ForceUpdateCanvases();
             var eventSystem = Find<EventSystem>();
-            foreach (Button button in buttons.Take(6))
+            foreach (Button button in buttons.Take(8))
             {
                 var pointer = new PointerEventData(eventSystem) {
                     position = RectTransformUtility.WorldToScreenPoint(null, button.transform.position),
@@ -164,11 +165,14 @@ namespace CursorHunter.App.Tests
             Assert.That(saved.ownedTraitCardIds, Does.Contain("talent.might"));
 
             Click("clear_currencies");
+            Assert.That(progression.BossPoints, Is.Zero);
             Assert.That(Enumerable.Range(0, 6).Select(progression.GetResearchGemstoneBalance), Is.All.EqualTo(0));
             Assert.That(progression.TraitCards.Points, Is.Zero);
             Click("grant_currencies");
             Assert.That(progression.SelectedWorldStage.stableId, Is.EqualTo("desert"));
+            Assert.That(progression.BossPoints, Is.EqualTo(999999));
             Click("reset_trait_cards");
+            Assert.That(progression.BossPoints, Is.EqualTo(999999));
             Assert.That(progression.SelectedWorldStage.stableId, Is.EqualTo("forest"));
             Assert.That(progression.WorldStages.Count(progression.IsStageUnlocked), Is.EqualTo(1));
             Assert.That(progression.TraitCards.Level, Is.Zero);
@@ -177,6 +181,7 @@ namespace CursorHunter.App.Tests
             Assert.That(progression.TraitCards.CandidateIds.Count, Is.EqualTo(3));
             Assert.That(progression.GetResearchGemstoneBalance(0), Is.EqualTo(999999));
             Click("clear_currencies");
+            Assert.That(progression.BossPoints, Is.Zero);
             Assert.That(Enumerable.Range(0, 6).Select(progression.GetResearchGemstoneBalance), Is.All.EqualTo(0));
             Assert.That(progression.TraitCards.Points, Is.Zero);
 
@@ -337,14 +342,65 @@ namespace CursorHunter.App.Tests
         }
 
         [UnityTest]
+        public IEnumerator CompleteResearchAndBossesPersistWithoutSpendingOrDuplicateRewards()
+        {
+            long expectedPoints = progression.BossPoints + RunRequest.FinalBossStage - 2;
+            long experience = progression.ExperiencePoints;
+            var wallet = Enumerable.Range(0, 6).Select(progression.GetResearchGemstoneBalance).ToArray();
+            yield return PressEquals();
+            Click("master_all_research");
+            Assert.That(progression.AllResearchMastered, Is.True);
+            Assert.That(map.nodes.All(n => n.rank == n.definition.MaxRank && n.gameObject.activeSelf), Is.True);
+            Assert.That(progression.HighestBossStageCleared, Is.EqualTo(2));
+            Click("clear_all_bosses");
+            Assert.That(Find<HuntManager>().AllBossesCleared, Is.True);
+            Assert.That(progression.BossPoints, Is.EqualTo(expectedPoints));
+            Click("clear_all_bosses");
+            Click("master_all_research");
+            Assert.That(root.transform.Find("CheatStatusSuccess").gameObject.activeSelf, Is.True);
+
+            yield return SceneManager.UnloadSceneAsync(scene);
+            yield return LoadMain();
+            Assert.That(progression.AllResearchMastered, Is.True);
+            Assert.That(progression.EggResearched, Is.False);
+            Assert.That(progression.GetResearchRank("other-map.node"), Is.EqualTo(3));
+            Assert.That(progression.HighestBossStageCleared, Is.EqualTo(RunRequest.FinalBossStage));
+            Assert.That(progression.BossPoints, Is.EqualTo(expectedPoints));
+            Assert.That(progression.ExperiencePoints, Is.EqualTo(experience));
+            Assert.That(Enumerable.Range(0, 6).Select(progression.GetResearchGemstoneBalance), Is.EqualTo(wallet));
+            Assert.That(progression.TraitCards.Capture().purchasedStageIds, Is.EquivalentTo(new[] { "desert" }));
+            Find<HuntManager>().ResetBossProgress();
+            menu.Toggle();
+            Click("clear_all_bosses");
+            Assert.That(progression.BossPoints, Is.EqualTo(expectedPoints));
+            Click("reset_research");
+            Assert.That(progression.AllResearchMastered, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator ClearAllBossesCannotOverrideAnActiveRaid()
+        {
+            var hunt = Find<HuntManager>();
+            hunt.BeginBossRun();
+            yield return PressEquals();
+            Assert.That(hunt.IsBossCombatActive, Is.True);
+            var button = root.transform.Find("CheatViewport/Group/Cheat_clear_all_bosses").GetComponent<Button>();
+            Assert.That(button.interactable, Is.False);
+            button.onClick.Invoke();
+            Assert.That(progression.HighestBossStageCleared, Is.EqualTo(2));
+        }
+
+        [UnityTest]
         public IEnumerator FailedSavesRollBackCheatsAndShowFailureUntilRetry()
         {
             menu.Toggle();
             string saved = PlayerPrefs.GetString(Key);
             string beforeCards = JsonUtility.ToJson(progression.TraitCards.Capture());
+            long beforePoints = progression.BossPoints;
             long experience = progression.ExperiencePoints;
             PlayerPrefs.SetString(Key, "{\"version\":999}");
-            foreach (string id in new[] { "grant_currencies", "clear_currencies", "reset_research", "reset_relics", "reset_trait_cards", "increase_user_level", "grant_gold_trait_cards" })
+            foreach (string id in new[] { "grant_currencies", "clear_currencies", "reset_research", "reset_relics", "reset_trait_cards", "increase_user_level", "grant_gold_trait_cards",
+                "master_all_research", "clear_all_bosses" })
             {
                 LogAssert.Expect(LogType.Warning, "Trait progression changed in memory but could not be saved.");
                 if (id == "reset_trait_cards")
@@ -356,6 +412,9 @@ namespace CursorHunter.App.Tests
                 Assert.That(progression.TryGetRelicView("relic.red_potion", out var relic) && relic.IsOwned && relic.IsNew, Is.True);
                 Assert.That(progression.ExperiencePoints, Is.EqualTo(experience));
                 Assert.That(JsonUtility.ToJson(progression.TraitCards.Capture()), Is.EqualTo(beforeCards));
+                Assert.That(progression.AllResearchMastered, Is.False);
+                Assert.That(progression.HighestBossStageCleared, Is.EqualTo(2));
+                Assert.That(progression.BossPoints, Is.EqualTo(beforePoints));
             }
             PlayerPrefs.SetString(Key, saved);
             Click("grant_currencies");
@@ -431,6 +490,7 @@ namespace CursorHunter.App.Tests
                     Assert.That(progression.WorldStages.Where(progression.IsStageUnlocked).Select(s => s.stableId),
                         Is.EqualTo(new[] { "forest" }));
                     Assert.That(progression.SelectedWorldStage.stableId, Is.EqualTo("forest"));
+                    Assert.That(progression.BossPoints, Is.Zero);
                     Assert.That(Find<HuntManager>().NextBossStage, Is.EqualTo(1));
                     Assert.That(Find<CombatRunController>().IsRunActive, Is.False);
                     Assert.That(progression.CreateGameInformationJson(), Is.EqualTo(firstLaunchGameInformation),
@@ -487,7 +547,7 @@ namespace CursorHunter.App.Tests
             Assert.That(ProgressionLevelCurve.GetLevel(progression.ExperiencePoints), Is.EqualTo(7));
             Assert.That(progression.TraitCards.Points, Is.EqualTo(initialPoints + 2));
             long maxXp = ProgressionLevelCurve.TotalExperienceForLevel(ProgressionLevelCurve.MaximumLevel);
-            long nearMaximum = ProgressionLevelCurve.TotalExperienceForLevel(24) + 13;
+            long nearMaximum = ProgressionLevelCurve.TotalExperienceForLevel(ProgressionLevelCurve.MaximumLevel - 1) + 13;
             Assert.That(progression.GrantRunRewards(null, null, nearMaximum - progression.ExperiencePoints), Is.True);
             menu.Toggle();
             long beforeLastLevel = progression.TraitCards.Points;

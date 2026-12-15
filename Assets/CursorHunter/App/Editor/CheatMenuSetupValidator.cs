@@ -48,6 +48,14 @@ namespace CursorHunter.App.Editor
             if (group == null) errors.Add("CheatViewport/Group을 찾을 수 없습니다.");
             if (table == null || table.Entries == null || group == null) return errors;
 
+            var scroll = group.parent.GetComponent<ScrollRect>();
+            if (scroll == null || !scroll.enabled || !scroll.vertical || scroll.content != group)
+                errors.Add("CheatViewport의 세로 스크롤과 Group 연결을 확인하세요.");
+            var fitter = group.GetComponent<ContentSizeFitter>();
+            if (group.GetComponent<GridLayoutGroup>() == null || fitter == null || !fitter.enabled ||
+                fitter.verticalFit != ContentSizeFitter.FitMode.PreferredSize)
+                errors.Add("Group에 그리드와 세로 자동 높이 설정이 필요합니다.");
+
             var rowIds = new HashSet<string>(StringComparer.Ordinal);
             foreach (CheatRow row in table.Entries)
             {

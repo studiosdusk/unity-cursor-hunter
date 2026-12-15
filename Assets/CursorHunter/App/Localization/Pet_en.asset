@@ -86,12 +86,40 @@ MonoBehaviour:
     m_Localized: Not enough gems
     m_Metadata:
       m_Items: []
-  - m_Id: 166715409
-    m_Localized: "Dragon egg \xB7 Researched"
-    m_Metadata:
-      m_Items: []
   - m_Id: 166715410
     m_Localized: Dragon egg research
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289984
+    m_Localized: Tame
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289985
+    m_Localized: Targets
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289986
+    m_Localized: Move speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289987
+    m_Localized: Break the egg in your next field battle to hatch Baby Dragon.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289988
+    m_Localized: Price
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289989
+    m_Localized: Created by
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289990
+    m_Localized: Thank you for adventuring with us
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289991
+    m_Localized: Dragon Egg
     m_Metadata:
       m_Items: []
   references:

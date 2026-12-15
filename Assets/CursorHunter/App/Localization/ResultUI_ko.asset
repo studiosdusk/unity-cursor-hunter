@@ -150,6 +150,31 @@ MonoBehaviour:
     m_Localized: "\uC720\uBB3C \uBC1C\uACAC!"
     m_Metadata:
       m_Items: []
+  - m_Id: 9674670407147520
+    m_Localized: "\uBD80\uD654 \uC900\uBE44"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9674670407147521
+    m_Localized: "\uBD80\uD654 \uC644\uB8CC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9674670407147522
+    m_Localized: "\uBCA0\uC774\uBE44 \uB4DC\uB798\uACE4 \uBD80\uD654 \uC644\uB8CC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9674670407147523
+    m_Localized: "\uBCA0\uC774\uBE44 \uB4DC\uB798\uACE4\uC774 \uB3D9\uD589\uD569\uB2C8\uB2E4."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9674670407147524
+    m_Localized: "\uB2E4\uC74C \uC77C\uBC18 \uC804\uD22C\uC5D0\uC11C \uB2E4\uC2DC
+      \uB3C4\uC804\uD558\uC138\uC694."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9674670407147525
+    m_Localized: "\uBCF4\uC2A4 \uD3EC\uC778\uD2B8"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

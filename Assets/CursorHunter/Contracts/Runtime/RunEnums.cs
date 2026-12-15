@@ -15,7 +15,8 @@ namespace CursorHunter.Contracts
         StartFailed = 4,
         NumericOverflow = 5,
         BossDefeated = 6,
-        ManualComplete = 7
+        ManualComplete = 7,
+        DragonEggHatched = 8
     }
 
     public enum RunSettlementPolicy

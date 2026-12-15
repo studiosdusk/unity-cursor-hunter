@@ -83,12 +83,40 @@ MonoBehaviour:
     m_Key: ui.pets.short
     m_Metadata:
       m_Items: []
-  - m_Id: 166715409
-    m_Key: ui.pets.egg_done
-    m_Metadata:
-      m_Items: []
   - m_Id: 166715410
     m_Key: ui.pets.egg_node
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289984
+    m_Key: ui.pets.tame
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289985
+    m_Key: ui.pets.targets
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289986
+    m_Key: ui.pets.movement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289987
+    m_Key: ui.pets.egg_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289988
+    m_Key: ui.pets.egg_price
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289989
+    m_Key: ui.pets.created_by
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289990
+    m_Key: ui.pets.thanks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289991
+    m_Key: ui.egg.name
     m_Metadata:
       m_Items: []
   m_Metadata:

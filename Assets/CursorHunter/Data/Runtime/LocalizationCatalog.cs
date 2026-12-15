@@ -149,6 +149,7 @@ namespace CursorHunter.Data
         public static void BindKnown(TMP_Text text, string fallback)
         {
             if (text == null) return;
+            LocalizedTypography.ApplyLineBreaks(text);
             if (current == null && !Application.isPlaying) SetLanguage(Language);
             var label = text.GetComponent<LocalizedTmpLabel>();
             if (string.IsNullOrEmpty(fallback))

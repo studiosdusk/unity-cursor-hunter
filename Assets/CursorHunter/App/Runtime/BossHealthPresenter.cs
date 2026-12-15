@@ -1,4 +1,3 @@
-using System.Globalization;
 using CursorHunter.Combat;
 using CursorHunter.Contracts;
 using CursorHunter.Data;
@@ -56,7 +55,7 @@ namespace CursorHunter.App
         public void Show(CombatRunController combat, MonsterCombatTarget target, BossDefinition definition)
         {
             Hide();
-            if (slider == null || combat == null || target == null || definition == null) return;
+            if (slider == null || combat == null || target == null || (definition == null && target != combat.DragonEgg)) return;
             _combat = combat; _target = target; _runId = combat.CurrentRunId; _shownHealth = -1;
             _definition = definition;
             RefreshTitle();
@@ -66,7 +65,7 @@ namespace CursorHunter.App
         private void LateUpdate()
         {
             if (_combat == null) return;
-            if (!_combat.IsBossRun || _combat.CurrentRunId != _runId || _target == null) { Hide(); return; }
+            if ((!_combat.IsBossRun && _target != _combat.DragonEgg) || _combat.CurrentRunId != _runId || _target == null) { Hide(); return; }
             AdvanceHealthHit();
             Refresh();
         }
@@ -77,8 +76,8 @@ namespace CursorHunter.App
             _shownHealth = _target.CurrentHealth;
             _shownMaxHealth = _target.MaxHealth;
             slider.SetValueWithoutNotify((float)((double)_shownHealth / _target.MaxHealth));
-            if (healthText != null) healthText.text = _shownHealth.ToString("N0", CultureInfo.InvariantCulture) +
-                " / " + _target.MaxHealth.ToString("N0", CultureInfo.InvariantCulture);
+            if (healthText != null) healthText.text = CompactAmount.Format(_shownHealth) +
+                " / " + CompactAmount.Format(_target.MaxHealth);
             if (tookDamage && healthText != null)
             {
                 // Restart from a fixed peak so rapid hits cannot compound the text scale.
@@ -96,8 +95,12 @@ namespace CursorHunter.App
         }
         private void RefreshTitle()
         {
-            if (_definition == null) return;
-            if (titleText != null)
+            if (_target == null || titleText == null) return;
+            if (_definition == null)
+            {
+                titleText.text = LocalizationCatalog.Get("ui.egg.name", "용의 알");
+            }
+            else
             {
                 titleText.text = LocalizationCatalog.IsLoaded(LocalizationCatalog.Language)
                     ? LocalizationCatalog.Get(_definition.BossId + ".name", _definition.DefaultDisplayName)

@@ -49,3 +49,11 @@ MonoBehaviour:
     action: 8
     amount: 0
     enabled: 1
+  - id: master_all_research
+    action: 9
+    amount: 0
+    enabled: 1
+  - id: clear_all_bosses
+    action: 10
+    amount: 0
+    enabled: 1

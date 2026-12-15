@@ -19,10 +19,10 @@ MonoBehaviour:
   - locale: en
     text: Ghost Pirate
   visualPrefab: {fileID: 7454071425769721146, guid: d3abd2c0f3fe842799745a1503c9cc9c, type: 3}
-  maxHealth: 415257
+  maxHealth: 194000
   moveSpeed: 0.6
-  visualScale: 2.3
-  hitArea: {x: 1.8, y: 2.1}
+  visualScale: 3.45
+  hitArea: {x: 2.7, y: 3.15}
   movementMode: 0
   specialAbility: 0
   abilityInterval: 4
@@ -30,14 +30,14 @@ MonoBehaviour:
   abilityStrength: 0
   clearRewards:
   - currencyId: gem.garnet
-    amount: 86504
+    amount: 465000
   - currencyId: gem.topaz
-    amount: 30276
+    amount: 220000
   - currencyId: gem.amethyst
-    amount: 12976
+    amount: 53000
   - currencyId: gem.sapphire
-    amount: 5190
+    amount: 2800
   - currencyId: gem.diamond
-    amount: 2163
+    amount: 1500
   - currencyId: gem.dragon
-    amount: 865
+    amount: 45

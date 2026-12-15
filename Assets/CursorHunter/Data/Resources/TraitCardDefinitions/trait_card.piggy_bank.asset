@@ -123,4 +123,3 @@ MonoBehaviour:
       criticalMultiplierBonus: 0.5
     piggyBank:
       killThreshold: 100
-      rewardMultiplier: 10

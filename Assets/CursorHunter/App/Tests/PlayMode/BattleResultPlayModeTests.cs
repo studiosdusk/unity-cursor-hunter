@@ -311,7 +311,7 @@ namespace CursorHunter.App.Tests
             yield return WaitForReady();
             Assert.That(_view.IsReady, Is.True);
             for (int i = 0; i < ids.Length; i++)
-                Assert.That(Amount(ids[i]), Is.EqualTo("+" + values[i].ToString("N0", CultureInfo.InvariantCulture)));
+                Assert.That(Amount(ids[i]), Is.EqualTo("+" + CompactAmount.Format(values[i])));
             Assert.That(Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
                 .Any(x => x.name == "PrototypeResultPanel"), Is.False);
             if (System.Environment.GetEnvironmentVariable("CURSOR_HUNTER_RESULT_CAPTURE") == "1")
@@ -397,7 +397,7 @@ namespace CursorHunter.App.Tests
                     LayoutRebuilder.ForceRebuildLayoutImmediate(rows);
                     Assert.That(VisibleGems(), Is.EqualTo(ids.Take(count).Select(id => "Reward_" + id).ToArray()));
                     Assert.That(Get<TMP_Text>(_view, "experienceAmount").text,
-                        Is.EqualTo("+" + experience.ToString("N0", CultureInfo.InvariantCulture)));
+                        Is.EqualTo("+" + CompactAmount.Format(experience)));
                     Assert.That(Get<TMP_Text>(_view, "experienceLabel").text, Is.EqualTo("획득 경험치"));
                     Assert.That(Get<TMP_Text>(_view, "emptyRewards").gameObject.activeSelf, Is.EqualTo(count == 0));
                     Assert.That(Get<CanvasGroup>(_view, "resultUI").transform.Find("StatsHeading"), Is.Null);
@@ -474,7 +474,7 @@ namespace CursorHunter.App.Tests
                 _view.Show(new RunResult(new RunRequest("result-int64", 30), RunEndReason.TimeExpired,
                     RunSettlementPolicy.Eligible, 30, 1, long.MaxValue, 1L, largest, null, long.MaxValue));
                 yield return WaitForReady();
-                string maximum = "+" + long.MaxValue.ToString("N0", CultureInfo.InvariantCulture);
+                string maximum = "+" + CompactAmount.Format(long.MaxValue);
                 Assert.That(Amount("garnet"), Is.EqualTo(maximum));
                 Assert.That(Get<TMP_Text>(_view, "experienceAmount").text, Is.EqualTo(maximum));
                 Canvas.ForceUpdateCanvases();
@@ -553,9 +553,9 @@ namespace CursorHunter.App.Tests
                 RunSettlementPolicy.Eligible, 15, 0, 0, 0, null, null, 1250));
             yield return WaitFor(() => Get<CanvasGroup>(_view, "resultUI").gameObject.activeSelf);
             Assert.That(_view.IsReady, Is.False);
-            Assert.That(Get<TMP_Text>(_view, "experienceAmount").text, Is.Not.EqualTo("+1,250"));
+            Assert.That(Get<TMP_Text>(_view, "experienceAmount").text, Is.Not.EqualTo("+1.25k"));
             _view.CompleteReveal();
-            Assert.That(Get<TMP_Text>(_view, "experienceAmount").text, Is.EqualTo("+1,250"));
+            Assert.That(Get<TMP_Text>(_view, "experienceAmount").text, Is.EqualTo("+1.25k"));
             yield return WaitForReady();
             Assert.That(Get<TMP_Text>(_view, "hint").gameObject.activeSelf, Is.False);
             _view.Show(new RunResult(new RunRequest("experience-only-result-next", 15), RunEndReason.TimeExpired,

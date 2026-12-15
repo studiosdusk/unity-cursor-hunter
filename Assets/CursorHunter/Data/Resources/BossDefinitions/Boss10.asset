@@ -19,23 +19,25 @@ MonoBehaviour:
   - locale: en
     text: Mantis
   visualPrefab: {fileID: 445874300350154527, guid: 7bb33018b7d9945619db6629205be3c0, type: 3}
-  maxHealth: 21251
+  maxHealth: 28500
   moveSpeed: 0.6
-  visualScale: 2.1
-  hitArea: {x: 1.8, y: 2.1}
+  visualScale: 3.15
+  hitArea: {x: 2.7, y: 3.15}
   movementMode: 0
-  specialAbility: 0
+  specialAbility: 3
   abilityInterval: 4
   abilityDuration: 0
   abilityStrength: 0
   clearRewards:
   - currencyId: gem.garnet
-    amount: 10604
+    amount: 120000
   - currencyId: gem.topaz
-    amount: 3711
+    amount: 50000
   - currencyId: gem.amethyst
-    amount: 1591
+    amount: 10000
   - currencyId: gem.sapphire
-    amount: 636
+    amount: 520
   - currencyId: gem.diamond
-    amount: 265
+    amount: 130
+  - currencyId: gem.dragon
+    amount: 10

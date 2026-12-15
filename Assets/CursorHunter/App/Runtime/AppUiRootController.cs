@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using CursorHunter.Audio;
 using CursorHunter.Data;
 using CursorHunter.Progression;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -51,6 +52,10 @@ namespace CursorHunter.App
         private void Awake()
         {
             InitializeBindings();
+            foreach (var root in gameObject.scene.GetRootGameObjects())
+                foreach (var label in root.GetComponentsInChildren<TextMeshProUGUI>(true))
+                    if (label.textWrappingMode != TextWrappingModes.NoWrap && label.GetComponentInParent<TMP_InputField>(true) == null)
+                        LocalizedTypography.ApplyLineBreaks(label);
             LanguageSelectorController.EnsureRuntime();
             if (_bindings.TryGetValue(UiScreenId.ProfileLoadError, out var profile))
                 LocalizedUiFont.BindScreen(profile.Root);

@@ -18,7 +18,9 @@ MonoBehaviour:
   englishName: Reaper
   portrait: {fileID: 21300000, guid: 36bc5ab21e21ae947b79071e7cdcc6ec, type: 3}
   skeleton: {fileID: 11400000, guid: 3fa7d303665c6df469c86cffaee729bd, type: 2}
-  damage: 15
-  attackInterval: 1.35
-  price: e8030000000000009001000000000000b40000000000000050000000000000001800000000000000
+  damage: 58
+  attackInterval: 1.05
+  targetCount: 5
+  moveSpeed: 14.8
+  price: 8038010000000000606d00000000000088130000000000008a020000000000009600000000000000
   eggIcon: {fileID: 0}

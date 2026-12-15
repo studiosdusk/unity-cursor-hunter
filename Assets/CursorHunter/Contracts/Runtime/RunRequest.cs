@@ -9,6 +9,8 @@ namespace CursorHunter.Contracts
     /// </summary>
     public readonly struct RunRequest
     {
+        public const int FinalBossStage = 20;
+
         public RunRequest(
             RunId runId,
             int schemaVersion,
@@ -26,7 +28,11 @@ namespace CursorHunter.Contracts
             float worldGemstoneMultiplier = 1f,
             float worldPetDamageMultiplier = 1f,
             float worldSkillDamageMultiplier = 1f,
-            bool shareMonsterCapacity = false)
+            bool shareMonsterCapacity = false,
+            bool isDragonEggRun = false,
+            bool guaranteeUnownedRelic = false,
+            bool bossRewardsClaimed = false,
+            float relicDropMultiplier = 1f)
         {
             if (!runId.IsValid)
             {
@@ -57,6 +63,14 @@ namespace CursorHunter.Contracts
                 throw new System.ArgumentOutOfRangeException(nameof(durationSeconds));
             }
 
+            if (isDragonEggRun && mode != RunMode.NormalField)
+                throw new ArgumentException("An egg encounter requires a normal field.", nameof(isDragonEggRun));
+            IsDragonEggRun = isDragonEggRun;
+            if (!(relicDropMultiplier >= 0 && relicDropMultiplier <= 1))
+                throw new ArgumentOutOfRangeException(nameof(relicDropMultiplier));
+            RelicDropMultiplier = relicDropMultiplier;
+            BossRewardsClaimed = mode == RunMode.Boss && bossRewardsClaimed;
+            GuaranteeUnownedRelic = guaranteeUnownedRelic && mode == RunMode.NormalField && !isDragonEggRun;
             RunId = runId;
             SchemaVersion = schemaVersion;
             BalanceVersion = balanceVersion;
@@ -67,11 +81,11 @@ namespace CursorHunter.Contracts
                 throw new ArgumentOutOfRangeException(nameof(bossExperienceReward));
             BossExperienceReward = mode == RunMode.Boss ? bossExperienceReward : 0L;
             ShareMonsterCapacity = mode == RunMode.NormalField && shareMonsterCapacity;
-            WorldExperienceMultiplier = WorldMultiplier(mode, worldExperienceMultiplier, nameof(worldExperienceMultiplier));
-            WorldMonsterProductionMultiplier = WorldMultiplier(mode, worldMonsterProductionMultiplier, nameof(worldMonsterProductionMultiplier));
-            WorldGemstoneMultiplier = WorldMultiplier(mode, worldGemstoneMultiplier, nameof(worldGemstoneMultiplier));
-            WorldPetDamageMultiplier = WorldMultiplier(mode, worldPetDamageMultiplier, nameof(worldPetDamageMultiplier));
-            WorldSkillDamageMultiplier = WorldMultiplier(mode, worldSkillDamageMultiplier, nameof(worldSkillDamageMultiplier));
+            WorldExperienceMultiplier = mode == RunMode.Boss ? 1f : WorldMultiplier(worldExperienceMultiplier, nameof(worldExperienceMultiplier));
+            WorldMonsterProductionMultiplier = mode == RunMode.Boss ? 1f : WorldMultiplier(worldMonsterProductionMultiplier, nameof(worldMonsterProductionMultiplier));
+            WorldGemstoneMultiplier = WorldMultiplier(worldGemstoneMultiplier, nameof(worldGemstoneMultiplier));
+            WorldPetDamageMultiplier = WorldMultiplier(worldPetDamageMultiplier, nameof(worldPetDamageMultiplier));
+            WorldSkillDamageMultiplier = WorldMultiplier(worldSkillDamageMultiplier, nameof(worldSkillDamageMultiplier));
             FieldTier = Math.Max(1, Math.Min(5, fieldTier));
             if (bossClearRewards != null && bossClearRewards.Length > 0)
             {
@@ -103,11 +117,11 @@ namespace CursorHunter.Contracts
         {
         }
 
-        private static float WorldMultiplier(RunMode mode, float value, string parameter)
+        private static float WorldMultiplier(float value, string parameter)
         {
             if (!(value > 0f) || (double)value >= (double)decimal.MaxValue)
                 throw new ArgumentOutOfRangeException(parameter);
-            return mode == RunMode.NormalField ? value : 1f;
+            return value;
         }
 
         public RunId RunId { get; }
@@ -120,6 +134,10 @@ namespace CursorHunter.Contracts
         public int FieldTier { get; }
         public float WorldExperienceMultiplier { get; }
         public float WorldMonsterProductionMultiplier { get; }
+        public bool IsDragonEggRun { get; }
+        public bool GuaranteeUnownedRelic { get; }
+        public bool BossRewardsClaimed { get; }
+        public float RelicDropMultiplier { get; }
         public bool ShareMonsterCapacity { get; }
         public float WorldGemstoneMultiplier { get; }
         public float WorldPetDamageMultiplier { get; }

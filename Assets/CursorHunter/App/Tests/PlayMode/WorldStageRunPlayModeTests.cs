@@ -90,7 +90,7 @@ namespace CursorHunter.App.Tests
             try
             {
                 // A level-unlocked legacy field must not grant purchased maps.
-                PlayerPrefs.SetString(key, "{\"version\":12,\"selectedFieldTier\":5,\"garnetBalance\":456,\"hasNewTraitCardProgress\":true,\"newTraitCards\":{\"points\":9}}");
+                PlayerPrefs.SetString(key, "{\"version\":12,\"highestBossStageCleared\":17,\"selectedFieldTier\":5,\"garnetBalance\":456,\"hasNewTraitCardProgress\":true,\"newTraitCards\":{\"points\":9}}");
                 var defaults = GameDataDocument.Load().information;
                 var oldBalance = GameDataDocument.Load().information;
                 oldBalance.balanceVersion = 5;
@@ -128,11 +128,14 @@ namespace CursorHunter.App.Tests
                 Assert.That(migrated.balanceVersion, Is.EqualTo(defaults.balanceVersion));
                 Assert.That(migrated.monsters.Select(m => m.hitPoints), Is.EqualTo(defaults.monsters.Select(m => m.hitPoints)));
 
+                float[] relicRates = { 1f, .90f, .59f, .34f, .14f, .065f };
+                int worldIndex = 0;
                 foreach (var stage in catalog)
                 {
                     var expected = Worlds.Single(w => w.id == stage.stableId);
                     Assert.That(stage.monsterHealthMultiplier, Is.EqualTo(expected.hp));
                     if (!stage.initiallyUnlocked) Assert.That(progress.TryChooseStage(stage, true), Is.True, stage.stableId);
+                    Assert.That(progress.RelicDropMultiplier, Is.EqualTo(relicRates[worldIndex++]), stage.stableId);
                     var baseline = progress.CreateCombatSnapshot().Monsters.First(m => m.Unlocked);
                     foreach (bool boss in new[] { false, true })
                     {
@@ -148,11 +151,12 @@ namespace CursorHunter.App.Tests
                         Assert.That(spawner.CurrentSpawnPlan.GlobalAliveLimit, Is.EqualTo(expectedCap), stage.stableId);
                         Assert.That(spawner.CurrentSpawnPlan.Entries.All(e => e.Snapshot.AliveLimit == expectedCap), Is.True);
                         Assert.That(request.ShareMonsterCapacity, Is.EqualTo(!boss && stage.stableId == "space"));
+                        Assert.That(request.RelicDropMultiplier, Is.EqualTo(progress.RelicDropMultiplier));
                         Assert.That(request.WorldExperienceMultiplier, Is.EqualTo(boss ? 1f : expected.xp));
                         Assert.That(request.WorldMonsterProductionMultiplier, Is.EqualTo(boss ? 1f : expected.production));
-                        Assert.That(request.WorldGemstoneMultiplier, Is.EqualTo(boss ? 1f : expected.gems));
-                        Assert.That(request.WorldPetDamageMultiplier, Is.EqualTo(boss ? 1f : expected.pet));
-                        Assert.That(request.WorldSkillDamageMultiplier, Is.EqualTo(boss ? 1f : expected.skill));
+                        Assert.That(request.WorldGemstoneMultiplier, Is.EqualTo(expected.gems));
+                        Assert.That(request.WorldPetDamageMultiplier, Is.EqualTo(expected.pet));
+                        Assert.That(request.WorldSkillDamageMultiplier, Is.EqualTo(expected.skill));
                         Assert.That(request.FieldGemstoneRewardMultiplier, Is.EqualTo(1));
                         if (!boss)
                         {
@@ -214,10 +218,11 @@ namespace CursorHunter.App.Tests
                 progress = Find<TraitScreenController>(scene);
                 Assert.That(progress.SelectedWorldStage.stableId, Is.EqualTo("space"));
                 Assert.That(progress.WorldStages.Count(progress.IsStageUnlocked), Is.EqualTo(6));
-                Assert.That(progress.TraitCards.Points, Is.Zero);
+                Assert.That(progress.TraitCards.Points, Is.EqualTo(9));
+                Assert.That(progress.BossPoints, Is.Zero);
                 Assert.That(TraitProgressionStore.TryLoad(out var save), Is.True);
                 Assert.That(save.garnetBalance, Is.EqualTo(456));
-                Assert.That(save.version, Is.EqualTo(16));
+                Assert.That(save.version, Is.EqualTo(19));
                 hunt = Find<HuntManager>(scene);
                 backdrop = Find<IsometricSkyBackdrop>(scene);
                 hunt.BeginPrototypeRun();
@@ -264,6 +269,7 @@ namespace CursorHunter.App.Tests
                 progress = Find<TraitScreenController>(scene);
                 Assert.That(progress.SelectedWorldStage.stableId, Is.EqualTo("space"));
                 Assert.That(progress.IsStageUnlocked(progress.WorldStages.Single(s => s.stableId == "construction")), Is.False);
+                Assert.That(progress.RelicDropMultiplier, Is.EqualTo(.065f));
                 yield return CheckFullyResearchedSpace(scene);
             }
             finally
@@ -305,7 +311,8 @@ namespace CursorHunter.App.Tests
 
             Assert.That(spawner.ActiveSpawnedCount, Is.EqualTo(121));
             AdvanceTicks(100);
-            Assert.That(spawner.ActiveSpawnedCount, Is.EqualTo(836));
+            // At 5 seconds the 0.95s fairy and hive intervals each add a sixth wave of 11.
+            Assert.That(spawner.ActiveSpawnedCount, Is.EqualTo(858));
             Assert.That(Living().Count(m => m.MonsterId == "monster.01"), Is.EqualTo(242));
             AdvanceTicks(100);
             var population = Living();

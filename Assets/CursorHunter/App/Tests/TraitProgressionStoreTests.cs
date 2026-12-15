@@ -46,9 +46,105 @@ namespace CursorHunter.App.Tests
             PlayerPrefs.Save();
         }
 
+        [Test]
+        public void ExistingReceiptsCountOnlyFieldsUntilAnExplicitCounterIsStored()
+        {
+            // The egg was researched, but no hatching run has been settled yet.
+            PlayerPrefs.SetString(Key, "{\"version\":17,\"highestBossStageCleared\":1,\"eggResearched\":true," +
+                "\"settledBossRunIds\":[\"field1\",\"boss1\",\"field2\"]}");
+            Assert.That(TraitProgressionStore.TryLoad(out var old), Is.True);
+            Assert.That(old.completedIntroFields, Is.EqualTo(2));
+            PlayerPrefs.SetString(Key, "{\"version\":17,\"completedIntroFields\":3,\"settledBossRunIds\":[]}");
+            Assert.That(TraitProgressionStore.TryLoad(out var current), Is.True);
+            Assert.That(current.completedIntroFields, Is.EqualTo(3));
+        }
+
+        [Test]
+        public void BossPointMigrationSubtractsOwnedWorldsOnceAndPreservesOldEggAndTraits()
+        {
+            PlayerPrefs.SetString(Key, "{\"version\":16,\"highestBossStageCleared\":9,\"eggResearched\":true," +
+                "\"hasNewTraitCardProgress\":true,\"newTraitCards\":{\"points\":8,\"selectedStageId\":\"winter\"," +
+                "\"purchasedStageIds\":[\"desert\",\"winter\"]}}");
+            Assert.That(TraitProgressionStore.TryLoad(out var old), Is.True);
+            Assert.That(old.bossPoints, Is.EqualTo(4));
+            Assert.That(TraitProgressionStore.Save(0, null, null, null, null, highestBossStageCleared: 9,
+                newTraitCards: old.newTraitCards, bossPoints: 6), Is.True);
+            for (int i = 0; i < 2; i++)
+            {
+                Assert.That(TraitProgressionStore.TryLoad(out var data), Is.True);
+                Assert.That(data.newTraitCards.selectedStageId, Is.EqualTo("winter"));
+                Assert.That(data.newTraitCards.points, Is.EqualTo(8));
+                Assert.That(data.eggResearched, Is.True);
+                Assert.That(data.bossPoints, Is.EqualTo(6));
+                Assert.That(data.highestBossRewarded, Is.EqualTo(9));
+            }
+        }
+
+        [TestCase(999L, "999")]
+        [TestCase(1000L, "1k")]
+        [TestCase(1250L, "1.25k")]
+        [TestCase(999999L, "1M")]
+        [TestCase(1000000L, "1M")]
+        [TestCase(1000000000L, "1B")]
+        [TestCase(1000000000000L, "1T")]
+        [TestCase(long.MaxValue, "9.22Qi")]
+        [TestCase(long.MinValue, "-9.22Qi")]
+        public void CompactAmountsPromoteRoundedUnitsAndKeepUnaffordablePricesDistinct(long value, string expected)
+        {
+            Assert.That(CompactAmount.Format(value), Is.EqualTo(expected));
+            Assert.That(CompactAmount.Price(1000000L, 999999L), Is.EqualTo("1,000,000"));
+            Assert.That(CompactAmount.Price(1000000L, 1000000L), Is.EqualTo("1M"));
+        }
+
+        [TestCase(26)]
+        [TestCase(55)]
+        [TestCase(105)]
+        [TestCase(106)]
+        public void PreviousCurvePreservesLevelAndPartialProgress(int level)
+        {
+            long old = 0;
+            for (int i = 1; i < level; ++i)
+                old += 250 + 70 * (i - 1) + 2 * System.Math.Max(0, i - 24) * System.Math.Max(0, i - 24);
+            if (level < 106)
+                old += (250 + 70 * (level - 1) + 2 * (level - 24) * (level - 24)) / 2;
+            PlayerPrefs.SetString(Key, "{\"version\":18,\"experiencePoints\":" + old +
+                ",\"hasNewTraitCardProgress\":true,\"newTraitCards\":{\"points\":3}}");
+            long expected = ProgressionLevelCurve.TotalExperienceForLevel(level) +
+                ProgressionLevelCurve.ExperienceForNextLevel(level) / 2;
+            for (int i = 0; i < 2; ++i)
+            {
+                Assert.That(TraitProgressionStore.TryLoad(out var data), Is.True);
+                Assert.That(data.experiencePoints, Is.EqualTo(expected));
+                Assert.That(ProgressionLevelCurve.GetLevel(data.experiencePoints), Is.EqualTo(level));
+                Assert.That(data.newTraitCards.points, Is.EqualTo(3));
+                Assert.That(TraitProgressionStore.Save(0, null, null, null, null, experiencePoints: data.experiencePoints,
+                    newTraitCards: data.newTraitCards), Is.True);
+            }
+        }
+
+        [Test]
+        public void Version17ExcessExperienceAwardsMissingLevelsExactlyOnce()
+        {
+            long experience = ProgressionLevelCurve.TotalExperienceForLevel(106) + 200;
+            PlayerPrefs.SetString(Key, "{\"version\":17,\"experiencePoints\":" + experience +
+                ",\"hasNewTraitCardProgress\":true,\"newTraitCards\":{\"points\":24}," +
+                "\"piggyBank\":{\"kills\":62},\"ownedPets\":[\"pet.baby_dragon\"],\"eggResearched\":true}");
+            for (int i = 0; i < 3; ++i)
+            {
+                Assert.That(TraitProgressionStore.TryLoad(out var snapshot), Is.True);
+                Assert.That(snapshot.newTraitCards.points, Is.EqualTo(105));
+                Assert.That(snapshot.newTraitCards.remainingRerolls, Is.EqualTo(81));
+                Assert.That(snapshot.experiencePoints, Is.EqualTo(experience));
+                Assert.That(snapshot.eggBroken && !snapshot.dragonCreditsPending, Is.True);
+                Assert.That(snapshot.piggyBank.paidCount, Is.Zero);
+                Assert.That(TraitProgressionStore.Save(0, null, null, null, null, experiencePoints: experience,
+                    newTraitCards: snapshot.newTraitCards), Is.True);
+            }
+        }
+
         [TestCase(14)]
         [TestCase(15)]
-        public void MergedProfilePreservesFeatherAndPiggyBankOnSave(int version)
+        public void MergedProfilePreservesFeatherAndResetsLegacySavings(int version)
         {
             PlayerPrefs.SetString(Key, "{\"version\":" + version +
                 ",\"ownedRelicIds\":[\"" + RelicInformation.RainbowFeatherId +
@@ -56,25 +152,25 @@ namespace CursorHunter.App.Tests
                 "\"savings\":[{\"currencyId\":\"gem.garnet\",\"amount\":123}]}}");
             Assert.That(TraitProgressionStore.Load(out var before), Is.EqualTo(ProgressionLoadStatus.Loaded));
             Assert.That(before.rainbowFeatherLevelCount, Is.EqualTo(7));
-            Assert.That(before.piggyBank.kills, Is.EqualTo(42));
+            Assert.That(before.piggyBank.kills, Is.Zero);
             Assert.That(TraitProgressionStore.Save(8, new long[] { 8 }, null, null, null,
                 ownedRelicIds: new[] { RelicInformation.RainbowFeatherId }), Is.True);
             Assert.That(TraitProgressionStore.Load(out var after), Is.EqualTo(ProgressionLoadStatus.Loaded));
-            Assert.That(after.version, Is.EqualTo(16));
+            Assert.That(after.version, Is.EqualTo(19));
             Assert.That(after.rainbowFeatherLevelCount, Is.EqualTo(7));
-            Assert.That(after.piggyBank.kills, Is.EqualTo(42));
-            Assert.That(after.piggyBank.savings.Single().amount, Is.EqualTo(123));
+            Assert.That(after.piggyBank.kills, Is.Zero);
+            Assert.That(after.piggyBank.savings, Is.Empty);
         }
 
         [Test]
-        public void PiggySavingsCanPersistMoreThanOneHundredKills()
+        public void LegacyPiggyKillsAreResetOnUpgrade()
         {
             PlayerPrefs.SetString(Key, "{\"version\":14,\"piggyBank\":{\"kills\":149,\"savings\":[{\"currencyId\":\"gem.garnet\",\"amount\":123}]}}");
             Assert.That(TraitProgressionStore.Load(out var data), Is.EqualTo(ProgressionLoadStatus.Loaded));
-            Assert.That(data.piggyBank.kills, Is.EqualTo(149));
+            Assert.That(data.piggyBank.kills, Is.Zero);
             Assert.That(TraitProgressionStore.Save(8, new long[] { 8 }, new string[0], null, null), Is.True);
             Assert.That(TraitProgressionStore.Load(out var after), Is.EqualTo(ProgressionLoadStatus.Loaded));
-            Assert.That(after.piggyBank.kills, Is.EqualTo(149));
+            Assert.That(after.piggyBank.kills, Is.Zero);
         }
 
         [Test]
@@ -89,22 +185,21 @@ namespace CursorHunter.App.Tests
             Assert.That(TraitProgressionStore.Save(0, null, null, null, null,
                 experiencePoints: experience, newTraitCards: old.newTraitCards), Is.True);
             Assert.That(TraitProgressionStore.Load(out var saved), Is.EqualTo(ProgressionLoadStatus.Loaded));
-            Assert.That(saved.version, Is.EqualTo(16));
+            Assert.That(saved.version, Is.EqualTo(19));
             Assert.That(saved.newTraitCards.remainingRerolls, Is.EqualTo(2));
         }
 
         [Test]
-        public void PiggySavingsSurviveOlderCallerSavingOtherProgress()
+        public void LegacyPiggySavingsAreDiscardedOnMigration()
         {
             PlayerPrefs.SetString(Key, "{\"version\":13,\"garnetBalance\":7,\"piggyBank\":{\"kills\":99,\"savings\":[{\"currencyId\":\"gem.garnet\",\"amount\":123},{\"currencyId\":\"gem.topaz\",\"amount\":9}]}}");
             Assert.That(TraitProgressionStore.Load(out var before), Is.EqualTo(ProgressionLoadStatus.Loaded));
-            Assert.That(before.piggyBank.kills, Is.EqualTo(99));
+            Assert.That(before.piggyBank.kills, Is.Zero);
             Assert.That(TraitProgressionStore.Save(8, new long[] { 8 }, new string[0], null, null), Is.True);
             Assert.That(TraitProgressionStore.Load(out var after), Is.EqualTo(ProgressionLoadStatus.Loaded));
-            Assert.That(after.version, Is.EqualTo(16));
-            Assert.That(after.piggyBank.kills, Is.EqualTo(99));
-            Assert.That(after.piggyBank.savings.Select(x => (x.currencyId, x.amount)),
-                Is.EqualTo(new[] { ("gem.garnet", 123L), ("gem.topaz", 9L) }));
+            Assert.That(after.version, Is.EqualTo(19));
+            Assert.That(after.piggyBank.kills, Is.Zero);
+            Assert.That(after.piggyBank.savings, Is.Empty);
         }
 
         [Test]
@@ -435,7 +530,7 @@ namespace CursorHunter.App.Tests
             Assert.That(TraitProgressionStore.Save(42, new long[] { 42 }, null, null, null,
                 settledBossRunIds: receipts, ownedTraitCardIds: stackedTalents), Is.True);
             Assert.That(TraitProgressionStore.Load(out var data), Is.EqualTo(ProgressionLoadStatus.Loaded));
-            Assert.That(data.version, Is.EqualTo(16));
+            Assert.That(data.version, Is.EqualTo(19));
             Assert.That(data.settledBossRunIds, Is.EqualTo(unique));
             Assert.That(data.ownedTraitCardIds, Is.EqualTo(stackedTalents));
         }

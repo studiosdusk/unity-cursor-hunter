@@ -9,6 +9,18 @@ namespace CursorHunter.Progression
         private WorldStageDefinition[] _worldStages;
         public IReadOnlyList<WorldStageDefinition> WorldStages => _worldStages ??= WorldStageDefinition.LoadCatalog();
 
+        // Returning to an earlier field must not reset the relic rate.
+        public float RelicDropMultiplier
+        {
+            get
+            {
+                for (int i = WorldStages.Count - 1; i > 0; --i)
+                    if (IsStageUnlocked(WorldStages[i]))
+                        return i switch { 1 => .90f, 2 => .59f, 3 => .34f, 4 => .14f, _ => .065f };
+                return 1f;
+            }
+        }
+
         public WorldStageDefinition SelectedWorldStage
         {
             get
@@ -25,14 +37,20 @@ namespace CursorHunter.Progression
 
         public bool CanUnlockStage(WorldStageDefinition stage) =>
             stage != null && !IsStageUnlocked(stage) && IsStageUnlocked(stage.prerequisite) &&
-            TraitCards.Points >= stage.pointCost;
+            HighestBossStageCleared >= stage.requiredBossStage && stage.pointCost > 0 && BossPoints >= stage.pointCost;
 
         public bool TryChooseStage(WorldStageDefinition stage, bool purchase)
         {
             if (!WorldStages.Contains(stage)) return false;
             if (purchase ? !CanUnlockStage(stage) : !IsStageUnlocked(stage)) return false;
             if (!purchase && SelectedWorldStage == stage) return true;
-            return NotifyTraitCardChange(TraitCards.CommitStage(stage.stableId, purchase, stage.pointCost));
+            // CommitStage persists the selected world and this wallet in the same profile.
+            long previous = _bossPoints;
+            if (purchase) _bossPoints -= stage.pointCost;
+            bool saved = false;
+            try { saved = TraitCards.CommitStage(stage.stableId, purchase); }
+            finally { if (!saved) _bossPoints = previous; }
+            return NotifyTraitCardChange(saved);
         }
     }
 }

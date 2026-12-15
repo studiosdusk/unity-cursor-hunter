@@ -52,8 +52,12 @@ namespace CursorHunter.App
                 switch (gameplay.effectKind)
                 {
                     case TraitCardEffectKind.PiggyBank:
+                        int stage = Math.Max(1, progression.HighestBossStageCleared);
+                        var boss = Array.Find(Resources.LoadAll<BossDefinition>("BossDefinitions"),
+                            item => item != null && item.Stage == stage);
+                        if (boss == null) throw new InvalidOperationException($"Missing boss reward table {stage}");
                         effect = new PiggyBankTraitSnapshot(id, progression.PiggyBankProgress,
-                            gameplay.piggyBank.killThreshold, gameplay.piggyBank.rewardMultiplier);
+                            gameplay.piggyBank.killThreshold, boss.CreateClearRewards(progression.CanHarvestGemstone));
                         break;
                     case TraitCardEffectKind.BattleRewardMultiplier:
                         effect = new BattleRewardTraitSnapshot(id, gameplay.rewardMultiplier.diceSides,

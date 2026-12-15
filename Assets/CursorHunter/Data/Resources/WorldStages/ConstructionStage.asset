@@ -19,7 +19,8 @@ MonoBehaviour:
   preview: {fileID: 21300000, guid: 80ee9810f5724a8d96a157f1d41438cd, type: 3}
   initiallyUnlocked: 0
   prerequisite: {fileID: 11400000, guid: d15dab6856814ad89dda7c9433c6bae0, type: 2}
-  pointCost: 3
+  pointCost: 4
+  requiredBossStage: 0
   monsterExperienceMultiplier: 1.5
   monsterProductionMultiplier: 6
   gemstoneMultiplier: 1.5

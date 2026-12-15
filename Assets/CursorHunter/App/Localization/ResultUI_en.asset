@@ -146,6 +146,30 @@ MonoBehaviour:
     m_Localized: Relic Discovered!
     m_Metadata:
       m_Items: []
+  - m_Id: 9674670407147520
+    m_Localized: Prepare to hatch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9674670407147521
+    m_Localized: Hatched!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9674670407147522
+    m_Localized: Baby Dragon hatched!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9674670407147523
+    m_Localized: Baby Dragon has joined you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9674670407147524
+    m_Localized: Try again in your next field battle.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9674670407147525
+    m_Localized: Boss point
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

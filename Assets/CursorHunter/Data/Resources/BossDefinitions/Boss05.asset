@@ -19,10 +19,10 @@ MonoBehaviour:
   - locale: en
     text: "Pandora\u2019s Box"
   visualPrefab: {fileID: 2625415614136960199, guid: 947519fa8f8194135b34e788dd766e0e, type: 3}
-  maxHealth: 3315
+  maxHealth: 6800
   moveSpeed: 1
-  visualScale: 2
-  hitArea: {x: 1.8, y: 2.1}
+  visualScale: 3
+  hitArea: {x: 2.7, y: 3.15}
   movementMode: 0
   specialAbility: 3
   abilityInterval: 4.0
@@ -30,10 +30,14 @@ MonoBehaviour:
   abilityStrength: 0.5
   clearRewards:
   - currencyId: gem.garnet
-    amount: 2856
+    amount: 13000
   - currencyId: gem.topaz
-    amount: 1000
+    amount: 4000
   - currencyId: gem.amethyst
-    amount: 428
+    amount: 800
   - currencyId: gem.sapphire
-    amount: 171
+    amount: 40
+  - currencyId: gem.diamond
+    amount: 18
+  - currencyId: gem.dragon
+    amount: 5

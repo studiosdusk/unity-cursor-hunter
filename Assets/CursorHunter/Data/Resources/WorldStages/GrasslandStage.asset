@@ -20,6 +20,7 @@ MonoBehaviour:
   initiallyUnlocked: 1
   prerequisite: {fileID: 0}
   pointCost: 0
+  requiredBossStage: 0
   monsterExperienceMultiplier: 1
   monsterProductionMultiplier: 1
   gemstoneMultiplier: 1

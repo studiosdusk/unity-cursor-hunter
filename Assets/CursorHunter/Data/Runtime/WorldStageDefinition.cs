@@ -17,6 +17,7 @@ namespace CursorHunter.Data
         public bool initiallyUnlocked;
         public WorldStageDefinition prerequisite;
         [Min(0)] public int pointCost;
+        [Range(0, 20)] public int requiredBossStage;
         public float monsterExperienceMultiplier = 1;
         public float monsterProductionMultiplier = 1;
         [Min(0), Tooltip("일반 몬스터가 공유하는 월드 상한. 0이면 기본 전투 규칙을 사용합니다.")]
@@ -43,7 +44,7 @@ namespace CursorHunter.Data
                     s.mapPrefab == null || !maps.Add(s.mapPrefab) || s.preview == null ||
                     s.prerequisite != previous || s.initiallyUnlocked != (i == 0) ||
                     (previous != null && s.displayOrder == previous.displayOrder) ||
-                    (i == 0 ? s.pointCost != 0 : s.pointCost < 0) ||
+                    (i == 0 ? s.pointCost != 0 : s.pointCost <= 0) || s.requiredBossStage < 0 || s.requiredBossStage > 20 ||
                     s.sharedMonsterAliveLimit < 0 || s.sharedMonsterAliveLimit > GameInformation.MaximumAliveMonsters ||
                     !ValidMultiplier(s.monsterExperienceMultiplier) || !ValidMultiplier(s.monsterProductionMultiplier) ||
                     !ValidMultiplier(s.gemstoneMultiplier) || !ValidMultiplier(s.monsterHealthMultiplier) ||

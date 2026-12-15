@@ -91,6 +91,7 @@ namespace CursorHunter.Combat
         private MonsterHealthBarView _healthBar;
         private MonsterBehaviorController _behaviorController;
         private CombatRunController _runController;
+        private DragonRaidVisual _dragonRaidVisual;
         private SpriteRenderer _carriedRelicIcon;
         private bool _hasIsMovingParameter;
         private bool _hasLocomotionStates;
@@ -377,6 +378,7 @@ namespace CursorHunter.Combat
             // MonsterRoot is instantiated before its species visual is attached,
             // so resolve the Animator again after visual composition is complete.
             ResolveAnimator();
+            _dragonRaidVisual = animator == null ? GetComponentInChildren<DragonRaidVisual>(true) : null;
             AttachAnimationEventRelays();
             ResolveHitEffectCollider();
             CacheVisualRenderers();
@@ -820,6 +822,12 @@ namespace CursorHunter.Combat
             if (hitEffectCollider != null) hitEffectCollider.enabled = false;
             _deathVisualAfterRun = true;
             _deathVisualTimeout = Time.unscaledTime + 0.25f;
+            if (_dragonRaidVisual != null)
+            {
+                _dragonRaidVisual.PlayDefeat();
+                _deathVisualTimeout = Time.unscaledTime + DragonRaidVisual.DeathSeconds;
+                return true;
+            }
             if (animator != null && animator.isActiveAndEnabled &&
                 animator.runtimeAnimatorController != null)
             {
@@ -1333,6 +1341,7 @@ namespace CursorHunter.Combat
         private void PlayHitAnimation()
         {
             SetMoving(false);
+            if (_dragonRaidVisual != null) _dragonRaidVisual.PlayHit(_runController);
 
             float hitDuration = 0.25f;
             if (animator != null &&

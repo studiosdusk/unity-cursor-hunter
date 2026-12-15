@@ -28,7 +28,7 @@ MonoBehaviour:
     templateTier: 3
     baselineValue: 1.5
     ranks:
-    - levelDelta: 0.25
+    - levelDelta: 0.55
       cost:
         currencyId: gem.garnet
         amount: 0

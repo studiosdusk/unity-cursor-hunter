@@ -111,6 +111,10 @@ MonoBehaviour:
     m_Key: stage.ui.help
     m_Metadata:
       m_Items: []
+  - m_Id: 5382585352970244
+    m_Key: stage.ui.dragon_required
+    m_Metadata:
+      m_Items: []
   - m_Id: 430956567
     m_Key: stage.ui.instructions
     m_Metadata:

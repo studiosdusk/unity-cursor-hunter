@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using CursorHunter.App;
+using CursorHunter.Contracts;
 using TMPro;
 using CursorHunter.Progression;
 using NUnit.Framework;
@@ -34,7 +35,7 @@ namespace CursorHunter.App.Tests
             {
                 PlayerPrefs.DeleteKey(key);
                 Assert.That(TraitProgressionStore.Save(0, null, null, null, null,
-                    newTraitCards: new TraitCardProgressData { points = 1 }), Is.True);
+                    bossPoints: 2, newTraitCards: new TraitCardProgressData { points = 1 }), Is.True);
                 scene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
                     "Assets/CursorHunter/App/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
                 yield return null; yield return null;
@@ -88,7 +89,8 @@ namespace CursorHunter.App.Tests
                 Assert.That(tooltip.activeSelf, Is.False);
                 yield return Tap(At(lockedInfo.transform));
                 Assert.That(tooltip.activeSelf, Is.True);
-                Assert.That(state.TraitCards.Points, Is.Zero);
+                Assert.That(state.TraitCards.Points, Is.EqualTo(1));
+                Assert.That(state.BossPoints, Is.Zero);
             }
             finally
             {
@@ -288,7 +290,13 @@ namespace CursorHunter.App.Tests
                 var screen = world.Find("WorldStageScreen");
                 var worldBalance = screen.Find("TraitPointView");
                 var traitBalance = trait.Find("TraitPointView");
-                Assert.That(worldBalance.Find("Icon").GetComponent<Image>().sprite, Is.SameAs(traitBalance.Find("Icon").GetComponent<Image>().sprite));
+                var badge = worldBalance.Find("Icon").GetComponent<Image>();
+                Assert.That(badge.sprite.name, Is.EqualTo("UI_Rewards_Badge_01_Gold"));
+                Assert.That(badge.raycastTarget, Is.True);
+                ExecuteEvents.Execute(badge.gameObject, pointer, ExecuteEvents.pointerEnterHandler);
+                Assert.That(screen.GetComponentsInChildren<TMP_Text>().Any(label =>
+                    label.text.Contains("보스 포인트") || label.text.ToLowerInvariant().Contains("boss point")), Is.True);
+                ExecuteEvents.Execute(badge.gameObject, pointer, ExecuteEvents.pointerExitHandler);
                 var amount = worldBalance.GetComponentInChildren<TMP_Text>();
                 Assert.That(amount.font, Is.SameAs(traitBalance.GetComponentInChildren<TMP_Text>(true).font));
                 Assert.That(screen.Find("StageTooltip").GetComponent<Image>().sprite,
@@ -356,7 +364,16 @@ namespace CursorHunter.App.Tests
                 Assert.That(buy.interactable, Is.False);
                 Assert.That(buy.GetComponentInChildren<TMP_Text>().text, Is.EqualTo(desert.Stage.pointCost.ToString()));
                 Assert.That(progression.TryIncreaseUserLevelForTesting(), Is.True);
-                Assert.That(amount.text, Is.EqualTo("1"));
+                Assert.That(amount.text, Is.EqualTo("0"));
+                for (int stage = 1; stage <= 2; stage++)
+                {
+                    var request = new RunRequest(RunId.Create(), 1, 1, RunMode.Boss, "boss.0" + stage, 42, 30, stage);
+                    var result = new RunResult(request, RunEndReason.BossDefeated, RunSettlementPolicy.Eligible, 10, 1, 0, 1);
+                    Assert.That(progression.GrantBossClear(result), Is.True);
+                    Assert.That(progression.GrantBossClear(result), Is.True);
+                    Assert.That(progression.BossPoints, Is.EqualTo(stage));
+                }
+                Assert.That(amount.text, Is.EqualTo("2"));
                 Assert.That(buy.interactable, Is.True);
                 Assert.That(progression.TryChooseStage(winter.Stage, true), Is.False);
                 winter.transform.Find("Map").GetComponent<Button>().onClick.Invoke();
@@ -364,7 +381,7 @@ namespace CursorHunter.App.Tests
                 Assert.That(lockedPrice.gameObject.activeInHierarchy, Is.True);
                 Assert.That(lockedPrice.interactable, Is.False);
                 Assert.That(lockedPrice.GetComponentInChildren<TMP_Text>().text, Is.EqualTo(winter.Stage.pointCost.ToString()));
-                Assert.That(winter.transform.Find("Requirement").gameObject.activeSelf, Is.False);
+                Assert.That(winter.transform.Find("Requirement").gameObject.activeSelf, Is.True);
                 desert.transform.Find("Map").GetComponent<Button>().onClick.Invoke();
 
                 var scroll = screen.GetComponentInChildren<WorldStageScroll>();
@@ -387,7 +404,8 @@ namespace CursorHunter.App.Tests
                 buy.onClick.Invoke();
                 buy.onClick.Invoke();
                 Assert.That(amount.text, Is.EqualTo("0"));
-                Assert.That(progression.TraitCards.Points, Is.Zero);
+                Assert.That(progression.TraitCards.Points, Is.EqualTo(1));
+                Assert.That(progression.BossPoints, Is.Zero);
                 Assert.That(progression.SelectedWorldStage, Is.EqualTo(desert.Stage));
                 Assert.That(app.CurrentScreen, Is.EqualTo(UiScreenId.Trait));
                 desert.transform.Find("Map").GetComponent<Button>().onClick.Invoke();
@@ -406,8 +424,24 @@ namespace CursorHunter.App.Tests
                 menu.ShowFields();
                 Assert.That(world.gameObject.activeInHierarchy, Is.True);
                 Assert.That(progression.TryResetTraitCardProgress(), Is.True);
-                Assert.That(progression.SelectedWorldStage, Is.EqualTo(forest.Stage));
-                Assert.That(progression.IsStageUnlocked(desert.Stage), Is.False);
+                Assert.That(progression.SelectedWorldStage, Is.EqualTo(desert.Stage));
+                Assert.That(progression.IsStageUnlocked(desert.Stage), Is.True);
+
+                // Extra medals alone cannot bypass the final world's boss requirement.
+                Assert.That(progression.TryChangeCurrenciesForTesting(20, false), Is.True);
+                foreach (var stage in progression.WorldStages.Skip(2).Take(3))
+                    Assert.That(progression.TryChooseStage(stage, true), Is.True);
+                var space = progression.WorldStages.Last();
+                Assert.That(progression.BossPoints, Is.GreaterThanOrEqualTo(space.pointCost));
+                Assert.That(progression.TryChooseStage(space, true), Is.False);
+                for (int stage = 3; stage <= 17; stage++)
+                {
+                    var request = new RunRequest(RunId.Create(), 1, 1, RunMode.Boss, "boss." + stage.ToString("00"), 42, 30, stage);
+                    var result = new RunResult(request, RunEndReason.BossDefeated, RunSettlementPolicy.Eligible, 10, 1, 0, 1);
+                    Assert.That(progression.GrantBossClear(result), Is.True);
+                    if (stage == 16) Assert.That(progression.CanUnlockStage(space), Is.False);
+                }
+                Assert.That(progression.TryChooseStage(space, true), Is.True);
                 screen.Find("Home").GetComponent<Button>().onClick.Invoke();
                 yield return null;
                 Assert.That(research.gameObject.activeInHierarchy, Is.True);

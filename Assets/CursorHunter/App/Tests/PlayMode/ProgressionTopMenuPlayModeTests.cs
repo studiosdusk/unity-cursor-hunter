@@ -313,7 +313,7 @@ namespace CursorHunter.App.Tests
             string previous = PlayerPrefs.GetString(key), backup = PlayerPrefs.GetString(backupKey);
             Assert.That(TraitProgressionStore.Save(1500, new long[] { 1500, 0, 0, 0, 0, 0 },
                 new string[0], new Dictionary<string, int>(), new Dictionary<string, string>(),
-                highestBossStageCleared: 1, newTraitCards: new TraitCardProgressData { points = 1 }), Is.True);
+                highestBossStageCleared: 1, bossPoints: 2, newTraitCards: new TraitCardProgressData { points = 1 }), Is.True);
             var scene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
                 "Assets/CursorHunter/App/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
             try

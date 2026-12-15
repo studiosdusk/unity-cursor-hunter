@@ -19,10 +19,10 @@ MonoBehaviour:
   - locale: en
     text: Wood Golem
   visualPrefab: {fileID: 2066156498536855185, guid: ed67c25a671324442b69a0b9a387605d, type: 3}
-  maxHealth: 286384
+  maxHealth: 79000
   moveSpeed: 0.6
-  visualScale: 2.3
-  hitArea: {x: 1.8, y: 2.1}
+  visualScale: 3.45
+  hitArea: {x: 2.7, y: 3.15}
   movementMode: 0
   specialAbility: 0
   abilityInterval: 4
@@ -30,14 +30,14 @@ MonoBehaviour:
   abilityStrength: 0
   clearRewards:
   - currencyId: gem.garnet
-    amount: 66542
+    amount: 420000
   - currencyId: gem.topaz
-    amount: 23290
+    amount: 200000
   - currencyId: gem.amethyst
-    amount: 9981
+    amount: 48000
   - currencyId: gem.sapphire
-    amount: 3993
+    amount: 2500
   - currencyId: gem.diamond
-    amount: 1664
+    amount: 1300
   - currencyId: gem.dragon
-    amount: 665
+    amount: 41

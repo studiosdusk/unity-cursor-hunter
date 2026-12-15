@@ -252,6 +252,13 @@ namespace CursorHunter.App
             bool combatStarted = false;
             try
             {
+                if (request.IsDragonEggRun)
+                {
+                    // The shell takes research cursor and companion hits without random run modifiers.
+                    relics = null;
+                    relicDropRules = default;
+                    traitLoadout = null;
+                }
                 RelicCombatModifiers relicModifiers =
                     RelicCombatModifiers.From(relics);
                 combatSnapshot = relicModifiers.ApplyTo(combatSnapshot);
@@ -317,7 +324,7 @@ namespace CursorHunter.App
                 // Skill controllers capture the run's relic modifiers while
                 // preparing their runtime stats, so relics must be configured
                 // before they are enabled.
-                if (!_combatRunController.ConfigureSkills(skills,
+                if (!request.IsDragonEggRun && !_combatRunController.ConfigureSkills(skills,
                     requireExactSkillMapping))
                 {
                     return FailStart(session,
@@ -325,18 +332,21 @@ namespace CursorHunter.App
                         true, false, false, out failureReason);
                 }
 
-                SpawnStartResult spawnStartResult =
-                    _monsterSpawner.StartRun(request, spawnPlan, enabledMonsterIds, DeferCombatStart);
-                if (!spawnStartResult.Succeeded)
+                if (!request.IsDragonEggRun)
                 {
-                    return FailStart(
-                        session,
-                        spawnStartResult.Message,
-                        combatPrepared,
-                        false,
-                        spawnStartResult.Status !=
-                        SpawnStartStatus.AlreadyRunning,
-                        out failureReason);
+                    SpawnStartResult spawnStartResult =
+                        _monsterSpawner.StartRun(request, spawnPlan, enabledMonsterIds, DeferCombatStart);
+                    if (!spawnStartResult.Succeeded)
+                    {
+                        return FailStart(
+                            session,
+                            spawnStartResult.Message,
+                            combatPrepared,
+                            false,
+                            spawnStartResult.Status !=
+                            SpawnStartStatus.AlreadyRunning,
+                            out failureReason);
+                    }
                 }
 
                 var chestSpawns = _combatRunController.TraitChestSpawns;
@@ -374,6 +384,12 @@ namespace CursorHunter.App
 
                 combatPrepared = false;
                 combatStarted = true;
+                if (request.IsDragonEggRun)
+                {
+                    var dragon = PetDefinition.Find(PetDefinition.DragonId);
+                    if (dragon == null || !_combatRunController.PlaceDragonEgg(request.RunId, dragon.eggIcon))
+                        return FailStart(session, "Dragon egg could not be placed.", false, true, false, out failureReason);
+                }
 
                 if (!DeferCombatStart && !session.CommitStart())
                 {

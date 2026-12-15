@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using CursorHunter.Contracts;
+using CursorHunter.Progression.ResearchPrototype;
 
 namespace CursorHunter.Progression
 {
@@ -30,6 +32,63 @@ namespace CursorHunter.Progression
             if (level >= ProgressionLevelCurve.MaximumLevel) return false;
             long required = ProgressionLevelCurve.TotalExperienceForLevel(level + 1) - _experiencePoints;
             return GrantRunRewards(null, null, required);
+        }
+
+        /// <summary>Max out the active board in one save. The dragon egg is a separate purchase.</summary>
+        public bool TryMasterAllResearchForTesting()
+        {
+            EnsureProgressionState();
+            if (!CanPersistProfile() || !useNewResearchSystem || researchMap == null ||
+                researchMap.progression != this || researchMap.nodes == null || researchMap.nodes.Length == 0)
+                return false;
+
+            var nodes = researchMap.nodes;
+            try { ResearchEffectCalculator.ValidateMap(nodes); }
+            catch (InvalidOperationException) { return false; }
+            var previous = new Dictionary<string, int>(_researchRanks, StringComparer.Ordinal);
+            foreach (var node in nodes) _researchRanks[node.placementId] = node.definition.MaxRank;
+            // Validate dependencies against the completed board, independent of its serialized order.
+            bool valid = Array.TrueForAll(nodes, node => node.definition.MaxRank > 0 &&
+                ResearchEffectCalculator.RequiredTargetUnlocked(nodes, node.definition, GetResearchRank));
+            if (!valid || !SaveProgressionState())
+            {
+                _researchRanks.Clear();
+                foreach (var entry in previous) _researchRanks[entry.Key] = entry.Value;
+                return false;
+            }
+
+            // Views and menu hints must only see the new ranks after the save succeeds.
+            foreach (var node in nodes) node.rank = node.definition.MaxRank;
+            RefreshAll();
+            researchMap.RefreshAfterWalletChange();
+            PetStateChanged?.Invoke();
+            return true;
+        }
+
+        /// <summary>Mark every raid cleared and grant only previously unclaimed first-clear points.</summary>
+        public bool TryClearAllBossesForTesting()
+        {
+            EnsureProgressionState();
+            if (!CanPersistProfile()) return false;
+            int previousStage = _highestBossStageCleared;
+            int previousRewarded = _highestBossRewarded;
+            int previousTier = unlockedBossTier;
+            long previousPoints = _bossPoints;
+            // Stage reset retains the reward watermark. Spending points on worlds must also stick.
+            _bossPoints = AddSaturating(previousPoints, RunRequest.FinalBossStage - previousRewarded);
+            _highestBossStageCleared = _highestBossRewarded = RunRequest.FinalBossStage;
+            unlockedBossTier = 5;
+            if (!SaveProgressionState())
+            {
+                _highestBossStageCleared = previousStage;
+                _highestBossRewarded = previousRewarded;
+                unlockedBossTier = previousTier;
+                _bossPoints = previousPoints;
+                return false;
+            }
+            RefreshAll();
+            BossProgressChanged?.Invoke();
+            return true;
         }
 
         /// <summary>Remove owned and unseen relics as one saved change.</summary>
@@ -64,7 +123,7 @@ namespace CursorHunter.Progression
             return true;
         }
 
-        /// <summary>Add to every gemstone and trait-point balance, or set every balance to zero.</summary>
+        /// <summary>Add to every gemstone, trait point and boss point balance, or set every balance to zero.</summary>
         public bool TryChangeCurrenciesForTesting(long amount, bool clear)
         {
             EnsureProgressionState();
@@ -73,6 +132,8 @@ namespace CursorHunter.Progression
             var cards = TraitCards;
             var previousCards = cards.Capture();
             long previousGarnet = _garnetBalance;
+            long previousBossPoints = _bossPoints;
+            _bossPoints = clear ? 0 : AddSaturating(_bossPoints, amount);
             var previousGemstones = (long[])_gemstoneBalances.Clone();
             for (int i = 0; i < _gemstoneBalances.Length; i++)
                 _gemstoneBalances[i] = clear ? 0 : AddSaturating(_gemstoneBalances[i], amount);
@@ -82,6 +143,7 @@ namespace CursorHunter.Progression
             {
                 _gemstoneBalances = previousGemstones;
                 _garnetBalance = previousGarnet;
+                _bossPoints = previousBossPoints;
                 cards.Restore(previousCards);
                 return false;
             }

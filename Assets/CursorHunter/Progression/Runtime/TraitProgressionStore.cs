@@ -21,7 +21,7 @@ namespace CursorHunter.Progression
     public static class TraitProgressionStore
     {
         private const string SaveKey = "cursor_hunter.progression.v1";
-        private const int CurrentVersion = 16;
+        internal const int CurrentVersion = 19;
         private const string LegacyBackupKey = SaveKey + ".before-v6";
         private const string ResetBuildVersion = "0.0.5";
         private const string BuildResetMarker = "cursor_hunter.first_build_reset.0.0.5";
@@ -73,12 +73,18 @@ namespace CursorHunter.Progression
             public List<string> spentCurrencyIds = new List<string>();
             public List<SpentCostEntry> spentCostEntries = new List<SpentCostEntry>();
             public int highestBossStageCleared;
+            public long bossPoints;
+            public int highestBossRewarded;
+            // -1 is an older save without an explicit field counter.
+            public int completedIntroFields = -1;
             public List<string> settledBossRunIds = new List<string>();
             public int unlockedBossTier;
             public PiggyBankSaveData piggyBank;
             public List<string> ownedPets;
             public string equippedPet;
             public bool eggResearched;
+            public bool eggBroken;
+            public bool dragonCreditsPending;
 
             internal void CaptureWallet(long garnet, IReadOnlyList<long> balances)
             {
@@ -157,6 +163,7 @@ namespace CursorHunter.Progression
         [Serializable]
         public sealed class PiggyBankSaveData
         {
+            public int paidCount;
             public int kills;
             public List<PiggyBankSavedReward> savings = new List<PiggyBankSavedReward>();
         }
@@ -227,6 +234,8 @@ namespace CursorHunter.Progression
                 }
                 if (loaded == null || loaded.version <= 0) return ProgressionLoadStatus.Corrupt;
                 if (loaded.version > CurrentVersion) return ProgressionLoadStatus.Unsupported;
+                if (loaded.version < 19)
+                    loaded.experiencePoints = ProgressionLevelCurve.ConvertPreviousExperience(loaded.experiencePoints);
                 if (loaded.version < 15 && loaded.hasNewTraitCardProgress && loaded.newTraitCards != null)
                     loaded.newTraitCards.remainingRerolls = Math.Max(0, ProgressionLevelCurve.GetLevel(Math.Max(0L, loaded.experiencePoints)) - 1);
                 if (loaded.hasNewTraitCardProgress)
@@ -246,6 +255,16 @@ namespace CursorHunter.Progression
                 loaded.rainbowFeatherLevelCount = loaded.ownedRelicIds.Contains(RelicInformation.RainbowFeatherId)
                     ? Math.Max(1, loaded.rainbowFeatherLevelCount) : 0;
                 loaded.experiencePoints = Math.Max(0L, loaded.experiencePoints);
+                // Versions through 17 kept XP beyond 25 but only awarded levels 2..25.
+                // Derive the extra points from the unchanged old snapshot until its first migrated save.
+                if (loaded.version < 18 && loaded.hasNewTraitCardProgress)
+                {
+                    var cards = loaded.newTraitCards;
+                    int gained = Math.Max(0, ProgressionLevelCurve.GetLevel(loaded.experiencePoints) - 25);
+                    cards.points += Math.Min(long.MaxValue - cards.points, gained);
+                    if (loaded.version >= 15)
+                        cards.remainingRerolls += Math.Min(int.MaxValue - cards.remainingRerolls, gained);
+                }
                 loaded.availableTraitCards = Math.Max(0, loaded.availableTraitCards);
                 loaded.traitCardDrawCount = Math.Max(0, loaded.traitCardDrawCount);
                 loaded.selectedFieldTier = Math.Max(1, Math.Min(5, loaded.selectedFieldTier));
@@ -256,10 +275,21 @@ namespace CursorHunter.Progression
                 loaded.spentCostEntries = loaded.spentCostEntries ??
                     new List<SpentCostEntry>();
                 loaded.highestBossStageCleared = Math.Max(0, Math.Min(20, loaded.highestBossStageCleared));
+                if (loaded.version < 17)
+                {
+                    loaded.highestBossRewarded = loaded.highestBossStageCleared;
+                    loaded.bossPoints = InitialBossPoints(loaded);
+                }
+                loaded.bossPoints = Math.Max(0L, loaded.bossPoints);
+                loaded.highestBossRewarded = Math.Max(loaded.highestBossStageCleared, Math.Min(20, loaded.highestBossRewarded));
                 // Boss-branch saves predate the separate research unlock tier.
                 loaded.unlockedBossTier = Math.Max(Math.Min(5, loaded.highestBossStageCleared),
                     Math.Max(0, Math.Min(5, loaded.unlockedBossTier)));
                 loaded.settledBossRunIds = loaded.settledBossRunIds ?? new List<string>();
+                int fields = loaded.completedIntroFields < 0
+                    ? loaded.settledBossRunIds.Count - loaded.highestBossRewarded - (loaded.ownedPets?.Contains(PetDefinition.DragonId) == true ? 1 : 0)
+                    : loaded.completedIntroFields;
+                loaded.completedIntroFields = Math.Max(0, Math.Min(3, fields));
                 if (loaded.piggyBank != null)
                 {
                     var savings = loaded.piggyBank.savings ?? new List<PiggyBankSavedReward>();
@@ -269,8 +299,15 @@ namespace CursorHunter.Progression
                         if (item == null || string.IsNullOrWhiteSpace(item.currencyId) ||
                             !item.currencyId.StartsWith("gem.", StringComparison.Ordinal) || item.amount <= 0 || !ids.Add(item.currencyId))
                             return ProgressionLoadStatus.Corrupt;
-                    loaded.piggyBank.savings = savings;
+                    if (loaded.version < 18) loaded.piggyBank.paidCount = 0;
+                    if (!new PiggyBankProgressSnapshot(loaded.piggyBank.paidCount).IsValid)
+                        return ProgressionLoadStatus.Corrupt;
+                    loaded.piggyBank.kills = 0;
+                    loaded.piggyBank.savings = new List<PiggyBankSavedReward>();
                 }
+                if (loaded.ownedPets?.Contains(PetDefinition.DragonId) == true)
+                    loaded.eggResearched = loaded.eggBroken = true;
+                if (loaded.eggBroken && !loaded.eggResearched) return ProgressionLoadStatus.Corrupt;
                 data = loaded;
                 return ProgressionLoadStatus.Loaded;
             }
@@ -299,6 +336,16 @@ namespace CursorHunter.Progression
             return TraitCardProgress.ValidateDraft(cards, ids);
         }
 
+        private static long InitialBossPoints(SaveData data)
+        {
+            long points = data.highestBossStageCleared;
+            var owned = data.hasNewTraitCardProgress ? data.newTraitCards?.purchasedStageIds : null;
+            if (points > 0 && owned != null && owned.Count > 0)
+                foreach (var world in WorldStageDefinition.LoadCatalog())
+                    if (owned.Contains(world.stableId)) points -= world.pointCost;
+            return Math.Max(0L, points);
+        }
+
         // Compatibility for callers that predate full profile snapshots.
         public static bool Save(
             long garnetBalance,
@@ -319,7 +366,8 @@ namespace CursorHunter.Progression
             IReadOnlyDictionary<string, List<SpentCostEntry>> spentCostEntries = null,
             IReadOnlyDictionary<string, int> researchRanks = null,
             TraitCardProgressData newTraitCards = null,
-            string researchLayoutFingerprint = null)
+            string researchLayoutFingerprint = null,
+            long? bossPoints = null)
         {
             var data = new SaveData();
             data.CaptureWallet(garnetBalance, gemstoneBalances);
@@ -328,6 +376,14 @@ namespace CursorHunter.Progression
             data.CaptureRelics(ownedRelicIds, unseenRelicIds);
             data.CaptureTraits(experiencePoints, newTraitCards, availableTraitCards, traitCardDrawCount, ownedTraitCardIds);
             data.CaptureBattleProgress(selectedFieldTier, unlockedBossTier, highestBossStageCleared, settledBossRunIds);
+            data.bossPoints = Math.Max(0L, bossPoints ?? InitialBossPoints(data));
+            data.highestBossRewarded = data.highestBossStageCleared;
+            if (TryLoad(out var previous))
+            {
+                data.completedIntroFields = previous.completedIntroFields;
+                if (!bossPoints.HasValue) data.bossPoints = previous.bossPoints;
+                data.highestBossRewarded = Math.Max(previous.highestBossRewarded, data.highestBossRewarded);
+            }
             return Save(data);
         }
 
@@ -358,6 +414,8 @@ namespace CursorHunter.Progression
                         snapshot.ownedPets = previous.ownedPets;
                         snapshot.equippedPet = previous.equippedPet;
                         snapshot.eggResearched = previous.eggResearched;
+                        snapshot.eggBroken = previous.eggBroken;
+                        snapshot.dragonCreditsPending = previous.dragonCreditsPending;
                     }
                     // Callers without a connected research map must not erase its layout marker.
                     if (snapshot.researchLayoutFingerprint == null)

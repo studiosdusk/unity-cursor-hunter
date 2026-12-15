@@ -17,7 +17,9 @@ namespace CursorHunter.App
         public bool IsBossDeathPlaying => monsterSpawner != null && monsterSpawner.IsBossDeathPlaying;
         public int HighestBossStageCleared => connectTraitScreenToCombat && progressionController != null
             ? progressionController.HighestBossStageCleared : _sessionHighestBossStage;
+        public bool AllBossesCleared => HighestBossStageCleared >= BossDefinition.StageCount;
         public int NextBossStage => Math.Min(BossDefinition.StageCount, HighestBossStageCleared + 1);
+
 
         public void BeginBossRun()
         {
@@ -60,10 +62,11 @@ namespace CursorHunter.App
             ResolveReferences();
             if (stage < 1 || stage > BossDefinition.StageCount) return;
 #if UNITY_EDITOR
-            if (!HasCombatBalanceSettings && stage > HighestBossStageCleared + 1) return;
-#else
-            if (stage > HighestBossStageCleared + 1) return;
+            if (!HasCombatBalanceSettings)
 #endif
+            {
+                if (stage != HighestBossStageCleared + 1) return;
+            }
             if (bosses == null || bosses.Length == 0) bosses = Resources.LoadAll<BossDefinition>("BossDefinitions");
             foreach (BossDefinition boss in bosses)
                 if (boss != null && boss.Stage == stage && boss.IsValid)

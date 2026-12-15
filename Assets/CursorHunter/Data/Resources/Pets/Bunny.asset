@@ -18,7 +18,9 @@ MonoBehaviour:
   englishName: Bunny
   portrait: {fileID: 21300000, guid: a969dfc83298f324d81206d06ed5bd2f, type: 3}
   skeleton: {fileID: 11400000, guid: 411a94dbd5a95b94b84106c1101fe03c, type: 2}
-  damage: 2
+  damage: 4
   attackInterval: 1.6
-  price: 2800000000000000
+  targetCount: 1
+  moveSpeed: 4.5
+  price: 9600000000000000
   eggIcon: {fileID: 0}
