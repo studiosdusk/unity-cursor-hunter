@@ -57,7 +57,6 @@ namespace CursorHunter.App.Editor
                     void Check(TMP_Text text, string key, string sample = null)
                     {
                         string value = sample ?? source[key].Values[code];
-                        if (key == "settings.confirm.keep") value = string.Format(value, 15);
                         if (expand && sample == null) value += new string('W', Mathf.CeilToInt(value.Length * .4f));
                         text.font = font != null ? font : styles[text].font;
                         if (font != null) LocalizedTypography.ApplyOutline(text);
@@ -97,19 +96,12 @@ namespace CursorHunter.App.Editor
                     Check(labels["OptionCurrent"], "settings.resolution.current");
                     Check(labels["OptionRecommended"], "settings.resolution.recommended");
                     Check(labels["OptionSize"], "resolution.size", "15360 × 8640");
-                    Check(labels["ConfirmationCancelButton"], "settings.display.revert");
-                    var preview = SettingsPanelController.FormatDisplayPreview(
-                        new GameSettingsStore.DisplaySettings(15360, 8640, true),
-                        new GameSettingsStore.DisplaySettings(1920, 1080, false),
-                        source["settings.fullscreen"].Values[code], source["settings.display.windowed"].Values[code],
-                        source["settings.display.confirm_body"].Values[code]);
-                    Check(labels["ConfirmationBody"], "settings.display.confirm_body", preview);
-                    foreach (string kind in new[] { "quit.confirm", "reset.confirm", "display.confirm", "reset.failed" })
+                    foreach (string kind in new[] { "reset.confirm", "reset.failed" })
                     {
                         Check(labels["ConfirmationTitle"], $"settings.{kind}_title");
                         Check(labels["ConfirmationBody"], $"settings.{kind}_body");
                     }
-                    foreach (string action in new[] { "quit", "reset", "keep", "ok", "cancel" })
+                    foreach (string action in new[] { "reset", "ok", "cancel" })
                         Check(labels[action == "cancel" ? "ConfirmationCancelButton" : "ConfirmationConfirmButton"],
                             "settings.confirm." + action);
                     Check(labels["MusicValue"], "music.percent", "100%");

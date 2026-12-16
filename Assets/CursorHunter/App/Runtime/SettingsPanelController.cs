@@ -15,7 +15,7 @@ using UnityEngine.UI;
 
 namespace CursorHunter.App
 {
-    /// <summary>Controls the scene-placed settings menu and its live display previews.</summary>
+    /// <summary>Controls the scene-placed settings menu and applies changes immediately.</summary>
     public sealed class SettingsPanelController : MonoBehaviour
     {
         [Header("Menu")]
@@ -28,15 +28,11 @@ namespace CursorHunter.App
         [SerializeField] private SettingsMenuRow resolution;
         [SerializeField] private SettingsMenuRow fullscreen;
         [SerializeField] private SettingsDropdown dropdown;
-        [SerializeField] private Button applyButton;
-        [SerializeField] private TMP_Text applyButtonText;
         [SerializeField] private SettingsMenuRow language;
         [SerializeField] private TMP_Text closeButtonText;
-        [SerializeField] private TMP_Text quitButtonText;
         [SerializeField] private TMP_Text resetButtonText;
         [Header("Actions and confirmation")]
         [SerializeField] private Button closeButton;
-        [SerializeField] private Button quitButton;
         [SerializeField] private Button resetButton;
         [SerializeField] private GameObject confirmationWarningIcon;
         [SerializeField] private GameObject confirmationRoot;
@@ -47,23 +43,18 @@ namespace CursorHunter.App
         [SerializeField] private Button confirmationConfirmButton;
         [SerializeField] private Button confirmationCancelButton;
 
-        private enum ConfirmationAction { None, Quit, ResetProgress, DisplayPreview, ResetFailed, LanguageFailed }
+        private enum ConfirmationAction { None, ResetProgress, ResetFailed, LanguageFailed }
         private StringTable _currentStrings;
         private StringTable _koreanStrings;
         private Coroutine _loadingStrings;
         private LanguageSelectorController _selector;
         private string[] _languages;
         private string[] _nativeNames;
-        private int _remainingSeconds;
         public const string TableName = "Settings";
 
-        private const int DisplayConfirmationSeconds = 15;
-
         private ConfirmationAction _confirmationAction;
-        private GameSettingsStore.DisplaySettings _committedDisplay;
-        private GameSettingsStore.DisplaySettings _pendingDisplay;
-        private Coroutine _displayConfirmationRoutine;
-        private bool _displayPreviewActive;
+        private GameSettingsStore.DisplaySettings _displaySettings;
+        private int _lastDisplayChangeFrame = -1;
         private int _openedFrame;
         private readonly Dictionary<TMP_Text, (TMP_FontAsset font, Material material, bool padding)> _authoredType = new();
         private SettingsMenuRow _activeRow;
@@ -82,13 +73,10 @@ namespace CursorHunter.App
             language.BindPicker(() => ToggleDropdown(language));
             fullscreen.BindToggle(isFullscreen =>
             {
-                _pendingDisplay = new GameSettingsStore.DisplaySettings(
-                    _pendingDisplay.Width, _pendingDisplay.Height, isFullscreen);
-                RefreshDisplayControls();
+                ApplyDisplayChange(new GameSettingsStore.DisplaySettings(
+                    _displaySettings.Width, _displaySettings.Height, isFullscreen));
             });
-            applyButton.onClick.AddListener(BeginDisplayPreview);
             closeButton.onClick.AddListener(CloseSettings);
-            quitButton.onClick.AddListener(() => ShowConfirmation(ConfirmationAction.Quit));
             resetButton.onClick.AddListener(() => ShowConfirmation(ConfirmationAction.ResetProgress));
             confirmationConfirmButton.onClick.AddListener(ConfirmAction);
             confirmationCancelButton.onClick.AddListener(CancelConfirmation);
@@ -119,8 +107,10 @@ namespace CursorHunter.App
             GameSettingsStore.ApplyAudioPreferences();
             music.ShowVolume(GameSettingsStore.MusicVolume);
             sound.ShowVolume(GameSettingsStore.SoundVolume);
-            _committedDisplay = GameSettingsStore.CurrentDisplaySettings();
-            _pendingDisplay = _committedDisplay;
+            // Screen.SetResolution takes effect at the end of the frame; preserve a just-selected value
+            // if the panel is closed and reopened before the operating system has applied it.
+            if (_lastDisplayChangeFrame != Time.frameCount)
+                _displaySettings = GameSettingsStore.CurrentDisplaySettings();
             dropdown.Hide();
             menu.interactable = true;
             menu.alpha = 1f;
@@ -165,8 +155,6 @@ namespace CursorHunter.App
             settingsCard.localScale = Vector3.one;
             _activeRow?.Highlight(false, false);
             _activeRow = null;
-            StopCountdown();
-            if (_displayPreviewActive) RevertDisplayPreview();
             dropdown.Hide();
             _confirmationAction = ConfirmationAction.None;
         }
@@ -226,7 +214,7 @@ namespace CursorHunter.App
         private void ShowOptions(SettingsMenuRow row)
         {
             if (row == resolution)
-                dropdown.ShowResolutions(row, _committedDisplay.Size, _pendingDisplay.Size,
+                dropdown.ShowResolutions(row, _displaySettings.Size, _displaySettings.Size,
                     T("settings.resolution.current"), T("settings.resolution.recommended"), ChooseResolution);
             else
                 dropdown.ShowLanguages(row, _languages, _nativeNames,
@@ -235,9 +223,8 @@ namespace CursorHunter.App
 
         private void ChooseResolution(Vector2Int size)
         {
-            _pendingDisplay = new GameSettingsStore.DisplaySettings(size.x, size.y, _pendingDisplay.Fullscreen);
             CloseDropdown();
-            RefreshDisplayControls();
+            ApplyDisplayChange(new GameSettingsStore.DisplaySettings(size.x, size.y, _displaySettings.Fullscreen));
         }
 
         private void CloseDropdown()
@@ -336,11 +323,9 @@ namespace CursorHunter.App
             yield return (sound.Label, "settings.sound");
             yield return (fullscreen.Label, "settings.fullscreen");
             yield return (resolution.Label, "settings.resolution");
-            yield return (applyButtonText, "settings.display.apply");
             yield return (language.Label, "settings.language");
             yield return (language.Value, "settings.language.name." + code);
             yield return (closeButtonText, "settings.back");
-            yield return (quitButtonText, "settings.quit");
             yield return (resetButtonText, "settings.reset");
         }
 
@@ -350,58 +335,28 @@ namespace CursorHunter.App
             return string.IsNullOrWhiteSpace(text) ? _koreanStrings?.GetEntry(key)?.Value ?? key : text;
         }
 
-        private string Mode(bool full) => T(full ? "settings.fullscreen" : "settings.display.windowed");
-
         private void RefreshDisplayControls()
         {
-            bool sizeChanged = _pendingDisplay.Size != _committedDisplay.Size;
-            bool modeChanged = _pendingDisplay.Fullscreen != _committedDisplay.Fullscreen;
-            Color pending = new Color32(255, 194, 82, 255);
-            resolution.Value.text = $"{_pendingDisplay.Width} × {_pendingDisplay.Height}";
-            resolution.Value.color = sizeChanged ? pending : Color.white;
-            fullscreen.ShowToggle(_pendingDisplay.Fullscreen, modeChanged);
-            applyButton.interactable = sizeChanged || modeChanged;
-            applyButtonText.color = applyButton.interactable
-                ? new Color32(184, 245, 138, 255) : new Color32(147, 168, 192, 255);
+            resolution.Value.text = $"{_displaySettings.Width} × {_displaySettings.Height}";
+            resolution.Value.color = Color.white;
+            fullscreen.ShowToggle(_displaySettings.Fullscreen);
         }
 
-        private void BeginDisplayPreview()
+        private void ApplyDisplayChange(GameSettingsStore.DisplaySettings next)
         {
-            if (!applyButton.interactable || !menu.interactable) return;
-            _displayPreviewActive = true;
-            GameSettingsStore.ApplyDisplaySettings(_pendingDisplay);
+            if (next.Size == _displaySettings.Size && next.Fullscreen == _displaySettings.Fullscreen)
+                return;
+            _displaySettings = next;
+            _lastDisplayChangeFrame = Time.frameCount;
+            GameSettingsStore.ApplyDisplaySettings(next);
+            GameSettingsStore.SaveDisplaySettings(next);
             RefreshDisplayControls();
-            _remainingSeconds = DisplayConfirmationSeconds;
-            ShowConfirmation(ConfirmationAction.DisplayPreview);
-            _displayConfirmationRoutine = StartCoroutine(DisplayConfirmationCountdown());
         }
-
-        private IEnumerator DisplayConfirmationCountdown()
-        {
-            while (_remainingSeconds > 0)
-            {
-                yield return new WaitForSecondsRealtime(1f);
-                if (--_remainingSeconds > 0) UpdateCountdownText();
-            }
-            _displayConfirmationRoutine = null;
-            CancelConfirmation();
-        }
-
-        private void StopCountdown()
-        {
-            if (_displayConfirmationRoutine == null) return;
-            StopCoroutine(_displayConfirmationRoutine);
-            _displayConfirmationRoutine = null;
-        }
-
-        private void UpdateCountdownText() =>
-            confirmationConfirmButtonText.text = string.Format(T("settings.confirm.keep"), _remainingSeconds);
 
         private void ShowConfirmation(ConfirmationAction action)
         {
             _selectionBeforePrompt = EventSystem.current?.currentSelectedGameObject;
             menu.interactable = false;
-            if (action == ConfirmationAction.DisplayPreview) menu.alpha = 0f;
             _confirmationAction = action;
             confirmationCancelButton.gameObject.SetActive(true);
             confirmationWarningIcon.SetActive(action == ConfirmationAction.ResetProgress);
@@ -414,21 +369,10 @@ namespace CursorHunter.App
         {
             switch (_confirmationAction)
             {
-                case ConfirmationAction.Quit:
-                    confirmationTitleText.text = T("settings.quit.confirm_title");
-                    confirmationBodyText.text = T("settings.quit.confirm_body");
-                    confirmationConfirmButtonText.text = T("settings.confirm.quit");
-                    break;
                 case ConfirmationAction.ResetProgress:
                     confirmationTitleText.text = T("settings.reset.confirm_title");
                     confirmationBodyText.text = T("settings.reset.confirm_body");
                     confirmationConfirmButtonText.text = T("settings.confirm.reset");
-                    break;
-                case ConfirmationAction.DisplayPreview:
-                    confirmationTitleText.text = T("settings.display.confirm_title");
-                    confirmationBodyText.text = FormatDisplayPreview(_committedDisplay, _pendingDisplay,
-                        Mode(_committedDisplay.Fullscreen), Mode(_pendingDisplay.Fullscreen), T("settings.display.confirm_body"));
-                    UpdateCountdownText();
                     break;
                 case ConfirmationAction.LanguageFailed:
                     confirmationTitleText.text = T("settings.language");
@@ -441,17 +385,8 @@ namespace CursorHunter.App
                     confirmationConfirmButtonText.text = T("settings.confirm.ok");
                     break;
             }
-            confirmationCancelButtonText.text = T(_displayPreviewActive ? "settings.display.revert" : "settings.confirm.cancel");
+            confirmationCancelButtonText.text = T("settings.confirm.cancel");
             FitConfirmation(confirmationBodyText);
-        }
-
-        public static string FormatDisplayPreview(GameSettingsStore.DisplaySettings before,
-            GameSettingsStore.DisplaySettings after, string previousMode, string newMode, string notice)
-        {
-            string size = $"{after.Width} × {after.Height}";
-            if (before.Size != after.Size) size = $"{before.Width} × {before.Height}  →  " + size;
-            string mode = before.Fullscreen == after.Fullscreen ? newMode : $"{previousMode}  →  {newMode}";
-            return $"{size}\n{mode}\n<size=85%><color=#C5D7EC>{notice}</color></size>";
         }
 
         public static void FitConfirmation(TMP_Text body)
@@ -468,20 +403,8 @@ namespace CursorHunter.App
         {
             switch (_confirmationAction)
             {
-                case ConfirmationAction.Quit:
-                    GameSettingsStore.SaveAudioPreferences();
-                    DismissConfirmation();
-                    Application.Quit();
-                    break;
                 case ConfirmationAction.ResetProgress:
                     ResetProgressAndRestart();
-                    break;
-                case ConfirmationAction.DisplayPreview:
-                    StopCountdown();
-                    _committedDisplay = _pendingDisplay;
-                    _displayPreviewActive = false;
-                    GameSettingsStore.SaveDisplaySettings(_committedDisplay);
-                    DismissConfirmation();
                     break;
                 default:
                     DismissConfirmation();
@@ -522,8 +445,6 @@ namespace CursorHunter.App
 
         private void CancelConfirmation()
         {
-            StopCountdown();
-            if (_displayPreviewActive) RevertDisplayPreview();
             DismissConfirmation();
         }
 
@@ -534,15 +455,7 @@ namespace CursorHunter.App
             menu.interactable = true;
             menu.alpha = 1f;
             RefreshDisplayControls();
-            EventSystem.current?.SetSelectedGameObject(_selectionBeforePrompt == applyButton.gameObject
-                ? resolution.Control.gameObject : _selectionBeforePrompt);
-        }
-
-        private void RevertDisplayPreview()
-        {
-            GameSettingsStore.ApplyDisplaySettings(_committedDisplay);
-            _pendingDisplay = _committedDisplay;
-            _displayPreviewActive = false;
+            EventSystem.current?.SetSelectedGameObject(_selectionBeforePrompt);
         }
 
         private void CloseSettings()

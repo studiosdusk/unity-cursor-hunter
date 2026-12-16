@@ -20,6 +20,32 @@ namespace CursorHunter.App.Tests
 {
     public sealed class SettingsPanelPlayModeTests
     {
+        private static readonly string[] DisplayKeys = { "CursorHunter.Settings.ResolutionWidth",
+            "CursorHunter.Settings.ResolutionHeight", "CursorHunter.Settings.Fullscreen" };
+        private System.Collections.Generic.Dictionary<string, int> _savedDisplay;
+        private GameSettingsStore.DisplaySettings _originalScreen;
+
+        [SetUp]
+        public void CaptureDisplaySettings()
+        {
+            _savedDisplay = DisplayKeys.Where(PlayerPrefs.HasKey).ToDictionary(key => key, key => PlayerPrefs.GetInt(key));
+            _originalScreen = new GameSettingsStore.DisplaySettings(Screen.width, Screen.height, Screen.fullScreen);
+        }
+
+        [TearDown]
+        public void RestoreDisplaySettings()
+        {
+            bool changed = DisplayKeys.Any(key => PlayerPrefs.HasKey(key) != _savedDisplay.ContainsKey(key) ||
+                (_savedDisplay.TryGetValue(key, out int value) && PlayerPrefs.GetInt(key) != value));
+            if (!changed) return;
+            foreach (string key in DisplayKeys)
+                if (_savedDisplay.TryGetValue(key, out int value)) PlayerPrefs.SetInt(key, value);
+                else PlayerPrefs.DeleteKey(key);
+            PlayerPrefs.Save();
+            if (_originalScreen.Width > 0 && _originalScreen.Height > 0)
+                GameSettingsStore.ApplyDisplaySettings(_originalScreen);
+        }
+
         private static string Translation(string code, string key)
         {
             var table = AssetDatabase.LoadAssetAtPath<StringTable>(
@@ -122,11 +148,8 @@ namespace CursorHunter.App.Tests
         }
 
         [UnityTest]
-        public IEnumerator DisplayDraftAppliesTogetherAndOnlyKeepPersists()
+        public IEnumerator DisplayChangesApplyImmediatelyAndPersistAcrossReopen()
         {
-            string[] keys = { "CursorHunter.Settings.ResolutionWidth", "CursorHunter.Settings.ResolutionHeight",
-                "CursorHunter.Settings.Fullscreen" };
-            var saved = keys.Where(PlayerPrefs.HasKey).ToDictionary(k => k, k => PlayerPrefs.GetInt(k));
             var previous = LocalizationCatalog.Language;
             var canvas = new GameObject("Display Settings Test", typeof(Canvas));
             canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
@@ -141,98 +164,70 @@ namespace CursorHunter.App.Tests
                 var menu = root.Find("Menu/SettingsCard");
                 var picker = root.Find("Dropdown");
                 var options = picker.Find("List/Viewport/Options");
-                var prompt = root.Find("ConfirmationRoot/ConfirmationCard");
-                Button ButtonAt(string path) => menu.Find(path).GetComponent<Button>();
-                var choose = ButtonAt("ResolutionRow/ResolutionField");
+                var prompt = root.Find("ConfirmationRoot");
+                var choose = menu.Find("ResolutionRow/ResolutionField").GetComponent<Button>();
                 var mode = menu.Find("FullscreenRow").GetComponent<Toggle>();
-                var apply = ButtonAt("ApplyButton");
+                var back = menu.Find("CloseButton");
                 var value = choose.GetComponentInChildren<TMP_Text>();
-                void ToggleMode() => mode.isOn = !mode.isOn;
-                void PickAnother()
-                {
-                    choose.onClick.Invoke();
-                    Assert.That(picker.gameObject.activeInHierarchy, Is.True);
-                    Assert.That(menu.parent.GetComponent<CanvasGroup>().alpha, Is.EqualTo(1f));
-                    Assert.That(apply.IsInteractable(), Is.False);
-                    var buttons = options.GetComponentsInChildren<Button>();
-                    Assert.That(buttons.Length, Is.GreaterThanOrEqualTo(2));
-                    Assert.That(buttons.Count(b => b.transform.Find("Selected").gameObject.activeSelf), Is.EqualTo(1));
-                    Assert.That(buttons.Count(b => b.transform.Find("OptionCurrent").GetComponent<TMP_Text>().text.Length > 0),
-                        Is.EqualTo(1));
-                    buttons.First(b => b.transform.Find("OptionSize").GetComponent<TMP_Text>().text != "1920 × 1080")
-                        .onClick.Invoke();
-                    Assert.That(picker.gameObject.activeInHierarchy, Is.False);
-                    Assert.That(value.text, Is.Not.EqualTo("1920 × 1080"));
-                }
+                yield return WaitForLanguageField(menu.Find("LanguageRow"));
+                Assert.That(menu.Find("ApplyButton"), Is.Null);
+                Assert.That(menu.Find("QuitButton"), Is.Null);
+                Assert.That(((RectTransform)back).anchoredPosition.x, Is.Zero.Within(.01f));
+                Assert.That(root.Find("Menu/ResetButton"), Is.Not.Null,
+                    "The separate data-reset action remains available.");
 
-                for (int frame = 0; frame < 120 && apply.GetComponent<TMP_Text>().text != "적용"; frame++) yield return null;
-                yield return null;
-                Assert.That(apply.interactable, Is.False);
-                ToggleMode();
-                Assert.That(apply.interactable, Is.True);
-                Assert.That(prompt.gameObject.activeInHierarchy, Is.False);
-                ToggleMode();
-                Assert.That(apply.interactable, Is.False);
+                mode.isOn = false;
+                var current = GameSettingsStore.ReadDisplaySettings();
+                Assert.That(current.Fullscreen, Is.False, "Changing the checkbox saves the new mode immediately.");
+                Assert.That(current.Size, Is.EqualTo(new Vector2Int(1920, 1080)));
+                Assert.That(prompt.gameObject.activeSelf, Is.False);
+
                 choose.onClick.Invoke();
-                picker.Find("Backdrop").GetComponent<Button>().onClick.Invoke();
-                Assert.That(apply.interactable, Is.False);
-                PickAnother();
-                string draft = value.text;
-                choose.onClick.Invoke();
-                var reopened = options.GetComponentsInChildren<Button>();
-                var selectedRow = reopened.Single(b => b.transform.Find("Selected").gameObject.activeSelf);
-                Assert.That(selectedRow.transform.Find("OptionSize").GetComponent<TMP_Text>().text, Is.EqualTo(draft));
-                Assert.That(selectedRow.transform.Find("OptionCurrent").GetComponent<TMP_Text>().text, Is.Empty);
-                picker.Find("Backdrop").GetComponent<Button>().onClick.Invoke();
-                ToggleMode();
-                Assert.That(mode.isOn, Is.False);
-                Assert.That(prompt.gameObject.activeInHierarchy, Is.False);
-                Assert.That(GameSettingsStore.ReadDisplaySettings().Size, Is.EqualTo(new Vector2Int(1920, 1080)));
-                Assert.That(GameSettingsStore.ReadDisplaySettings().Fullscreen, Is.True);
-                apply.onClick.Invoke();
-                Assert.That(prompt.gameObject.activeInHierarchy, Is.True);
-                var body = prompt.Find("ConfirmationBody").GetComponent<TMP_Text>();
-                Assert.That(body.text, Does.Contain("1920 × 1080").And.Contain(draft).And.Contain("전체 화면").And.Contain("창 모드"));
-                prompt.Find("ConfirmationCancelButton").GetComponent<Button>().onClick.Invoke();
-                Assert.That(value.text, Is.EqualTo("1920 × 1080"));
+                Assert.That(picker.gameObject.activeInHierarchy, Is.True);
+                var buttons = options.GetComponentsInChildren<Button>();
+                Assert.That(buttons.Length, Is.GreaterThanOrEqualTo(2));
+                var selected = buttons.Single(b => b.transform.Find("Selected").gameObject.activeSelf);
+                Assert.That(selected.transform.Find("OptionCurrent").GetComponent<TMP_Text>().text, Is.Not.Empty);
+                var other = buttons.First(b => b != selected);
+                string chosenSize = other.transform.Find("OptionSize").GetComponent<TMP_Text>().text;
+                other.onClick.Invoke();
+                Assert.That(picker.gameObject.activeSelf, Is.False);
+                current = GameSettingsStore.ReadDisplaySettings();
+                Assert.That($"{current.Width} × {current.Height}", Is.EqualTo(chosenSize));
+                Assert.That(current.Fullscreen, Is.False, "Changing resolution must preserve the mode.");
+                Assert.That(value.text, Is.EqualTo(chosenSize));
+                Assert.That(prompt.gameObject.activeSelf, Is.False);
+                Assert.That(menu.parent.GetComponent<CanvasGroup>().interactable, Is.True);
+
+                // Successive changes in one frame must keep both choices while Unity resizes the window.
+                mode.isOn = true;
+                var afterToggle = GameSettingsStore.ReadDisplaySettings();
+                Assert.That(afterToggle.Fullscreen, Is.True);
+                Assert.That(afterToggle.Size, Is.EqualTo(current.Size));
+                panel.SetActive(false);
+                panel.SetActive(true);
                 Assert.That(mode.isOn, Is.True);
-                Assert.That(apply.interactable, Is.False);
-
-                // Disabling the panel discards an uncommitted choice.
-                PickAnother();
+                Assert.That(value.text, Is.EqualTo(chosenSize));
+                yield return null;
                 panel.SetActive(false);
                 panel.SetActive(true);
-                yield return null;
-                Assert.That(value.text, Is.EqualTo("1920 × 1080"));
-                ToggleMode();
-                apply.onClick.Invoke();
-                yield return new WaitForSecondsRealtime(16f);
-                Assert.That(prompt.gameObject.activeInHierarchy, Is.False);
-                Assert.That(apply.interactable, Is.False);
-                Assert.That(GameSettingsStore.ReadDisplaySettings().Fullscreen, Is.True);
+                Assert.That(mode.isOn, Is.True);
+                Assert.That(value.text, Is.EqualTo(chosenSize));
 
-                PickAnother();
-                ToggleMode();
-                apply.onClick.Invoke();
-                prompt.Find("ConfirmationConfirmButton").GetComponent<Button>().onClick.Invoke();
-                var kept = GameSettingsStore.ReadDisplaySettings();
-                Assert.That(kept.Fullscreen, Is.False);
-                Assert.That($"{kept.Width} × {kept.Height}", Is.EqualTo(draft));
-                panel.SetActive(false);
-                panel.SetActive(true);
-                yield return null;
-                Assert.That(value.text, Is.EqualTo(draft));
-                Assert.That(mode.isOn, Is.False);
-                Assert.That(apply.interactable, Is.False);
+                choose.onClick.Invoke();
+                buttons = options.GetComponentsInChildren<Button>();
+                selected = buttons.Single(b => b.transform.Find("Selected").gameObject.activeSelf);
+                Assert.That(selected.transform.Find("OptionSize").GetComponent<TMP_Text>().text, Is.EqualTo(chosenSize));
+                Assert.That(selected.transform.Find("OptionCurrent").GetComponent<TMP_Text>().text, Is.Not.Empty);
+                selected.onClick.Invoke();
+                Assert.That(picker.gameObject.activeSelf, Is.False);
+                Assert.That(GameSettingsStore.ReadDisplaySettings().Size, Is.EqualTo(current.Size));
+                Assert.That(prompt.gameObject.activeSelf, Is.False);
             }
             finally
             {
                 canvas.SetActive(false);
                 Object.Destroy(canvas);
-                foreach (string key in keys)
-                    if (saved.TryGetValue(key, out int original)) PlayerPrefs.SetInt(key, original);
-                    else PlayerPrefs.DeleteKey(key);
-                PlayerPrefs.Save();
                 LocalizationCatalog.SetLanguage(previous);
             }
         }
@@ -298,14 +293,15 @@ namespace CursorHunter.App.Tests
                 }
                 yield return WaitForLanguageField(row);
                 var mode = row.parent.Find("FullscreenRow").GetComponent<Toggle>();
-                var draft = !mode.isOn;
-                mode.isOn = draft;
+                var chosenFullscreen = !mode.isOn;
+                mode.isOn = chosenFullscreen;
+                Assert.That(GameSettingsStore.ReadDisplaySettings().Fullscreen, Is.EqualTo(chosenFullscreen));
                 ChooseLanguage(row, "en");
                 ChooseLanguage(row, "ko");
                 ChooseLanguage(row, "en");
                 yield return WaitFor("en");
-                Assert.That(mode.isOn, Is.EqualTo(draft));
-                Assert.That(row.parent.Find("ApplyButton").GetComponent<Button>().interactable, Is.True);
+                Assert.That(mode.isOn, Is.EqualTo(chosenFullscreen));
+                Assert.That(GameSettingsStore.ReadDisplaySettings().Fullscreen, Is.EqualTo(chosenFullscreen));
                 panel.SetActive(false);
                 panel.SetActive(true);
                 yield return WaitFor("en");
@@ -356,7 +352,7 @@ namespace CursorHunter.App.Tests
                 var mode = card.Find("FullscreenRow").GetComponent<Toggle>();
                 var language = card.Find("LanguageRow").GetComponent<SettingsMenuRow>();
                 var resolution = card.Find("ResolutionRow").GetComponent<SettingsMenuRow>();
-                var apply = card.Find("ApplyButton").GetComponent<Button>();
+                var back = card.Find("CloseButton").GetComponent<Button>();
                 yield return WaitForLanguageField(language.transform);
                 Canvas.ForceUpdateCanvases();
 
@@ -378,7 +374,7 @@ namespace CursorHunter.App.Tests
                     var hit = Hit(target);
                     Assert.That(hit, Is.SameAs(mode.gameObject));
                     ExecuteEvents.Execute(hit, new PointerEventData(EventSystem.current), ExecuteEvents.pointerClickHandler);
-                    Assert.That(mode.isOn != initial, Is.EqualTo(apply.interactable));
+                    Assert.That(GameSettingsStore.ReadDisplaySettings().Fullscreen, Is.EqualTo(mode.isOn));
                     if (target != mode.graphic.rectTransform) Assert.That(mode.isOn, Is.Not.EqualTo(initial));
                 }
                 Assert.That(mode.isOn, Is.EqualTo(initial));
@@ -392,7 +388,7 @@ namespace CursorHunter.App.Tests
                     var anchor = field.InverseTransformPoint(list.position);
                     Assert.That(anchor.x, Is.EqualTo(field.rect.xMin).Within(.1f));
                     Assert.That(anchor.y, Is.EqualTo(field.rect.yMin - 6f).Within(.1f));
-                    var footer = (RectTransform)apply.transform;
+                    var footer = (RectTransform)back.transform;
                     Assert.That(footer.InverseTransformPoint(list.TransformPoint(list.rect.min)).y,
                         Is.GreaterThan(footer.rect.yMax));
                     Assert.That(EventSystem.current.currentSelectedGameObject.transform.IsChildOf(list), Is.True);
@@ -403,12 +399,12 @@ namespace CursorHunter.App.Tests
                     yield return null;
                     Assert.That(scroll.verticalScrollbar.gameObject.activeSelf, Is.EqualTo(items.Length > 4));
                     Assert.That(scroll.content.anchoredPosition.y, Is.EqualTo(Mathf.Max(0, items.Length - 4) * 60f).Within(.5f));
-                    var outside = Hit((RectTransform)card.Find("QuitButton"));
+                    var outside = Hit((RectTransform)back.transform);
                     Assert.That(outside, Is.SameAs(dropdown.transform.Find("Backdrop").gameObject));
                     outside.GetComponent<Button>().onClick.Invoke();
                     Assert.That(dropdown.gameObject.activeSelf, Is.False);
                     Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(row.Control.gameObject));
-                    Assert.That(apply.interactable, Is.False);
+                    Assert.That(panel.activeSelf, Is.True);
                     Assert.That(panel.transform.Find("ConfirmationRoot").gameObject.activeSelf, Is.False);
                 }
             }

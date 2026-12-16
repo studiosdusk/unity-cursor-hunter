@@ -8118,14 +8118,6 @@ PrefabInstance:
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
-    - target: {fileID: 8782034349887247808, guid: b5b7a0dd326b24ec690909b3e546e20b, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4287078655
-      objectReference: {fileID: 0}
-    - target: {fileID: 8782034349887247808, guid: b5b7a0dd326b24ec690909b3e546e20b, type: 3}
-      propertyPath: m_TextStyleHashCode
-      value: -1183493901
-      objectReference: {fileID: 0}
     - target: {fileID: 9105873333259413004, guid: b5b7a0dd326b24ec690909b3e546e20b, type: 3}
       propertyPath: m_fontColor32.rgba
       value: 4283613951

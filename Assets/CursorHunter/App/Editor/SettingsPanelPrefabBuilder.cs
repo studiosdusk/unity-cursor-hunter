@@ -28,7 +28,6 @@ namespace CursorHunter.App.Editor
         private static readonly Color Gold = new Color32(255, 194, 82, 255);
         private static readonly Color Sky = new Color32(120, 199, 242, 255);
         private static readonly Color Muted = new Color32(197, 215, 236, 255);
-        private static readonly Color Coral = new Color32(255, 160, 135, 255);
 
         [MenuItem("Tools/Cursor Hunter/Build Settings Screen")]
         public static void BuildSettingsScreen()
@@ -74,9 +73,7 @@ namespace CursorHunter.App.Editor
                 Assign(controller, "resolution", Row(card, "Resolution", Caption("resolution"), -48, "1920 × 1080"));
                 Assign(controller, "language", Row(card, "Language", Caption("language"), -144, Caption("language.name.ko")));
 
-                var back = ActionButton(controller, card, "close", Caption("back"), -292, -410, 229, 48, Gold);
-                var apply = ActionButton(controller, card, "apply", Caption("display.apply"), 0, -410, 229, 48, Muted);
-                ActionButton(controller, card, "quit", Caption("quit"), 292, -410, 264, 48, Coral);
+                var back = ActionButton(controller, card, "close", Caption("back"), 0, -410, 229, 48, Gold);
                 var reset = ActionButton(controller, menu, "reset", Caption("reset"), -159, 57, 260, 30, Muted);
                 reset.anchorMin = reset.anchorMax = new Vector2(1, 0);
 
@@ -90,7 +87,7 @@ namespace CursorHunter.App.Editor
                         selectOnDown = i + 1 < controls.Length ? controls[i + 1] : back.GetComponent<Button>()
                     };
 
-                BuildDropdown(root, controller, apply, Caption);
+                BuildDropdown(root, controller, back, Caption);
                 BuildConfirmation(root, controller, Caption);
                 controller.ApplyModifiedPropertiesWithoutUndo();
                 if (PrefabUtility.SaveAsPrefabAsset(root.gameObject, PrefabPath) == null)
@@ -205,7 +202,7 @@ namespace CursorHunter.App.Editor
             var name = char.ToUpperInvariant(key[0]) + key.Substring(1);
             var label = Text(name + "Button", parent, caption, size, color, x, y, width, 82);
             Assign(controller, key + "ButtonText", label);
-            Assign(controller, key + "Button", MakeButton(label, key != "apply"));
+            Assign(controller, key + "Button", MakeButton(label, true));
             return label.rectTransform;
         }
 
@@ -306,13 +303,13 @@ namespace CursorHunter.App.Editor
             Assign(controller, "confirmationRoot", overlay.gameObject);
             Assign(controller, "confirmationWarningIcon", warning.gameObject);
             Assign(controller, "confirmationTitleText", Text("ConfirmationTitle", card.transform,
-                caption("quit.confirm_title"), 51, Gold, 0, 120, 540, 78));
-            var body = Text("ConfirmationBody", card.transform, caption("quit.confirm_body"), 35, Color.white,
+                caption("reset.confirm_title"), 51, Gold, 0, 120, 540, 78));
+            var body = Text("ConfirmationBody", card.transform, caption("reset.confirm_body"), 35, Color.white,
                 0, 0, 700, 140);
             body.textWrappingMode = TextWrappingModes.Normal;
             Assign(controller, "confirmationBodyText", body);
             ActionButton(controller, card.transform, "confirmationCancel", caption("confirm.cancel"), -172, -131, 270, 41, Muted);
-            ActionButton(controller, card.transform, "confirmationConfirm", caption("confirm.quit"), 172, -131, 270, 41, Gold);
+            ActionButton(controller, card.transform, "confirmationConfirm", caption("confirm.reset"), 172, -131, 270, 41, Gold);
             foreach (RectTransform child in card.transform)
                 if (child != body.rectTransform) AnchorPromptElement(child);
             overlay.gameObject.SetActive(false);

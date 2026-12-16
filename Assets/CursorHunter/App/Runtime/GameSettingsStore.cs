@@ -53,7 +53,7 @@ namespace CursorHunter.App
             SoundEffects.SetMasterVolume(clamped);
         }
 
-        // A player may have resized the window since the last save. Undo must restore that window.
+        // A player may have resized the window since the last save; show its current dimensions.
         public static DisplaySettings CurrentDisplaySettings()
         {
             if (Application.isEditor || Screen.width <= 0 || Screen.height <= 0) return ReadDisplaySettings();

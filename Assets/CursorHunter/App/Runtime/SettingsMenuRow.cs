@@ -40,10 +40,10 @@ namespace CursorHunter.App
 
         public void BindToggle(Action<bool> changed) => toggle.onValueChanged.AddListener(changed.Invoke);
 
-        public void ShowToggle(bool enabled, bool changed)
+        public void ShowToggle(bool enabled)
         {
             toggle.SetIsOnWithoutNotify(enabled);
-            border.color = changed ? Gold : BorderColor;
+            border.color = BorderColor;
         }
 
         public void BindVolume(Action<float> changed)
