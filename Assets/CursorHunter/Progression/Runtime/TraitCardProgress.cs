@@ -7,7 +7,8 @@ namespace CursorHunter.Progression
     public sealed class TraitCardProgressData
     {
         public long points;
-        public int remainingRerolls;
+        public int remainingRerolls; // Legacy balance retained for pre-v20 saves only.
+        public int rerolledSlots; // Bit i belongs to position i until the next deal.
         public string selectedStageId;
         public List<string> purchasedStageIds = new List<string>();
         public bool revealed;
@@ -16,7 +17,8 @@ namespace CursorHunter.Progression
 
         public TraitCardProgressData Copy() => new TraitCardProgressData
         {
-            points = points, remainingRerolls = remainingRerolls, revealed = revealed, selectedStageId = selectedStageId,
+            points = points, remainingRerolls = remainingRerolls, rerolledSlots = rerolledSlots,
+            revealed = revealed, selectedStageId = selectedStageId,
             purchasedStageIds = new List<string>(purchasedStageIds ?? new List<string>()),
             ownedIds = new List<string>(ownedIds ?? new List<string>()),
             candidateIds = new List<string>(candidateIds ?? new List<string>())
@@ -47,14 +49,14 @@ namespace CursorHunter.Progression
         }
 
         public long Points => state.points;
-        public int RemainingRerolls => state.remainingRerolls;
         public int Level => state.ownedIds.Count;
         public long RevealCost => (long)Level + 1;
         public bool Revealed => state.revealed;
         public bool Complete => state.ownedIds.Count == catalog.Count;
         public bool CanAffordReveal => !Complete && !Revealed && Points >= RevealCost;
         public bool CanReveal => CanAffordReveal && state.candidateIds.Count > 0;
-        public bool CanReroll => !Complete && Revealed && state.candidateIds.Count > 0 && RemainingRerolls > 0;
+        public bool CanReroll(int index) => Revealed && index >= 0 && index < state.candidateIds.Count &&
+            (state.rerolledSlots & (1 << index)) == 0 && catalog.Count > Level + state.candidateIds.Count;
         public IReadOnlyList<string> OwnedIds => state.ownedIds.AsReadOnly();
         public IReadOnlyList<string> CandidateIds => state.candidateIds.AsReadOnly();
         public TraitCardProgressData Capture() => state.Copy();
@@ -70,7 +72,8 @@ namespace CursorHunter.Progression
         internal static ProgressionLoadStatus ValidateDraft(TraitCardProgressData next, ICollection<string> cardIds)
         {
             if (next.points < 0 || next.remainingRerolls < 0 || !Unique(next.ownedIds) || !Unique(next.candidateIds) ||
-                next.candidateIds.Count > 3 || (next.revealed && next.candidateIds.Count == 0))
+                next.candidateIds.Count > 3 || (next.revealed && next.candidateIds.Count == 0) ||
+                (!next.revealed && next.rerolledSlots != 0) || (next.rerolledSlots >> next.candidateIds.Count) != 0)
                 return ProgressionLoadStatus.Corrupt;
             foreach (string id in next.candidateIds)
                 if (next.ownedIds.Contains(id)) return ProgressionLoadStatus.Corrupt;
@@ -86,7 +89,6 @@ namespace CursorHunter.Progression
         {
             if (levels <= 0) return;
             state.points = state.points > long.MaxValue - levels ? long.MaxValue : state.points + levels;
-            state.remainingRerolls = (int)Math.Min(int.MaxValue, (long)state.remainingRerolls + levels);
         }
 
         // Called as part of a larger saved cheat transaction; the caller rolls back on failure.
@@ -138,36 +140,17 @@ namespace CursorHunter.Progression
             return Commit(next);
         }
 
-        public bool Reroll()
-        {
-            if (!CanReroll) return false;
-            var next = state.Copy();
-            next.remainingRerolls--;
-            Deal(next);
-            return Commit(next);
-        }
+        public bool Reroll(int index) => Reroll(index, null);
 
-        // Test-only draft: guarantee one eligible card while preserving normal save and reroll rules.
-        internal bool RerollWithGuaranteedCandidateForTesting(IReadOnlyList<string> ids)
+        internal bool Reroll(int index, string guaranteedId)
         {
-            if (!CanReroll || ids == null) return false;
-            var eligible = new List<string>();
-            foreach (string id in ids)
-                if (catalog.Contains(id) && !state.ownedIds.Contains(id) && !eligible.Contains(id)) eligible.Add(id);
-            if (eligible.Count == 0) return false;
-
-            string guaranteed = eligible.Count == 1 ? eligible[0] : eligible[NextIndex(eligible.Count)];
+            if (!CanReroll(index)) return false;
+            // Keep the outgoing card in the exclusions until its replacement has been picked.
+            var pool = Available(state);
+            if (guaranteedId != null && !pool.Contains(guaranteedId)) return false;
             var next = state.Copy();
-            next.remainingRerolls--;
-            next.candidateIds.Clear();
-            next.candidateIds.Add(guaranteed);
-            FillCandidates(next);
-            if (next.candidateIds.Count > 1)
-            {
-                int index = NextIndex(next.candidateIds.Count);
-                next.candidateIds[0] = next.candidateIds[index];
-                next.candidateIds[index] = guaranteed;
-            }
+            next.candidateIds[index] = guaranteedId ?? Draw(pool);
+            next.rerolledSlots |= 1 << index;
             return Commit(next);
         }
 
@@ -183,11 +166,12 @@ namespace CursorHunter.Progression
                 changed = true;
             }
             if (!changed) return true;
-            if (next.candidateIds.RemoveAll(next.ownedIds.Contains) > 0)
-            {
-                FillCandidates(next);
-                if (next.candidateIds.Count == 0) next.revealed = false;
-            }
+            var pool = Available(next);
+            for (int i = 0; i < next.candidateIds.Count && pool.Count > 0; i++)
+                if (next.ownedIds.Contains(next.candidateIds[i])) next.candidateIds[i] = Draw(pool);
+            next.candidateIds.RemoveAll(next.ownedIds.Contains);
+            next.rerolledSlots &= (1 << next.candidateIds.Count) - 1;
+            if (next.candidateIds.Count == 0) next.revealed = false;
             return Commit(next);
         }
 
@@ -206,24 +190,30 @@ namespace CursorHunter.Progression
         private void Deal(TraitCardProgressData next)
         {
             next.candidateIds.Clear();
-            FillCandidates(next);
+            next.rerolledSlots = 0;
+            var pool = Available(next);
+            while (pool.Count > 0 && next.candidateIds.Count < 3)
+                next.candidateIds.Add(Draw(pool));
         }
 
-        private void FillCandidates(TraitCardProgressData next)
+        private List<string> Available(TraitCardProgressData draft)
         {
             var pool = new List<string>(catalog);
-            pool.RemoveAll(next.ownedIds.Contains);
-            pool.RemoveAll(next.candidateIds.Contains);
-            while (pool.Count > 0 && next.candidateIds.Count < 3)
-            {
-                int total = 0;
-                foreach (string id in pool) total = checked(total + drawWeight(id));
-                int roll = NextIndex(total);
-                int index = 0;
-                while (roll >= drawWeight(pool[index])) roll -= drawWeight(pool[index++]);
-                next.candidateIds.Add(pool[index]);
-                pool.RemoveAt(index);
-            }
+            pool.RemoveAll(draft.ownedIds.Contains);
+            pool.RemoveAll(draft.candidateIds.Contains);
+            return pool;
+        }
+
+        private string Draw(List<string> pool)
+        {
+            int total = 0;
+            foreach (string id in pool) total = checked(total + drawWeight(id));
+            int roll = NextIndex(total);
+            int index = 0;
+            while (roll >= drawWeight(pool[index])) roll -= drawWeight(pool[index++]);
+            string result = pool[index];
+            pool.RemoveAt(index);
+            return result;
         }
 
         private int NextIndex(int count)

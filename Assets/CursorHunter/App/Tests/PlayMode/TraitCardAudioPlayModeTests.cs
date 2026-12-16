@@ -89,7 +89,7 @@ namespace CursorHunter.App.Tests
             {
                 foreach (string item in keys) PlayerPrefs.DeleteKey(item);
                 Assert.That(TraitProgressionStore.Save(25, new long[] { 25 }, new string[0], null, null,
-                    newTraitCards: new TraitCardProgressData { points = 1, remainingRerolls = 1, revealed = true,
+                    newTraitCards: new TraitCardProgressData { points = 1, revealed = true,
                         candidateIds = new List<string> { "trait_card.hunting_wisdom", "trait_card.treasure_chest", "trait_card.expanding_focus" } }), Is.True);
                 scene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
                     "Assets/CursorHunter/App/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
@@ -99,7 +99,7 @@ namespace CursorHunter.App.Tests
                 menu.ShowTalents();
                 yield return null;
                 var canvas = ui.GetComponentInChildren<TraitCardCanvas>(true);
-                canvas.RevealCards();
+                canvas.GetComponentsInChildren<TraitCardRerollButton>()[1].Button.onClick.Invoke();
                 Assert.That(IsPlaying(rerollClip), Is.True, "Successful rerolls play their own feedback.");
                 float deadline = Time.realtimeSinceStartup + 8f;
                 while (canvas.IsAnimating && Time.realtimeSinceStartup < deadline) yield return null;

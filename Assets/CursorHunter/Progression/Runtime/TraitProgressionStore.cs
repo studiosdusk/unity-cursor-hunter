@@ -21,7 +21,7 @@ namespace CursorHunter.Progression
     public static class TraitProgressionStore
     {
         private const string SaveKey = "cursor_hunter.progression.v1";
-        internal const int CurrentVersion = 19;
+        internal const int CurrentVersion = 20;
         private const string LegacyBackupKey = SaveKey + ".before-v6";
         private const string ResetBuildVersion = "0.0.5";
         private const string BuildResetMarker = "cursor_hunter.first_build_reset.0.0.5";
@@ -236,8 +236,8 @@ namespace CursorHunter.Progression
                 if (loaded.version > CurrentVersion) return ProgressionLoadStatus.Unsupported;
                 if (loaded.version < 19)
                     loaded.experiencePoints = ProgressionLevelCurve.ConvertPreviousExperience(loaded.experiencePoints);
-                if (loaded.version < 15 && loaded.hasNewTraitCardProgress && loaded.newTraitCards != null)
-                    loaded.newTraitCards.remainingRerolls = Math.Max(0, ProgressionLevelCurve.GetLevel(Math.Max(0L, loaded.experiencePoints)) - 1);
+                if (loaded.version < 20 && loaded.hasNewTraitCardProgress && loaded.newTraitCards != null)
+                    loaded.newTraitCards.rerolledSlots = 0;
                 if (loaded.hasNewTraitCardProgress)
                 {
                     var status = ValidateSavedCards(loaded.newTraitCards);
@@ -262,8 +262,6 @@ namespace CursorHunter.Progression
                     var cards = loaded.newTraitCards;
                     int gained = Math.Max(0, ProgressionLevelCurve.GetLevel(loaded.experiencePoints) - 25);
                     cards.points += Math.Min(long.MaxValue - cards.points, gained);
-                    if (loaded.version >= 15)
-                        cards.remainingRerolls += Math.Min(int.MaxValue - cards.remainingRerolls, gained);
                 }
                 loaded.availableTraitCards = Math.Max(0, loaded.availableTraitCards);
                 loaded.traitCardDrawCount = Math.Max(0, loaded.traitCardDrawCount);

@@ -34,7 +34,7 @@ namespace CursorHunter.App.Tests
                 ui.GetComponent<ProgressionTopMenu>().ShowTalents(); yield return null;
                 var progression = Progression(scene);
                 Assert.That(progression.TraitCards.Points, Is.EqualTo(10));
-                Assert.That(progression.TraitCards.RemainingRerolls, Is.EqualTo(10), "Existing levels receive their rerolls once during migration.");
+                Assert.That(progression.TraitCards.Capture().remainingRerolls, Is.Zero);
                 Assert.That(TraitProgressionStore.TryLoad(out var migrated), Is.True);
                 Assert.That(migrated.hasNewTraitCardProgress, Is.True);
                 Assert.That(migrated.ownedTraitCardIds, Is.EqualTo(new[] { "talent.might" }));
@@ -56,10 +56,13 @@ namespace CursorHunter.App.Tests
                 secondUi.GetComponent<ProgressionTopMenu>().ShowTalents(); yield return null;
                 progression = Progression(scene);
                 Assert.That(progression.TraitCards.Points, Is.EqualTo(9));
-                Assert.That(progression.TraitCards.RemainingRerolls, Is.EqualTo(10));
+                Assert.That(progression.TraitCards.Capture().remainingRerolls, Is.Zero);
                 Assert.That(progression.TraitCards.Level, Is.Zero);
                 Assert.That(progression.TraitCards.Revealed, Is.True);
                 Assert.That(progression.TraitCards.CandidateIds, Is.EqualTo(candidates));
+                var restoredButtons = secondUi.GetComponentsInChildren<TraitCardRerollButton>();
+                Assert.That(restoredButtons.Length, Is.EqualTo(3));
+                Assert.That(restoredButtons.All(b => b.Button.interactable), Is.True);
 
                 var request = new RunRequest("trait-persistence-" + Guid.NewGuid(), 20);
                 var piggy = new PiggyBankProgressSnapshot(3);

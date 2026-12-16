@@ -118,7 +118,7 @@ namespace CursorHunter.App.Tests
             progress.Prepare();
             Assert.That(progress.Reveal(), Is.False);
             progress.AddLevelPoints(3);
-            Assert.That(progress.RemainingRerolls, Is.EqualTo(3));
+            Assert.That(progress.Capture().remainingRerolls, Is.Zero);
             Assert.That(progress.Reveal(), Is.True);
             Assert.That(progress.Points, Is.EqualTo(2));
             Assert.That(progress.Select("not-in-draft"), Is.False);
@@ -126,34 +126,75 @@ namespace CursorHunter.App.Tests
         }
 
         [Test]
-        public void RerollSpendsOneOnlyAfterSaveAndKeepsThePaidDraftRevealed()
+        public void RerollsBelongToPositionsAndCommitOnlyWithTheReplacement()
         {
             bool saveSucceeds = true;
-            int roll = 0;
             TraitCardProgressData saved = null;
-            var progress = new TraitCardProgress(Ids, new TraitCardProgressData { points = 1, remainingRerolls = 1 },
-                count => roll % count, next => { if (!saveSucceeds) return false; saved = next; return true; });
-            Assert.That(progress.Reroll(), Is.False);
+            var progress = new TraitCardProgress(Ids, new TraitCardProgressData { points = 1 },
+                _ => 0, next => { if (!saveSucceeds) return false; saved = next; return true; });
             Assert.That(progress.Prepare(), Is.True);
+            Assert.That(progress.Reroll(1), Is.False);
             Assert.That(progress.Reveal(), Is.True);
-            var first = progress.CandidateIds.ToArray();
-            roll = 1;
+            Assert.That(progress.Reroll(-1) || progress.Reroll(3), Is.False);
             saveSucceeds = false;
-            Assert.That(progress.Reroll(), Is.False);
-            Assert.That(progress.RemainingRerolls, Is.EqualTo(1));
-            Assert.That(progress.CandidateIds, Is.EqualTo(first));
+            Assert.That(progress.Reroll(1), Is.False);
+            Assert.That(progress.CanReroll(1), Is.True);
+            Assert.That(progress.CandidateIds, Is.EqualTo(new[] { "a", "b", "c" }));
             saveSucceeds = true;
-            Assert.That(progress.Reroll(), Is.True);
-            Assert.That(progress.RemainingRerolls, Is.Zero);
+            Assert.That(progress.Reroll(1), Is.True);
+            Assert.That(progress.CandidateIds, Is.EqualTo(new[] { "a", "d", "c" }));
             Assert.That(progress.Points, Is.Zero);
-            Assert.That(progress.Revealed, Is.True);
-            Assert.That(progress.CandidateIds, Is.Not.EqualTo(first));
-            Assert.That(progress.CandidateIds.Distinct().Count(), Is.EqualTo(3));
-            Assert.That(progress.Reroll(), Is.False);
-            var restored = new TraitCardProgress(Ids, saved, _ => throw new Exception("Must not reroll on restore."), _ => true);
+            var restored = new TraitCardProgress(Ids, saved, _ => 0, _ => true);
             Assert.That(restored.CandidateIds, Is.EqualTo(progress.CandidateIds));
-            Assert.That(restored.RemainingRerolls, Is.Zero);
-            Assert.That(restored.Revealed, Is.True);
+            restored.AddLevelPoints(5);
+            Assert.That(restored.Reroll(1), Is.False);
+            Assert.That(restored.Reroll(2), Is.True);
+            Assert.That(restored.Reroll(0), Is.True);
+            Assert.That(restored.CandidateIds, Is.EqualTo(new[] { "c", "d", "b" }));
+            Assert.That(restored.Capture().rerolledSlots, Is.EqualTo(7));
+            Assert.That(restored.Points, Is.EqualTo(5));
+            Assert.That(restored.Level, Is.Zero);
+            Assert.That(restored.Select("d"), Is.True);
+            Assert.That(restored.Capture().rerolledSlots, Is.Zero);
+            Assert.That(restored.Reveal(), Is.True);
+            Assert.That(restored.Reroll(0), Is.False, "All unowned cards are already shown.");
+        }
+
+        [TestCase(0, "normal")]
+        [TestCase(15, "normal")]
+        [TestCase(16, "gold")]
+        [TestCase(19, "gold")]
+        [TestCase(20, "diamond")]
+        public void RerollWeightsExcludeOwnedAndAllVisibleCards(int roll, string expected)
+        {
+            var draft = new TraitCardProgressData { points = 2, revealed = true, ownedIds = { "d" },
+                candidateIds = { "a", "b", "c" } };
+            var progress = new TraitCardProgress(Ids.Concat(new[] { "normal", "gold", "diamond" }), draft,
+                count => { Assert.That(count, Is.EqualTo(21)); return roll; }, _ => true,
+                id => id == "diamond" ? 1 : id == "gold" ? 4 : 16);
+            Assert.That(progress.Reroll(0), Is.True);
+            Assert.That(progress.CandidateIds, Is.EqualTo(new[] { expected, "b", "c" }));
+        }
+
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
+        public void NoAlternativesNeverDrawOrSave(int count)
+        {
+            var draft = new TraitCardProgressData { revealed = true, candidateIds = Ids.Take(count).ToList() };
+            var progress = new TraitCardProgress(draft.candidateIds, draft, _ => throw new Exception(),
+                _ => throw new Exception());
+            for (int i = 0; i < 3; i++) Assert.That(progress.Reroll(i), Is.False);
+            Assert.That(progress.Capture().rerolledSlots, Is.Zero);
+        }
+
+        [TestCase(true, -1)]
+        [TestCase(true, 4)]
+        [TestCase(false, 1)]
+        public void InvalidSlotFlagsAreRejected(bool revealed, int mask)
+        {
+            var draft = new TraitCardProgressData { revealed = revealed, candidateIds = { "a", "b" }, rerolledSlots = mask };
+            Assert.Throws<ArgumentException>(() => new TraitCardProgress(Ids, draft, _ => 0, _ => true));
         }
 
         [Test]

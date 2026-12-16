@@ -36,6 +36,8 @@ namespace CursorHunter.Progression
         [SerializeField, Min(.1f)] private float collectionSeconds = .55f;
 
         private TraitCardSlot[] slots;
+        private TraitCardRerollButton[] rerollButtons;
+        private bool rerolling;
         private TraitCardFlipGroup flipGroup;
         private readonly Dictionary<string, Image> ownedIcons = new Dictionary<string, Image>();
         private CanvasGroup arrivingIcon;
@@ -51,6 +53,12 @@ namespace CursorHunter.Progression
             LocalizedUiFont.BindScreen(gameObject);
             slots = cardLayout.GetComponentsInChildren<TraitCardSlot>(true);
             foreach (var slot in slots) slot.Bind(Select);
+            rerollButtons = cardLayout.GetComponentsInChildren<TraitCardRerollButton>(true);
+            for (int i = 0; i < rerollButtons.Length; i++)
+            {
+                int index = i;
+                rerollButtons[i].Button.onClick.AddListener(() => Reroll(index));
+            }
             flipGroup = cardLayout.GetComponent<TraitCardFlipGroup>();
             foreach (var label in new[] { pointsText, levelText, revealCostText, statusText, revealButtonText, revealButtonCostHeading, revealButtonCostValue })
                 if (label != null) label.raycastTarget = false;
@@ -60,10 +68,43 @@ namespace CursorHunter.Progression
             initialized = true;
         }
 
+        private void OnRectTransformDimensionsChange()
+        {
+            if (initialized && isActiveAndEnabled) FitDraft();
+        }
+
+        private void FitDraft()
+        {
+            // Reserve the header and raid controls. The authored row spans y = 296..860 at 1080p.
+            const float top = 296f, bottom = 220f, rowHeight = 564f;
+            var bounds = ((RectTransform)transform).rect;
+            float scale = Mathf.Clamp(Mathf.Min((bounds.width - 520f) / 1400f,
+                (bounds.height - top - bottom) / rowHeight), .45f, 1f);
+            cardLayout.localScale = Vector3.one * scale;
+            cardLayout.anchoredPosition = new Vector2(0, (scale - 1f) * (top - bottom) * .5f);
+
+            if (revealButton != null)
+            {
+                // Allow the central reveal button to grow on hover without covering Raid.
+                var rect = (RectTransform)revealButton.transform;
+                float maxX = bounds.width * .5f - 610f - rect.rect.width * .54f;
+                rect.anchoredPosition = new Vector2(Mathf.Min(18f, maxX), rect.anchoredPosition.y);
+            }
+
+            // On wide screens the last owned icons need to wrap to the next column earlier.
+            if (ownedLayout.TryGetComponent<GridLayoutGroup>(out var grid))
+            {
+                float room = bounds.height - grid.padding.vertical;
+                int rows = Mathf.FloorToInt(room / (grid.cellSize.y + grid.spacing.y));
+                grid.constraintCount = Mathf.Clamp(rows, 1, 6);
+            }
+        }
+
         private void OnEnable()
         {
             Initialize();
             if (!initialized) return;
+            FitDraft();
             LocalizationCatalog.Changed += RefreshLanguage;
             progression.TraitCardStateChanged += Refresh;
             progression.TraitCardProgressReset += HandleProgressReset;
@@ -112,7 +153,7 @@ namespace CursorHunter.Progression
             SoundEffects.StopOwner(this);
             StopAllCoroutines();
             if (flipGroup != null) flipGroup.CancelReveal();
-            busy = false;
+            busy = rerolling = false;
             if (flyingIcon != null) flyingIcon.gameObject.SetActive(false);
             if (arrivingIcon != null)
             {
@@ -125,7 +166,7 @@ namespace CursorHunter.Progression
         /// <summary>Also available for an authored Button's OnClick event.</summary>
         public void RevealCards()
         {
-            if (!initialized || busy || !isActiveAndEnabled) return;
+            if (!initialized || busy || presentationPaused || !isActiveAndEnabled) return;
             if (!available)
             {
                 try { available = progression.PrepareTraitCards(); }
@@ -134,22 +175,7 @@ namespace CursorHunter.Progression
             }
             if (!available) { Refresh(); return; }
             var state = progression.TraitCards;
-            if (state.Revealed)
-            {
-                if (!state.CanReroll) { Refresh(); return; }
-                busy = true;
-                if (!progression.RerollTraitCards())
-                {
-                    busy = false; Refresh(); ShowFailure(true); return;
-                }
-                var candidates = state.CandidateIds;
-                for (int i = 0; i < slots.Length; i++)
-                    slots[i].Display(i < candidates.Count ? progression.GetTraitCard(candidates[i]) : null, false, false);
-                RefreshCounters();
-                SoundEffects.Play(SoundCue.TraitCardReroll, 0.30f, owner: this);
-                PlayReveal();
-                return;
-            }
+            if (state.Revealed) return;
             if (!state.CanReveal) { Refresh(); return; }
             busy = true;
             if (!progression.RevealTraitCards())
@@ -157,12 +183,34 @@ namespace CursorHunter.Progression
                 busy = false; Refresh(); ShowFailure(true); return;
             }
             RefreshCounters();
+            foreach (var slot in slots)
+                if (slot.CardId != null) slot.BeginReveal();
+            PlayReveal();
+        }
+
+        private void Reroll(int index)
+        {
+            if (busy || !available || presentationPaused || !isActiveAndEnabled ||
+                index >= slots.Length || !progression.TraitCards.CanReroll(index)) return;
+            busy = true;
+            if (!progression.RerollTraitCard(index))
+            {
+                busy = false;
+                ShowFailure(true);
+                return;
+            }
+
+            rerolling = true;
+            foreach (var slot in slots) slot.SetInputEnabled(false);
+            var card = progression.GetTraitCard(progression.TraitCards.CandidateIds[index]);
+            slots[index].BeginReveal(card);
+            RefreshCounters();
+            SoundEffects.Play(SoundCue.TraitCardReroll, 0.30f, owner: this);
             PlayReveal();
         }
 
         private void PlayReveal()
         {
-            foreach (var slot in slots) if (slot.CardId != null) slot.BeginReveal();
             if (flipGroup != null && flipGroup.PlayReveal()) return;
             // Without an authored group the paid cards still open, just without the flip.
             foreach (var slot in slots) slot.CompleteReveal();
@@ -172,12 +220,15 @@ namespace CursorHunter.Progression
         private void FinishReveal()
         {
             busy = false;
-            Refresh();
+            if (!rerolling) { Refresh(); return; }
+            rerolling = false;
+            foreach (var slot in slots) slot.SetInputEnabled(true);
+            RefreshCounters();
         }
 
         private void Select(TraitCardSlot selected)
         {
-            if (busy || !available || !selected.IsSelectable) return;
+            if (busy || presentationPaused || !available || !selected.IsSelectable) return;
             string id = selected.CardId;
             Vector3 source = transform.InverseTransformPoint(selected.Icon.rectTransform.position);
             Vector2 sourceSize = SizeInCanvas(selected.Icon.rectTransform);
@@ -254,7 +305,12 @@ namespace CursorHunter.Progression
             if (!available)
             {
                 foreach (var slot in slots) slot.Display(null, false, false);
-                if (revealButton != null) revealButton.interactable = true; // retry a failed initial save
+                foreach (var button in rerollButtons) button.gameObject.SetActive(false);
+                if (revealButton != null)
+                {
+                    revealButton.gameObject.SetActive(true);
+                    revealButton.interactable = true; // retry a failed initial save
+                }
                 ShowFailure();
                 return;
             }
@@ -283,7 +339,18 @@ namespace CursorHunter.Progression
             if (levelText != null) levelText.text = levelTextFormat == "{0}" ? state.Level.ToString(CultureInfo.InvariantCulture) :
                 LocalizationCatalog.Format("trait_card.ui.level", levelTextFormat, state.Level);
             if (revealCostText != null) revealCostText.text = state.Complete ? "—" : state.RevealCost.ToString();
-            if (revealButton != null) revealButton.interactable = !busy && (state.Revealed ? state.CanReroll : state.CanReveal);
+            bool showRerolls = state.Revealed && (!busy || rerolling);
+            if (revealButton != null)
+            {
+                revealButton.gameObject.SetActive(!showRerolls);
+                revealButton.interactable = !busy && state.CanReveal;
+            }
+            int count = showRerolls ? state.CandidateIds.Count : 0;
+            for (int i = 0; i < rerollButtons.Length; i++)
+            {
+                rerollButtons[i].gameObject.SetActive(i < count);
+                if (i < count) rerollButtons[i].Display(state.CanReroll(i), busy);
+            }
             bool showCost = !state.Complete && !busy && !state.Revealed;
             bool hasCostView = revealButtonCostView != null && revealButtonCostHeading != null && revealButtonCostValue != null;
             if (hasCostView)
@@ -301,7 +368,6 @@ namespace CursorHunter.Progression
                 revealButtonText.text = state.Complete ? LocalizationCatalog.Get("trait_card.ui.complete", "모든 특성 획득") :
                     busy ? (state.Revealed ? LocalizationCatalog.Get("trait_card.ui.revealing", "공개 중…") :
                         LocalizationCatalog.Get("trait_card.ui.taking", "획득 중…")) :
-                    state.Revealed ? LocalizationCatalog.Format("trait_card.ui.rerolls", "남은 재설정 : {0}", state.RemainingRerolls) :
                     LocalizationCatalog.Format("trait_card.ui.reveal_cost", "특성 카드 공개\n{0}", state.RevealCost);
             }
             if (statusText != null)

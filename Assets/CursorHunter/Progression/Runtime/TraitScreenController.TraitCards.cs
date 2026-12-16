@@ -58,22 +58,26 @@ namespace CursorHunter.Progression
 
         public bool PrepareTraitCards() => NotifyTraitCardChange(TraitCards.Prepare());
         public bool RevealTraitCards() => NotifyTraitCardChange(TraitCards.Reveal());
-        public bool RerollTraitCards()
+        public bool RerollTraitCard(int index)
         {
             var cards = TraitCards;
-            if (!_guaranteeDiamondOnNextReroll) return NotifyTraitCardChange(cards.Reroll());
+            if (!cards.CanReroll(index)) return false;
+            if (!_guaranteeDiamondOnNextReroll) return NotifyTraitCardChange(cards.Reroll(index));
+
             var eligible = _newTraitDefinitions.Where(card => card.rank == TraitCardRank.Diamond &&
-                !cards.OwnedIds.Contains(card.stableId)).Select(card => card.stableId).ToArray();
+                !cards.OwnedIds.Contains(card.stableId) && !cards.CandidateIds.Contains(card.stableId)).ToArray();
+            // Keep the reservation when all remaining diamonds are already visible.
             if (eligible.Length == 0)
             {
-                // A diamond may have been acquired after the cheat was scheduled.
-                _guaranteeDiamondOnNextReroll = false;
-                return NotifyTraitCardChange(cards.Reroll());
+                if (!HasUnownedDiamondTraitCardForTesting()) _guaranteeDiamondOnNextReroll = false;
+                return NotifyTraitCardChange(cards.Reroll(index));
             }
-            bool saved = cards.RerollWithGuaranteedCandidateForTesting(eligible);
+            string guaranteed = eligible[UnityEngine.Random.Range(0, eligible.Length)].stableId;
+            bool saved = cards.Reroll(index, guaranteed);
             if (saved) _guaranteeDiamondOnNextReroll = false;
             return NotifyTraitCardChange(saved);
         }
+
         public bool SelectTraitCard(string id) => NotifyTraitCardChange(TraitCards.Select(id));
 
         public bool HasUnownedDiamondTraitCardForTesting()
