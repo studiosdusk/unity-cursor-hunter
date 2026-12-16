@@ -20,6 +20,10 @@ namespace CursorHunter.App.Editor
         private const string BackdropPath = "Assets/CursorHunter/Progression/Prefabs/ProgressionUiBackdrop.prefab";
         private const string MushroomPath = "Assets/DownLoadAssets/MonsterAsset/2D Minimal-EnemyMonster/EnemyMonster 2/ResourcesData/Sprites/Walker/Walker_Mushroom/Body.png";
         private const string PopupPath = "Assets/DownLoadAssets/Casual_GUI/GUI Pro-SimpleCasual/ResourcesData/Sprites/Components/Popup/Popup_Demo_Dark/Popup03_Frame1.png";
+        private const string Components = "Assets/DownLoadAssets/Casual_GUI/GUI Pro-SimpleCasual/ResourcesData/Sprites/Components/";
+        private const string RoundedPath = Components + "Frame/Frame_Custom/ListFrame00_White.png";
+        private const string CheckPath = Components + "Icon_PictoIcons/128/PictoIcon_Symbol_Check.Png";
+        private static readonly Color Green = new Color32(184, 245, 138, 255);
         private const string IconRoot = "Assets/DownLoadAssets/IconPack/2D Minimal-IconPack/Icons/512/";
         private static readonly Color Gold = new Color32(255, 194, 82, 255);
         private static readonly Color Sky = new Color32(120, 199, 242, 255);
@@ -53,10 +57,10 @@ namespace CursorHunter.App.Editor
                 RectTransform menu = Node("Menu", root);
                 Stretch(menu);
                 Assign(controller, "menu", menu.gameObject.AddComponent<CanvasGroup>());
-                RectTransform card = Node("SettingsCard", menu, 0, 0, 1000, 840);
+                RectTransform card = Node("SettingsCard", menu, 0, 0, 1000, 920);
                 Assign(controller, "settingsCard", card);
 
-                var title = Text("Title", card, Caption("title"), 88, Gold, 0, 345, 680, 124);
+                var title = Text("Title", card, Caption("title"), 88, Gold, 0, 378, 680, 124);
                 title.transform.localRotation = Quaternion.Euler(0, 0, 3);
                 Assign(controller, "titleText", title);
                 var mushroom = ImageAt("Mushroom", title.transform, Load<Sprite>(MushroomPath),
@@ -64,19 +68,29 @@ namespace CursorHunter.App.Editor
                 mushroom.rectTransform.localRotation = Quaternion.Euler(0, 0, -13);
                 Assign(controller, "mushroom", mushroom.rectTransform);
 
-                Assign(controller, "music", Row(card, "Music", Caption("music"), 209));
-                Assign(controller, "sound", Row(card, "Sound", Caption("sound"), 107));
-                Assign(controller, "fullscreen", Row(card, "Fullscreen", Caption("display.mode"), 5, Caption("fullscreen")));
-                Assign(controller, "resolution", Row(card, "Resolution", Caption("resolution"), -97, "1920 × 1080"));
-                Assign(controller, "language", Row(card, "Language", Caption("language"), -199, Caption("language.name.ko")));
+                Assign(controller, "music", Row(card, "Music", Caption("music"), 240));
+                Assign(controller, "sound", Row(card, "Sound", Caption("sound"), 144));
+                Assign(controller, "fullscreen", Row(card, "Fullscreen", Caption("fullscreen"), 48));
+                Assign(controller, "resolution", Row(card, "Resolution", Caption("resolution"), -48, "1920 × 1080"));
+                Assign(controller, "language", Row(card, "Language", Caption("language"), -144, Caption("language.name.ko")));
 
-                ActionButton(controller, card, "close", Caption("back"), -292, -345, 229, 48, Gold);
-                ActionButton(controller, card, "apply", Caption("display.apply"), 0, -345, 229, 48, Muted);
-                ActionButton(controller, card, "quit", Caption("quit"), 292, -345, 264, 48, Coral);
+                var back = ActionButton(controller, card, "close", Caption("back"), -292, -410, 229, 48, Gold);
+                var apply = ActionButton(controller, card, "apply", Caption("display.apply"), 0, -410, 229, 48, Muted);
+                ActionButton(controller, card, "quit", Caption("quit"), 292, -410, 264, 48, Coral);
                 var reset = ActionButton(controller, menu, "reset", Caption("reset"), -159, 57, 260, 30, Muted);
                 reset.anchorMin = reset.anchorMax = new Vector2(1, 0);
 
-                BuildResolutionPicker(root, controller, Caption);
+                // Automatic navigation skips the checkbox because its center differs from the fields.
+                var controls = card.GetComponentsInChildren<SettingsMenuRow>().Select(row => row.Control).ToArray();
+                for (int i = 0; i < controls.Length; i++)
+                    controls[i].navigation = new Navigation
+                    {
+                        mode = Navigation.Mode.Explicit,
+                        selectOnUp = i > 0 ? controls[i - 1] : null,
+                        selectOnDown = i + 1 < controls.Length ? controls[i + 1] : back.GetComponent<Button>()
+                    };
+
+                BuildDropdown(root, controller, apply, Caption);
                 BuildConfirmation(root, controller, Caption);
                 controller.ApplyModifiedPropertiesWithoutUndo();
                 if (PrefabUtility.SaveAsPrefabAsset(root.gameObject, PrefabPath) == null)
@@ -98,7 +112,21 @@ namespace CursorHunter.App.Editor
             label.alignment = TextAlignmentOptions.MidlineLeft;
             label.rectTransform.pivot = new Vector2(0, 0.5f);
             Assign(serialized, "label", label);
-            if (option == null)
+            if (name == "Fullscreen")
+            {
+                var toggle = rect.gameObject.AddComponent<Toggle>();
+                var border = FieldFrame("Checkbox", rect, -84, 62, 62, 10);
+                float rightPadding = rect.rect.xMax - border.rectTransform.anchoredPosition.x - 48f;
+                rect.GetComponent<Image>().raycastPadding = new Vector4(0, 0, rightPadding, 0);
+                toggle.transition = Selectable.Transition.None;
+                toggle.toggleTransition = Toggle.ToggleTransition.None;
+                toggle.targetGraphic = border;
+                toggle.graphic = ImageAt("Check", border.transform, Load<Sprite>(CheckPath), Green, 0, 0, 44, 44);
+                toggle.isOn = true;
+                Assign(serialized, "toggle", toggle);
+                Assign(serialized, "border", border);
+            }
+            else if (option == null)
             {
                 var track = Node(name + "VolumeSlider", rect, 95, 0, 420, 82);
                 var slider = track.gameObject.AddComponent<Slider>();
@@ -116,33 +144,43 @@ namespace CursorHunter.App.Editor
             }
             else
             {
-                var value = Text(name + "Value", rect, option, 44, Color.white, 168, 0, 380, 80);
+                var frame = FieldFrame(name + "Field", rect, 169, 568, 84, 14);
+                var value = Text(name + "Value", frame.transform, option, 44, Color.white, -30, 0, 452, 76);
+                value.alignment = TextAlignmentOptions.MidlineLeft;
+                var arrow = Node("Expand", frame.transform, 234, 0, 36, 22);
+                foreach (int side in new[] { -1, 1 })
+                {
+                    var line = Rounded(side < 0 ? "Downstroke" : "Upstroke", arrow, Muted,
+                        side * 7.5f, 0, 24, 5, 2.5f);
+                    line.rectTransform.localRotation = Quaternion.Euler(0, 0, side * 42f);
+                }
+                Assign(serialized, "field", MakeButton(frame, false));
+                Assign(serialized, "border", frame);
+                Assign(serialized, "chevron", arrow);
                 Assign(serialized, "value", value);
-                bool dropdown = name == "Resolution";
-                Assign(serialized, "cycle", MakeButton(value, dropdown));
-                if (dropdown)
-                {
-                    value.rectTransform.sizeDelta = new Vector2(540, 82);
-                    var arrow = ImageAt("Expand", value.transform, Load<Sprite>(IconRoot + "UI_Common_Arrow_04_Yellow_Right.png"),
-                        Color.white, 240, 0, 50, 50);
-                    arrow.rectTransform.localRotation = Quaternion.Euler(0, 0, -90);
-                }
-                else
-                {
-                    Assign(serialized, "previous", Arrow(rect, "Left", -72));
-                    Assign(serialized, "next", Arrow(rect, "Right", 408));
-                }
             }
             serialized.ApplyModifiedPropertiesWithoutUndo();
             return row;
         }
 
-        private static Button Arrow(Transform parent, string direction, float x)
+        private static Image Rounded(string name, Transform parent, Color color,
+            float x, float y, float width, float height, float radius)
         {
-            var arrow = ImageAt(direction, parent, Load<Sprite>(IconRoot + "UI_Common_Arrow_04_Yellow_" +
-                direction + ".png"), Color.white, x, 0, 50, 50);
-            arrow.raycastPadding = new Vector4(-18, -16, -18, -16);
-            return MakeButton(arrow, true);
+            var image = ImageAt(name, parent, Load<Sprite>(RoundedPath), color, x, y, width, height);
+            image.type = Image.Type.Sliced;
+            image.preserveAspect = false;
+            image.pixelsPerUnitMultiplier = image.sprite.border.x / radius;
+            return image;
+        }
+
+        private static Image FieldFrame(string name, Transform parent, float x, float width, float height, float radius)
+        {
+            var frame = Rounded(name, parent, SettingsMenuRow.BorderColor, x, 0, width, height, radius);
+            var face = Rounded("Face", frame.transform, new Color32(20, 35, 48, 255),
+                0, 0, width - 6, height - 6, radius - 3);
+            Stretch(face.rectTransform);
+            face.rectTransform.sizeDelta = new Vector2(-6, -6);
+            return frame;
         }
 
         private static Button MakeButton(Graphic target, bool hover)
@@ -171,37 +209,38 @@ namespace CursorHunter.App.Editor
             return label.rectTransform;
         }
 
-        private static void BuildResolutionPicker(Transform root, SerializedObject controller, Func<string, string> caption)
+        private static void BuildDropdown(Transform root, SerializedObject controller, RectTransform footer,
+            Func<string, string> caption)
         {
-            var overlay = Node("ResolutionPicker", root);
+            var overlay = Node("Dropdown", root);
             Stretch(overlay);
-            var shade = ImageAt("Backdrop", overlay, null, new Color32(3, 10, 21, 120));
+            var shade = ImageAt("Backdrop", overlay, null, Color.clear);
             Stretch(shade.rectTransform);
             var backdrop = MakeButton(shade, false);
             backdrop.transition = Selectable.Transition.None;
             backdrop.navigation = new Navigation { mode = Navigation.Mode.None };
-            var picker = overlay.gameObject.AddComponent<ResolutionPicker>();
-            Assign(controller, "resolutionPicker", picker);
+            var picker = overlay.gameObject.AddComponent<SettingsDropdown>();
+            Assign(controller, "dropdown", picker);
             var view = new SerializedObject(picker);
             Assign(view, "backdrop", backdrop);
-            var card = ImageAt("ResolutionCard", overlay, Load<Sprite>(PopupPath), Color.white, 0, 0, 940, 730);
-            card.type = Image.Type.Sliced;
-            card.raycastTarget = true;
-            Assign(view, "panel", card.rectTransform);
-            Assign(controller, "resolutionTitle", Text("ResolutionTitle", card.transform, caption("resolution.choose"),
-                51, Gold, 0, 292, 790, 86));
-            var back = Text("ResolutionBack", card.transform, caption("back"), 41, Gold, 0, -293, 260, 80);
-            Assign(controller, "resolutionBack", back);
-            Assign(view, "back", MakeButton(back, true));
+            Assign(view, "footer", footer);
+            var panel = FieldFrame("List", overlay, -115, 568, 252, 14);
+            panel.raycastTarget = true;
+            panel.rectTransform.pivot = Vector2.up;
+            panel.rectTransform.anchoredPosition = new Vector2(-115, -96);
+            Assign(view, "panel", panel.rectTransform);
 
-            var viewport = ImageAt("Viewport", card.transform, null, Color.clear, -10, 0, 844, 468);
+            var viewport = ImageAt("Viewport", panel.transform, null, Color.clear);
+            Stretch(viewport.rectTransform);
+            viewport.rectTransform.offsetMin = new Vector2(6, 6);
+            viewport.rectTransform.offsetMax = new Vector2(-18, -6);
             viewport.raycastTarget = true;
             viewport.gameObject.AddComponent<RectMask2D>();
             var scroll = viewport.gameObject.AddComponent<ScrollRect>();
             Assign(view, "scroll", scroll);
             scroll.horizontal = false;
             scroll.movementType = ScrollRect.MovementType.Clamped;
-            scroll.scrollSensitivity = 64;
+            scroll.scrollSensitivity = 60;
             scroll.viewport = viewport.rectTransform;
             var content = Node("Options", viewport.transform);
             scroll.content = content;
@@ -209,40 +248,46 @@ namespace CursorHunter.App.Editor
             content.anchorMin = Vector2.up;
             content.anchorMax = Vector2.one;
 
-            var track = ImageAt("Track", card.transform, null, new Color32(14, 26, 43, 200), 426, 0, 12, 456);
+            var track = ImageAt("Track", panel.transform, null, new Color32(50, 73, 91, 255));
+            track.rectTransform.anchorMin = Vector2.right;
+            track.rectTransform.anchorMax = Vector2.one;
+            track.rectTransform.sizeDelta = new Vector2(7, -26);
+            track.rectTransform.anchoredPosition = new Vector2(-12, 0);
             track.raycastTarget = true;
+            track.raycastPadding = new Vector4(-4, -6, -7, -6);
             var bar = track.gameObject.AddComponent<Scrollbar>();
             bar.navigation = new Navigation { mode = Navigation.Mode.None };
-            var handle = ImageAt("Handle", track.transform, null, Sky);
-            handle.raycastTarget = true;
+            var handle = Rounded("Handle", track.transform, Sky, 0, 0, 7, 30, 3.5f);
             Stretch(handle.rectTransform);
             bar.targetGraphic = handle;
             bar.handleRect = handle.rectTransform;
             bar.direction = Scrollbar.Direction.BottomToTop;
             scroll.verticalScrollbar = bar;
+            scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
 
-            var row = ImageAt("ResolutionOption", content,
-                Load<Sprite>("Assets/DownLoadAssets/Casual_GUI/GUI Pro-SimpleCasual/ResourcesData/Sprites/Components/Frame/Frame_Custom/ListFrame00_White.png"),
-                Color.white, 0, -39, 840, 72);
+            var row = Rounded("Option", content, Color.white, 0, -30, 544, 60, 8);
             row.rectTransform.anchorMin = row.rectTransform.anchorMax = new Vector2(.5f, 1);
-            row.type = Image.Type.Sliced;
-            row.pixelsPerUnitMultiplier = 3f;
             var button = MakeButton(row, false);
             Assign(view, "itemTemplate", button);
             var colors = button.colors;
             colors.fadeDuration = .08f;
-            colors.normalColor = new Color32(22, 38, 57, 220);
+            colors.normalColor = Color.clear;
             colors.highlightedColor = new Color32(54, 89, 125, 255);
             colors.selectedColor = new Color32(46, 75, 109, 255);
             colors.pressedColor = new Color32(37, 61, 92, 255);
             button.colors = colors;
-            ImageAt("Selected", row.transform, Load<Sprite>(IconRoot + "UI_Common_Check_01_Green.png"),
-                Color.white, -375, 0, 44, 44);
-            Text("OptionSize", row.transform, "1920 × 1080", 36, Color.white, -202, 0, 290, 65);
-            Text("OptionAspect", row.transform, "16:9", 27, Muted, 14, 0, 120, 60);
-            Text("OptionCurrent", row.transform, caption("resolution.current"), 26, Sky, 135, 0, 116, 60);
-            Text("OptionRecommended", row.transform, caption("resolution.recommended"), 26,
-                new Color32(184, 245, 138, 255), 300, 0, 208, 60);
+            ImageAt("Selected", row.transform, Load<Sprite>(CheckPath), Green, -244, 0, 30, 30);
+            Text("OptionSize", row.transform, "1920 × 1080", 32, Color.white, -105, 0, 220, 56)
+                .alignment = TextAlignmentOptions.MidlineLeft;
+            Text("OptionAspect", row.transform, "16:9", 24, Muted, 45, 0, 80, 52);
+            Text("OptionCurrent", row.transform, caption("resolution.current"), 21, Sky, 176, 13, 156, 26)
+                .alignment = TextAlignmentOptions.MidlineRight;
+            Text("OptionRecommended", row.transform, caption("resolution.recommended"), 21, Green, 176, -13, 156, 26)
+                .alignment = TextAlignmentOptions.MidlineRight;
+            var option = Text("OptionLanguage", row.transform, caption("language.name.ko"), 34, Color.white,
+                15, 0, 460, 56);
+            option.alignment = TextAlignmentOptions.MidlineLeft;
+            option.gameObject.SetActive(false);
             row.gameObject.SetActive(false);
             view.ApplyModifiedPropertiesWithoutUndo();
             overlay.gameObject.SetActive(false);

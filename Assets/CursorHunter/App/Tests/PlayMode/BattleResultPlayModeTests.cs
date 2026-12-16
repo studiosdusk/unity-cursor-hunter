@@ -110,8 +110,8 @@ namespace CursorHunter.App.Tests
                 // Main keeps the optional collection heading hidden. Exercise its binding as well.
                 Label("Artifact_Canvas/ArtifactTitle").gameObject.SetActive(true);
                 app.ShowSettings();
-                var right = row.Find("Right").GetComponent<Button>();
-                for (int i = 0; i < 3; i++) right.onClick.Invoke();
+                yield return SettingsPanelPlayModeTests.WaitForLanguageField(row);
+                SettingsPanelPlayModeTests.ChooseLanguage(row, "en");
                 yield return WaitFor("en");
                 Assert.That(Label("Artifact_Canvas/ArtifactTitle").text, Is.EqualTo("Relic Collection"));
                 app.CloseSettings();
@@ -128,7 +128,7 @@ namespace CursorHunter.App.Tests
                     RunSettlementPolicy.Eligible, 15, 1, 5, 1, null, null, 78));
                 app.ShowSettings();
                 var elapsed = Get<float>(_view, "_clock");
-                row.Find("Left").GetComponent<Button>().onClick.Invoke();
+                SettingsPanelPlayModeTests.ChooseLanguage(row, "ko");
                 yield return WaitFor("ko");
                 Assert.That(_view.IsVisible, Is.True);
                 Assert.That(Get<float>(_view, "_clock"), Is.EqualTo(elapsed));

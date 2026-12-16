@@ -36,14 +36,19 @@ namespace CursorHunter.Combat.Tests
         }
 
         [UnityTest]
-        public IEnumerator FiveSkillClipsArePresentAndTornadoLoopIsEmpty()
+        public IEnumerator SelectedCombatClipsArePresentAndTornadoCastIsSilent()
         {
-            var cues = new[] { SoundCue.TornadoCast, SoundCue.Headshot,
-                SoundCue.FlameExhaust, SoundCue.MagicBall, SoundCue.Pet };
+            var cues = new[] { SoundCue.TornadoWind, SoundCue.TornadoHit, SoundCue.Thunder,
+                SoundCue.FlameExhaust, SoundCue.Pet, SoundCue.CombatBossDeath };
             var clips = cues.Select(Clip).ToArray();
             Assert.That(clips.All(clip => clip != null && clip.length > 0f), Is.True);
-            Assert.That(clips.Distinct().Count(), Is.EqualTo(5));
-            Assert.That(Clip(SoundCue.TornadoWind), Is.Null);
+            Assert.That(clips.Distinct().Count(), Is.EqualTo(6));
+            CollectionAssert.AreEqual(new[] { "TornadoWind_PlinkFX_01", "TornadoHit_PlinkFX_03",
+                "Thunder_PlinkFX_01", "FlameSlash_PlinkFX_02", "PetPunch_PlinkFX_01",
+                "BossDefeat_PlinkFX_01" }, clips.Select(clip => clip.name));
+            Assert.That(Clip(SoundCue.TornadoCast), Is.Null);
+            Assert.That(Clip(SoundCue.Headshot), Is.Not.Null);
+            Assert.That(Clip(SoundCue.MagicBall), Is.Not.Null);
             yield return null;
         }
 

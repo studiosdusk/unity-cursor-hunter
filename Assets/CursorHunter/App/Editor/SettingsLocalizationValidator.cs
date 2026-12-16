@@ -38,7 +38,13 @@ namespace CursorHunter.App.Editor
                 canvas.renderMode = RenderMode.WorldSpace;
                 ((RectTransform)root.transform).sizeDelta = new Vector2(1920, 1080);
                 root.transform.Find("ConfirmationRoot").gameObject.SetActive(true);
-                root.transform.Find("ResolutionPicker").gameObject.SetActive(true);
+                var dropdown = root.GetComponentInChildren<SettingsDropdown>(true);
+                if (dropdown == null)
+                {
+                    issues.Add("SettingsPanel에 드롭다운이 없습니다. Build Settings Screen으로 프리팹을 다시 생성하세요.");
+                    return issues;
+                }
+                dropdown.gameObject.SetActive(true);
                 var panel = root.GetComponent<SettingsPanelController>();
                 var labels = root.GetComponentsInChildren<TMP_Text>(true).ToDictionary(t => t.name);
                 var typography = LocalizedTypography.Settings;
@@ -74,9 +80,7 @@ namespace CursorHunter.App.Editor
                         var row = text.GetComponentInParent<SettingsMenuRow>();
                         if (row != null && text == row.Label)
                         {
-                            var control = row.Control.transform as RectTransform;
-                            var left = row.transform.Find("Left") as RectTransform;
-                            if (left != null) control = left;
+                            var control = row.ControlBounds;
                             float gap = control.anchoredPosition.x + control.rect.xMin -
                                 (rect.anchoredPosition.x + bounds.max.x * SettingsMenuRow.SelectedScale);
                             if (gap < 8f) reasons.Add($"선택 시 조작부 여백 {gap:0.#}");
@@ -88,7 +92,8 @@ namespace CursorHunter.App.Editor
                     }
 
                     foreach (var (label, key) in panel.MenuLabels(code)) Check(label, key);
-                    foreach (string state in new[] { "fullscreen", "display.windowed" }) Check(labels["FullscreenValue"], "settings." + state);
+                    Check(labels["OptionLanguage"], "settings.language.name." + code);
+                    Check(labels["OptionAspect"], "resolution.aspect", "1.99:1");
                     Check(labels["OptionCurrent"], "settings.resolution.current");
                     Check(labels["OptionRecommended"], "settings.resolution.recommended");
                     Check(labels["OptionSize"], "resolution.size", "15360 × 8640");

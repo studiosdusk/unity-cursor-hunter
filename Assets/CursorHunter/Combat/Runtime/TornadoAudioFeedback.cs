@@ -18,7 +18,7 @@ namespace CursorHunter.Combat
         {
             if (_paused) return;
             float target = activeCount > 0
-                ? Mathf.Clamp01(volume) * 0.24f * Mathf.Min(1.12f, 1f + (activeCount - 1) * 0.04f)
+                ? Mathf.Clamp01(volume) * Mathf.Min(1.12f, 1f + (activeCount - 1) * 0.04f)
                 : 0f;
             _windVolume = Mathf.MoveTowards(_windVolume, target, Mathf.Max(0f, deltaTime) * WindFadeSpeed);
             if (activeCount > 0 && _windVolume > 0f && !SoundEffects.IsPlaying(_wind))
