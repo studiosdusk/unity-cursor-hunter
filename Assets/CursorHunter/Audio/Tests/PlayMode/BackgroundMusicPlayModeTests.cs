@@ -12,6 +12,9 @@ namespace CursorHunter.Audio.Tests
         private AudioClip _upgrade;
         private AudioClip _combat;
         private AudioClip _boss;
+        private AudioClip _originalUpgrade;
+        private AudioClip _originalCombat;
+        private AudioClip _originalBoss;
         private float _listenerVolume;
 
         [UnitySetUp]
@@ -22,18 +25,18 @@ namespace CursorHunter.Audio.Tests
             ResetRuntime();
             _catalog = Resources.Load<MusicCatalog>("Audio/MusicCatalog");
             Assert.That(_catalog, Is.Not.Null);
-            Assert.That(_catalog.upgrade, Is.Null);
-            Assert.That(_catalog.normalCombat, Is.Null);
-            Assert.That(_catalog.bossCombat, Is.Null);
+            _originalUpgrade = _catalog.upgrade;
+            _originalCombat = _catalog.normalCombat;
+            _originalBoss = _catalog.bossCombat;
             yield return null;
         }
 
         [UnityTearDown]
         public IEnumerator TearDown()
         {
-            _catalog.upgrade = null;
-            _catalog.normalCombat = null;
-            _catalog.bossCombat = null;
+            _catalog.upgrade = _originalUpgrade;
+            _catalog.normalCombat = _originalCombat;
+            _catalog.bossCombat = _originalBoss;
             ResetRuntime();
             if (_upgrade != null) Object.Destroy(_upgrade);
             if (_combat != null) Object.Destroy(_combat);
@@ -43,8 +46,28 @@ namespace CursorHunter.Audio.Tests
         }
 
         [UnityTest]
+        public IEnumerator CatalogReferencesSelectedTracks()
+        {
+            Assert.That(_catalog.upgrade, Is.Not.Null);
+            Assert.That(_catalog.upgrade.name, Is.EqualTo("Cursor Hunter - Indie Battle"));
+            Assert.That(_catalog.upgrade.loadType, Is.EqualTo(AudioClipLoadType.Streaming));
+            Assert.That(_catalog.upgrade.loadInBackground, Is.True);
+            Assert.That(_catalog.upgrade.preloadAudioData, Is.False);
+            Assert.That(_catalog.normalCombat, Is.Not.Null);
+            Assert.That(_catalog.normalCombat.name, Is.EqualTo("Cursor Hunter - Field Battle"));
+            Assert.That(_catalog.normalCombat.loadType, Is.EqualTo(AudioClipLoadType.Streaming));
+            Assert.That(_catalog.normalCombat.loadInBackground, Is.True);
+            Assert.That(_catalog.normalCombat.preloadAudioData, Is.False);
+            Assert.That(_catalog.bossCombat, Is.SameAs(_catalog.normalCombat));
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator EmptySlotsStaySilentAndDoNotAllocate()
         {
+            _catalog.upgrade = null;
+            _catalog.normalCombat = null;
+            _catalog.bossCombat = null;
             Assert.That(Resources.Load<AudioClip>("Audio/PeacefulFantasyLoop"), Is.Null);
             BackgroundMusic.SetCue(MusicCue.Upgrade);
             BackgroundMusic.SetCue(MusicCue.NormalCombat);

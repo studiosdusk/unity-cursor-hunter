@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using System.Collections;
 using System.Linq;
+using CursorHunter.Audio;
 using CursorHunter.Data;
 using NUnit.Framework;
 using TMPro;
@@ -20,6 +21,76 @@ namespace CursorHunter.App.Tests
             var table = AssetDatabase.LoadAssetAtPath<StringTable>(
                 $"Assets/CursorHunter/App/Localization/Settings_{code}.asset");
             return table.GetEntry(key).Value;
+        }
+
+        [UnityTest]
+        public IEnumerator MusicSliderControlsBothTracksAndRestoresItsSavedValue()
+        {
+            const string preference = "CursorHunter.Settings.MusicVolume";
+            bool hadPreference = PlayerPrefs.HasKey(preference);
+            float previousVolume = PlayerPrefs.GetFloat(preference, 1f);
+            float listenerVolume = AudioListener.volume;
+            AudioListener.volume = 0f;
+            var canvas = new GameObject("Music Settings Test", typeof(Canvas));
+            canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+            yield return LocalizationSettings.InitializationOperation;
+            try
+            {
+                GameSettingsStore.SetMusicVolume(1f);
+                BackgroundMusic.Stop();
+                BackgroundMusic.SetCue(MusicCue.Upgrade);
+                var catalog = Resources.Load<MusicCatalog>("Audio/MusicCatalog");
+                var source = GameObject.Find("CursorHunter_BackgroundMusic").GetComponent<AudioSource>();
+                IEnumerator WaitForPlayback(AudioClip clip)
+                {
+                    float until = Time.realtimeSinceStartup + 10f;
+                    while ((source.clip != clip || !source.isPlaying) && Time.realtimeSinceStartup < until)
+                    {
+                        BackgroundMusic.Tick(Time.unscaledDeltaTime);
+                        yield return null;
+                    }
+                    Assert.That(source.clip, Is.SameAs(clip));
+                    Assert.That(source.isPlaying, Is.True, "Streaming music did not start.");
+                }
+                yield return WaitForPlayback(catalog.upgrade);
+                BackgroundMusic.Tick(10f);
+                Assert.That(source.clip, Is.SameAs(catalog.upgrade));
+
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/CursorHunter/App/Prefabs/SettingsPanel.prefab");
+                var panel = Object.Instantiate(prefab, canvas.transform);
+                var slider = panel.GetComponentsInChildren<Slider>(true)
+                    .Single(value => value.name == "MusicVolumeSlider");
+                slider.value = 0.4f;
+                BackgroundMusic.Tick(10f);
+                Assert.That(GameSettingsStore.MusicVolume, Is.EqualTo(0.4f).Within(0.001f));
+                Assert.That(source.volume, Is.EqualTo(catalog.volume * 0.4f).Within(0.001f));
+
+                BackgroundMusic.SetCue(MusicCue.NormalCombat);
+                BackgroundMusic.Tick(10f);
+                yield return WaitForPlayback(catalog.normalCombat);
+                BackgroundMusic.Tick(10f);
+                Assert.That(source.clip, Is.SameAs(catalog.normalCombat));
+                Assert.That(source.volume, Is.EqualTo(catalog.volume * 0.4f).Within(0.001f));
+
+                slider.value = 0f;
+                BackgroundMusic.Tick(10f);
+                Assert.That(source.volume, Is.Zero.Within(0.001f));
+                panel.SetActive(false);
+                panel.SetActive(true);
+                Assert.That(slider.value, Is.Zero.Within(0.001f));
+                yield return null;
+            }
+            finally
+            {
+                canvas.SetActive(false);
+                Object.Destroy(canvas);
+                BackgroundMusic.Stop();
+                if (hadPreference) PlayerPrefs.SetFloat(preference, previousVolume);
+                else PlayerPrefs.DeleteKey(preference);
+                PlayerPrefs.Save();
+                GameSettingsStore.ApplyAudioPreferences();
+                AudioListener.volume = listenerVolume;
+            }
         }
 
         [Test]

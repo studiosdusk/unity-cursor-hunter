@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c1e54ada67a641b8802e2dd647ae88aa, type: 3}
   m_Name: MusicCatalog
   m_EditorClassIdentifier: 
-  upgrade: {fileID: 0}
-  normalCombat: {fileID: 0}
-  bossCombat: {fileID: 0}
+  upgrade: {fileID: 8300000, guid: 77883c1c3445b450faf33ff7a123d4ee, type: 3}
+  normalCombat: {fileID: 8300000, guid: 305419c2b1e2e4ee19103973719fd798, type: 3}
+  bossCombat: {fileID: 8300000, guid: 305419c2b1e2e4ee19103973719fd798, type: 3}
   volume: 0.24
   fadeSeconds: 0.75
