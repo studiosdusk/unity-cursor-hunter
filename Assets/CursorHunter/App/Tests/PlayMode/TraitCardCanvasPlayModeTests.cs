@@ -297,8 +297,10 @@ namespace CursorHunter.App.Tests
                 var costIcon = costRow.Find("TraitPointIcon").GetComponent<Image>();
                 var pointsText = canvas.transform.Find("TraitPointView").GetComponentInChildren<TMP_Text>();
                 var levelText = canvas.transform.Find("TraitLevel_Text").GetComponent<TMP_Text>();
-                Assert.That(canvas.GetComponentsInChildren<Button>(true), Is.EqualTo(new[] { revealButton }),
-                    "Use the authored reveal control without generating extra buttons.");
+                var rerolls = canvas.GetComponentsInChildren<TraitCardRerollButton>(true);
+                Assert.That(rerolls.Length, Is.EqualTo(3));
+                Assert.That(rerolls.All(b => !b.gameObject.activeSelf), Is.True);
+                Assert.That(canvas.GetComponentsInChildren<Button>(true).Length, Is.EqualTo(4));
                 Assert.That(revealButton.interactable, Is.False);
                 Assert.That(costView.activeSelf, Is.True);
                 Assert.That(buttonText.gameObject.activeSelf, Is.False);
@@ -319,10 +321,10 @@ namespace CursorHunter.App.Tests
                     20, 10, 0, 0, null, null, ProgressionLevelCurve.TotalExperienceForLevel(22));
                 Assert.That(progression.GrantSettledRun(result), Is.True);
                 Assert.That(progression.TraitCards.Points, Is.EqualTo(21));
-                Assert.That(progression.TraitCards.RemainingRerolls, Is.EqualTo(21));
+                Assert.That(progression.TraitCards.Capture().remainingRerolls, Is.Zero);
                 Assert.That(progression.GrantSettledRun(result), Is.True);
                 Assert.That(progression.TraitCards.Points, Is.EqualTo(21), "Duplicate settlement must not grant levels again.");
-                Assert.That(progression.TraitCards.RemainingRerolls, Is.EqualTo(21));
+                Assert.That(progression.TraitCards.Capture().remainingRerolls, Is.Zero);
                 Assert.That(pointsText.text, Is.EqualTo("21"));
                 Assert.That(revealButton.interactable, Is.True);
                 Assert.That((Color32)costHeading.color, Is.EqualTo(new Color32(184, 245, 138, 255)));
@@ -357,15 +359,49 @@ namespace CursorHunter.App.Tests
                 Assert.That(progression.TraitCards.CandidateIds, Is.EqualTo(draft));
                 Assert.That(slots.All(slot => !slot.IsLocked && slot.IsSelectable), Is.True);
                 foreach (var slot in slots) AssertFlipRestored(slot);
-                Assert.That(buttonText.text, Is.EqualTo("남은 재설정 : 21"));
-                Assert.That(revealButton.interactable, Is.True);
-                revealButton.onClick.Invoke();
-                revealButton.onClick.Invoke();
-                Assert.That(progression.TraitCards.RemainingRerolls, Is.EqualTo(20));
-                Assert.That(progression.TraitCards.Points, Is.EqualTo(20), "Rerolls do not cost extra trait points.");
-                Assert.That(revealButton.interactable, Is.False);
+                Assert.That(revealButton.gameObject.activeSelf, Is.False);
+                Assert.That(rerolls.All(b => b.Button.IsInteractable() && b.gameObject.activeInHierarchy), Is.True);
+                Canvas.ForceUpdateCanvases();
+                for (int i = 0; i < 3; i++)
+                {
+                    var target = rerolls[i];
+                    Assert.That(target.GetComponentInChildren<TMP_Text>(true), Is.Null);
+                    Assert.That(target.transform.position.x, Is.EqualTo(slots[i].transform.position.x).Within(.1f));
+                    Assert.That(target.transform.position.y, Is.LessThan(slots[i].transform.position.y));
+                    buttonPointer.position = RectTransformUtility.WorldToScreenPoint(null, target.transform.position);
+                    eventSystem.RaycastAll(buttonPointer, buttonHits);
+                    Assert.That(buttonHits, Is.Not.Empty);
+                    Assert.That(ExecuteEvents.GetEventHandler<IPointerClickHandler>(buttonHits[0].gameObject),
+                        Is.EqualTo(target.gameObject));
+                }
+                var middle = rerolls[1];
+                buttonPointer.position = RectTransformUtility.WorldToScreenPoint(null, middle.transform.position);
+                ExecuteEvents.Execute(middle.gameObject, buttonPointer, ExecuteEvents.pointerClickHandler);
+                Assert.That(canvas.IsAnimating, Is.True);
+                Assert.That(slots.Select(s => s.IsLocked), Is.EqualTo(new[] { false, true, false }));
+                Assert.That(slots.All(s => !s.IsSelectable), Is.True);
+                Assert.That(rerolls.All(b => !b.Button.interactable), Is.True);
+                rerolls[0].Button.onClick.Invoke();
+                middle.Button.onClick.Invoke();
+                slots[0].OnPointerClick(buttonPointer);
+                Assert.That(progression.TraitCards.Points, Is.EqualTo(20));
+                Assert.That(progression.TraitCards.Level, Is.Zero);
+                Assert.That(progression.TraitCards.Capture().rerolledSlots, Is.EqualTo(2));
+                string replacement = progression.TraitCards.CandidateIds[1];
+                Assert.That(draft, Does.Not.Contain(replacement));
                 yield return WaitForReveal(canvas);
-                Assert.That(buttonText.text, Is.EqualTo("남은 재설정 : 20"));
+                menu.ShowResearch(); menu.ShowTalents(); yield return null;
+                Assert.That(slots.Select(s => s.CardId), Is.EqualTo(new[] { draft[0], replacement, draft[2] }));
+                Assert.That(rerolls.Select(b => b.Button.interactable), Is.EqualTo(new[] { true, false, true }));
+                Assert.That((Color32)middle.transform.Find("Face").GetComponent<Image>().color, Is.EqualTo(new Color32(72, 84, 97, 255)));
+                Assert.That((Color32)middle.transform.Find("Icon").GetComponent<Image>().color, Is.EqualTo(new Color32(151, 163, 177, 255)));
+                eventSystem.RaycastAll(buttonPointer, buttonHits);
+                Assert.That(buttonHits[0].gameObject, Is.EqualTo(middle.gameObject));
+                ExecuteEvents.Execute(middle.gameObject, buttonPointer, ExecuteEvents.pointerClickHandler);
+                ExecuteEvents.Execute(middle.gameObject, buttonPointer, ExecuteEvents.submitHandler);
+                Assert.That(canvas.IsAnimating, Is.False);
+                Assert.That(middle.GetComponent<MenuButtonHoverScale>().enabled, Is.False);
+                Assert.That(progression.TraitCards.CandidateIds[1], Is.EqualTo(replacement));
                 Assert.That(slots.All(slot => slot.IsSelectable), Is.True);
                 float deadline = Time.realtimeSinceStartup + 5;
                 while (slots.Any(slot => string.IsNullOrEmpty(slot.DisplayedTitle)) && Time.realtimeSinceStartup < deadline) yield return null;
@@ -392,7 +428,8 @@ namespace CursorHunter.App.Tests
                         revealButton.onClick.Invoke();
                         yield return WaitForReveal(canvas);
                     }
-                    var selected = slots.First(slot => slot.IsSelectable);
+                    if (i > 0) Assert.That(rerolls.All(b => b.Button.IsInteractable()), Is.True);
+                    var selected = i == 0 ? slots[1] : slots.First(slot => slot.IsSelectable);
                     string id = selected.CardId;
                     Canvas.ForceUpdateCanvases();
                     var rootCanvas = ui.GetComponent<Canvas>();
@@ -720,6 +757,57 @@ namespace CursorHunter.App.Tests
         }
 
         [UnityTest]
+        public IEnumerator LastCardsHaveDisabledButtonsAndEmptySlotsHaveNone()
+        {
+#if UNITY_EDITOR
+            string[] keys = { Key, Key + ".before-v6", Key + ".before-v12" };
+            var previous = keys.Select(key => PlayerPrefs.HasKey(key) ? PlayerPrefs.GetString(key) : null).ToArray();
+            Scene scene = default;
+            try
+            {
+                foreach (string key in keys) PlayerPrefs.DeleteKey(key);
+                Assert.That(CursorHunter.Data.TraitCardDefinitionResources.TryLoad(out var cards, out string error), Is.True, error);
+                var ids = cards.Select(card => card.stableId).ToList();
+                var draft = new TraitCardProgressData { points = 100, revealed = true,
+                    candidateIds = ids.Take(3).ToList(), ownedIds = ids.Skip(3).ToList() };
+                Assert.That(TraitProgressionStore.Save(0, null, null, null, null, newTraitCards: draft), Is.True);
+                scene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
+                    "Assets/CursorHunter/App/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
+                yield return null; yield return null;
+                var ui = scene.GetRootGameObjects().Single(root => root.name == "UICanvas");
+                ui.GetComponent<ProgressionTopMenu>().ShowTalents();
+                yield return null;
+                var canvas = ui.GetComponentInChildren<TraitCardCanvas>();
+                var progression = scene.GetRootGameObjects().SelectMany(root =>
+                    root.GetComponentsInChildren<TraitScreenController>(true)).Single();
+                for (int remaining = 3; remaining > 0; remaining--)
+                {
+                    var buttons = canvas.GetComponentsInChildren<TraitCardRerollButton>();
+                    Assert.That(buttons.Length, Is.EqualTo(remaining));
+                    Assert.That(buttons.All(b => !b.Button.IsInteractable()), Is.True);
+                    foreach (var button in buttons) button.Button.onClick.Invoke();
+                    Assert.That(canvas.IsAnimating, Is.False);
+                    Assert.That(progression.TraitCards.Capture().rerolledSlots, Is.Zero);
+                    var slots = canvas.GetComponentsInChildren<TraitCardSlot>().Where(s => s.IsSelectable).ToArray();
+                    Assert.That(slots.Length, Is.EqualTo(remaining));
+                    Assert.That(progression.SelectTraitCard(slots[0].CardId), Is.True);
+                    Assert.That(canvas.GetComponentsInChildren<TraitCardRerollButton>(), Is.Empty);
+                    if (remaining > 1) Assert.That(progression.RevealTraitCards(), Is.True);
+                }
+                Assert.That(progression.TraitCards.Complete, Is.True);
+            }
+            finally
+            {
+                if (scene.IsValid() && scene.isLoaded) SceneManager.UnloadSceneAsync(scene);
+                for (int i = 0; i < keys.Length; i++)
+                    if (previous[i] == null) PlayerPrefs.DeleteKey(keys[i]); else PlayerPrefs.SetString(keys[i], previous[i]);
+                PlayerPrefs.Save();
+            }
+#endif
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator CostAndColorsFollowAffordabilityAfterBuyingACard()
         {
 #if UNITY_EDITOR
@@ -750,7 +838,8 @@ namespace CursorHunter.App.Tests
                 button.onClick.Invoke();
                 yield return WaitForReveal(canvas);
                 Assert.That(costView.gameObject.activeSelf, Is.False);
-                Assert.That(button.transform.Find("Text").GetComponent<TMP_Text>().text, Is.EqualTo("남은 재설정 : 0"));
+                Assert.That(button.gameObject.activeSelf, Is.False);
+                Assert.That(canvas.GetComponentsInChildren<TraitCardRerollButton>().Length, Is.EqualTo(3));
                 Assert.That(button.interactable, Is.False);
                 var selected = canvas.GetComponentsInChildren<TraitCardSlot>(true).First(slot => slot.IsSelectable);
                 var eventSystem = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<EventSystem>(true)).Single();

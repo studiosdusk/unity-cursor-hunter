@@ -247,6 +247,7 @@ namespace CursorHunter.App
             if (contentsInfoButton != null) contentsInfoButton.gameObject.SetActive(selected != 3);
             if (visible && progression != null)
                 progression.SetExternalMenuSection(selected == 1 || (selected == 2 && traitCardCanvas != null) || selected == 3 || selected == 4 ? 0 : selected);
+            if (visible) UiButtonAudioFeedback.Install(gameObject);
             SetSelected(researchButton, selected == 0);
             SetSelected(relicButton, selected == 1);
             SetSelected(talentButton, selected == 2);

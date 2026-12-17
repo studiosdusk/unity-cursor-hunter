@@ -1,15 +1,7 @@
 using CursorHunter.Progression;
-using UnityEngine;
-using UnityEngine.EventSystems;
 
 namespace CursorHunter.App
 {
-    public sealed class AppUiButtonClickFeedback : MonoBehaviour, IPointerDownHandler
-    {
-        public void OnPointerDown(PointerEventData eventData)
-        {
-            if (eventData != null && eventData.button == PointerEventData.InputButton.Left)
-                TraitAudioFeedback.PlayClick();
-        }
-    }
+    // Existing prefab references remain valid while sharing the common UI behavior.
+    public sealed class AppUiButtonClickFeedback : UiButtonAudioFeedback { }
 }

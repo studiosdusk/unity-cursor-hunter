@@ -15,7 +15,8 @@ namespace CursorHunter.Audio
         GemCommon, GemBonus, RewardCount,
         TraitCardFlip, TraitCardGold, TraitCardDiamond, TraitCardSelect,
         TraitCardReroll, TraitCardError,
-        CombatHit, CombatCritical, CombatDeath, CombatBossDeath
+        CombatHit, CombatCritical, CombatDeath, CombatBossDeath,
+        UiHover, PetAcquired, CursorHit, TornadoHit
     }
 
     [CreateAssetMenu(menuName = "Cursor Hunter/Audio/Sound Catalog")]

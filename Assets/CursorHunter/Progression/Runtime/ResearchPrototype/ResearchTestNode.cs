@@ -64,6 +64,7 @@ namespace CursorHunter.Progression.ResearchPrototype
         public void OnPointerEnter(PointerEventData eventData)
         {
             if (map == null || !IsUnlocked || (map.navigation != null && map.navigation.IsDragging)) return;
+            TraitAudioFeedback.PlayHover(eventData);
             map.SetNodeHover(this, true);
             map.Select(this);
         }
@@ -77,7 +78,11 @@ namespace CursorHunter.Progression.ResearchPrototype
         public void OnPointerClick(PointerEventData eventData)
         {
             if (eventData.button == PointerEventData.InputButton.Left && map != null &&
-                !eventData.dragging && (map.navigation == null || !map.navigation.IsDragging)) map.Purchase(this);
+                !eventData.dragging && (map.navigation == null || !map.navigation.IsDragging))
+            {
+                TraitAudioFeedback.PlayClick();
+                map.Purchase(this);
+            }
         }
         public void Refresh()
         {

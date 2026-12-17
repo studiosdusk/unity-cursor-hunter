@@ -30,7 +30,7 @@
 3. 새 문자권에는 [TypographySettings](../../Assets/CursorHunter/Data/Resources/GameData/TypographySettings.asset)의 `localeFonts`에 폰트를 등록하고 글리프와 줄바꿈을 확인한다. 설정창의 한국어와 영어는 [한국어 폰트 테마](ui-style-policy.md#한국어-폰트-테마)의 NanumSquareRound-Bold SDF와 외곽선 없는 기본 머티리얼을 공유한다. 전용 폰트를 쓰다 돌아올 때 각 문구의 원래 스타일을 복원한다.
 4. 출시할 언어만 `SupportedLanguages.json`에 추가한다. 공개 전에는 해당 언어를 포함한 작업 사본에서 설정창과 각 게임 화면을 점검한다. 번역 열이나 Unity Locale이 존재하는 것만으로 설정창에 노출되지 않는다. 기본 언어는 `ko`다.
 
-[LanguageSelectorController](../../Assets/CursorHunter/App/Runtime/LanguageSelectorController.cs)는 앱 초기화 후 `CursorHunter.Language`에 저장된 코드를 복원한다. 선택 가능한 상위 언어를 찾고 없으면 한국어를 쓴다. 좌우 화살표와 언어 이름 버튼은 공개 순서로 순환한다. 선택한 언어의 테이블을 준비한 뒤 Unity 로케일과 [LocalizationCatalog](../../Assets/CursorHunter/Data/Runtime/LocalizationCatalog.cs)를 갱신한다. 연속 입력 중 이전 요청이 늦게 완료되면 그 요청은 적용하지 않는다. 새 언어 선택 UI도 이 경로를 사용한다. 화면이 꺼져 있어도 다시 열 때 최신 언어를 읽는다.
+[LanguageSelectorController](../../Assets/CursorHunter/App/Runtime/LanguageSelectorController.cs)는 앱 초기화 후 `CursorHunter.Language`에 저장된 코드를 복원한다. 선택 가능한 상위 언어를 찾고 없으면 한국어를 쓴다. 언어 칸을 열면 바로 아래에 공개 순서대로 각 언어의 이름을 표시한다. 이름은 해당 언어의 Settings 테이블에서 읽고, 행을 누르면 해당 코드를 `SelectLanguage`에 전달한다. 선택한 언어의 테이블을 준비한 뒤 Unity 로케일과 [LocalizationCatalog](../../Assets/CursorHunter/Data/Runtime/LocalizationCatalog.cs)를 갱신한다. 연속 입력 중 이전 요청이 늦게 완료되면 그 요청은 적용하지 않는다. 새 언어 선택 UI도 이 경로를 사용한다. 화면이 꺼져 있어도 다시 열 때 최신 언어를 읽는다.
 
 ## 연출과 검수
 
@@ -42,10 +42,11 @@
 
 ## 화면 설정 검수
 
-- 화면 모드와 해상도는 변경한 값을 금색으로 표시한다. 적용을 누르기 전까지 창 크기와 저장값을 유지하고 설정창을 닫으면 선택을 취소한다. 음량과 언어는 기존처럼 바로 반영한다.
+- 전체 화면을 체크하면 테두리 없는 전체 화면, 해제하면 창 모드다. 체크박스와 해상도는 변경 즉시 적용을 요청하고 저장한다. 음량과 언어도 조작 즉시 반영한다.
+- 해상도와 언어는 [설정창](settings-panel-design.md)의 선택칸 아래에 최대 네 행씩 펼친다. 선택된 행에 체크를 표시한다. 바깥을 클릭하면 목록만 닫고 뒤에 있는 버튼은 실행하지 않는다.
 - 해상도 목록은 현재 모니터의 바탕 화면 크기와 적용된 크기를 맨 위에 두고 나머지 항목은 화면 비율별로 정렬한다. 주사율만 다른 항목은 합친다. 일반 후보는 1280×720 이상이며 더 작은 현재 창과 모니터 크기도 표시한다.
-- 적용하면 변경 전후의 크기와 모드를 한 창에서 확인한다. 유지를 눌러야 저장한다. 되돌리기, Esc, 15초 경과 또는 설정창 비활성화 시 기존 화면을 복원한다. 목록에서 Esc를 누르면 목록만 닫는다.
-- `SettingsPanelPlayModeTests`에서 목록 정렬·중복 제거와 선택·취소·복구·저장 동작을 검사한다. 실제 표시 크기와 창 모드 전환은 데스크톱 빌드에서 확인한다.
+- 적용·게임 종료 버튼과 화면 설정 확인창은 사용하지 않는다. 목록에서 Esc를 누르면 목록만 닫고, 그 밖에서 Esc 또는 뒤로가기를 누르면 설정창을 닫는다. 이미 변경한 설정은 유지한다.
+- `SettingsPanelPlayModeTests`에서 목록 정렬·중복 제거, 선택 즉시 저장, 닫기와 재진입 동작을 검사한다. 실제 표시 크기와 창 모드 전환은 데스크톱 빌드에서 확인한다.
 
 ## 기능별 원본
 

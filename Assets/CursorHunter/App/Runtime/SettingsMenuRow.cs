@@ -12,9 +12,12 @@ namespace CursorHunter.App
         [SerializeField] private TMP_Text label;
         [SerializeField] private TMP_Text value;
         [SerializeField] private Slider slider;
-        [SerializeField] private Button previous;
-        [SerializeField] private Button next;
-        [SerializeField] private Button cycle;
+        [SerializeField] private Toggle toggle;
+        [SerializeField] private Button field;
+        [SerializeField] private Image border;
+        [SerializeField] private RectTransform chevron;
+
+        public static readonly Color BorderColor = new Color32(112, 134, 150, 255);
 
         private static readonly Color Gold = new Color32(255, 194, 82, 255);
         private static readonly Color Sky = new Color32(120, 199, 242, 255);
@@ -23,16 +26,24 @@ namespace CursorHunter.App
 
         public TMP_Text Label => label;
         public TMP_Text Value => value;
-        public Selectable Control => slider != null ? (Selectable)slider : cycle;
+        public Selectable Control => slider != null ? (Selectable)slider : toggle != null ? (Selectable)toggle : field;
+        public RectTransform ControlBounds => border != null ? border.rectTransform : (RectTransform)slider.transform;
         public event Action<SettingsMenuRow> Pointed;
 
-        public void BindPicker(Action open) => cycle.onClick.AddListener(open.Invoke);
+        public void BindPicker(Action open) => field.onClick.AddListener(open.Invoke);
 
-        public void BindChoice(Action<int> step)
+        public void SetExpanded(bool expanded)
         {
-            previous.onClick.AddListener(() => step(-1));
-            next.onClick.AddListener(() => step(1));
-            cycle.onClick.AddListener(() => step(1));
+            chevron.localRotation = Quaternion.Euler(0f, 0f, expanded ? 180f : 0f);
+            border.color = expanded ? Sky : BorderColor;
+        }
+
+        public void BindToggle(Action<bool> changed) => toggle.onValueChanged.AddListener(changed.Invoke);
+
+        public void ShowToggle(bool enabled)
+        {
+            toggle.SetIsOnWithoutNotify(enabled);
+            border.color = BorderColor;
         }
 
         public void BindVolume(Action<float> changed)

@@ -18,7 +18,6 @@ namespace CursorHunter.App
         private bool initialized;
         private bool applying;
         private bool saveRequested;
-        private int pendingStep;
         public event Action ChangeFailed;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -55,9 +54,9 @@ namespace CursorHunter.App
                 yield break;
             }
             string saved = PlayerPrefs.GetString(PreferenceKey, GameLanguages.Default);
-            requested = GameLanguages.Resolve(saved, supported);
+            requested ??= GameLanguages.Resolve(saved, supported);
             initialized = true;
-            QueueStep(pendingStep);
+            StartCoroutine(ApplyRequested());
         }
 
         private void OnDestroy()
@@ -66,26 +65,21 @@ namespace CursorHunter.App
             if (instance == this) instance = null;
         }
 
-        public void Step(int direction)
+        public void SelectLanguage(string code)
         {
-            if (!initialized)
+            if (Array.IndexOf(supported, code) < 0)
             {
-                pendingStep = (pendingStep + direction) % supported.Length;
+                ChangeFailed?.Invoke();
                 return;
             }
-            // A scene or editor tool can change Unity's selected locale independently.
-            // Use that locale as the starting point until the first input is queued.
-            if (!applying)
-                requested = GameLanguages.Resolve(LocalizationSettings.SelectedLocale?.Identifier.Code, supported);
-            QueueStep(direction);
-        }
+            // A second click can cancel an in-flight request, even if the old language is still visible.
+            if (applying && requested == code) return;
+            if (initialized && !applying && code == LocalizationCatalog.Language &&
+                LocalizationSettings.SelectedLocale?.Identifier.Code == code) return;
 
-        private void QueueStep(int direction)
-        {
-            int index = Array.IndexOf(supported, requested);
-            requested = supported[(index + direction % supported.Length + supported.Length) % supported.Length];
-            saveRequested |= direction != 0;
-            if (!applying) StartCoroutine(ApplyRequested());
+            requested = code;
+            saveRequested = true;
+            if (initialized && !applying) StartCoroutine(ApplyRequested());
         }
 
         private IEnumerator ApplyRequested()

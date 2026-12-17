@@ -4,9 +4,14 @@ namespace CursorHunter.Combat
 {
     internal static class CombatAudioFeedback
     {
-        public static void PlayMonsterHit(bool critical, UnityEngine.Object owner,
+        public static void PlayMonsterHit(bool cursorAttack, bool critical, UnityEngine.Object owner,
             SoundCue? replacement = null)
         {
+            if (cursorAttack)
+            {
+                SoundEffects.Play(SoundCue.CursorHit, 0.32f, owner: owner);
+                return;
+            }
             if (replacement.HasValue && SoundEffects.HasClip(replacement.Value))
             {
                 SoundEffects.Play(replacement.Value, 0.22f, owner: owner);

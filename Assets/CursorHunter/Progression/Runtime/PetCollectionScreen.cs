@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using CursorHunter.Audio;
 using CursorHunter.Data;
 using CursorHunter.Contracts;
 using CursorHunter.Progression.ResearchPrototype;
@@ -188,6 +189,7 @@ namespace CursorHunter.Progression
             confirm.GetComponentInChildren<TMP_Text>().gameObject.AddComponent<LocalizedTmpLabel>().Bind("ui.result.confirm", "확인");
             confirm.navigation = new Navigation { mode = Navigation.Mode.None };
             confirm.Select();
+            SoundEffects.Play(SoundCue.PetAcquired, 0.34f, owner: this);
         }
 
         private void ConfirmPurchase()
@@ -232,6 +234,7 @@ namespace CursorHunter.Progression
         private void ClosePurchase()
         {
             if (purchase == null) return;
+            SoundEffects.StopOwner(this);
             purchase.Close();
             purchase = null;
             purchaseName = null;

@@ -57,6 +57,7 @@ namespace CursorHunter.App
                     if (label.textWrappingMode != TextWrappingModes.NoWrap && label.GetComponentInParent<TMP_InputField>(true) == null)
                         LocalizedTypography.ApplyLineBreaks(label);
             LanguageSelectorController.EnsureRuntime();
+            UiButtonAudioFeedback.Install(gameObject);
             if (_bindings.TryGetValue(UiScreenId.ProfileLoadError, out var profile))
                 LocalizedUiFont.BindScreen(profile.Root);
             if (_bindings.TryGetValue(UiScreenId.Title, out var title))
@@ -181,7 +182,7 @@ namespace CursorHunter.App
             if (previous == UiScreenId.Settings && screenId == UiScreenId.Title)
                 _title.SetSettingsOpen(false);
             if (screenId != UiScreenId.Settings) SetMusicForScreen(screenId);
-            if (screenId != UiScreenId.Trait) InstallButtonAudio(target.Root);
+            UiButtonAudioFeedback.Install(target.Root);
             bool changed = !_hasCurrentScreen || previous != screenId;
             _currentScreen = screenId;
             _hasCurrentScreen = true;
@@ -228,13 +229,6 @@ namespace CursorHunter.App
             _bindingsInitialized = true;
         }
 
-        private static void InstallButtonAudio(GameObject root)
-        {
-            if (root == null) return;
-            foreach (Button button in root.GetComponentsInChildren<Button>(true))
-                if (button != null && button.GetComponent<AppUiButtonClickFeedback>() == null)
-                    button.gameObject.AddComponent<AppUiButtonClickFeedback>();
-        }
     }
 
 }

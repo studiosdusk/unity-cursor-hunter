@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CursorHunter.Audio;
 using CursorHunter.Contracts;
 using UnityEngine;
 
@@ -306,7 +307,7 @@ namespace CursorHunter.Combat
             foreach (MonsterCombatTarget target in _uniqueTargets)
             {
                 if (!IsCurrentRun(runId)) break;
-                _combat.TryApplySkillDamage(runId, target, damage);
+                _combat.TryApplySkillDamageWithHitSound(runId, target, damage, SoundCue.TornadoHit);
             }
         }
 

@@ -121,10 +121,12 @@ namespace CursorHunter.Progression
         }
 
         /// <summary>Turns the card face down so a flip can bring the front back.</summary>
-        public void BeginReveal()
+        public void BeginReveal() => BeginReveal(definition);
+
+        internal void BeginReveal(TraitCardDefinition card)
         {
-            flip.PrepareReveal(definition != null ? definition.rank : TraitCardRank.Normal, SetBurst);
-            Display(definition, true, false);
+            flip.PrepareReveal(card != null ? card.rank : TraitCardRank.Normal, SetBurst);
+            Display(card, true, false);
         }
 
         public void CompleteReveal() => flip.CompleteReveal();
@@ -132,8 +134,14 @@ namespace CursorHunter.Progression
         private void HandleRevealCompleted(bool revealed)
         {
             if (!isActiveAndEnabled) return;
-            selectable = hoverable = revealed && definition != null;
+            SetInputEnabled(revealed);
+        }
+
+        internal void SetInputEnabled(bool enabled)
+        {
+            selectable = hoverable = enabled && definition != null;
             group.interactable = selectable;
+            if (!enabled) ResetHover();
         }
 
         public void SelectionFrame(float progress, bool selected)
@@ -254,9 +262,17 @@ namespace CursorHunter.Progression
         private void OnDisable() { Unsubscribe(); selectable = hoverable = false; ResetHover(); SetBurst(1); }
         public void OnPointerClick(PointerEventData e)
         {
-            if (e.button == PointerEventData.InputButton.Left && selectable && !flip.IsRevealPending) select?.Invoke(this);
+            if (e.button == PointerEventData.InputButton.Left && selectable && !flip.IsRevealPending)
+            {
+                TraitAudioFeedback.PlayClick();
+                select?.Invoke(this);
+            }
         }
-        public void OnPointerEnter(PointerEventData e) => Hover(true);
+        public void OnPointerEnter(PointerEventData e)
+        {
+            if (hoverable && !flip.IsRevealPending) TraitAudioFeedback.PlayHover(e);
+            Hover(true);
+        }
         public void OnPointerExit(PointerEventData e) => Hover(false);
     }
 }

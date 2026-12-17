@@ -47,8 +47,8 @@ namespace CursorHunter.App.Tests
                 Assert.That(backdrop.Find("BackgroundArtwork").GetComponent<Image>().raycastTarget, Is.False);
                 Assert.That(backdrop.Find("DesaturationOverlay").GetComponent<Image>().raycastTarget, Is.False);
                 Assert.That(backdrop.Find("FloatingSparkles"), Is.Not.Null);
-                Assert.That(trait.GetComponentsInChildren<Button>(true).Select(button => button.name),
-                    Is.EqualTo(new[] { "TraitCard_OpenButton" }));
+                Assert.That(trait.GetComponentsInChildren<TraitCardRerollButton>(true).Length, Is.EqualTo(3));
+                Assert.That(trait.GetComponentsInChildren<Button>(true).Length, Is.EqualTo(4));
                 var rect = (RectTransform)trait;
                 Assert.That(rect.anchorMin, Is.EqualTo(Vector2.zero));
                 Assert.That(rect.anchorMax, Is.EqualTo(Vector2.one));
@@ -105,7 +105,9 @@ namespace CursorHunter.App.Tests
                 yield return null;
                 app.ShowSettings();
                 yield return null;
-                Assert.That(trait.gameObject.activeSelf, Is.False);
+                Assert.That(app.CurrentScreen, Is.EqualTo(UiScreenId.Settings));
+                Assert.That(trait.gameObject.activeSelf, Is.True, "Settings pauses the open page underneath it.");
+                Assert.That(nav.gameObject.activeInHierarchy, Is.False);
                 app.ShowTrait();
                 yield return null;
                 Assert.That(trait.gameObject.activeInHierarchy, Is.True);

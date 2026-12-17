@@ -141,6 +141,7 @@ namespace CursorHunter.Progression
             image.type = frame != null ? Image.Type.Sliced : Image.Type.Simple;
             image.pixelsPerUnitMultiplier = 2f;
             var button = rect.gameObject.AddComponent<Button>();
+            UiButtonAudioFeedback.Attach(button);
             button.targetGraphic = image;
             button.onClick.AddListener(onConfirm);
             AddText("Label", rect, label, Vector2.zero, size - new Vector2(22f, 12f), 46f);

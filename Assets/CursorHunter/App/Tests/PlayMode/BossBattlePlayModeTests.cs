@@ -64,21 +64,51 @@ namespace CursorHunter.App.Tests
         }
 
         [UnityTest]
-        public IEnumerator EmptyMusicSlotsStaySilentDuringBossAndUpgradeScreens()
+        public IEnumerator ConfiguredMusicSwitchesBetweenBossAndUpgradeScreens()
         {
             var catalog = Resources.Load<MusicCatalog>("Audio/MusicCatalog");
-            Assert.That(catalog.upgrade, Is.Null);
-            Assert.That(catalog.normalCombat, Is.Null);
-            Assert.That(catalog.bossCombat, Is.Null);
-            BackgroundMusic.Stop();
-            _hunt.BeginBossRun();
-            Assert.That(_combat.IsBossRun, Is.True);
-            var root = GameObject.Find("CursorHunter_BackgroundMusic");
-            Assert.That(root == null || root.GetComponent<AudioSource>().clip == null, Is.True);
-            _hunt.ReturnToMainMenu();
-            root = GameObject.Find("CursorHunter_BackgroundMusic");
-            Assert.That(root == null || root.GetComponent<AudioSource>().clip == null, Is.True);
-            yield return null;
+            Assert.That(catalog.upgrade, Is.Not.Null);
+            Assert.That(catalog.normalCombat, Is.Not.Null);
+            Assert.That(catalog.bossCombat, Is.SameAs(catalog.normalCombat));
+            float listenerVolume = AudioListener.volume;
+            AudioListener.volume = 0f;
+            try
+            {
+                BackgroundMusic.Stop();
+                BackgroundMusic.SetMasterVolume(1f);
+                BackgroundMusic.SetCue(MusicCue.Upgrade);
+                var source = GameObject.Find("CursorHunter_BackgroundMusic").GetComponent<AudioSource>();
+                IEnumerator WaitForPlayback(AudioClip clip)
+                {
+                    float until = Time.realtimeSinceStartup + 10f;
+                    while ((source.clip != clip || !source.isPlaying) && Time.realtimeSinceStartup < until)
+                    {
+                        BackgroundMusic.Tick(Time.unscaledDeltaTime);
+                        yield return null;
+                    }
+                    Assert.That(source.clip, Is.SameAs(clip));
+                    Assert.That(source.isPlaying, Is.True, "Streaming music did not start.");
+                }
+                yield return WaitForPlayback(catalog.upgrade);
+                BackgroundMusic.Tick(10f);
+                Assert.That(source.clip, Is.SameAs(catalog.upgrade));
+                _hunt.BeginBossRun();
+                Assert.That(_combat.IsBossRun, Is.True);
+                BackgroundMusic.Tick(10f);
+                yield return WaitForPlayback(catalog.bossCombat);
+                Assert.That(source.clip, Is.SameAs(catalog.bossCombat));
+                _hunt.ReturnToMainMenu();
+                BackgroundMusic.Tick(10f);
+                yield return WaitForPlayback(catalog.upgrade);
+                Assert.That(source.clip, Is.SameAs(catalog.upgrade));
+                yield return null;
+            }
+            finally
+            {
+                BackgroundMusic.Stop();
+                GameSettingsStore.ApplyAudioPreferences();
+                AudioListener.volume = listenerVolume;
+            }
         }
 
         [UnityTest]
