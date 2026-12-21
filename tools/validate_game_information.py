@@ -462,8 +462,15 @@ def main():
 
     pet_prefab = BASE / "Combat/Prefabs/Skills/PetSkillController.prefab.meta"
     pet_guid = re.search(r"^guid: (\w+)$", pet_prefab.read_text(), re.MULTILINE)[1]
-    check(pet_guid not in (BASE / "App/Scenes/Main.unity").read_text(),
-          "Main still contains the retired pet controller")
+    # The equipped companion is a dormant scene root, never a seventh research skill.
+    pet_instances = [block for block in main_scene_text.split("--- !u!1001 &")[1:]
+                     if f"m_SourcePrefab: {{fileID: 100100000, guid: {pet_guid}," in block.split("--- !u!", 1)[0]]
+    check(len(pet_instances) == 1, "Main must have one preplaced companion")
+    if len(pet_instances) == 1:
+        pet_block = pet_instances[0].split("--- !u!", 1)[0]
+        check("m_TransformParent: {fileID: 0}" in pet_block and
+              re.search(r"propertyPath: m_IsActive\s+value: 0\b", pet_block),
+              "The companion must start inactive outside the combat skill hierarchy")
 
     controller = (BASE / "Progression/Runtime/TraitScreenController.cs").read_text()
     check("CreateGameInformationJson" in controller and "SourceJson" in controller, "Summary must use captured JSON")

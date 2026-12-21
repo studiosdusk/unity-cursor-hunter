@@ -1,5 +1,6 @@
 using CursorHunter.Contracts;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace CursorHunter.Combat
 {
@@ -16,7 +17,9 @@ namespace CursorHunter.Combat
         [SerializeField, Range(0.1f, 1.5f)] private float cursorScale = 0.65f;
         [SerializeField, Range(0.1f, 1.5f)] private float skillScale = 0.65f;
         [SerializeField, Range(0.1f, 1.5f)] private float magicBallScale = 0.55f;
-        [SerializeField, Range(0.1f, 1.5f)] private float petScale = 0.58f;
+        [FormerlySerializedAs("petScale")]
+        [SerializeField, Min(0f), Tooltip("펫 이동 시 전장 가장자리에서 확보할 추가 여백입니다. 외형 크기는 펫 프리팹에서 조절합니다.")]
+        private float petBoundaryPadding = 0.58f;
         [SerializeField, Range(0.1f, 1.5f)] private float motionScale = 0.7f;
         [SerializeField, Range(0.1f, 1.5f)] private float damageTextScale = 0.85f;
 
@@ -31,7 +34,7 @@ namespace CursorHunter.Combat
         public float CursorScale => cursorScale;
         public float SkillScale => skillScale;
         public float MagicBallScale => magicBallScale;
-        public float PetScale => petScale;
+        public float PetInset => groundMargin + petBoundaryPadding;
         public float MotionScale => motionScale;
         public float GroundMargin => groundMargin;
         public float DamageTextScale => damageTextScale;

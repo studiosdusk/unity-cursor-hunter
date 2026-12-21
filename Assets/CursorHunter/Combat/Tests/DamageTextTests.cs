@@ -4,6 +4,7 @@ using NUnit.Framework;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace CursorHunter.Combat.Tests
 {
@@ -60,6 +61,25 @@ namespace CursorHunter.Combat.Tests
             Assert.That(ActiveText().GetParsedText(), Is.EqualTo("46"));
             Show(a, 10, true); Show(new FakeTarget());
             Assert.That(_manager.ActiveCount, Is.EqualTo(3));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void PooledDamageNumbersRenderAboveThePetAndItsBlink(bool critical)
+        {
+            var companion = AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/CursorHunter/Combat/Prefabs/Skills/PetSkillController.prefab");
+            var body = companion.transform.Find("PetRoot").GetComponent<SortingGroup>();
+            var blink = companion.transform.Find("Blink").GetComponentInChildren<SpriteRenderer>(true);
+            Show(new FakeTarget(), critical: critical);
+            var number = ActiveText().GetComponent<Renderer>();
+
+            Assert.That(number.sortingLayerName, Is.EqualTo("UI"));
+            Assert.That(body.sortingLayerID, Is.EqualTo(number.sortingLayerID));
+            Assert.That(blink.sortingLayerID, Is.EqualTo(number.sortingLayerID));
+            Assert.That(blink.sortingOrder, Is.LessThan(body.sortingOrder));
+            Assert.That(body.sortingOrder, Is.LessThan(number.sortingOrder));
+            Assert.That(number.sortingOrder, Is.LessThan(999), "The cursor stays in front.");
         }
 
         [Test]

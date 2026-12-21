@@ -81,8 +81,8 @@ MeshRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1429834225
+  m_SortingLayer: 2
   m_SortingOrder: 300
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
@@ -175,8 +175,8 @@ MonoBehaviour:
   m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
-  _SortingLayer: 0
-  _SortingLayerID: 0
+  _SortingLayer: 2
+  _SortingLayerID: -1429834225
   _SortingOrder: 300
   m_hasFontAssetChanged: 0
   m_renderer: {fileID: 153735204997550696}
@@ -262,8 +262,8 @@ MeshRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1429834225
+  m_SortingLayer: 2
   m_SortingOrder: 300
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
@@ -356,8 +356,8 @@ MonoBehaviour:
   m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
-  _SortingLayer: 0
-  _SortingLayerID: 0
+  _SortingLayer: 2
+  _SortingLayerID: -1429834225
   _SortingOrder: 300
   m_hasFontAssetChanged: 0
   m_renderer: {fileID: 153735204997550697}

@@ -438,6 +438,8 @@ namespace CursorHunter.App
                     return;
                 }
             }
+            if (!TryCaptureCompanion(connectTraitScreenToCombat ? progressionController.EquippedPet : null,
+                out var pet, out var petVisual)) return;
             if (worldArea != null)
             {
                 combatRunController.SetBattlefield(worldArea);
@@ -496,7 +498,7 @@ namespace CursorHunter.App
             if (_runUsesTraitScreen && progressionController != null)
             {
                 progressionController.SetActiveRunSnapshot(progressionSnapshot);
-                SetCompanion(progressionController.EquippedPet, runRequest.RunId, runRequest.Seed);
+                SetCompanion(pet, petVisual, runRequest);
             }
 
             if (uiRootController != null)

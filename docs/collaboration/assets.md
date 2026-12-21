@@ -9,7 +9,7 @@
 | `skill.magic_ball` | [MagicBallSkillController.prefab](../../Assets/CursorHunter/Combat/Prefabs/Skills/MagicBallSkillController.prefab) | [MagicBallObject.prefab](../../Assets/CursorHunter/Combat/Prefabs/Skills/MagicBallObject.prefab) | [Magic_Sphere_blue_Visual.prefab](../../Assets/DownLoadAssets/118%20sprite%20effects%20bundle/25%20sprite%20effects/_prefabs/Magic_Sphere_blue_Visual.prefab) |
 | `skill.laser` | [LaserSkillController.prefab](../../Assets/CursorHunter/Combat/Prefabs/Skills/LaserSkillController.prefab) | [LaserEffect.prefab](../../Assets/CursorHunter/Combat/Prefabs/Skills/LaserEffect.prefab) | [Lazer_normal_Visual.prefab](../../Assets/DownLoadAssets/118%20sprite%20effects%20bundle/15%20effects/_prefabs/Lazer_normal_Visual.prefab) |
 
-베이비 드래곤과 마법진은 별도 프로토타입 에셋으로 보관한다. 실제 전투 씬에는 여섯 스킬의 프리팹을 배치한다.
+Main에는 여섯 연구 스킬과 별도로 [동행 펫 컨트롤러](../../Assets/CursorHunter/Combat/Prefabs/Skills/PetSkillController.prefab)를 비활성 루트로 배치한다. [펫 7종](../../Assets/CursorHunter/Combat/Prefabs/Pets)은 각각 [PetGroundRing](../../Assets/CursorHunter/Combat/Prefabs/Vfx/PetGroundRing.prefab)을 발밑에 포함한다. 이 프리팹은 `MagicCircle12_Blue`의 육각별 문양을 사용한다. 공급사 원본은 유지하고 중첩 프리팹에서 사용하지 않는 루트 방출기와 렌더러만 제외한다.
 
 > 2026-10-01 변경: 아래 v0.0.4 본문은 개편 전 기록입니다. 기존 캡처는 현재 UI 검증 자료가 아닙니다.
 

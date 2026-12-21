@@ -56,8 +56,8 @@ namespace CursorHunter.Combat.Tests
             if (behavior != null) behavior.enabled = false;
             target.transform.position = new Vector3(5f, 0f, 0f);
 
-            _pet = new GameObject("TestBabyDragon");
-            GameObject ring = new GameObject("AllyRing");
+            _pet = new GameObject("TestBabyDragon", typeof(SortingGroup));
+            GameObject ring = new GameObject("AllyRing", typeof(SortingGroup));
             ring.transform.SetParent(_pet.transform, false);
             _effectPrefab = new GameObject("TestBlueExplosion");
             _effectPrefab.SetActive(false);
@@ -75,7 +75,7 @@ namespace CursorHunter.Combat.Tests
             SetField(skill, "petRoot", _pet.transform);
             SetField(skill, "groundRing", ring.transform);
             SetField(skill, "worldCamera", Camera.main);
-            SetField(skill, "attackEffectPrefab", _effectPrefab);
+            SetUpImpactPool(skill);
             skillObject.SetActive(true);
 
             Assert.That(combat.ConfigureSkills(new[]
@@ -106,7 +106,7 @@ namespace CursorHunter.Combat.Tests
             Assert.That(sortingGroup, Is.Not.Null);
             Assert.That(sortingGroup.sortAtRoot, Is.True);
             Assert.That(sortingGroup.sortingLayerName, Is.EqualTo("UI"));
-            Assert.That(sortingGroup.sortingOrder, Is.EqualTo(short.MaxValue));
+            Assert.That(sortingGroup.sortingOrder, Is.EqualTo(290));
             SortingGroup ringSortingGroup = ring.GetComponent<SortingGroup>();
             Assert.That(ring.transform.parent, Is.EqualTo(_pet.transform));
             Assert.That(ring.layer, Is.Zero);
@@ -122,14 +122,12 @@ namespace CursorHunter.Combat.Tests
             }
             Assert.That(hits, Is.EqualTo(1));
             Assert.That(skill.ActiveEffectCount, Is.EqualTo(1));
-            ParticleSystem clonedEffect =
-                skill.GetComponentInChildren<ParticleSystem>(true);
-            Assert.That(clonedEffect, Is.Not.Null);
-            Assert.That(clonedEffect.main.loop, Is.False);
+            Assert.That(skill.GetComponentInChildren<ParticleSystem>(), Is.SameAs(particle));
+            Assert.That(particle.main.loop, Is.False);
 
             _pet.transform.position += Vector3.down;
             yield return null;
-            Assert.That(sortingGroup.sortingOrder, Is.EqualTo(short.MaxValue));
+            Assert.That(sortingGroup.sortingOrder, Is.EqualTo(290));
             Assert.That(ringSortingGroup.sortingOrder, Is.EqualTo(-1));
 
             Assert.That(combat.PauseRun(), Is.True);
@@ -241,16 +239,77 @@ namespace CursorHunter.Combat.Tests
         }
 
         [UnityTest]
-        public IEnumerator PendingHitsRecheckRangeAndVulnerabilityWithoutACursor()
+        public IEnumerator WalkingPetStartsInMeleeRangeAndHitsItsOriginalTargetAfterASmallStep()
+        {
+            Vector3 spawn = new Vector3(30f, 0f, 0f);
+            CreateIsolatedPet(spawn);
+            // The target's radius is 0.5, so its edge is just beyond the 1.5 attack range.
+            var target = CreateTarget(spawn + Vector3.right * 2.05f);
+            yield return Tick(0.01f);
+            Assert.That(_skill.State, Is.EqualTo(PetActionState.Chase),
+                "The extra reach at impact must not let an attack start early.");
+            Assert.That(_pet.transform.position.x, Is.GreaterThan(spawn.x));
+
+            yield return Tick(0.02f);
+            yield return Tick(0.01f);
+            Assert.That(_skill.State, Is.EqualTo(PetActionState.Windup));
+            Vector3 attackPosition = _pet.transform.position;
+            var nearer = CreateTarget(attackPosition + Vector3.left);
+            target.transform.position += Vector3.right * 0.1f;
+            yield return Tick(0.1f);
+            Assert.That(target.CurrentHealth, Is.EqualTo(target.MaxHealth));
+            yield return Tick(0.08f);
+            Assert.That(_skill.State, Is.EqualTo(PetActionState.Recovery));
+            Assert.That(_pet.transform.position, Is.EqualTo(attackPosition));
+            Assert.That(target.CurrentHealth, Is.EqualTo(target.MaxHealth - 3L));
+            Assert.That(nearer.CurrentHealth, Is.EqualTo(nearer.MaxHealth),
+                "A closer enemy cannot take the primary target's pending hit.");
+        }
+
+        [TestCase(30)]
+        [TestCase(60)]
+        [TestCase(120)]
+        public void RepeatedAttacksHitOncePerSwingWhileAnEnemyKeepsRetreating(int fps)
+        {
+            Vector3 spawn = new Vector3(30f, 0f, 0f);
+            CreateIsolatedPet(spawn);
+            var target = CreateTarget(spawn + Vector3.right * 2.05f);
+            var update = (System.Action)typeof(PetSkillController)
+                .GetMethod("LateUpdate", BindingFlags.NonPublic | BindingFlags.Instance)
+                .CreateDelegate(typeof(System.Action), _skill);
+            float step = 1f / fps;
+            int swings = 0;
+            float lastStart = -2f;
+            // The sandbox pet hits for 3 every 1.2s. Keep the target moving
+            // throughout windup and recovery, including the first range crossing.
+            for (int frame = 0; frame < fps * 4; frame++)
+            {
+                target.transform.position += Vector3.right * (1.05f * step);
+                Physics2D.SyncTransforms();
+                _combat.AdvanceTime(step);
+                var previous = _skill.State;
+                update();
+                if (previous == PetActionState.Windup || _skill.State != PetActionState.Windup) continue;
+                Assert.That(_combat.ElapsedSeconds - lastStart, Is.GreaterThanOrEqualTo(1.1999f));
+                lastStart = _combat.ElapsedSeconds;
+                swings++;
+            }
+            Assert.That(swings, Is.EqualTo(4));
+            Assert.That(target.MaxHealth - target.CurrentHealth, Is.EqualTo(3L * swings));
+        }
+
+        [UnityTest]
+        public IEnumerator PendingHitsStillRejectLargeDodgesAndInvulnerability()
         {
             Vector3 spawn = new Vector3(30f, 0f, 0f);
             CreateIsolatedPet(spawn);
             MonsterCombatTarget target = CreateTarget(spawn + Vector3.right * 1.95f);
             yield return Tick(0.01f);
-            target.transform.position += Vector3.right * 0.1f;
+            Assert.That(_skill.State, Is.EqualTo(PetActionState.Windup));
+            target.transform.position = spawn + Vector3.right * 2.5f;
             yield return Tick(0.2f);
             Assert.That(target.CurrentHealth, Is.EqualTo(target.MaxHealth),
-                "Even a 0.1-unit step across the range boundary cancels the delayed hit.");
+                "A target whose edge is 2 units away has escaped even the 1.95 impact range.");
             Assert.That(_pet.transform.position, Is.EqualTo(spawn));
             target.transform.position = spawn + Vector3.right * 20f;
             yield return Tick(0.4f);
@@ -260,7 +319,9 @@ namespace CursorHunter.Combat.Tests
                 "Pursuit is independent of the old cursor leash, even beyond detection range.");
 
             target.transform.position = _pet.transform.position + Vector3.right;
+            Physics2D.SyncTransforms();
             yield return Tick(0.7f);
+            Assert.That(_skill.State, Is.EqualTo(PetActionState.Windup));
             SetField(target, "_isVulnerable", false);
             yield return Tick(0.2f);
             Assert.That(target.CurrentHealth, Is.EqualTo(target.MaxHealth));
@@ -272,6 +333,76 @@ namespace CursorHunter.Combat.Tests
             yield return Tick(0.2f);
             Assert.That(target.CurrentHealth, Is.LessThan(target.MaxHealth),
                 "A nearby valid enemy must be hit without any cursor reference.");
+        }
+
+        [UnityTest]
+        public IEnumerator DeadPrimaryReleasesThePetToChaseWithoutTransferringTheHitOrResettingCooldown()
+        {
+            Vector3 spawn = new Vector3(30f, 0f, 0f);
+            CreateIsolatedPet(spawn);
+            var primary = CreateTarget(spawn + Vector3.right, health: 1L);
+            var next = CreateTarget(spawn + Vector3.right * 3.5f);
+            yield return Tick(0.01f);
+            Assert.That(_skill.State, Is.EqualTo(PetActionState.Windup));
+            Assert.That(_combat.TryApplySkillDamage(_combat.CurrentRunId, primary, 1L), Is.True);
+
+            yield return Tick(0.09f);
+            yield return Tick(0.05f);
+            Assert.That(_skill.State, Is.EqualTo(PetActionState.Chase));
+            Assert.That(_pet.transform.position.x, Is.GreaterThan(spawn.x));
+            next.transform.position = _pet.transform.position + Vector3.right;
+            Physics2D.SyncTransforms();
+            yield return Tick(0.06f);
+            Assert.That(next.CurrentHealth, Is.EqualTo(next.MaxHealth),
+                "The replacement is in range at the old impact time but was never attacked.");
+            yield return Tick(0.9f);
+            Assert.That(next.CurrentHealth, Is.EqualTo(next.MaxHealth));
+            Assert.That(_skill.State, Is.Not.EqualTo(PetActionState.Windup));
+
+            yield return Tick(0.15f);
+            Assert.That(_skill.State, Is.EqualTo(PetActionState.Windup));
+            yield return Tick(0.2f);
+            Assert.That(next.CurrentHealth, Is.EqualTo(next.MaxHealth - 3L));
+        }
+
+        [UnityTest]
+        public IEnumerator DeadPrimaryLeavesOnlyTheOriginalSecondaryHitBudget()
+        {
+            Vector3 spawn = new Vector3(30f, 0f, 0f);
+            CreateIsolatedPet(spawn);
+            SetSimultaneousHits(2);
+            var primary = CreateTarget(spawn + Vector3.right, health: 1L);
+            var nearest = CreateTarget(spawn + Vector3.left * 1.2f);
+            var other = CreateTarget(spawn + Vector3.right * 1.6f);
+            yield return Tick(0.01f);
+            Assert.That(CurrentTarget, Is.SameAs(primary));
+            Assert.That(_skill.State, Is.EqualTo(PetActionState.Windup));
+            Assert.That(_combat.TryApplySkillDamage(_combat.CurrentRunId, primary, 1L), Is.True);
+            yield return Tick(0.1f);
+            Assert.That(nearest.CurrentHealth, Is.EqualTo(nearest.MaxHealth));
+            yield return Tick(0.08f);
+            Assert.That(nearest.CurrentHealth, Is.EqualTo(nearest.MaxHealth - 3L));
+            Assert.That(other.CurrentHealth, Is.EqualTo(other.MaxHealth),
+                "Losing the primary target cannot give a two-target pet two secondary hits.");
+        }
+
+        [UnityTest]
+        public IEnumerator DodgedPrimaryStillAllowsSecondaryHitsOnlyInOriginalMeleeRange()
+        {
+            Vector3 spawn = new Vector3(30f, 0f, 0f);
+            CreateIsolatedPet(spawn);
+            SetSimultaneousHits(3);
+            var primary = CreateTarget(spawn + Vector3.right);
+            var nearby = CreateTarget(spawn + Vector3.left * 1.5f);
+            var outside = CreateTarget(spawn + Vector3.right * 2.1f);
+            yield return Tick(0.01f);
+            Assert.That(CurrentTarget, Is.SameAs(primary));
+            primary.transform.position += Vector3.right * 5f;
+            yield return Tick(0.2f);
+            Assert.That(primary.CurrentHealth, Is.EqualTo(primary.MaxHealth));
+            Assert.That(nearby.CurrentHealth, Is.EqualTo(nearby.MaxHealth - 3L));
+            Assert.That(outside.CurrentHealth, Is.EqualTo(outside.MaxHealth),
+                "Only the locked primary target gets extra reach at impact.");
         }
 
         [UnityTest]
@@ -375,8 +506,7 @@ namespace CursorHunter.Combat.Tests
             // Invoke in this frame before a physics step can synchronize the collider.
             typeof(PetSkillController).GetMethod("LateUpdate",
                 BindingFlags.NonPublic | BindingFlags.Instance).Invoke(_skill, null);
-            Assert.That(typeof(PetSkillController).GetField("_attackPending",
-                BindingFlags.NonPublic | BindingFlags.Instance).GetValue(_skill), Is.False);
+            Assert.That(_skill.State, Is.Not.EqualTo(PetActionState.Windup));
             yield return null;
         }
 
@@ -434,9 +564,17 @@ namespace CursorHunter.Combat.Tests
             skillObject.transform.SetParent(_combatRoot.transform, false);
             _skill = skillObject.AddComponent<PetSkillController>();
             SetField(_skill, "petRoot", _pet.transform);
-            SetField(_skill, "attackEffectPrefab", _effectPrefab);
+            SetUpImpactPool(_skill);
             skillObject.SetActive(true);
             StartIsolatedRun("pet-autonomous");
+        }
+
+        private void SetUpImpactPool(PetSkillController skill)
+        {
+            Transform pool = new GameObject("ImpactPool").transform;
+            pool.SetParent(skill.transform, false);
+            _effectPrefab.transform.SetParent(pool, false);
+            SetField(skill, "impactPool", pool);
         }
 
         private void StartIsolatedRun(string runId)
@@ -448,6 +586,15 @@ namespace CursorHunter.Combat.Tests
                 new SkillCombatSnapshot(PetSkillController.SkillId, true)
             }), Is.True);
             Assert.That(_combat.CommitStart(), Is.True);
+        }
+
+        private void SetSimultaneousHits(int count)
+        {
+            Assert.That(_combat.ConfigureSkills(new[]
+            {
+                new SkillCombatSnapshot(PetSkillController.SkillId, true,
+                    new[] { new SkillStatUpgrade("simultaneousHits", count - 1) })
+            }), Is.True);
         }
 
         private MonsterCombatTarget CreateTarget(Vector3 position, float radius = 0.5f, long health = 1000L)

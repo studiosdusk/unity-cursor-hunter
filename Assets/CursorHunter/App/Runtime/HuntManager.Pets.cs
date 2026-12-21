@@ -7,27 +7,39 @@ namespace CursorHunter.App
 {
     public sealed partial class HuntManager
     {
-        [SerializeField] private PetSkillController companionPrefab;
-        private PetSkillController runCompanion;
+        [SerializeField] private PetSkillController companion;
 
-        private void SetCompanion(PetDefinition pet, RunId run, ulong seed)
+        private bool TryCaptureCompanion(PetDefinition definition, out PetCombatSnapshot pet, out GameObject visual)
+        {
+            pet = default;
+            visual = null;
+            if (definition == null) return true;
+
+            pet = definition.CreateCombatSnapshot();
+            visual = definition.combatVisualPrefab;
+            if (companion != null && companion.CanStartCompanion(pet, visual)) return true;
+
+            Debug.LogError($"Cannot prepare equipped pet '{definition.stableId}'. Check its combat settings and prefab.", definition);
+            return false;
+        }
+
+        private void SetCompanion(PetCombatSnapshot pet, GameObject visual, RunRequest request)
         {
             ClearCompanion();
-            if (pet == null || companionPrefab == null) return;
-            // Keep the equipped pet outside the six research skill controllers.
-            runCompanion = Instantiate(companionPrefab);
-            runCompanion.name = pet.stableId;
-            if (!runCompanion.StartCompanion(combatRunController, run, seed, pet.skeleton, pet.damage,
-                    pet.attackInterval, pet.targetCount, pet.moveSpeed, pet.IsDragon))
-                ClearCompanion();
+            if (visual == null) return;
+            // Main keeps one inactive companion outside the six research skill controllers.
+            companion.name = pet.PetId;
+            companion.gameObject.SetActive(true);
+            if (companion.StartCompanion(combatRunController, request.RunId, request.Seed, pet, visual)) return;
+
+            Debug.LogError($"Could not start companion '{pet.PetId}' for run {request.RunId}.", this);
+            ClearCompanion();
         }
 
         private void ClearCompanion()
         {
-            if (runCompanion == null) return;
-            runCompanion.gameObject.SetActive(false);
-            Destroy(runCompanion.gameObject);
-            runCompanion = null;
+            if (companion != null && companion.gameObject.activeSelf)
+                companion.gameObject.SetActive(false);
         }
     }
 }

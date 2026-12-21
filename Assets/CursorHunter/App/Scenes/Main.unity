@@ -117502,7 +117502,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c52186376ee148edbc2e0245ab0999de, type: 2}
   bossHealth: {fileID: 2188000113}
   playEntranceSequence: 1
-  companionPrefab: {fileID: 100002, guid: 3be6ee6328fa4db0afd3f8b88c6eca64, type: 3}
+  companion: {fileID: 2188999951}
   cursorController: {fileID: 2188000003}
   combatRunController: {fileID: 2188000010}
   monsterSpawner: {fileID: 2188000011}
@@ -132441,6 +132441,38 @@ Transform:
   m_Children: []
   m_Father: {fileID: 603742185294599784}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &2188999950
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 100000, guid: 3be6ee6328fa4db0afd3f8b88c6eca64, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 100000, guid: 3be6ee6328fa4db0afd3f8b88c6eca64, type: 3}
+      propertyPath: m_Name
+      value: Companion
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 3be6ee6328fa4db0afd3f8b88c6eca64, type: 3}
+--- !u!114 &2188999951 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 100002, guid: 3be6ee6328fa4db0afd3f8b88c6eca64, type: 3}
+  m_PrefabInstance: {fileID: 2188999950}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f01bf383ae8942609ea056fc3d52ee69, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: CursorHunter.Combat::CursorHunter.Combat.PetSkillController
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -132459,3 +132491,4 @@ SceneRoots:
   - {fileID: 957873801}
   - {fileID: 2188999201}
   - {fileID: 2188999100}
+  - {fileID: 2188999950}

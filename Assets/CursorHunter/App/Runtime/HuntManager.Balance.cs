@@ -325,6 +325,9 @@ namespace CursorHunter.App
                 _balanceTemplates.ContainsKey(monsterDefinition.MonsterId))
                 enabled.Add(monsterDefinition.MonsterId);
 
+            if (!TryCaptureCompanion(player != null ? progressionController.EquippedPet : null,
+                out var pet, out var petVisual)) return;
+            WorldStageDefinition world = player != null ? progressionController.SelectedWorldStage : null;
             float testDuration = boss != null ? BossDefinition.DurationSeconds : player != null
                 ? GetRunDuration(RunMode.NormalField, player, durationSeconds, RelicCombatModifiers.From(player.Relics))
                 : settings.DurationSeconds;
@@ -332,7 +335,8 @@ namespace CursorHunter.App
                 boss == null ? RunMode.NormalField : RunMode.Boss,
                 boss == null ? string.Empty : boss.BossId, CreateRunSeed(),
                 testDuration,
-                boss == null ? 0 : boss.Stage, boss == null ? null : boss.CreateClearRewards());
+                boss == null ? 0 : boss.Stage, boss == null ? null : boss.CreateClearRewards(),
+                worldPetDamageMultiplier: world != null ? world.petDamageMultiplier : 1f);
             _balanceRunId = request.RunId;
             bool started = player != null
                 ? _runCoordinator.StartBalanceTest(request, player, plan, enabled, traits, out error)
@@ -351,7 +355,11 @@ namespace CursorHunter.App
             if (boss != null) bossHealth?.Show(combatRunController, monsterSpawner.BossTarget, boss);
             else bossHealth?.Hide();
             _runUsesTraitScreen = player != null;
-            if (player != null) progressionController.SetActiveRunSnapshot(player);
+            if (player != null)
+            {
+                progressionController.SetActiveRunSnapshot(player);
+                SetCompanion(pet, petVisual, request);
+            }
             else progressionController?.ClearActiveRunSnapshot();
             uiRootController?.EnterCombat();
             cursorController.SetRangeMultiplier(combatRunController.PlayerCombatStatsRuntime.AttackRangeMultiplier);
