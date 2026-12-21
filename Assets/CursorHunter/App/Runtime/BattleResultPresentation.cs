@@ -43,7 +43,6 @@ namespace CursorHunter.App
         [SerializeField] private TMP_Text rewardHeading;
         [SerializeField] private Sprite bossPointIcon;
         private const string BossPoint = "boss.point";
-        [SerializeField] private TMP_Text hint;
         [SerializeField] private TMP_Text emptyRewards;
         [SerializeField] private RectTransform rewardRows;
         [SerializeField] private RewardRow[] rewards = Array.Empty<RewardRow>();
@@ -172,7 +171,6 @@ namespace CursorHunter.App
             _phase = Phase.TimeOut;
             overlay.SetActive(true);
             timeOutPanel.SetActive(true);
-            hint.gameObject.SetActive(true);
             ApplyLocalizedPresentation(result);
             _visibleRewardCount = 0;
             foreach (RewardRow row in rewards)
@@ -307,7 +305,6 @@ namespace CursorHunter.App
                 if (row.name == null) continue;
                 SetLocalizedText(row.name, "ui.result." + row.currencyId, GemFallback(row.currencyId));
             }
-            SetLocalizedText(hint, "ui.result.hint", "클릭하면 보상을 바로 볼 수 있어요.");
             SetLocalizedText(emptyRewards, "ui.result.empty.gems", "획득한 젬스톤이 없습니다.");
         }
 
@@ -461,7 +458,6 @@ namespace CursorHunter.App
             CreateRelicDiscoveryOverlay();
             if (_relicDiscoveryOverlay != null)
             {
-                hint.gameObject.SetActive(false);
                 SoundEffects.Play(SoundCue.RelicReveal, 0.34f, owner: this);
             }
         }
@@ -533,7 +529,6 @@ namespace CursorHunter.App
         {
             Next(Phase.Buttons);
             actions.alpha = 1f;
-            hint.gameObject.SetActive(false);
             if (reduceMotion)
             {
                 upgradeButton.transform.localScale = Vector3.one;

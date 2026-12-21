@@ -158,15 +158,11 @@ namespace CursorHunter.App.Editor
             CanvasGroup actionGroup = actions.gameObject.AddComponent<CanvasGroup>();
             Button upgrade = Action(actions, "UpgradeButton", "강화하기", -290f, _purple);
             Button retry = Action(actions, "RetryButton", "다시 도전", 290f, _red);
-            TMP_Text hint = Text("Hint", result, "클릭하면 보상을 바로 볼 수 있어요.", new Vector2(0f, 150f), new Vector2(1100f, 32f), 20f, new Color32(210, 220, 234, 255));
-            Bottom(hint.rectTransform);
-            AutoSize(hint, 16f, 20f);
 
             Bind(so, "resultUI", resultGroup);
             Bind(so, "title", title);
             Bind(so, "subtitle", subtitle);
             Bind(so, "rewardHeading", heading);
-            Bind(so, "hint", hint);
             Bind(so, "emptyRewards", empty);
             Bind(so, "rewardRows", rowRoot);
             Bind(so, "experienceIcon", badge.rectTransform);
