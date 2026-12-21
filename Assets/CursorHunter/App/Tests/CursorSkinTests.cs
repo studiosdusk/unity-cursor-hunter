@@ -43,6 +43,29 @@ namespace CursorHunter.App.Tests
         }
 
         [Test]
+        public void CursorProjectsOnlyPixelsInsideTheRenderedImage()
+        {
+            var camera = Track(new GameObject("CursorCamera")).AddComponent<Camera>();
+            camera.orthographic = true;
+            camera.transform.position = Vector3.back * 10f;
+            var cursor = _controller.gameObject.AddComponent<MainCursorController>();
+            SetField(cursor, "worldCamera", camera);
+            var project = typeof(MainCursorController).GetMethod("TryGetWorldPosition",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            bool Projects(float x, float y) =>
+                (bool)project.Invoke(cursor, new object[] { new Vector2(x, y), Vector3.zero });
+
+            int width = Screen.width, height = Screen.height;
+            Assert.That(Projects(0f, 0f), Is.True);
+            Assert.That(Projects(width - 1, height - 1), Is.True);
+            Assert.That(Projects(-1f, height / 2f), Is.False);
+            Assert.That(Projects(width, height / 2f), Is.False);
+            Assert.That(Projects(width / 2f, -1f), Is.False);
+            Assert.That(Projects(width / 2f, height), Is.False);
+            Assert.That(Projects(width / 2f, height / 2f), Is.True);
+        }
+
+        [Test]
         public void BothShippedSkinsSwitchWithoutChangingAttackGeometry()
         {
             var original = LoadSkin("cursor_image");

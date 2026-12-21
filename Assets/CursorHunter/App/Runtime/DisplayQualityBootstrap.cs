@@ -6,8 +6,8 @@ namespace CursorHunter.App
     /// Applies the project's high-fidelity baseline before the first scene is
     /// loaded. Unity can retain the editor's last low quality selection during
     /// Play Mode, so the prototype otherwise appears softer than a build.
-    /// Standalone players use native borderless resolution; Editor sizing is
-    /// left unchanged. Full-resolution rendering also avoids low-quality presets.
+    /// Windows players fit the complete 16:9 image inside the desktop.
+    /// Editor sizing is left unchanged.
     /// </summary>
     public static class DisplayQualityBootstrap
     {
@@ -47,13 +47,18 @@ namespace CursorHunter.App
                 // window is not rendered into a smaller intermediate target.
                 ScalableBufferManager.ResizeBuffers(1f, 1f);
                 QualitySettings.vSyncCount = 1;
-                // Do not reduce a Retina/high-DPI window to the 1080p layout reference.
-                // The standalone player starts at native display resolution.
+                // Keep the display's full detail, including on high-DPI desktops.
                 if (!Application.isEditor && !Application.isMobilePlatform)
                 {
                     if (GameSettingsStore.HasSavedDisplaySettings)
                     {
                         GameSettingsStore.ApplyDisplaySettings(GameSettingsStore.ReadDisplaySettings());
+                    }
+                    else if (GameSettingsStore.WindowsPlayer)
+                    {
+                        var native = ResolutionPicker.MonitorSize();
+                        GameSettingsStore.ApplyDisplaySettings(
+                            new GameSettingsStore.DisplaySettings(native.x, native.y, true));
                     }
                     else
                     {

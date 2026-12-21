@@ -1,7 +1,6 @@
 using CursorHunter.Combat;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.InputSystem;
 
 namespace CursorHunter.App
 {
@@ -21,6 +20,7 @@ namespace CursorHunter.App
 
         // Set while the cursor is able to attack this frame; circle balls follow it.
         private bool _circleBallsWanted;
+        private Vector2Int _lastRenderSize;
 
         private void Awake()
         {
@@ -80,46 +80,9 @@ namespace CursorHunter.App
         private void LateUpdate()
         {
             _circleBallsWanted = false;
-            UpdateCursorAttack();
+            TryPerformAttack(false);
             if (combatRunController != null)
                 combatRunController.UpdateTraitCircleBallCursor(hitBox, _circleBallsWanted);
-        }
-
-        private void UpdateCursorAttack()
-        {
-            ResolveReferences();
-            SyncCursorAttackRange();
-
-            if (cursorController == null || !cursorController.IsCustomCursorActive)
-            {
-                ResetAttackPath();
-                return;
-            }
-
-            Mouse mouse = Mouse.current;
-            if (mouse == null || !Application.isFocused)
-            {
-                cursorController.SetWindowCursorVisible(false);
-                ResetAttackPath();
-                return;
-            }
-
-            Vector2 screenPosition = mouse.position.ReadValue();
-            if (screenPosition.x < 0f || screenPosition.y < 0f ||
-                screenPosition.x > Screen.width || screenPosition.y > Screen.height)
-            {
-                cursorController.SetWindowCursorVisible(false);
-                ResetAttackPath();
-                return;
-            }
-
-            cursorController.SetWindowCursorVisible(true);
-            if (!CanAttack())
-            {
-                ResetAttackPath();
-                return;
-            }
-            TryPerformAttack(false);
         }
 
         private void OnDisable()
@@ -167,21 +130,29 @@ namespace CursorHunter.App
             TryPerformAttack(true);
         }
 
-        private bool CanAttack()
-        {
-            return cursorController != null &&
-                   combatRunController != null &&
-                   combatRunController.PlayerCombatStatsRuntime != null &&
-                   hitBox != null &&
-                   cursorController.IsCustomCursorActive &&
-                   combatRunController.IsRunning;
-        }
-
         private void TryPerformAttack(bool allowUiPointer)
         {
             ResolveReferences();
+            SyncCursorAttackRange();
 
-            if (!CanAttack())
+            if (cursorController == null || !cursorController.IsCustomCursorActive)
+            {
+                ResetAttackPath();
+                return;
+            }
+
+            // A display switch can move the pointer in game space without mouse movement.
+            var renderSize = new Vector2Int(Screen.width, Screen.height);
+            if (_lastRenderSize != renderSize)
+            {
+                _lastRenderSize = renderSize;
+                ResetAttackPath();
+            }
+
+            bool inside = Application.isFocused && cursorController.RefreshCursorPosition();
+            cursorController.SetWindowCursorVisible(inside);
+            if (!inside || combatRunController == null || !combatRunController.IsRunning ||
+                combatRunController.PlayerCombatStatsRuntime == null || hitBox == null)
             {
                 ResetAttackPath();
                 return;
@@ -192,12 +163,6 @@ namespace CursorHunter.App
             if (!allowUiPointer &&
                 EventSystem.current != null &&
                 EventSystem.current.IsPointerOverGameObject())
-            {
-                ResetAttackPath();
-                return;
-            }
-
-            if (!cursorController.RefreshCursorPosition())
             {
                 ResetAttackPath();
                 return;
