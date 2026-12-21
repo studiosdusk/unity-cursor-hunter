@@ -484,7 +484,12 @@ namespace CursorHunter.Combat
             if (battlefield != null && !battlefield.Contains(attackCollider.bounds.center))
             {
                 ResetAttackPath();
-                return false;
+                if (_runRequest.IsDragonEggRun || attackCollider is not CircleCollider2D)
+                    return false;
+
+                // The cursor can reach a monster across the edge. Check this circle only,
+                // without sweeping to it or using it as the origin of the next sweep.
+                includeMovementPath = false;
             }
 
             ContactFilter2D contactFilter = new ContactFilter2D

@@ -480,6 +480,8 @@ namespace CursorHunter.App.Tests
             var bag = relics.Find("AdventurersBag").GetComponent<Image>();
             var dice = relics.Find("LuckyDice").GetComponent<Image>();
             Assert.That(bag.gameObject.activeInHierarchy && dice.gameObject.activeInHierarchy, Is.True);
+            Assert.That(bag.GetComponent<CursorAttackPassthrough>(), Is.Not.Null);
+            Assert.That(dice.GetComponent<CursorAttackPassthrough>(), Is.Not.Null);
             Assert.That(bag.sprite, Is.EqualTo(_trait.RelicCatalog.FindById(RelicInformation.AdventurersBagId).Icon));
             var panel = relics.Find("RelicEffectTooltip");
             var label = panel.GetComponentInChildren<TextMeshProUGUI>(true);

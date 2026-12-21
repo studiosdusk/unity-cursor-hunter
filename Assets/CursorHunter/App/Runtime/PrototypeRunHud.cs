@@ -605,7 +605,8 @@ namespace CursorHunter.App
 
         private Image CreateRelicEffectIcon(string name, bool isBag)
         {
-            var icon = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(EventTrigger));
+            var icon = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(EventTrigger),
+                typeof(CursorAttackPassthrough));
             var image = icon.GetComponent<Image>();
             image.rectTransform.SetParent(_relicEffects, false);
             image.rectTransform.sizeDelta = new Vector2(40f, 40f);

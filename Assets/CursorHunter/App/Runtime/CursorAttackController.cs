@@ -1,6 +1,8 @@
 using CursorHunter.Combat;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
 
 namespace CursorHunter.App
 {
@@ -20,6 +22,7 @@ namespace CursorHunter.App
 
         // Set while the cursor is able to attack this frame; circle balls follow it.
         private bool _circleBallsWanted;
+        private bool _pressedOnUi;
         private Vector2Int _lastRenderSize;
 
         private void Awake()
@@ -87,7 +90,39 @@ namespace CursorHunter.App
 
         private void OnDisable()
         {
+            _pressedOnUi = false;
             ResetAttackPath();
+        }
+
+        private bool IsUiBlockingAttack()
+        {
+            EventSystem events = EventSystem.current;
+            Mouse mouse = Mouse.current;
+            if (events == null || mouse == null ||
+                events.currentInputModule is not InputSystemUIInputModule module)
+            {
+                _pressedOnUi = false;
+                return events != null && events.IsPointerOverGameObject();
+            }
+
+            // LateUpdate can reuse the UI module's hit without a second raycast.
+            GameObject hit = module.GetLastRaycastResult(mouse.deviceId).gameObject;
+            return UpdateUiBlock(hit, mouse.leftButton.wasPressedThisFrame, mouse.leftButton.isPressed,
+                mouse.scroll.ReadValue() != Vector2.zero);
+        }
+
+        private bool UpdateUiBlock(GameObject hit, bool pressed, bool held, bool scrolled)
+        {
+            if (pressed)
+                _pressedOnUi = hit != null;
+            else if (!held)
+                _pressedOnUi = false;
+
+            // A drag that began on the relic strip can continue outside its bounds.
+            if (_pressedOnUi) return true;
+            if (hit == null) return false;
+            return scrolled || !hit.TryGetComponent<CursorAttackPassthrough>(out var passthrough) ||
+                !passthrough.enabled;
         }
 
         private void ResetAttackPath()
@@ -158,11 +193,7 @@ namespace CursorHunter.App
                 return;
             }
 
-            // Normal mouse attacks must not pass through UI controls. The test
-            // button explicitly opts out of this guard above.
-            if (!allowUiPointer &&
-                EventSystem.current != null &&
-                EventSystem.current.IsPointerOverGameObject())
+            if (!allowUiPointer && IsUiBlockingAttack())
             {
                 ResetAttackPath();
                 return;
@@ -170,13 +201,7 @@ namespace CursorHunter.App
 
             _circleBallsWanted = true;
 
-            BattlefieldArea field = combatRunController.Battlefield;
-            if (field != null && !field.Contains(cursorController.CursorWorldPosition))
-            {
-                ResetAttackPath();
-                return;
-            }
-
+            // The cursor may reach across the field edge from anywhere in the rendered image.
             if (allowUiPointer ||
                 combatRunController.PlayerCombatStatsRuntime.AutoAttackEnabled)
             {
@@ -186,7 +211,6 @@ namespace CursorHunter.App
             {
                 ResetAttackPath();
             }
-
         }
     }
 }

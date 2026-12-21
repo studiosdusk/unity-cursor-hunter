@@ -210,6 +210,7 @@ namespace CursorHunter.App
                 _relicCollectionRoot.pivot = new Vector2(0f, 0.5f);
                 if (root.GetComponent<CanvasRenderer>() == null) root.AddComponent<CanvasRenderer>();
                 if (root.GetComponent<Image>() == null) root.AddComponent<Image>();
+                if (!root.TryGetComponent<CursorAttackPassthrough>(out _)) root.AddComponent<CursorAttackPassthrough>();
                 if (root.GetComponent<RectMask2D>() == null) root.AddComponent<RectMask2D>();
                 LayoutElement layoutElement = root.GetComponent<LayoutElement>();
                 if (layoutElement == null) layoutElement = root.AddComponent<LayoutElement>();
