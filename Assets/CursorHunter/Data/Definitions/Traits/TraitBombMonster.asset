@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: "\uD3ED\uD0C4"
   prefabKey: trait/bomb
   visualPrefab: {fileID: 1495144199231011915, guid: 59d2387db0b94a13a695fe53c4f3c172, type: 3}
+  canBeAttackedByPets: 0
   baseStats:
     maxHealth: 10
     spawnIntervalSeconds: 1

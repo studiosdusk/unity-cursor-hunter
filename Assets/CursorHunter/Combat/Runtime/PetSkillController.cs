@@ -294,14 +294,14 @@ namespace CursorHunter.Combat
 
         private bool IsValidTarget(MonsterCombatTarget target)
         {
-            return target != null && target.gameObject.activeInHierarchy &&
+            return target != null && target.CanBeAttackedByPets && target.gameObject.activeInHierarchy &&
                 target.RunId == _runId && target.IsActive &&
                 target.IsRegistered && target.IsVulnerable;
         }
 
         private void SelectNearestTarget(Vector2 petPosition)
         {
-            MonsterCombatTarget.CollectActiveForRun(_runId, _eligibleTargets);
+            MonsterCombatTarget.CollectActiveForRun(_runId, _eligibleTargets, petTargetsOnly: true);
             if (_eligibleTargets.Count == 0) return;
             Physics2D.SyncTransforms();
             float bestDistanceSquared = _teleports ? float.PositiveInfinity : DetectionRadius * DetectionRadius;

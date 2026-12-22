@@ -76,7 +76,8 @@ namespace CursorHunter.Combat
                 VisualScale, HitAreaWidth, HitAreaHeight, reference.OrbitRadius,
                 reference.OrbitAngularSpeedDegrees, reference.SpecialAbility,
                 reference.SpecialAbilityIntervalSeconds, reference.SpecialAbilityDurationSeconds,
-                reference.SpecialAbilityRadius, reference.SpecialAbilityStrength, reference.ExperienceReward);
+                reference.SpecialAbilityRadius, reference.SpecialAbilityStrength, reference.ExperienceReward,
+                reference.CanBeAttackedByPets);
             if (snapshot.IsValid) return true;
             error = "몬스터의 최종 전투 데이터가 유효하지 않습니다.";
             return false;

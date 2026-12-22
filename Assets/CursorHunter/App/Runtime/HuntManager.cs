@@ -1203,7 +1203,8 @@ namespace CursorHunter.App
                     authored.SpecialAbilityDurationSeconds,
                     authored.SpecialAbilityRadius,
                     authored.SpecialAbilityStrength,
-                    authored.ExperienceReward);
+                    authored.ExperienceReward,
+                    authored.CanBeAttackedByPets);
             }
 
             return authored;

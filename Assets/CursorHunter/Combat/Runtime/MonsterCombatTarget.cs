@@ -109,6 +109,7 @@ namespace CursorHunter.Combat
         internal MonsterSpawner SpawnOwner { private get; set; }
         public bool IsDead => _isDead;
         public bool IsVulnerable => _isVulnerable;
+        public bool CanBeAttackedByPets { get; private set; }
         public bool IsShielded => _isShielded;
         public RunId RunId => _runId;
         public Vector3 DamageTextPosition => healthBarAnchor != null
@@ -184,13 +185,15 @@ namespace CursorHunter.Combat
 
         internal void PlayTraitBombFuse(float seconds) => _traitBombFeedback?.PlayFuse(seconds);
 
-        internal static void CollectActiveForRun(RunId runId, List<MonsterCombatTarget> results)
+        internal static void CollectActiveForRun(RunId runId, List<MonsterCombatTarget> results,
+            bool petTargetsOnly = false)
         {
             results.Clear();
             for (int i = 0; i < RegisteredInstances.Count; i++)
             {
                 MonsterCombatTarget target = RegisteredInstances[i];
-                if (target != null && target.gameObject.activeInHierarchy &&
+                if (target != null && (!petTargetsOnly || target.CanBeAttackedByPets) &&
+                    target.gameObject.activeInHierarchy &&
                     target.RunId == runId && target.IsActive && target.IsVulnerable)
                     results.Add(target);
             }
@@ -353,6 +356,7 @@ namespace CursorHunter.Combat
             _bonusDropCurrencyId = snapshot.BonusDropCurrencyId;
             _bonusDropAmount = snapshot.BonusDropAmount;
             _bonusDropChancePercent = snapshot.BonusDropChancePercent;
+            CanBeAttackedByPets = snapshot.CanBeAttackedByPets;
             _behaviorType = snapshot.BehaviorType;
             _isDead = false;
             _isVulnerable = true;
@@ -478,6 +482,7 @@ namespace CursorHunter.Combat
             _bonusDropCurrencyId = snapshot.BonusDropCurrencyId;
             _bonusDropAmount = snapshot.BonusDropAmount;
             _bonusDropChancePercent = snapshot.BonusDropChancePercent;
+            CanBeAttackedByPets = snapshot.CanBeAttackedByPets;
             _behaviorController.ApplyLiveBalance(snapshot, movementBounds);
             if (showHealthBar)
             {

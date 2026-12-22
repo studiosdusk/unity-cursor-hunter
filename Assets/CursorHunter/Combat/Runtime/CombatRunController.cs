@@ -1059,6 +1059,8 @@ namespace CursorHunter.Combat
         private bool ApplyBundleWithHitSound(ICombatTarget target, long skillDamage,
             CombatDamageSource source, bool isPetDamage, bool canTriggerKillExplosion, SoundCue? hitSound)
         {
+            if (isPetDamage && target is not MonsterCombatTarget { CanBeAttackedByPets: true })
+                return false;
             if (_runRequest.IsDragonEggRun &&
                 ((source != CombatDamageSource.CursorAttack && !isPetDamage) || !ReferenceEquals(target, DragonEgg))) return false;
             bool wasCritical = RollCriticalHit();

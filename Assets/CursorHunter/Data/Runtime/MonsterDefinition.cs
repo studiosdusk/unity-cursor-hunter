@@ -98,6 +98,9 @@ namespace CursorHunter.Data
         [SerializeField] private string prefabKey = "walker_stump";
         [FormerlySerializedAs("prefab")]
         [SerializeField] private GameObject visualPrefab;
+        [SerializeField, InspectorName("펫 공격 가능")]
+        [Tooltip("체크하면 펫이 이 대상을 추적하고 공격할 수 있습니다. 커서와 다른 스킬에는 영향을 주지 않습니다.")]
+        private bool canBeAttackedByPets = true;
 
         [Header("Base stats")]
         [SerializeField] private MonsterBaseStats baseStats = new MonsterBaseStats();
@@ -112,6 +115,7 @@ namespace CursorHunter.Data
         public string DisplayName => displayName ?? string.Empty;
         public string PrefabKey => prefabKey ?? string.Empty;
         public GameObject VisualPrefab => visualPrefab;
+        public bool CanBeAttackedByPets => canBeAttackedByPets;
         public GameObject Prefab => VisualPrefab;
         public MonsterBaseStats BaseStats => baseStats;
         public bool BaseStatsAreFinalValues => baseStatsAreFinalValues;
@@ -242,7 +246,8 @@ namespace CursorHunter.Data
                 specialAbilityDurationSeconds,
                 specialAbilityRadius,
                 specialAbilityStrength,
-                stats.ExperienceReward);
+                stats.ExperienceReward,
+                CanBeAttackedByPets);
         }
 
         /// <summary>

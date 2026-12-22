@@ -600,6 +600,8 @@ namespace CursorHunter.App.Tests
                 var chest = Object.FindObjectsByType<MonsterCombatTarget>(FindObjectsSortMode.None)
                     .Single(t => t.RunId == combat.CurrentRunId && t.IsTraitChest);
                 Assert.That(boss, Is.Not.Null); Assert.That(boss.IsTraitChest, Is.False);
+                Assert.That(boss.CanBeAttackedByPets, Is.True);
+                Assert.That(chest.CanBeAttackedByPets, Is.False);
                 long chestReward = chest.GarnetReward;
                 Assert.That(combat.TryApplySkillDamage(combat.CurrentRunId, chest, chest.CurrentHealth), Is.True);
                 Assert.That(combat.IsRunning, Is.True, "Opening the chest must not finish the boss run.");
@@ -664,12 +666,17 @@ namespace CursorHunter.App.Tests
 
                 var feedback = first.GetComponentInChildren<TraitBombFeedback>(true);
                 Assert.That(feedback, Is.Not.Null);
+                Assert.That(first.CanBeAttackedByPets, Is.False);
+                Assert.That(combat.TryApplyPetDamage(runId, first, health), Is.False);
+                Assert.That(first.CurrentHealth, Is.EqualTo(health));
+                Assert.That(feedback.IsFuseLit, Is.False);
                 Assert.That(combat.TryApplySkillDamage(runId, first, 1), Is.True);
                 Assert.That(feedback.IsDangerous, Is.False);
                 Assert.That(feedback.IsFuseLit, Is.False);
 
                 // One ordinary monster and the other bomb stand inside the blast.
                 var victim = targets.First(t => !t.IsTraitObject);
+                Assert.That(victim.CanBeAttackedByPets, Is.True);
                 victim.transform.position = first.transform.position;
                 second.transform.position = first.transform.position;
                 long victimHealth = victim.CurrentHealth;
