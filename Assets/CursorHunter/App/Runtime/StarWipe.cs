@@ -22,6 +22,7 @@ namespace CursorHunter.App
         private bool captured, showSnapshot;
         private float progress;
         public Vector2 Origin { get; private set; }
+        public float Duration => duration;
         public override Texture mainTexture => showSnapshot ? snapshot : Texture2D.blackTexture;
         public override Material materialForRendering =>
             style == WipeStyle.Starlight && starlightMaterial != null ? starlightMaterial : base.materialForRendering;

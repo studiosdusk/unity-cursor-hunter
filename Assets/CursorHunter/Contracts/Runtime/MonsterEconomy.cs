@@ -7,8 +7,8 @@ namespace CursorHunter.Contracts
         // From Mask Ghost onward the subsequent +50% HP pass pays 30% more than v7.
         public static decimal GemMultiplier(string species) => species switch
         {
-            "monster.02" => Rate(23, 26),
-            "monster.03" => Rate(30, 34),
+            "monster.02" => Rate(23, 26) * 4m / 3m,
+            "monster.03" => Rate(30, 34) * 4m / 3m,
             "monster.04" => Rate(45, 52) * 1.30m,
             "monster.05" => Rate(68, 78) * 1.30m,
             "monster.06" => Rate(90, 99) * 1.30m,

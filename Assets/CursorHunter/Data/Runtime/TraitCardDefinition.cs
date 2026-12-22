@@ -163,8 +163,8 @@ namespace CursorHunter.Data
     {
         [Range(0f, 100f), Tooltip("치명타가 발생한 타격마다 추가 피해가 터질 확률 (%).")]
         public float chancePercent = 33f;
-        [Min(1f), Tooltip("발동 시 치명타 피해에 곱하는 값. 치명타 2배에 3을 설정하면 총 6배입니다.")]
-        public float damageMultiplier = 3f;
+        [Min(1f), Tooltip("발동 시 치명타 피해에 곱하는 값. 치명타 2배에 2를 설정하면 총 4배입니다.")]
+        public float damageMultiplier = 2f;
         [Min(1f), Tooltip("발동한 타격의 피해 숫자 크기. 일반 치명타 숫자에 곱합니다.")]
         public float damageTextScale = 1.5f;
     }
@@ -172,7 +172,7 @@ namespace CursorHunter.Data
     [Serializable]
     public sealed class TraitCardCriticalGuaranteeEffect
     {
-        [Range(0f, 100f), Tooltip("전투 시작 때 한 번 판정하는 발동 확률 (%).")]
+        [Range(0f, 100f), Tooltip("일반 전투 시작 때 한 번 판정하는 발동 확률 (%).")]
         public float chancePercent = 7.77f;
         [Range(0f, 100f), Tooltip("발동하면 이번 전투 동안 적용하는 치명타 확률 (%). 기존 확률보다 낮으면 기존 확률을 씁니다.")]
         public float criticalChancePercent = 100f;
@@ -188,8 +188,10 @@ namespace CursorHunter.Data
     [Serializable]
     public sealed class TraitCardPiggyBankEffect
     {
-        [Min(1), Tooltip("일반 전투 한 판 안에서 저금통을 발동하는 데 필요한 처치 수입니다.")]
+        [Min(1), Tooltip("한 판에서 저금통을 열기 위해 필요한 처치 수입니다.")]
         public int killThreshold = 100;
+        [Range(1, 100), Tooltip("목표 처치 수에 도달할 때까지 모은 젬스톤에 한 번만 추가하는 비율입니다 (%).")]
+        public int bonusPercent = 50;
     }
 
     [Serializable]
@@ -300,7 +302,7 @@ namespace CursorHunter.Data
         [Min(0.01f), Tooltip("폭발 피해 = 커서 공격력 × 이 값.")]
         public float attackDamageMultiplier = 10f;
         [Tooltip("폭발 BoxCollider2D의 가로·세로 크기 (월드 단위). 전장 크기 배율이 함께 적용됩니다.")]
-        public Vector2 areaSize = new Vector2(12f, 12f);
+        public Vector2 areaSize = new Vector2(16.2f, 16.2f);
         [Min(0f), Tooltip("폭탄이 빨개진 뒤 폭발하기까지의 시간 (초). 한 번에 부숴도 같습니다.")]
         public float fuseSeconds = 1f;
 
@@ -308,7 +310,7 @@ namespace CursorHunter.Data
         [Tooltip("루트에 BoxCollider2D와 KillExplosionEffect가 있는 폭발 프리팹. 자식 중 하나가 무작위로 재생됩니다.")]
         public GameObject effectPrefab;
         [Min(0.01f), Tooltip("폭발 이펙트의 크기 배율.")]
-        public float effectScale = 0.5f;
+        public float effectScale = 1.8f;
         [Min(0.05f), Tooltip("폭발 이펙트를 풀로 되돌리기까지의 시간 (초).")]
         public float effectDurationSeconds = 1.5f;
         [Tooltip("폭발 이펙트의 정렬 순서. 몬스터는 0~199, 체력바는 250입니다.")]
@@ -368,8 +370,9 @@ namespace CursorHunter.Data
             switch (gameplay.effectKind)
             {
                 case TraitCardEffectKind.PiggyBank:
-                    if (gameplay.piggyBank == null || gameplay.piggyBank.killThreshold < 1)
-                    { error = "Piggy bank kill threshold must be positive."; return false; }
+                    if (gameplay.piggyBank == null || gameplay.piggyBank.killThreshold < 1 ||
+                        gameplay.piggyBank.bonusPercent < 1 || gameplay.piggyBank.bonusPercent > 100)
+                    { error = "Piggy bank requires a positive kill threshold and a bonus from 1 to 100 percent."; return false; }
                     break;
                 case TraitCardEffectKind.BattleRewardMultiplier:
                     var reward = gameplay.rewardMultiplier;

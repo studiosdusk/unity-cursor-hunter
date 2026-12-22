@@ -15,19 +15,6 @@ namespace CursorHunter.Progression
         private TraitCardProgress _newTraitCards;
         private TraitCardDefinition[] _newTraitDefinitions;
         private bool _guaranteeDiamondOnNextReroll;
-        private PiggyBankProgressSnapshot _piggyBankProgress = new PiggyBankProgressSnapshot(0);
-        public PiggyBankProgressSnapshot PiggyBankProgress
-        {
-            get { EnsureProgressionState(); return _piggyBankProgress; }
-        }
-
-        private static PiggyBankProgressSnapshot ReadPiggyBank(TraitProgressionStore.PiggyBankSaveData data)
-        {
-            return new PiggyBankProgressSnapshot(data?.paidCount ?? 0);
-        }
-
-        private TraitProgressionStore.PiggyBankSaveData CapturePiggyBank() =>
-            new TraitProgressionStore.PiggyBankSaveData { paidCount = _piggyBankProgress.PaidCount };
 
         public event Action TraitCardStateChanged;
         public event Action TraitCardProgressReset;
@@ -150,10 +137,8 @@ namespace CursorHunter.Progression
                 return false;
             }
             if (result.BossDefeated) return TrySettleBossClear(result, discoveries);
-            if (result.PiggyBankProgress != null && (!result.PiggyBankProgress.IsValid ||
-                result.PiggyBankProgress.PaidCount < _piggyBankProgress.PaidCount)) return false;
-            var previousPiggy = _piggyBankProgress;
-            if (result.PiggyBankProgress != null) _piggyBankProgress = result.PiggyBankProgress;
+            if (result.PiggyBank != null && !TraitCards.OwnedIds.Contains(result.PiggyBank.Trait.CardId))
+                return false;
             int previousCount = _completedIntroFields;
             if (result.Mode == RunMode.NormalField && result.EndReason == RunEndReason.TimeExpired && previousCount < 3)
                 _completedIntroFields++;
@@ -162,7 +147,6 @@ namespace CursorHunter.Progression
                     result.Mode == RunMode.Boss, discoveries)) return true;
             _settledBossRunIds.Remove(result.RunId.Value);
             _completedIntroFields = previousCount;
-            _piggyBankProgress = previousPiggy;
             return false;
         }
     }

@@ -1,6 +1,6 @@
 """Estimate elapsed time to all research, 19 clears and egg defeat using the authored board.
-The simulator approximates aiming, spawn occupancy and draft order. Use --matrix for
-sensitivity and --profiles to exercise the same builds in isolated Main scene tests.
+The simulator approximates aiming, spawn occupancy and draft order. Use --samples for
+consecutive seeds, --matrix for purchase policies and --profiles for Main scene tests.
 """
 import argparse
 import json
@@ -8,7 +8,9 @@ import math
 import random
 import re
 import struct
+from functools import lru_cache
 from pathlib import Path
+from statistics import median
 
 ROOT = Path(__file__).resolve().parents[1] / "Assets/CursorHunter"
 DATA = ROOT / "Data/Resources"
@@ -20,6 +22,7 @@ BOSS_SECONDS = int(re.search(r"BossFieldDurationSeconds = (\d+)f",
 SAFETY = .74  # Reserve 26% of the timer for movement, missed casts and critical variance.
 
 
+@lru_cache(maxsize=256)
 def field(src, key):
     return re.search(r"^[ \t]*" + key + r": *(.*)$", src, re.M)[1].strip('"')
 
@@ -69,7 +72,7 @@ HP = [int(field(b, "maxHealth")) for b in BOSS_DATA]
 WORLDS = catalog("WorldStages", "displayOrder")
 
 
-def boss_dps(ranks, pet, world):
+def boss_dps(ranks, pet, world, traits, relics, feather_levels):
     """One target. Effective hits/s are conservative estimates from Main-scene runs."""
     bonus = {}
     for node, rank in ranks.items():
@@ -77,7 +80,17 @@ def boss_dps(ranks, pet, world):
             name, _, _, _, values = NODES[node]
             stat = name if name.endswith(".unlock") else name.rsplit(".", 1)[0]
             bonus[stat] = bonus.get(stat, 0) + sum(values[:rank])
-    crit = 1 + (5 + bonus.get("cursor.critical", 0)) / 100 * (.5 + bonus.get("cursor.critical_damage", 0))
+    crit_damage = 1.5 + bonus.get("cursor.critical_damage", 0)
+    if "valor_ring" in relics:
+        crit_damage += RELIC_VALUE["valor_ring"]
+    if "boss_slayer" in traits:
+        crit_damage += BOSS_CRIT_BONUS
+    if "triple_critical" in traits:
+        crit_damage *= 1 + CRIT_BURST_CHANCE * (CRIT_BURST_DAMAGE - 1)
+    chance = 5 + bonus.get("cursor.critical", 0)
+    if "rainbow_feather" in relics:
+        chance += min(FEATHER_CAP, RELIC_VALUE["rainbow_feather"] * feather_levels)
+    crit = 1 + min(1., chance / 100) * (crit_damage - 1)
     attack = (2 + bonus.get("cursor.attack", 0)) / (.8 + bonus.get("cursor.interval", 0))
     follower = 0
     if pet:
@@ -93,19 +106,39 @@ def boss_dps(ranks, pet, world):
             hits = 1 + bonus.get("skill." + key + ".count", 0) if scales else 1
             spells += (base + bonus.get("skill." + key + ".damage", 0)) * rate * hits
     spells *= float(field(WORLDS[world], "skillDamageMultiplier"))
-    return (attack * .94 + follower * .84 + spells) * crit * (1 + bonus.get("cursor.boss_damage", 0))
+    boss = 1 + bonus.get("cursor.boss_damage", 0)
+    if "scales_of_judgment" in relics:
+        boss += RELIC_VALUE["scales_of_judgment"]
+    if "red_potion" in relics:
+        attack *= 1 + RELIC_VALUE["red_potion"] / 100
+    skill = follower * .84 + spells
+    if "blue_potion" in relics:
+        skill *= 1 + RELIC_VALUE["blue_potion"] / 100
+    return (attack * .94 + skill) * crit * boss
 
 
 # (Original HP, revised HP) from the v11 balance pass. World effects do not enter this ratio.
 OLD_HP = [10, 23, 30, 45, 68, 90, 128, 150, 180, 270]
 V7_HP = [10, 26, 34, 52, 78, 99, 150, 165, 198, 297]
-RATE = [(1 + 2 * (hp - old) / old) * (1.3 if i >= 3 else 1)
+RATE = [(1 + 2 * (hp - old) / old) * (1.3 if i >= 3 else 4 / 3 if i in (1, 2) else 1)
         for i, (hp, old) in enumerate(zip(V7_HP, OLD_HP))]
 XP = [int(field((DATA / f"MonsterDefinitions/Monster{i:02}.asset").read_text(), "experienceReward"))
       for i in range(1, 11)]
 CARDS = sorted(p.stem.split(".")[1] for p in (DATA / "TraitCardDefinitions").glob("*.asset"))
+PIGGY = (DATA / "TraitCardDefinitions/trait_card.piggy_bank.asset").read_text().split("    piggyBank:", 1)[1]
+PIGGY_THRESHOLD = int(field(PIGGY, "killThreshold"))
+PIGGY_BONUS = int(field(PIGGY, "bonusPercent"))
+BURST = (DATA / "TraitCardDefinitions/trait_card.triple_critical.asset").read_text().split("    criticalBurst:", 1)[1]
+CRIT_BURST_CHANCE = float(field(BURST, "chancePercent")) / 100
+CRIT_BURST_DAMAGE = float(field(BURST, "damageMultiplier"))
+SLAYER = (DATA / "TraitCardDefinitions/trait_card.boss_slayer.asset").read_text().split("    bossCriticalBonus:", 1)[1]
+BOSS_CRIT_BONUS = float(field(SLAYER, "criticalMultiplierBonus"))
+RELIC_VALUE = {r["id"].split(".")[-1]: r["effectValue"] for r in BASE["relics"]}
+FEATHER_CAP = next(r["effectValue2"] for r in BASE["relics"] if r["id"] == "relic.rainbow_feather")
+RELIC_CHANCE, = {r["dropChancePercent"] / 100 for r in BASE["relics"]}
+TELESCOPE_BONUS = next(r["effectValue"] for r in BASE["relics"] if r["id"] == "relic.telescope") / 100
 RELICS = sorted(p.stem.split(".")[1] for p in (DATA / "RelicDefinitions").glob("*.asset"))
-DROP = [1, .9, .59, .34, .14, .065]
+DROP = [.8, .72, .472, .272, .112, .052]
 WORLD = [{k: float(field(w, k + "Multiplier")) for k in
           ("monsterExperience", "monsterProduction", "gemstone", "petDamage", "skillDamage")} for w in WORLDS]
 
@@ -127,6 +160,7 @@ def model(pet_first, efficiency, downtime, profiles_path=None, report=None, bank
     elif bank == "late":
         draft.append("piggy_bank")
     relics, traits = set(), set()
+    feather_level = 0
     field_runs = xp = payments = 0
     level = 1
     wait = longest = 0
@@ -134,6 +168,7 @@ def model(pet_first, efficiency, downtime, profiles_path=None, report=None, bank
     pet = clear = elapsed = world = points = 0
     opened = [0]
     ranks = dict.fromkeys(NODES, 0)
+    remaining = NODES.copy()
     owned = {"monster.01"}
     duration = 15
     monsters = {m["id"]: [m["productionCount"], m["spawnIntervalSeconds"],
@@ -159,15 +194,15 @@ def model(pet_first, efficiency, downtime, profiles_path=None, report=None, bank
             points -= len(traits) + 1
             traits.add(card)
 
-    def boss_rewards(stage, apply_world):
-        if stage == len(BOSSES) - 1 and apply_world:
+    def boss_rewards(stage):
+        if stage == len(BOSSES) - 1:
             return BOSSES[stage]
         unlocked = {monsters[x][2] for x in owned if x in monsters}
-        multiplier = WORLD[world]["gemstone"] if apply_world else 1
+        multiplier = WORLD[world]["gemstone"]
         return [int(amount * multiplier) if i in unlocked else 0 for i, amount in enumerate(BOSSES[stage])]
 
     def record_victory(stage, pet_count, dps, when):
-        rewards = boss_rewards(stage, True)
+        rewards = boss_rewards(stage)
         if profiles_path:
             profiles.append(f"{pet_count} {world} " + " ".join(f"{k}={v}" for k, v in ranks.items()))
         if report is not None:
@@ -198,9 +233,9 @@ def model(pet_first, efficiency, downtime, profiles_path=None, report=None, bank
             pet += 1
 
     def available():
-        for node, (name, rows, deps, required, _) in NODES.items():
+        for node, (name, rows, deps, required, _) in remaining.items():
             rank = ranks[node]
-            if rank >= len(rows) or sum(ranks[d] > 0 for d in deps) < required:
+            if required and sum(ranks[d] > 0 for d in deps) < required:
                 continue
             target = ".".join(name.split(".")[:2])
             if name.startswith(("skill.", "monster.")) and not name.endswith(".unlock") and target not in owned:
@@ -222,6 +257,8 @@ def model(pet_first, efficiency, downtime, profiles_path=None, report=None, bank
             pay(discounted(rows[ranks[node]]))
             delta = effects[ranks[node]]
             ranks[node] += 1
+            if ranks[node] == len(rows):
+                del remaining[node]
             key = ".".join(name.split(".")[:2])
             if name.endswith(".unlock"):
                 owned.add(key)
@@ -234,11 +271,8 @@ def model(pet_first, efficiency, downtime, profiles_path=None, report=None, bank
         if not pet_first:
             buy_pets()
         data = WORLD[world]
-        dps = boss_dps(ranks, pet, world) * boss_power
-        # Permanent stats only. Treat critical burst as an expectation, not a forced roll.
-        dps *= (1 + .16 * ("red_potion" in relics) + .13 * ("blue_potion" in relics))
-        dps *= (1 + .17 * ("valor_ring" in relics) + .17 * ("boss_slayer" in traits))
-        dps *= 1 + .45 * ("triple_critical" in traits)
+        # Use the expected critical multiplier and only feather levels gained since acquisition.
+        dps = boss_dps(ranks, pet, world, traits, relics, level - feather_level + 1) * boss_power
         if clear < len(BOSSES) - 1 and HP[clear] <= dps * BOSS_SECONDS * boss_window:
             elapsed += HP[clear] / dps + downtime + failures * (BOSS_SECONDS + downtime)
             for k, value in enumerate(record_victory(clear, pet, dps, elapsed)):
@@ -252,12 +286,12 @@ def model(pet_first, efficiency, downtime, profiles_path=None, report=None, bank
                     world += 1
                     opened.append(elapsed)
             continue
-        if pet == len(PETS) and sum(ranks.values()) == len(PRICES) and affordable(discounted(EGG)):
+        if pet == len(PETS) and not remaining and affordable(discounted(EGG)):
             pay(discounted(EGG))
             if clear != 19:
                 raise ValueError(f"Only {clear} bosses reachable at mastery")
             elapsed += 25 + downtime
-            dragon_dps = boss_dps(ranks, pet + 1, world)
+            dragon_dps = boss_dps(ranks, pet + 1, world, traits, relics, level - feather_level + 1)
             record_victory(clear, pet + 1, dragon_dps, elapsed + downtime + HP[-1] / dragon_dps)
             if profiles_path:
                 profiles_path.write_text("\n".join(profiles) + "\n")
@@ -277,27 +311,37 @@ def model(pet_first, efficiency, downtime, profiles_path=None, report=None, bank
                 spawned += count
                 kills += slain
                 experience += slain * XP[i]
-                harvest[k] += slain * gem * value * RATE[i] * fever
+                harvest[k] += slain * gem * value * RATE[i]
         # For a uniform kill stream, approximate peak occupancy by survivors plus one wave.
         cap = int(field(WORLDS[world], "sharedMonsterAliveLimit")) if "sharedMonsterAliveLimit" in WORLDS[world] else 160
         ratio = min(1, (cap or 160) / max(1, spawned - kills + spawned / seconds))
         kills = int(kills * ratio)
-        payments_now = 0
-        if "piggy_bank" in traits:
-            payments_now = min(10 - payments, kills // 100)
-            payments += payments_now
-        income = boss_rewards(max(0, clear - 1), False)
-        for k, value in enumerate(harvest):
-            bank_income[k] += income[k] * payments_now
-            wallet[k] += int(value * ratio) + income[k] * payments_now
-        if "treasure_chest" in traits:
-            wallet[0] += int(100 * data["gemstone"])
+        income = [int(value * ratio * fever) for value in harvest]
+        chest = int(100 * data["gemstone"]) if "treasure_chest" in traits else 0
+        income[0] += chest
+        bonuses = [0] * len(GEMS)
+        if "piggy_bank" in traits and kills >= PIGGY_THRESHOLD:
+            # Uniform kill stream. Only include fever time already elapsed at the threshold.
+            fraction = PIGGY_THRESHOLD / kills
+            prefix = fraction + max(0., fraction - (2 - fever))
+            saved = [int(value * ratio * prefix) for value in harvest]
+            saved[0] += chest  # Assume the opening chest was broken before the threshold.
+            bonuses = [value * PIGGY_BONUS // 100 for value in saved]
+        if any(bonuses):
+            payments += 1
+        for k, value in enumerate(income):
+            bank_income[k] += bonuses[k]
+            wallet[k] += value + bonuses[k]
         field_runs += 1
-        chance = len(pool) * (.0006 if "telescope" in relics else .0001) * DROP[world]
-        if pool and not no_buffs and (field_runs == 3 or rng.random() < 1 - (1 - chance) ** kills):
-            relics.add(pool.pop())
+        chance = len(pool) * (RELIC_CHANCE + (TELESCOPE_BONUS if "telescope" in relics else 0)) * DROP[world]
+        found = pool and not no_buffs and (field_runs == 3 or rng.random() < 1 - (1 - chance) ** kills)
         earn_xp(experience * data["monsterExperience"] * fever * ratio *
                 (1 + .2 * ("monster_meat" in relics)) * (1 + .1 * ("hunting_wisdom" in traits)))
+        if found:
+            relic = pool.pop()
+            if relic == "rainbow_feather":
+                feather_level = level
+            relics.add(relic)
         elapsed += seconds + downtime
         wait += 1
         longest = max(longest, wait)
@@ -329,6 +373,8 @@ if __name__ == "__main__":
     parser.add_argument("--boss-power", type=float, default=1.,
                         help="Sensitivity multiplier for estimated boss DPS, independent of field kill rate")
     parser.add_argument("--seed", type=int, default=11)
+    parser.add_argument("--samples", type=int, default=1,
+                        help="Consecutive seeds starting at --seed. Details and profiles use the first seed.")
     parser.add_argument("--matrix", action="store_true")
     parser.add_argument("--profiles", type=Path)
     parser.add_argument("--detail", action="store_true")
@@ -338,6 +384,8 @@ if __name__ == "__main__":
         parser.error("Require 0 < efficiency <= 1 and nonnegative downtime/failures")
     if not (0 < args.boss_window <= 1 and 0 < args.boss_power < math.inf):
         parser.error("Require 0 < boss-window <= 1 and positive finite boss-power")
+    if args.samples < 1:
+        parser.error("Require at least one sample")
     print("Research totals", list(map(sum, zip(*PRICES))), "Egg", EGG)
     if args.matrix:
         for faster in (False, True):
@@ -351,8 +399,24 @@ if __name__ == "__main__":
                                        args.profiles if not first and bank == "early" else None,
                                        report, bank, args.seed, args.failures, boss_window=args.boss_window,
                                        boss_power=args.boss_power)
-            print("Pets first" if first else "Research first", bank, "worlds", [round(w, 1) for w in worlds],
-                  f"egg {egg:.1f} min, space to payment {egg-worlds[-1]-(25+args.downtime)/60:.1f} min", "level/traits/relics/runs/paid/bankG/longestWait", stats)
+            policy = "Pets first" if first else "Research first"
+            print(policy, bank, "worlds", [round(w, 1) for w in worlds],
+                  f"egg {egg:.1f} min, space to break {egg-worlds[-1]:.1f} min",
+                  "level/traits/relics/runs/paid/bankG/longestWait", stats)
+            if args.samples > 1:
+                times = [(worlds[-1], egg)]
+                for seed in range(args.seed + 1, args.seed + args.samples):
+                    opened, end, _ = model(first, args.efficiency, args.downtime, bank=bank, seed=seed,
+                                           failures=args.failures, boss_window=args.boss_window,
+                                           boss_power=args.boss_power)
+                    times.append((opened[-1], end))
+                # Compute the interval for each playthrough before taking the median.
+                intervals = [end - start for start, end in times]
+                print(policy, bank, f"n={len(times)} medians (minutes):",
+                      f"space {median(start for start, _ in times):.1f},",
+                      f"egg {median(end for _, end in times):.1f},",
+                      f"space to break {median(intervals):.1f},",
+                      f"20-30 min: {sum(20 <= x <= 30 for x in intervals)}/{len(times)}")
             if args.detail:
                 print("boss minute world pet hp required_dps estimated_dps fight_seconds level ranks", *GEMS)
                 for row in report:

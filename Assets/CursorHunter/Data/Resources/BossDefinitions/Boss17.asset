@@ -14,30 +14,30 @@ MonoBehaviour:
   m_EditorClassIdentifier: CursorHunter.Data::CursorHunter.Data.BossDefinition
   stage: 17
   bossId: boss.17
-  displayName: 나무골렘
+  displayName: 골렘
   localizedNames:
   - locale: de
-    text: Holzgolem
+    text: Golem
   - locale: en
-    text: Wood Golem
+    text: Golem
   - locale: es
-    text: "G\xF3lem de madera"
+    text: "G\xF3lem"
   - locale: fr
-    text: Golem de bois
+    text: Golem
   - locale: it
-    text: Golem di legno
+    text: Golem
   - locale: ja
-    text: "\u6728\u306E\u30B4\u30FC\u30EC\u30E0"
+    text: "\u30B4\u30FC\u30EC\u30E0"
   - locale: pt-br
-    text: Golem de madeira
+    text: Golem
   - locale: ru
-    text: "\u0414\u0435\u0440\u0435\u0432\u044F\u043D\u043D\u044B\u0439 \u0433\u043E\u043B\u0435\u043C"
+    text: "\u0413\u043E\u043B\u0435\u043C"
   - locale: zh-hans
-    text: "\u6728\u9B54\u50CF"
+    text: "\u9B54\u50CF"
   - locale: zh-hant
-    text: "\u6728\u9B54\u50CF"
+    text: "\u9B54\u50CF"
   visualPrefab: {fileID: 2066156498536855185, guid: ed67c25a671324442b69a0b9a387605d, type: 3}
-  maxHealth: 79000
+  maxHealth: 92000
   moveSpeed: 0.6
   visualScale: 3.45
   hitArea: {x: 2.7, y: 3.15}
@@ -52,10 +52,10 @@ MonoBehaviour:
   - currencyId: gem.topaz
     amount: 200000
   - currencyId: gem.amethyst
-    amount: 48000
+    amount: 140000
   - currencyId: gem.sapphire
-    amount: 2500
+    amount: 17000
   - currencyId: gem.diamond
-    amount: 1300
+    amount: 8000
   - currencyId: gem.dragon
-    amount: 41
+    amount: 500

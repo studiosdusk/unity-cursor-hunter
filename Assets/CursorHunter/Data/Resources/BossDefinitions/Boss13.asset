@@ -37,7 +37,7 @@ MonoBehaviour:
   - locale: zh-hant
     text: "\u6A5F\u68B0\u873B\u8713"
   visualPrefab: {fileID: 4536260963548740011, guid: c7bd331f086894ef285ecdee59d72805, type: 3}
-  maxHealth: 49500
+  maxHealth: 60000
   moveSpeed: 0.6
   visualScale: 3.3
   hitArea: {x: 2.7, y: 3.15}

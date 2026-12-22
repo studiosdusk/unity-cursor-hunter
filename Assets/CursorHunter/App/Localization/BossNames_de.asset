@@ -31,7 +31,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 175104002
-    m_Localized: Golem
+    m_Localized: "Panzersoldat"
     m_Metadata:
       m_Items: []
   - m_Id: 175104003
@@ -83,7 +83,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 175104015
-    m_Localized: Holzgolem
+    m_Localized: "Golem"
     m_Metadata:
       m_Items: []
   - m_Id: 175104016

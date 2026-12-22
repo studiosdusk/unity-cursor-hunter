@@ -146,7 +146,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 217047070
-    m_Localized: +0,05 point de pourcentage de chance de trouver chaque relique manquante
+    m_Localized: "Taux de base d\u2019obtention de chaque relique manquante +20 %"
     m_Metadata:
       m_Items: []
   - m_Id: 217047071

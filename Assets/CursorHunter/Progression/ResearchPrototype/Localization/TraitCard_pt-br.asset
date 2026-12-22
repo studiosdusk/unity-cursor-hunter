@@ -57,8 +57,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4349660603867136
-    m_Localized: "Cada abate tem {chance}% de chance de gerar uma explos\xE3o que
-      causa muito dano ao redor."
+    m_Localized: "Cada monstro comum abatido tem {chance}% de chance de explodir e causar dano aos monstros pr\xF3ximos."
     m_Metadata:
       m_Items: []
   - m_Id: 4673629387218944
@@ -71,7 +70,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4680084836311040
-    m_Localized: "Cr\xEDtico triplo!"
+    m_Localized: "Cr\xEDtico! Cr\xEDtico!"
     m_Metadata:
       m_Items: []
   - m_Id: 4680084840505344
@@ -92,8 +91,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5479737584508928
-    m_Localized: "Zonas de fogo no in\xEDcio \xD7{count}. Causam dano cont\xEDnuo
-      aos monstros em contato."
+    m_Localized: "Zonas de fogo no in\xEDcio da batalha (\xD7{count}). Os monstros nessas zonas sofrem dano cont\xEDnuo."
     m_Metadata:
       m_Items: []
   - m_Id: 5489259841576960
@@ -101,8 +99,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5489259845771264
-    m_Localized: "Posiciona at\xE9 {count} bombas no in\xEDcio. Quebre-as para causar
-      grandes explos\xF5es."
+    m_Localized: "No in\xEDcio da batalha, surgem at\xE9 {count} bombas. Quebre-as para causar dano aos monstros pr\xF3ximos. Os mascotes as ignoram."
     m_Metadata:
       m_Items: []
   - m_Id: 5799458825560064
@@ -118,7 +115,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5834101129994240
-    m_Localized: "{chance}% de chance de ter 100% de cr\xEDtico nesta batalha."
+    m_Localized: "No in\xEDcio de uma batalha normal, h\xE1 {chance}% de chance de a taxa de cr\xEDtico passar a {criticalChance}% nessa batalha."
     m_Metadata:
       m_Items: []
   - m_Id: 6113779023601664
@@ -126,7 +123,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6113779031990272
-    m_Localized: "Dano cr\xEDtico +{bonus}% em batalhas contra chefes."
+    m_Localized: "Em batalhas contra chefes, o multiplicador de dano cr\xEDtico aumenta em {bonus}."
     m_Metadata:
       m_Items: []
   - m_Id: 6124436003479552
@@ -134,8 +131,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6124436007673856
-    m_Localized: "A cada {count} monstros comuns abatidos, ganhe gemas do \xFAltimo
-      chefe derrotado. At\xE9 10 vezes por batalha."
+    m_Localized: "Uma vez por batalha normal, ao atingir {kills} abates, ganhe um b\xF4nus de {bonus}% das gemas coletadas at\xE9 ent\xE3o."
     m_Metadata:
       m_Items: []
   - m_Id: 7999760450445312
@@ -143,7 +139,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7999764615389184
-    m_Localized: Alcance de ataque do cursor +{bonus}%
+    m_Localized: "Aumenta o alcance de ataque do cursor em {bonus}%."
     m_Metadata:
       m_Items: []
   - m_Id: 9838951605985280

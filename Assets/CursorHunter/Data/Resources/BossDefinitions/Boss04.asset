@@ -14,30 +14,30 @@ MonoBehaviour:
   m_EditorClassIdentifier: CursorHunter.Data::CursorHunter.Data.BossDefinition
   stage: 4
   bossId: boss.04
-  displayName: 골렘
+  displayName: 갑옷병사
   localizedNames:
   - locale: de
-    text: Golem
+    text: "Panzersoldat"
   - locale: en
-    text: Golem
+    text: "Armored Soldier"
   - locale: es
-    text: "G\xF3lem"
+    text: "Soldado acorazado"
   - locale: fr
-    text: Golem
+    text: "Soldat en armure"
   - locale: it
-    text: Golem
+    text: "Soldato corazzato"
   - locale: ja
-    text: "\u30B4\u30FC\u30EC\u30E0"
+    text: "\u93A7\u306E\u5175\u58EB"
   - locale: pt-br
-    text: Golem
+    text: "Soldado blindado"
   - locale: ru
-    text: "\u0413\u043E\u043B\u0435\u043C"
+    text: "\u0421\u043E\u043B\u0434\u0430\u0442 \u0432 \u0431\u0440\u043E\u043D\u0435"
   - locale: zh-hans
-    text: "\u9B54\u50CF"
+    text: "\u94E0\u7532\u5175"
   - locale: zh-hant
-    text: "\u9B54\u50CF"
+    text: "\u93A7\u7532\u5175"
   visualPrefab: {fileID: 1262332049845763274, guid: cbdaa21cc641e4c6284c48dbb9017356, type: 3}
-  maxHealth: 4500
+  maxHealth: 5500
   moveSpeed: 0.45
   visualScale: 3
   hitArea: {x: 2.7, y: 3.15}

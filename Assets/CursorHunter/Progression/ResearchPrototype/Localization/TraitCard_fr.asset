@@ -58,8 +58,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4349660603867136
-    m_Localized: "\xC0 sa mort, un monstre a {chance} % de chances d\u2019exploser
-      et d\u2019infliger de lourds d\xE9g\xE2ts autour de lui."
+    m_Localized: "\xC0 sa mort, chaque monstre normal a {chance} % de chances d\u2019exploser et de blesser les monstres proches."
     m_Metadata:
       m_Items: []
   - m_Id: 4673629387218944
@@ -72,7 +71,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4680084836311040
-    m_Localized: Critique ! Critique ! Critique !
+    m_Localized: "Critique ! Critique !"
     m_Metadata:
       m_Items: []
   - m_Id: 4680084840505344
@@ -93,8 +92,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5479737584508928
-    m_Localized: "Zones enflamm\xE9es au d\xE9but du combat \xD7{count}. Les monstres
-      y subissent des d\xE9g\xE2ts continus."
+    m_Localized: "Zones enflamm\xE9es en d\xE9but de combat (\xD7{count}). Les monstres y subissent des d\xE9g\xE2ts continus."
     m_Metadata:
       m_Items: []
   - m_Id: 5489259841576960
@@ -102,8 +100,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5489259845771264
-    m_Localized: "Jusqu\u2019\xE0 {count} bombes apparaissent en d\xE9but de combat.
-      Brisez-les pour provoquer de fortes explosions."
+    m_Localized: "Jusqu\u2019\xE0 {count} bombes apparaissent en d\xE9but de combat. Brisez-les pour blesser les monstres proches. Les familiers les ignorent."
     m_Metadata:
       m_Items: []
   - m_Id: 5799458825560064
@@ -120,8 +117,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5834101129994240
-    m_Localized: "{chance} % de chances de passer \xE0 100 % de coups critiques pour
-      ce combat."
+    m_Localized: "En d\xE9but de combat normal, vous avez {chance} % de chances de passer \xE0 {criticalChance} % de coups critiques pour ce combat."
     m_Metadata:
       m_Items: []
   - m_Id: 6113779023601664
@@ -129,7 +125,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6113779031990272
-    m_Localized: "D\xE9g\xE2ts critiques +{bonus} % contre les boss."
+    m_Localized: "Contre les boss, le multiplicateur de d\xE9g\xE2ts critiques augmente de {bonus}."
     m_Metadata:
       m_Items: []
   - m_Id: 6124436003479552
@@ -137,8 +133,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6124436007673856
-    m_Localized: Tous les {count} monstres normaux vaincus, gagnez les gemmes du
-      dernier boss battu. 10 fois par combat au maximum.
+    m_Localized: "Une fois par combat normal, apr\xE8s {kills} monstres vaincus, gagnez un bonus de {bonus}% des gemmes d\xE9j\xE0 r\xE9colt\xE9es."
     m_Metadata:
       m_Items: []
   - m_Id: 7999760450445312
@@ -146,7 +141,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7999764615389184
-    m_Localized: "Port\xE9e du curseur +{bonus} %"
+    m_Localized: "Augmente la port\xE9e d\u2019attaque du curseur de {bonus} %."
     m_Metadata:
       m_Items: []
   - m_Id: 9838951605985280

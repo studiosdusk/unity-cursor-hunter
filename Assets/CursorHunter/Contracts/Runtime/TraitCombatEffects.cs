@@ -299,41 +299,58 @@ namespace CursorHunter.Contracts
                                TraitSnapshotValidation.Positive(HealthAttackMultiplier);
     }
 
-    /// <summary>Unpaid savings from completed eligible runs, copied into each run.</summary>
-    public sealed class PiggyBankProgressSnapshot
-    {
-        public const int Limit = 10;
-        public PiggyBankProgressSnapshot(int paidCount) => PaidCount = paidCount;
-        public int PaidCount { get; }
-        public int Remaining => Math.Max(0, Limit - PaidCount);
-        public bool IsValid => PaidCount >= 0 && PaidCount <= Limit;
-    }
-
     public readonly struct PiggyBankTraitSnapshot : ITraitCombatEffectSnapshot
     {
-        public PiggyBankTraitSnapshot(string cardId, PiggyBankProgressSnapshot progress, int killThreshold,
-            IReadOnlyList<ResourceRewardSnapshot> rewards)
+        public PiggyBankTraitSnapshot(string cardId, int killThreshold, int bonusPercent)
         {
-            CardId = cardId ?? string.Empty;
-            Progress = progress;
+            CardId = cardId;
             KillThreshold = killThreshold;
-            var copy = new ResourceRewardSnapshot[rewards?.Count ?? 0];
-            var ids = new HashSet<string>(StringComparer.Ordinal);
-            bool valid = TraitSnapshotValidation.HasId(cardId) && progress != null && progress.IsValid &&
-                killThreshold > 0 && copy.Length > 0;
-            for (int i = 0; i < copy.Length; i++)
-            {
-                copy[i] = rewards[i];
-                valid &= copy[i].IsValid && copy[i].CurrencyId.StartsWith("gem.", StringComparison.Ordinal) && ids.Add(copy[i].CurrencyId);
-            }
-            Rewards = Array.AsReadOnly(copy);
-            IsValid = valid;
+            BonusPercent = bonusPercent;
         }
+
         public string CardId { get; }
-        public PiggyBankProgressSnapshot Progress { get; }
         public int KillThreshold { get; }
-        public IReadOnlyList<ResourceRewardSnapshot> Rewards { get; }
-        public bool IsValid { get; }
+        public int BonusPercent { get; }
+        public bool IsValid => TraitSnapshotValidation.HasId(CardId) &&
+            KillThreshold > 0 && BonusPercent > 0 && BonusPercent <= 100;
+    }
+
+    /// <summary>The additional gems at the threshold kill, frozen before any later rewards.</summary>
+    public sealed class PiggyBankPayout
+    {
+        private PiggyBankPayout(PiggyBankTraitSnapshot trait, List<ResourceRewardSnapshot> bonuses)
+        {
+            Trait = trait;
+            Bonuses = bonuses.AsReadOnly();
+        }
+
+        public PiggyBankTraitSnapshot Trait { get; }
+        public IReadOnlyList<ResourceRewardSnapshot> Bonuses { get; }
+
+        public long BonusFor(string currencyId)
+        {
+            for (int i = 0; i < Bonuses.Count; ++i)
+                if (Bonuses[i].CurrencyId == currencyId) return Bonuses[i].Amount;
+            return 0;
+        }
+
+        // Validate every addition before mutating the run, including mixed currencies near Int64.MaxValue.
+        public static bool TryCreate(PiggyBankTraitSnapshot trait, IReadOnlyDictionary<string, long> earned,
+            out PiggyBankPayout payout)
+        {
+            payout = null;
+            if (!trait.IsValid || earned == null) return false;
+            var bonuses = new List<ResourceRewardSnapshot>(earned.Count);
+            foreach (var pair in earned)
+            {
+                if (!pair.Key.StartsWith("gem.", StringComparison.Ordinal)) continue;
+                long bonus = (long)(pair.Value * (decimal)trait.BonusPercent / 100m);
+                if (pair.Value < 0 || bonus > long.MaxValue - pair.Value) return false;
+                if (bonus > 0) bonuses.Add(new ResourceRewardSnapshot(pair.Key, bonus));
+            }
+            payout = new PiggyBankPayout(trait, bonuses);
+            return true;
+        }
     }
 
     internal static class TraitSnapshotValidation

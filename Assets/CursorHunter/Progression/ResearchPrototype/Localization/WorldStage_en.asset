@@ -155,6 +155,10 @@ MonoBehaviour:
     m_Localized: "Skill damage  \xD7{0}"
     m_Metadata:
       m_Items: []
+  - m_Id: 11913256506482688
+    m_Localized: No effects
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

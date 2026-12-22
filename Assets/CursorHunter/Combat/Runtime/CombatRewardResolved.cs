@@ -19,13 +19,14 @@ namespace CursorHunter.Combat
 
         public CombatRewardResolved(RunId runId, long sequence, Vector3 position,
             bool hasPosition, long garnet, string bonusId, long bonus,
-            string relicAwardId, long experience)
+            string relicAwardId, long experience, PiggyBankPayout piggyBank = null)
         {
             RunId = runId; Sequence = sequence; WorldPosition = position;
             HasWorldPosition = hasPosition; Garnet = garnet;
             BonusCurrencyId = bonusId; BonusAmount = bonus;
             RelicAwardId = relicAwardId ?? string.Empty;
             Experience = Math.Max(0L, experience);
+            PiggyBank = piggyBank;
         }
         public RunId RunId { get; }
         public long Sequence { get; }
@@ -36,5 +37,7 @@ namespace CursorHunter.Combat
         public long BonusAmount { get; }
         public string RelicAwardId { get; }
         public long Experience { get; }
+        /// <summary>Only set on the threshold kill. Separate from that monster's own drops.</summary>
+        public PiggyBankPayout PiggyBank { get; }
     }
 }

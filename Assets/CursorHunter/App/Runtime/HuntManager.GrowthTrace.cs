@@ -104,8 +104,10 @@ namespace CursorHunter.App
                     if (row.boss != 0) row.bossRewards[i] = delta;
                     else if (result.SettlementPolicy == RunSettlementPolicy.Eligible)
                     {
-                        combatRunController.ReadGrowthSample(PetDefinition.Currencies[i],
-                            out row.ordinary[i], out row.worldBonus[i], out row.piggy[i]);
+                        string currency = PetDefinition.Currencies[i];
+                        combatRunController.ReadGrowthSample(currency, out row.ordinary[i], out row.worldBonus[i]);
+                        foreach (var reward in result.Rewards)
+                            if (reward.CurrencyId == currency) row.piggy[i] = result.PiggyBankBonus(reward);
                         row.other[i] = delta - row.ordinary[i] - row.worldBonus[i] - row.piggy[i];
                     }
                 }

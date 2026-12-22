@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using CursorHunter.App;
 using CursorHunter.Contracts;
+using CursorHunter.Data;
 using TMPro;
 using CursorHunter.Progression;
 using NUnit.Framework;
@@ -10,6 +11,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.Localization.Settings;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -294,9 +296,13 @@ namespace CursorHunter.App.Tests
                 Assert.That(badge.sprite.name, Is.EqualTo("UI_Rewards_Badge_01_Gold"));
                 Assert.That(badge.raycastTarget, Is.True);
                 ExecuteEvents.Execute(badge.gameObject, pointer, ExecuteEvents.pointerEnterHandler);
-                Assert.That(screen.GetComponentsInChildren<TMP_Text>().Any(label =>
-                    label.text.Contains("보스 포인트") || label.text.ToLowerInvariant().Contains("boss point")), Is.True);
+                var pointHelp = LocalizationCatalog.Get("ui.world.point_help", string.Empty);
+                var notice = screen.Find("Notice/Message").GetComponent<TMP_Text>();
+                Assert.That(pointHelp, Is.Not.Empty);
+                Assert.That(notice.gameObject.activeInHierarchy, Is.True);
+                Assert.That(notice.text, Is.EqualTo(pointHelp), LocalizationCatalog.Language);
                 ExecuteEvents.Execute(badge.gameObject, pointer, ExecuteEvents.pointerExitHandler);
+                Assert.That(notice.gameObject.activeInHierarchy, Is.False);
                 var amount = worldBalance.GetComponentInChildren<TMP_Text>();
                 Assert.That(amount.font, Is.SameAs(traitBalance.GetComponentInChildren<TMP_Text>(true).font));
                 Assert.That(screen.Find("StageTooltip").GetComponent<Image>().sprite,
@@ -345,9 +351,11 @@ namespace CursorHunter.App.Tests
                 Assert.That(tooltip.gameObject.activeSelf, Is.False);
                 ExecuteEvents.Execute(forest.transform.Find("Info").gameObject, pointer, ExecuteEvents.pointerEnterHandler);
                 Assert.That(tooltip.gameObject.activeSelf, Is.True);
-                // The forest has no modifiers. Its translated tooltip contains just the stage name.
-                Assert.That(tooltip.Find("Details").gameObject.activeSelf, Is.False);
-                Assert.That(tooltip.Find("Details/Stats").GetComponent<TMP_Text>().text, Is.Empty);
+                Assert.That(tooltip.Find("Details").gameObject.activeSelf, Is.True);
+                var noEffectText = LocalizationSettings.StringDatabase.GetTable("WorldStage",
+                    LocalizationSettings.AvailableLocales.GetLocale(LocalizationCatalog.Language)).GetEntry("stage.ui.no_effect").Value;
+                Assert.That(noEffectText, Is.Not.Empty);
+                Assert.That(tooltip.Find("Details/Stats").GetComponent<TMP_Text>().text, Is.EqualTo(noEffectText));
                 Assert.That(tooltip.GetComponentsInChildren<TMP_Text>().Any(label =>
                     label.text == forest.transform.Find("StageName").GetComponent<TMP_Text>().text), Is.True);
                 desert.OnPointerEnter(pointer);

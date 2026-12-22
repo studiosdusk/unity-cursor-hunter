@@ -14,7 +14,8 @@ namespace CursorHunter.Progression
             switch (gameplay.effectKind)
             {
                 case TraitCardEffectKind.PiggyBank when gameplay.piggyBank != null:
-                    return template.Replace("{count}", gameplay.piggyBank.killThreshold.ToString(CultureInfo.InvariantCulture));
+                    return template.Replace("{kills}", gameplay.piggyBank.killThreshold.ToString(CultureInfo.InvariantCulture))
+                        .Replace("{bonus}", Number(gameplay.piggyBank.bonusPercent));
                 case TraitCardEffectKind.BattleRewardMultiplier when gameplay.rewardMultiplier != null:
                     return template.Replace("{face}", gameplay.rewardMultiplier.winningFace.ToString(CultureInfo.InvariantCulture))
                         .Replace("{multiplier}", Number(gameplay.rewardMultiplier.rewardMultiplier));
@@ -47,9 +48,10 @@ namespace CursorHunter.Progression
                     return template.Replace("{count}",
                         gameplay.bombField.maxSpawnCount.ToString(CultureInfo.InvariantCulture));
                 case TraitCardEffectKind.BossCriticalMultiplierBonus when gameplay.bossCriticalBonus != null:
-                    return template.Replace("{bonus}", Percent(gameplay.bossCriticalBonus.criticalMultiplierBonus * 100f));
+                    return template.Replace("{bonus}", Number(gameplay.bossCriticalBonus.criticalMultiplierBonus));
                 case TraitCardEffectKind.BattleCriticalGuarantee when gameplay.criticalGuarantee != null:
-                    return template.Replace("{chance}", Percent(gameplay.criticalGuarantee.chancePercent));
+                    return template.Replace("{chance}", Percent(gameplay.criticalGuarantee.chancePercent))
+                        .Replace("{criticalChance}", Number(gameplay.criticalGuarantee.criticalChancePercent));
                 case TraitCardEffectKind.BattleStartCircleBalls when gameplay.circleBall != null:
                     return template.Replace("{count}",
                         gameplay.circleBall.ballCount.ToString(CultureInfo.InvariantCulture));
@@ -62,7 +64,7 @@ namespace CursorHunter.Progression
         {
             string[] required = kind switch
             {
-                TraitCardEffectKind.PiggyBank => new[] { "{count}" },
+                TraitCardEffectKind.PiggyBank => new[] { "{kills}", "{bonus}" },
                 TraitCardEffectKind.BattleRewardMultiplier => new[] { "{face}", "{multiplier}" },
                 TraitCardEffectKind.TreasureChestAtBattleStart => new[] { "{chance}", "{count}" },
                 TraitCardEffectKind.PeriodicCursorRangeBoost => new[] { "{interval}", "{chance}", "{duration}", "{bonus}" },
@@ -75,7 +77,7 @@ namespace CursorHunter.Progression
                 TraitCardEffectKind.BattleStartFlameZone => new[] { "{count}" },
                 TraitCardEffectKind.BattleStartBombField => new[] { "{count}" },
                 TraitCardEffectKind.BattleStartCircleBalls => new[] { "{count}" },
-                TraitCardEffectKind.BattleCriticalGuarantee => new[] { "{chance}" },
+                TraitCardEffectKind.BattleCriticalGuarantee => new[] { "{chance}", "{criticalChance}" },
                 TraitCardEffectKind.BossCriticalMultiplierBonus => new[] { "{bonus}" },
                 _ => null
             };

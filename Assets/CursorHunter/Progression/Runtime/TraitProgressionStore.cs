@@ -297,9 +297,8 @@ namespace CursorHunter.Progression
                         if (item == null || string.IsNullOrWhiteSpace(item.currencyId) ||
                             !item.currencyId.StartsWith("gem.", StringComparison.Ordinal) || item.amount <= 0 || !ids.Add(item.currencyId))
                             return ProgressionLoadStatus.Corrupt;
-                    if (loaded.version < 18) loaded.piggyBank.paidCount = 0;
-                    if (!new PiggyBankProgressSnapshot(loaded.piggyBank.paidCount).IsValid)
-                        return ProgressionLoadStatus.Corrupt;
+                    // Legacy lifetime usage and savings no longer affect a new field.
+                    loaded.piggyBank.paidCount = 0;
                     loaded.piggyBank.kills = 0;
                     loaded.piggyBank.savings = new List<PiggyBankSavedReward>();
                 }

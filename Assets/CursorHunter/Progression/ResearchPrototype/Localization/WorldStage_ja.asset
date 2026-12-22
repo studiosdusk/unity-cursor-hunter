@@ -154,6 +154,10 @@ MonoBehaviour:
     m_Localized: "\u7B2C20\u6BB5\u968E \xB7 \u5B75\u5316\u304C\u5FC5\u8981"
     m_Metadata:
       m_Items: []
+  - m_Id: 11913256506482688
+    m_Localized: "\u52B9\u679C\u306A\u3057"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

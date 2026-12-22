@@ -70,7 +70,7 @@ namespace CursorHunter.App.Tests
                 Assert.That(slot.DisplayedDescription, Does.Contain("<color=#006E82>"));
                 CursorHunter.Data.LocalizationCatalog.SetLanguage("ko");
                 Assert.That(slot.DisplayedDescription, Does.Contain("<color=#006E82>"));
-                Assert.That(Regex.Replace(slot.DisplayedDescription, "</?(nobr|color[^>]*)>", ""), Is.EqualTo("커서 공격 범위 +100%"));
+                Assert.That(Regex.Replace(slot.DisplayedDescription, "</?(nobr|color[^>]*)>", ""), Is.EqualTo("커서의 공격 범위가 100% 증가합니다."));
                 Assert.That(UnityEditor.AssetDatabase.GetAssetPath(front.GetComponent<Image>().sprite), Does.EndWith("ListFrame10_White.png"));
                 Assert.That(sparkles.gameObject.activeSelf, Is.True);
                 Assert.That(sparkles.GetComponentsInChildren<Image>(true)[0].color, Is.EqualTo((Color)new Color32(41, 210, 226, 255)));
@@ -99,7 +99,7 @@ namespace CursorHunter.App.Tests
                 Assert.That(tooltip.gameObject.activeSelf, Is.True);
                 Assert.That(tooltipTitle.text, Is.EqualTo("천리안"));
                 Assert.That(tooltipTitle.color, Is.EqualTo((Color)new Color32(123, 239, 249, 255)));
-                Assert.That(Regex.Replace(tooltipDescription.text, "</?nobr>", ""), Is.EqualTo("커서 공격 범위 +100%"));
+                Assert.That(Regex.Replace(tooltipDescription.text, "</?nobr>", ""), Is.EqualTo("커서의 공격 범위가 100% 증가합니다."));
             }
             finally
             {

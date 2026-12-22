@@ -144,7 +144,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 217047070
-    m_Localized: "Chance de obter cada rel\xEDquia faltante +0,05 p.p."
+    m_Localized: "Chance base de obter cada rel\xEDquia faltante +20%"
     m_Metadata:
       m_Items: []
   - m_Id: 217047071

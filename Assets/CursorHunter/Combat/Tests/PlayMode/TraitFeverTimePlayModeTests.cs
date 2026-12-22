@@ -29,132 +29,120 @@ namespace CursorHunter.Combat.Tests
         }
 
         [UnityTest]
-        public IEnumerator PiggyBankResetsEveryRunAndStopsAtTen()
+        public IEnumerator PiggyBankFreezesFirstHundredKillsOncePerFieldWithNoLifetimeCap()
         {
-            var saved = new PiggyBankProgressSnapshot(0);
-            foreach ((int kills, int expected) in new[] { (99, 0), (100, 1), (123, 1), (77, 0), (250, 2), (500, 5), (250, 1), (100, 0) })
-            {
-                var root = new GameObject("Piggy run");
-                try
-                {
-                    var combat = root.AddComponent<CombatRunController>();
-                    var run = RunId.Create();
-                    var request = new RunRequest(run, 1, 1, RunMode.NormalField, "", 1, 15);
-                    Assert.That(combat.PrepareRun(request, new CombatSnapshot(10, 1, 1, 1)), Is.True);
-                    var coins = new[] { new ResourceRewardSnapshot("gem.garnet", 1200) };
-                    Assert.That(combat.ConfigureTraitEffects(new ITraitCombatEffectSnapshot[] {
-                        new PiggyBankTraitSnapshot("bank", saved, 100, coins) }), Is.True);
-                    Assert.That(combat.CommitStart(), Is.True);
-                    int paid = 0;
-                    combat.PiggyBankPaid += (_, _) => paid++;
-                    for (int i = 0; i < kills; i++)
-                    {
-                        var obj = new GameObject("Counted kill");
-                        obj.transform.SetParent(root.transform);
-                        var target = obj.AddComponent<MonsterCombatTarget>();
-                        target.Initialize(new SpawnSnapshot("monster.10", "test", 1, 1, 1, 1, 0, "gem.dragon", 1, 100), run);
-                        Assert.That(combat.TryApplySkillDamage(run, target, 10), Is.True);
-                    }
-                    Assert.That(paid, Is.EqualTo(expected));
-                    Assert.That(combat.TryCompleteRun(RunEndReason.TimeExpired, RunSettlementPolicy.Eligible, out var result), Is.True);
-                    Assert.That(result.GarnetEarned, Is.EqualTo(expected * 1200L));
-                    // Pandora's 1.2x reward now also receives the 30% late-monster bonus.
-                    Assert.That(result.Rewards, Has.Some.Matches<ResourceRewardSnapshot>(
-                        r => r.CurrencyId == "gem.dragon" && r.Amount == kills * 156L / 100));
-                    Assert.That(result.PiggyBankProgress.PaidCount, Is.EqualTo(saved.PaidCount + expected));
-                    saved = result.PiggyBankProgress;
-                }
-                finally { Object.Destroy(root); }
-                yield return null;
-            }
-            Assert.That(saved.Remaining, Is.Zero);
-        }
-
-        [UnityTest]
-        public IEnumerator PiggyBankLimitsProfilePaymentsAndDiscardDoesNotSaveProgress()
-        {
-            var root = new GameObject("PiggyRepeatCombat");
-            var targets = new List<GameObject>();
+            var root = new GameObject("Piggy run");
             try
             {
                 var combat = root.AddComponent<CombatRunController>();
-                var request = new RunRequest(RunId.Create(), 1, 1, RunMode.NormalField, string.Empty, 1, 15);
-                Assert.That(combat.PrepareRun(request, new CombatSnapshot(10, 1, 1, 1)), Is.True);
-                var saved = new PiggyBankProgressSnapshot(8);
-                Assert.That(combat.ConfigureTraitEffects(new ITraitCombatEffectSnapshot[] {
-                    new PiggyBankTraitSnapshot("trait.piggy", saved, 4, new[] { new ResourceRewardSnapshot("gem.garnet", 1200) }) }), Is.True);
-                var payouts = new List<long>();
-                combat.PiggyBankPaid += (_, rewards) => payouts.Add(rewards[0].Amount);
-                Assert.That(combat.CommitStart(), Is.True);
-                for (int i = 0; i < 11; i++)
+                int paid = 0;
+                combat.RewardResolved += reward =>
                 {
-                    var obj = new GameObject("PiggyRepeatTarget");
-                    targets.Add(obj);
-                    obj.transform.position = new Vector3(0f, 500f, 0f);
-                    obj.AddComponent<BoxCollider2D>();
-                    var target = obj.AddComponent<MonsterCombatTarget>();
-                    target.Initialize(new SpawnSnapshot("monster.piggy", "test", 1, 1, 1, 1, 1), request.RunId);
-                    Assert.That(combat.TryApplySkillDamage(request.RunId, target, 100), Is.True);
+                    if (reward.PiggyBank != null) ++paid;
+                };
+                foreach (int kills in new[] { 99, 1, 201, 99, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100 })
+                {
+                    var request = new RunRequest(RunId.Create(), 1, 1, RunMode.NormalField, "", 1, 15);
+                    Assert.That(combat.PrepareRun(request, new CombatSnapshot(10, 1, 1, 1)), Is.True);
+                    Assert.That(combat.ConfigureTraitEffects(new ITraitCombatEffectSnapshot[] {
+                        new PiggyBankTraitSnapshot("bank", 100, 50) }), Is.True);
+                    Assert.That(combat.CommitStart(), Is.True);
+                    int paidBefore = paid;
+                    for (int i = 0; i < kills; ++i)
+                    {
+                        var obj = new GameObject("Victim");
+                        obj.transform.SetParent(root.transform);
+                        var target = obj.AddComponent<MonsterCombatTarget>();
+                        target.Initialize(new SpawnSnapshot("monster.piggy", "test", 1, 1, 1, 1, 7,
+                            "gem.topaz", 3, 100, experienceReward: 15), request.RunId);
+                        Assert.That(combat.TryApplySkillDamage(request.RunId, target, 10), Is.True);
+                        Assert.That(paid - paidBefore, Is.EqualTo(i >= 99 ? 1 : 0));
+                        if (i == 99)
+                        {
+                            Assert.That(combat.GarnetEarned, Is.EqualTo(1050));
+                            Assert.That(combat.GetResourceEarned("gem.topaz"), Is.EqualTo(450));
+                        }
+                    }
+                    bool eligible = kills >= 100;
+                    long total = 7 * kills + (eligible ? 350 : 0);
+                    Assert.That(combat.GarnetEarned, Is.EqualTo(total));
+                    Assert.That(combat.TryCompleteRun(RunEndReason.TimeExpired, RunSettlementPolicy.Eligible, out var result), Is.True);
+                    Assert.That(result.PiggyBank != null, Is.EqualTo(eligible));
+                    Assert.That(result.GarnetEarned, Is.EqualTo(total));
+                    int bonus = eligible ? 150 : 0;
+                    Assert.That(result.Rewards, Has.Some.Matches<ResourceRewardSnapshot>(
+                        r => r.CurrencyId == "gem.topaz" && r.Amount == 3 * kills + bonus && result.PiggyBankBonus(r) == bonus));
+                    Assert.That(result.ExperienceEarned, Is.EqualTo(15 * kills));
+                    Assert.That(combat.TryCompleteRun(RunEndReason.TimeExpired, RunSettlementPolicy.Eligible, out _), Is.False);
+                    Assert.That(paid - paidBefore, Is.EqualTo(eligible ? 1 : 0));
+                    yield return null;
                 }
-                Assert.That(payouts, Is.EqualTo(new long[] { 1200, 1200 }));
-                Assert.That(combat.TryCompleteRun(RunEndReason.UserExit, RunSettlementPolicy.Discard, out var discarded), Is.True);
-                Assert.That(discarded.PiggyBankProgress, Is.Null);
+                Assert.That(paid, Is.EqualTo(12));
             }
-            finally
-            {
-                foreach (var obj in targets) if (obj != null) Object.Destroy(obj);
-                Object.Destroy(root);
-            }
+            finally { Object.Destroy(root); }
             yield return null;
         }
 
+        [TestCase(RunMode.NormalField, false, RunSettlementPolicy.Discard)]
+        [TestCase(RunMode.NormalField, true, RunSettlementPolicy.Eligible)]
+        [TestCase(RunMode.Boss, false, RunSettlementPolicy.Eligible)]
+        public void PiggyBankExcludesDiscardEggAndRaid(RunMode mode, bool egg, RunSettlementPolicy policy)
+        {
+            var root = new GameObject("Excluded piggy run");
+            try
+            {
+                var combat = root.AddComponent<CombatRunController>();
+                bool boss = mode == RunMode.Boss;
+                var request = new RunRequest(RunId.Create(), 1, 1, mode, boss ? "boss.01" : "", 1, 30,
+                    boss ? 1 : 0, isDragonEggRun: egg);
+                Assert.That(combat.PrepareRun(request, new CombatSnapshot(10, 1, 1, 1)), Is.True);
+                Assert.That(combat.ConfigureTraitEffects(new ITraitCombatEffectSnapshot[] {
+                    new PiggyBankTraitSnapshot("bank", 1, 50) }), Is.True);
+                Assert.That(combat.CommitStart(), Is.True);
+                var obj = new GameObject("Victim");
+                obj.transform.SetParent(root.transform);
+                var target = obj.AddComponent<MonsterCombatTarget>();
+                target.Initialize(new SpawnSnapshot(boss ? "boss.01" : "test", "test", 1, 1, 1, 1, 8), request.RunId);
+                combat.TryApplySkillDamage(request.RunId, target, 10);
+                var reason = boss ? RunEndReason.BossDefeated : RunEndReason.UserExit;
+                Assert.That(combat.TryCompleteRun(reason, policy, out var result), Is.True);
+                Assert.That(result.PiggyBank, Is.Null);
+                Assert.That(result.GarnetEarned, Is.LessThanOrEqualTo(8));
+            }
+            finally { Object.Destroy(root); }
+        }
+
         [UnityTest]
-        public IEnumerator PiggyBankPaysBaseDropsOnceAndExcludesOtherRewardMultipliers()
+        public IEnumerator PiggyBankAddsHalfAfterFeverAndLeavesExperienceToDice()
         {
             var root = new GameObject("PiggyCombat");
-            var targets = new List<GameObject>();
             try
             {
                 var combat = root.AddComponent<CombatRunController>();
                 var request = new RunRequest(RunId.Create(), 1, 1, RunMode.NormalField, string.Empty, 1, 15);
                 Assert.That(combat.PrepareRun(request, new CombatSnapshot(10, 1, 1, 1)), Is.True);
-                var saved = new PiggyBankProgressSnapshot(9);
-                var payout = new[] {
-                    new ResourceRewardSnapshot("gem.garnet", 100), new ResourceRewardSnapshot("gem.topaz", 20) };
                 Assert.That(combat.ConfigureTraitEffects(new ITraitCombatEffectSnapshot[] {
-                    new PiggyBankTraitSnapshot("trait.piggy", saved, 1, payout),
+                    new PiggyBankTraitSnapshot("trait.piggy", 2, 50),
                     new FeverTimeTraitSnapshot("trait.fever", 5, 2),
                     new BattleRewardTraitSnapshot("trait.dice", 1, 1, 5) }), Is.True);
-                int paidCount = 0;
-                combat.PiggyBankPaid += (_, rewards) => {
-                    paidCount++;
-                    Assert.That(rewards, Has.Some.Matches<ResourceRewardSnapshot>(r => r.CurrencyId == "gem.garnet" && r.Amount == 100));
-                    Assert.That(rewards, Has.Some.Matches<ResourceRewardSnapshot>(r => r.CurrencyId == "gem.topaz" && r.Amount == 20));
-                };
                 Assert.That(combat.CommitStart(), Is.True);
                 combat.AdvanceTime(10f);
                 for (int i = 0; i < 2; i++)
                 {
                     var obj = new GameObject("PiggyTarget");
-                    targets.Add(obj);
-                    obj.transform.position = new Vector3(0f, 500f, 0f);
-                    obj.AddComponent<BoxCollider2D>();
+                    obj.transform.SetParent(root.transform);
                     var target = obj.AddComponent<MonsterCombatTarget>();
                     target.Initialize(new SpawnSnapshot("monster.piggy", "test", 1, 1, 1, 1, 7,
-                        "gem.topaz", 3, 100), request.RunId);
+                        "gem.topaz", 3, 100, experienceReward: 10), request.RunId);
                     Assert.That(combat.TryApplySkillDamage(request.RunId, target, 100), Is.True);
                 }
-                Assert.That(paidCount, Is.EqualTo(1));
+                Assert.That(combat.GarnetEarned, Is.EqualTo(42));
                 Assert.That(combat.TryCompleteRun(RunEndReason.ManualComplete, RunSettlementPolicy.Eligible, out var result), Is.True);
-                Assert.That(result.GarnetEarned, Is.EqualTo(128));
-                Assert.That(result.Rewards, Has.Some.Matches<ResourceRewardSnapshot>(r => r.CurrencyId == "gem.topaz" && r.Amount == 32));
-                Assert.That(result.PiggyBankProgress.PaidCount, Is.EqualTo(10));
+                Assert.That(result.GarnetEarned, Is.EqualTo(42));
+                Assert.That(result.Rewards, Has.Some.Matches<ResourceRewardSnapshot>(r => r.CurrencyId == "gem.topaz" && r.Amount == 18));
+                Assert.That(result.ExperienceEarned, Is.EqualTo(200));
             }
-            finally
-            {
-                foreach (var obj in targets) if (obj != null) Object.Destroy(obj);
-                Object.Destroy(root);
-            }
+            finally { Object.Destroy(root); }
             yield return null;
         }
 

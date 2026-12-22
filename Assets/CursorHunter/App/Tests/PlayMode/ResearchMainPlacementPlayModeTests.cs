@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Linq;
 using CursorHunter.App;
+using CursorHunter.Contracts;
 using CursorHunter.Progression.ResearchPrototype;
 using NUnit.Framework;
 using UnityEngine;
@@ -134,6 +135,12 @@ namespace CursorHunter.App.Tests
                 Canvas.ForceUpdateCanvases();
                 Assert.That(map.nodes.Count(node => node.gameObject.activeSelf), Is.EqualTo(1));
                 var starter = map.nodes.Single(node => node.gameObject.activeSelf);
+                Assert.That(map.progression.GetResearchGemstoneBalance(0), Is.Zero);
+                Assert.That(map.CanPurchase(starter), Is.False);
+                Assert.That(starter.TryGetCost(0, out var cost), Is.True);
+                Assert.That(starter.TryGetCost(1, out var nextCost), Is.True);
+                Assert.That(map.progression.GrantResourceRewards(
+                    new[] { new ResourceRewardSnapshot(cost.currencyId, cost.amount + nextCost.amount) }), Is.True);
                 Vector2 position = RectTransformUtility.WorldToScreenPoint(null, starter.transform.position);
                 InputSystem.QueueStateEvent(mouse, new MouseState { position = position });
                 InputSystem.Update();
@@ -148,6 +155,7 @@ namespace CursorHunter.App.Tests
                 yield return null;
                 yield return null;
                 Assert.That(starter.rank, Is.EqualTo(1));
+                Assert.That(map.CanPurchase(starter), Is.True, "A second rank must be affordable for the drag check.");
                 var visible = placements.Where(p => p.requiredPrerequisites == 0 ||
                     (p.requiredPrerequisites == 1 && p.prerequisites.Contains(starter.placementId)));
                 Assert.That(map.nodes.Where(n => n.gameObject.activeSelf).Select(n => n.placementId),

@@ -38,7 +38,8 @@ namespace CursorHunter.App.Tests
                 Time.timeScale = 0f;
                 app.ShowTrait();
                 Assert.That(wipe.enabled, Is.True);
-                yield return new WaitForSecondsRealtime(.4f);
+                float deadline = Time.realtimeSinceStartup + wipe.Duration + .2f;
+                while (wipe.enabled && Time.realtimeSinceStartup < deadline) yield return null;
                 Assert.That(wipe.enabled, Is.False);
                 menu.ShowResearch();
                 Assert.That(wipe.enabled, Is.False);

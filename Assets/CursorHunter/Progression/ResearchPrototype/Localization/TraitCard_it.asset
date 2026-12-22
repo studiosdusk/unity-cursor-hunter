@@ -57,8 +57,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4349660603867136
-    m_Localized: "A ogni uccisione, {chance}% di probabilit\xE0 di una potente esplosione
-      ad area."
+    m_Localized: "Ogni mostro normale sconfitto ha il {chance}% di probabilit\xE0 di esplodere e danneggiare i mostri vicini."
     m_Metadata:
       m_Items: []
   - m_Id: 4673629387218944
@@ -71,7 +70,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4680084836311040
-    m_Localized: Triplo critico!
+    m_Localized: "Critico! Critico!"
     m_Metadata:
       m_Items: []
   - m_Id: 4680084840505344
@@ -92,8 +91,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5479737584508928
-    m_Localized: "Zone di fuoco iniziali \xD7{count}. Infliggono danni continui ai
-      mostri a contatto."
+    m_Localized: "Zone di fuoco a inizio battaglia (\xD7{count}). I mostri al loro interno subiscono danni continui."
     m_Metadata:
       m_Items: []
   - m_Id: 5489259841576960
@@ -101,8 +99,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5489259845771264
-    m_Localized: "Piazza fino a {count} bombe all\u2019inizio. Distruggile per causare
-      enormi esplosioni."
+    m_Localized: "A inizio battaglia appaiono fino a {count} bombe. Distruggile per danneggiare i mostri vicini. I compagni le ignorano."
     m_Metadata:
       m_Items: []
   - m_Id: 5799458825560064
@@ -119,8 +116,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5834101129994240
-    m_Localized: "{chance}% di probabilit\xE0 di avere il 100% di critico in questa
-      battaglia."
+    m_Localized: "A inizio battaglia normale, hai il {chance}% di probabilit\xE0 di ottenere un tasso di critico del {criticalChance}% per quella battaglia."
     m_Metadata:
       m_Items: []
   - m_Id: 6113779023601664
@@ -128,7 +124,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6113779031990272
-    m_Localized: Danni critici +{bonus}% contro i boss.
+    m_Localized: "Nelle battaglie contro i boss, il moltiplicatore dei danni critici aumenta di {bonus}."
     m_Metadata:
       m_Items: []
   - m_Id: 6124436003479552
@@ -136,8 +132,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6124436007673856
-    m_Localized: "Ogni {count} mostri normali sconfitti, ottieni gemme dell\u2019ultimo
-      boss battuto. Fino a 10 volte a battaglia."
+    m_Localized: "Una volta per battaglia normale, dopo aver sconfitto {kills} mostri, ricevi un bonus pari al {bonus}% delle gemme raccolte finora."
     m_Metadata:
       m_Items: []
   - m_Id: 7999760450445312
@@ -145,7 +140,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7999764615389184
-    m_Localized: "Portata d\u2019attacco del cursore +{bonus}%"
+    m_Localized: "Aumenta la portata d\u2019attacco del cursore del {bonus}%."
     m_Metadata:
       m_Items: []
   - m_Id: 9838951605985280

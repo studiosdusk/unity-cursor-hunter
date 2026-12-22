@@ -156,6 +156,10 @@ MonoBehaviour:
     m_Localized: "20 \xB7 Fai schiudere l\u2019uovo"
     m_Metadata:
       m_Items: []
+  - m_Id: 11913256506482688
+    m_Localized: "Nessun effetto"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

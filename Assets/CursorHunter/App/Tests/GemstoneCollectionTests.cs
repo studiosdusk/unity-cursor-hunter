@@ -122,34 +122,60 @@ namespace CursorHunter.App.Tests
             Assert.That(_controller.Shown(Ids[0]), Is.Zero);
             Set("_hasFocus", true); Advance(2); Assert.That(_controller.Shown(Ids[0]), Is.EqualTo(43));
         }
-        [Test] public void PiggyBankQueuesPayoutsAndPausesWithoutLosingAmounts()
+        private void StartBankRun()
         {
-            var paid = typeof(GemstoneCollectionController).GetMethod("HandlePiggyBankPaid", BindingFlags.Instance | BindingFlags.NonPublic);
-            paid.Invoke(_controller, new object[] { _combat.CurrentRunId, new[] { new ResourceRewardSnapshot(Ids[0], 13) } });
-            paid.Invoke(_controller, new object[] { _combat.CurrentRunId, new[] { new ResourceRewardSnapshot(Ids[0], 71) } });
-            Assert.That(_root.GetComponentsInChildren<RectTransform>(true).Length, Is.GreaterThan(13));
-            Advance(.2f);
-            _combat.PauseRun();
-            Advance(5f);
-            Assert.That(_controller.Arrived(Ids[0]), Is.Zero);
-            _combat.ResumeRun();
-            Advance(8f);
-            Assert.That(_controller.Shown(Ids[0]), Is.EqualTo(84));
+            Assert.That(_combat.TryAbortRun(RunEndReason.Reset, RunSettlementPolicy.Discard, out _), Is.True);
+            Assert.That(_combat.PrepareRun(new RunRequest("bank-test", 30f), new CombatSnapshot(10, 1, .1f, 1)), Is.True);
+            Assert.That(_combat.ConfigureTraitEffects(new ITraitCombatEffectSnapshot[]
+                { new PiggyBankTraitSnapshot("bank", 1, 50) }), Is.True);
+            Assert.That(_combat.CommitStart(), Is.True);
+        }
+
+        [Test] public void PiggyBankPlaysInCombatAndLaterGemsDoNotGetAnotherBonus()
+        {
+            StartBankRun();
+            Kill(43, Ids[1], 6);
+            int finished = 0;
+            _controller.PresentationFinished += () => ++finished;
+            Assert.That(_controller.WaitingForPiggyBurst, Is.True);
+            Advance(.6f);
+            Assert.That(_controller.WaitingForPiggyBurst, Is.True);
+            Assert.That(_controller.IsFinishing, Is.False);
+            Set("_hasFocus", false);
+            Advance(5);
+            Assert.That(_controller.WaitingForPiggyBurst, Is.True);
+            Set("_hasFocus", true);
+            Advance(.4f);
+            Assert.That(_controller.WaitingForPiggyBurst, Is.False);
+            Kill(10, Ids[1], 2);
+            Assert.That(_controller.WaitingForPiggyBurst, Is.False);
+            Advance(4);
+            Assert.That(finished, Is.Zero);
+            Assert.That(_controller.Shown(Ids[0]), Is.EqualTo(74));
+            Assert.That(_controller.Shown(Ids[1]), Is.EqualTo(11));
+            Assert.That(_combat.TryCompleteRun(RunEndReason.TimeExpired, RunSettlementPolicy.Eligible, out var result), Is.True);
+            _controller.CompleteRun(result);
+            _controller.CompleteRun(result);
+            Assert.That(_controller.WaitingForPiggyBurst, Is.False);
+            Assert.That(finished, Is.EqualTo(1));
+            Assert.That(_controller.Shown(Ids[0]), Is.EqualTo(74));
+            Assert.That(_controller.Shown(Ids[1]), Is.EqualTo(11));
             Assert.That(_controller.PendingAmount(Ids[0]), Is.Zero);
         }
-        [Test] public void SettlementFlushesPiggyBankBeforeResultAndIgnoresLatePayments()
+
+        [Test] public void ResetDuringPiggyBankDoesNotPayOrAnimateInNextRun()
         {
-            var paid = typeof(GemstoneCollectionController).GetMethod("HandlePiggyBankPaid", BindingFlags.Instance | BindingFlags.NonPublic);
-            paid.Invoke(_controller, new object[] { _combat.CurrentRunId, new[] { new ResourceRewardSnapshot(Ids[0], 50) } });
-            Assert.That(_combat.TryCompleteRun(RunEndReason.TimeExpired, RunSettlementPolicy.Eligible, out _), Is.True);
-            var result = new RunResult(new RunRequest("collection-test", 30f), RunEndReason.TimeExpired,
-                RunSettlementPolicy.Eligible, 30f, 1, 50, 0, new[] { new ResourceRewardSnapshot(Ids[0], 50) });
+            StartBankRun();
+            Kill(50);
+            Assert.That(_controller.WaitingForPiggyBurst, Is.True);
+            Assert.That(_combat.TryCompleteRun(RunEndReason.TimeExpired, RunSettlementPolicy.Eligible, out var result), Is.True);
             _controller.CompleteRun(result);
+            Assert.That(_controller.IsFinishing, Is.True);
+            Start("restart-after-piggy");
+            _controller.CompleteRun(result);
+            Advance(4);
             Assert.That(_controller.IsFinishing, Is.False);
-            Assert.That(_controller.Shown(Ids[0]), Is.EqualTo(50));
-            paid.Invoke(_controller, new object[] { result.RunId, new[] { new ResourceRewardSnapshot(Ids[0], 50) } });
-            Advance(4f);
-            Assert.That(_controller.Shown(Ids[0]), Is.EqualTo(50));
+            Assert.That(_controller.Shown(Ids[0]), Is.Zero);
         }
         [Test] public void MainPoolBudgetDrainsEightyFortyThreeDropsWithinTwoSeconds()
         {

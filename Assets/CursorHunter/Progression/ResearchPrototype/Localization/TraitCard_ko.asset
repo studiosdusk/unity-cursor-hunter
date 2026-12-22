@@ -23,8 +23,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6491725824
-    m_Localized: "\uC804\uD22C\uAC00 \uC885\uB8CC\uB418\uBA74 \uC8FC\uC0AC\uC704\uB97C
-      \uAD74\uB824 {face}\uC774\uB77C\uBA74, \uACBD\uD5D8\uCE58 {multiplier}\uBC30."
+    m_Localized: "\uC804\uD22C \uC885\uB8CC \uC2DC \uC8FC\uC0AC\uC704\uB97C \uAD74\uB824
+      {face}\uC774 \uB098\uC624\uBA74 \uACBD\uD5D8\uCE58\uB97C {multiplier}\uBC30\uB85C
+      \uD68D\uB4DD\uD569\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 6495920128
@@ -59,8 +60,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4349660603867136
-    m_Localized: "\uCC98\uCE58 \uC2DC {chance}% \uD655\uB960\uB85C \uD3ED\uBC1C,
-      \uC8FC\uBCC0\uC5D0 \uAC15\uB825\uD55C \uD53C\uD574"
+    m_Localized: "\uC77C\uBC18 \uBAAC\uC2A4\uD130\uB97C \uCC98\uCE58\uD558\uBA74
+      {chance}% \uD655\uB960\uB85C \uD3ED\uBC1C\uC774 \uC77C\uC5B4\uB098 \uC8FC\uBCC0
+      \uBAAC\uC2A4\uD130\uC5D0\uAC8C \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 4673629387218944
@@ -68,16 +70,18 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4673629399801856
-    m_Localized: "{interval}\uCD08\uB9C8\uB2E4 \uD55C \uB9C8\uB9AC\uC5D0 \uD45C\uC2DD,
-      \uCC98\uCE58 \uC2DC \uB113\uAC8C \uD3ED\uBC1C"
+    m_Localized: "{interval}\uCD08\uB9C8\uB2E4 \uBAAC\uC2A4\uD130 \uD55C \uB9C8\uB9AC\uC5D0
+      \uD45C\uC2DD\uC744 \uB0A8\uAE41\uB2C8\uB2E4. \uD45C\uC2DD\uC774 \uC788\uB294
+      \uBAAC\uC2A4\uD130\uB97C \uCC98\uCE58\uD558\uBA74 \uD3ED\uBC1C\uD569\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 4680084836311040
-    m_Localized: "\uD06C\uB9AC\uD2F0\uCEEC! \uD06C\uB9AC\uD2F0\uCEEC! \uD06C\uB9AC\uD2F0\uCEEC!"
+    m_Localized: "\uD06C\uB9AC\uD2F0\uCEEC! \uD06C\uB9AC\uD2F0\uCEEC!"
     m_Metadata:
       m_Items: []
   - m_Id: 4680084840505344
-    m_Localized: "\uCE58\uBA85\uD0C0 \uC911 {chance}%\uB294 \uD53C\uD574 {multiplier}\uBC30"
+    m_Localized: "\uCE58\uBA85\uD0C0 \uC801\uC911 \uC2DC {chance}% \uD655\uB960\uB85C
+      \uCE58\uBA85\uD0C0 \uD53C\uD574\uAC00 {multiplier}\uBC30\uB85C \uC99D\uAC00\uD569\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 5475564746956800
@@ -85,8 +89,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5475564776316928
-    m_Localized: "\uB9C8\uC9C0\uB9C9 {seconds}\uCD08 \uB3D9\uC548 \uC77C\uBC18 \uBAAC\uC2A4\uD130
-      \uBCF4\uC0C1 {multiplier}\uBC30"
+    m_Localized: "\uC804\uD22C \uC885\uB8CC \uC804 \uB9C8\uC9C0\uB9C9 {seconds}\uCD08
+      \uB3D9\uC548 \uC77C\uBC18 \uBAAC\uC2A4\uD130 \uCC98\uCE58 \uBCF4\uC0C1\uC774
+      {multiplier}\uBC30\uB85C \uC99D\uAC00\uD569\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 5479737580314624
@@ -94,8 +99,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5479737584508928
-    m_Localized: "\uC2DC\uC791 \uC2DC \uD654\uC5FC\uC9C0\uB300 {count}\uAC1C \uC0DD\uC131,
-      \uB2FF\uC740 \uBAAC\uC2A4\uD130\uC5D0 \uC9C0\uC18D \uD53C\uD574"
+    m_Localized: "\uC804\uD22C \uC2DC\uC791 \uC2DC \uD654\uC5FC \uC9C0\uB300\uAC00
+      {count}\uACF3\uC5D0 \uC0DD\uC131\uB429\uB2C8\uB2E4. \uD654\uC5FC \uC9C0\uB300\uC5D0
+      \uB2FF\uC740 \uBAAC\uC2A4\uD130\uB294 \uC9C0\uC18D \uD53C\uD574\uB97C \uBC1B\uC2B5\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 5489259841576960
@@ -103,8 +109,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5489259845771264
-    m_Localized: "\uC2DC\uC791 \uC2DC \uD3ED\uD0C4 \uCD5C\uB300 {count}\uAC1C \uBC30\uCE58,
-      \uBD80\uC218\uBA74 \uD06C\uAC8C \uD3ED\uBC1C"
+    m_Localized: "\uC804\uD22C \uC2DC\uC791 \uC2DC \uAD11\uC5ED \uD3ED\uD0C4\uC774
+      \uCD5C\uB300 {count}\uAC1C \uC0DD\uC131\uB429\uB2C8\uB2E4. \uD3AB\uC740 \uD3ED\uD0C4\uC744
+      \uACF5\uACA9\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 5799458825560064
@@ -112,8 +119,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5799458829754368
-    m_Localized: "\uCEE4\uC11C \uACF5\uACA9 \uBC94\uC704\uB97C \uC21C\uD658\uD558\uB294
-      {count}\uAC1C\uC758 \uAD6C\uCCB4 \uC0DD\uC131"
+    m_Localized: "\uCEE4\uC11C\uC758 \uACF5\uACA9 \uBC94\uC704\uB97C \uB530\uB77C
+      \uD68C\uC804\uD558\uB294 \uAD6C\uCCB4 {count}\uAC1C\uAC00 \uC0DD\uC131\uB429\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 5834101121605632
@@ -121,8 +128,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5834101129994240
-    m_Localized: "{chance}% \uD655\uB960\uB85C \uC774\uBC88 \uC804\uD22C\uC5D0 \uD55C
-      \uD574 \uCE58\uBA85\uD0C0 \uD655\uB960 100%"
+    m_Localized: "\uC77C\uBC18 \uC804\uD22C \uC2DC\uC791 \uC2DC {chance}% \uD655\uB960\uB85C
+      \uD574\uB2F9 \uC804\uD22C \uB3D9\uC548 \uCE58\uBA85\uD0C0 \uD655\uB960\uC774
+      {criticalChance}%\uAC00 \uB429\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 6113779023601664
@@ -130,8 +138,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6113779031990272
-    m_Localized: "\uBCF4\uC2A4\uC804\uC5D0\uC11C \uCE58\uBA85\uD0C0 \uACF5\uACA9\uB825
-      +{bonus}%"
+    m_Localized: "\uBCF4\uC2A4 \uC804\uD22C\uC5D0\uC11C \uCE58\uBA85\uD0C0 \uD53C\uD574
+      \uBC30\uC728\uC774 {bonus}\uBC30\uB9CC\uD07C \uC99D\uAC00\uD569\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 6124436003479552
@@ -139,9 +147,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6124436007673856
-    m_Localized: "\uD55C \uD310\uC5D0 \uC77C\uBC18 \uBAAC\uC2A4\uD130 {count}\uB9C8\uB9AC\uB9C8\uB2E4
-      \uB9C8\uC9C0\uB9C9\uC73C\uB85C \uC7A1\uC740 \uBCF4\uC2A4\uC758 \uC82C\uC744
-      \uBC1B\uC544\uC694. \uCD1D 10\uD68C"
+    m_Localized: "\uC77C\uBC18 \uC804\uD22C\uB2F9 \uD55C \uBC88, {kills}\uB9C8\uB9AC
+      \uCC98\uCE58 \uC2DC \uADF8\uB54C\uAE4C\uC9C0 \uBAA8\uC740 \uC82C\uC2A4\uD1A4\uC758
+      {bonus}%\uB97C \uCD94\uAC00\uB85C \uBC1B\uC2B5\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 7999760450445312
@@ -149,7 +157,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7999764615389184
-    m_Localized: "\uCEE4\uC11C \uACF5\uACA9 \uBC94\uC704 +{bonus}%"
+    m_Localized: "\uCEE4\uC11C\uC758 \uACF5\uACA9 \uBC94\uC704\uAC00 {bonus}% \uC99D\uAC00\uD569\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 9838951605985280

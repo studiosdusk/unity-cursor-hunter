@@ -56,6 +56,127 @@ namespace CursorHunter.App.Tests
                 node.definition.gameplay.target == ResearchStat.Attack && node.requiredPrerequisites == 0);
 
         [UnityTest]
+        public IEnumerator FreshWalletIgnoresOldBalancePatchAndKeepsEarnedGarnetOnReload()
+        {
+            const string patchKey = "cursor_hunter.balance_patch.game_data.v1";
+            string previous = PlayerPrefs.HasKey(patchKey) ? PlayerPrefs.GetString(patchKey) : null;
+            try
+            {
+                var patch = GameDataDocument.Load().information;
+                patch.gemstones[0].amount = 245;
+                PlayerPrefs.SetString(patchKey, GameInformationJson.Serialize(patch));
+                yield return LoadMain();
+                TraitScreenController Progression() => scene.GetRootGameObjects()
+                    .SelectMany(root => root.GetComponentsInChildren<TraitScreenController>(true)).Single();
+                var progression = Progression();
+                foreach (var gem in patch.gemstones)
+                    Assert.That(progression.GetResearchGemstoneBalance(gem.id), Is.Zero, gem.id);
+                var stump = progression.CreateCombatSnapshot().Monsters.Single(m => m.MonsterId == ResearchGameplay.StartingMonsterId);
+                Assert.That(stump.Unlocked && stump.ProductionCount > 0 && stump.GarnetReward > 0, Is.True);
+                Assert.That(progression.GrantResourceRewards(
+                    new[] { new ResourceRewardSnapshot("gem.garnet", stump.GarnetReward) }), Is.True);
+                yield return SceneManager.UnloadSceneAsync(scene);
+                yield return LoadMain();
+                Assert.That(Progression().GetResearchGemstoneBalance(0), Is.EqualTo(stump.GarnetReward));
+            }
+            finally
+            {
+                if (previous == null) PlayerPrefs.DeleteKey(patchKey); else PlayerPrefs.SetString(patchKey, previous);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator LiveBoardUsesAllSixRebalancedCurrenciesIncludingSecondaryCosts()
+        {
+            yield return LoadMain();
+            var map = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<ResearchTestMap>(true)).Single();
+            var totals = new Dictionary<string, long>();
+            int garnetRanks = 0;
+            int topazRanks = 0;
+            var stump = new Dictionary<string, (long garnet, long topaz)>();
+            foreach (var node in map.nodes)
+            for (int rank = 0; rank < node.definition.MaxRank; rank++)
+            {
+                Assert.That(node.TryGetPrice(rank, out var price), Is.True, node.placementId);
+                long garnet = 0, topaz = 0;
+                for (int i = 0; i < price.Count; ++i)
+                {
+                    totals.TryGetValue(price[i].currencyId, out var previous);
+                    totals[price[i].currencyId] = previous + price[i].amount;
+                    if (price[i].currencyId == "gem.garnet") garnet += price[i].amount;
+                    if (price[i].currencyId == "gem.topaz") topaz += price[i].amount;
+                }
+                if (topaz > 0) ++topazRanks;
+                if (garnet > 0) ++garnetRanks;
+                if (node.definition.stableId == "monster.04.unlock") Assert.That(garnet, Is.EqualTo(17600));
+                if (node.definition.stableId == "monster.05.unlock") Assert.That(garnet, Is.EqualTo(8800));
+                if (node.definition.stableId == "template.skill.tornado.unlock")
+                    Assert.That((garnet, topaz), Is.EqualTo((10560L, 2500L)));
+                if (node.definition.stableId == "template.cursor.radius.03") Assert.That(garnet, Is.EqualTo(20736));
+                if (node.definition.stableId == "template.skill.thunder.unlock") Assert.That(garnet, Is.EqualTo(42240));
+                if (node.definition.stableId == "monster.04.unlock" || node.definition.stableId == "monster.05.unlock")
+                    Assert.That(topaz, Is.EqualTo(1000), node.definition.stableId);
+                if (node.definition.stableId.StartsWith("template.monster.01."))
+                    stump.Add(node.definition.stableId, (garnet, topaz));
+            }
+            Assert.That(garnetRanks, Is.EqualTo(174));
+            Assert.That(totals["gem.garnet"], Is.EqualTo(14_674_649L));
+            Assert.That(topazRanks, Is.EqualTo(157));
+            Assert.That(totals["gem.topaz"], Is.EqualTo(9_597_555L));
+            Assert.That(totals["gem.amethyst"], Is.EqualTo(3_154_799L));
+            Assert.That(totals["gem.sapphire"], Is.EqualTo(1_225_200L));
+            Assert.That(totals["gem.diamond"], Is.EqualTo(506_700L));
+            Assert.That(totals["gem.dragon"], Is.EqualTo(76_750L));
+            Assert.That(stump["template.monster.01.spawn.01"], Is.EqualTo((120L, 0L)));
+            Assert.That(stump["template.monster.01.value.01"], Is.EqualTo((120L, 0L)));
+            Assert.That(stump["template.monster.01.spawn.02"], Is.EqualTo((200L, 0L)));
+            Assert.That(stump["template.monster.01.value.02"], Is.EqualTo((200L, 0L)));
+            Assert.That(stump["template.monster.01.spawn.03"], Is.EqualTo((120L, 50L)));
+            Assert.That(stump["template.monster.01.value.03"], Is.EqualTo((120L, 80L)));
+        }
+
+        [UnityTest]
+        public IEnumerator TornadoUnlockChargesTheDisplayedPriceAtTheNewGarnetThreshold()
+        {
+            yield return LoadMain();
+            var map = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<ResearchTestMap>(true)).Single();
+            var tornado = map.nodes.Single(n => n.definition.stableId == "template.skill.tornado.unlock");
+            var path = new Stack<ResearchTestNode>();
+            var funds = new Dictionary<string, long>
+            {
+                ["gem.garnet"] = 10559, ["gem.topaz"] = 2500, ["gem.amethyst"] = 187
+            };
+            for (var n = tornado; n.requiredPrerequisites > 0;)
+            {
+                n = n.prerequisites.Single();
+                path.Push(n);
+                Assert.That(n.TryGetPrice(0, out var price), Is.True);
+                for (int i = 0; i < price.Count; ++i)
+                    funds[price[i].currencyId] += price[i].amount;
+            }
+            Assert.That(map.progression.GrantResourceRewards(funds.Select(
+                pair => new ResourceRewardSnapshot(pair.Key, pair.Value)).ToArray()), Is.True);
+            foreach (var prerequisite in path) map.Purchase(prerequisite);
+
+            Assert.That(tornado.IsUnlocked, Is.True);
+            map.Purchase(tornado);
+            Assert.That(tornado.rank, Is.Zero);
+            Assert.That(map.progression.GetResearchGemstoneBalance(0), Is.EqualTo(10559));
+            Assert.That(map.progression.GetResearchGemstoneBalance(1), Is.EqualTo(2500));
+            Assert.That(map.progression.GetResearchGemstoneBalance(2), Is.EqualTo(187));
+            Assert.That(map.progression.GrantResourceRewards(
+                new[] { new ResourceRewardSnapshot("gem.garnet", 1) }), Is.True);
+            map.Select(tornado);
+            var labels = map.tooltipPanel.GetComponentsInChildren<TMPro.TextMeshProUGUI>()
+                .Where(t => t.name == "CostAmount").Select(t => t.text);
+            Assert.That(labels, Is.EquivalentTo(new[] { CompactAmount.Price(10560, 10560),
+                CompactAmount.Price(2500, 2500), CompactAmount.Price(187, 187) }));
+            map.Purchase(tornado);
+            Assert.That(tornado.rank, Is.EqualTo(1));
+            foreach (var gem in funds.Keys) Assert.That(map.progression.GetResearchGemstoneBalance(gem), Is.Zero, gem);
+        }
+
+        [UnityTest]
         public IEnumerator TooltipKeepsMultiGemPricesClearAndPreviewsTheNextPurchase()
         {
             var funds = Enumerable.Repeat(1000000L, 6).ToArray();
@@ -66,6 +187,7 @@ namespace CursorHunter.App.Tests
                 n.definition.gameplay.target == ResearchStat.Attack && n.IsUnlocked && n.definition.MaxRank > 1);
             var start = map.progression.CreateCombatSnapshot().Combat.AttackPower;
             map.Select(attack);
+            Assert.That(map.tooltipPanel.Find("Separator"), Is.Null);
             float initialHeight = map.tooltipPanel.rect.height;
             map.beforeValue.ForceMeshUpdate();
             string preview = map.beforeValue.GetParsedText();

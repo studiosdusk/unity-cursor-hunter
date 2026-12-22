@@ -146,7 +146,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 217047070
-    m_Localized: Prob. de obtener cada reliquia que falta +0,05 pp
+    m_Localized: "Prob. base de obtener cada reliquia que te falta +20%"
     m_Metadata:
       m_Items: []
   - m_Id: 217047071

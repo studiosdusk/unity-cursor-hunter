@@ -146,7 +146,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 217047070
-    m_Localized: Fundchance pro fehlendem Relikt +0,05 Prozentpunkte
+    m_Localized: "Grundchance auf jedes fehlende Relikt +20 %"
     m_Metadata:
       m_Items: []
   - m_Id: 217047071

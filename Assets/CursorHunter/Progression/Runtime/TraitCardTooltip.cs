@@ -33,15 +33,12 @@ namespace CursorHunter.Progression
             if (tooltipRoot != null) tooltipRoot.SetActive(false);
         }
 
-        private int remaining;
-
-        public void Show(TraitCardDefinition card, RectTransform anchor, int remainingPayments = 10)
+        public void Show(TraitCardDefinition card, RectTransform anchor)
         {
             if (!isActiveAndEnabled || card == null || anchor == null || tooltipRoot == null || tooltipPanel == null ||
                 title == null || description == null) return;
             Hide();
             definition = card;
-            remaining = remainingPayments;
             if (normalTitleColor == null) normalTitleColor = title.color;
             title.color = card.rank == TraitCardRank.Diamond ? diamondTitleColor :
                 card.rank == TraitCardRank.Gold ? goldTitleColor : normalTitleColor.Value;
@@ -54,14 +51,11 @@ namespace CursorHunter.Progression
             localizedDescription = new LocalizedString("TraitCard", card.presentation.textKey + ".description");
             localizedTitle.StringChanged += SetTitle;
             localizedDescription.StringChanged += SetDescription;
-            if (card.gameplay.effectKind == TraitCardEffectKind.PiggyBank)
-                LocalizationCatalog.Changed += RefreshRemaining;
             tween = TooltipSway.Play(tooltipPanel, baseRotation);
         }
 
         public void Hide()
         {
-            LocalizationCatalog.Changed -= RefreshRemaining;
             if (localizedTitle != null) localizedTitle.StringChanged -= SetTitle;
             if (localizedDescription != null) localizedDescription.StringChanged -= SetDescription;
             localizedTitle = localizedDescription = null;
@@ -77,18 +71,12 @@ namespace CursorHunter.Progression
 
         private void SetTitle(string value) { if (title != null) title.text = value ?? string.Empty; }
 
-        // Unity's string can arrive before the catalog switches the remaining-payment suffix.
-        private void RefreshRemaining() => localizedDescription?.RefreshString();
-
         private void SetDescription(string value)
         {
             if (description != null && definition != null)
             {
                 LocalizedTypography.ApplyLineBreaks(description);
                 description.text = TraitCardTextFormatter.Format(value, definition.gameplay);
-                if (definition.gameplay.effectKind == TraitCardEffectKind.PiggyBank)
-                    description.text += "\n" + string.Format(
-                        LocalizationCatalog.Get("ui.traits.bank_remaining", "남은 횟수 {0}회"), remaining);
             }
         }
 
