@@ -28,11 +28,15 @@ namespace CursorHunter.Audio
             public SoundCue cue;
             public AudioClip clip;
             [Range(0f, 1f)] public float volume = 1f;
-            [Min(0f)] public float minimumInterval = 0.05f;
-            [Range(1, 24)] public int maxVoices = 2;
             [Range(0, 256)] public int priority = 128;
         }
 
+        [Header("커서 타격음")]
+        [InspectorName("최대 동시 재생 수"), Range(1, SoundEffects.VoiceCount)]
+        [Tooltip("커서 타격음이 이 개수만큼 재생 중이면 새 타격음만 생략합니다. 공격 판정과 다른 효과음에는 영향을 주지 않습니다.")]
+        public int cursorHitMaxVoices = 8;
+
+        [Header("효과음 목록")]
         public Entry[] entries = Array.Empty<Entry>();
     }
 }

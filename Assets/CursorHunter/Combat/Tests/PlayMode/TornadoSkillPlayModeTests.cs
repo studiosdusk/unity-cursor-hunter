@@ -77,6 +77,7 @@ namespace CursorHunter.Combat.Tests
             yield return null;
             Assert.That(controller.ActiveObjectCount, Is.EqualTo(3),
                 "The Inspector acquisition should work without a progression skill list.");
+            Assert.That(SkillAudioTestUtil.PlayingCount(SoundCue.TornadoWind), Is.EqualTo(1));
             TornadoObject tornado = null;
             foreach (TornadoObject candidate in controller.GetComponentsInChildren<TornadoObject>(true))
             {
@@ -110,7 +111,9 @@ namespace CursorHunter.Combat.Tests
                 new[] { new SkillCombatSnapshot(TornadoSkillController.SkillId, false) });
             Assert.That(controller.ActiveObjectCount, Is.Zero,
                 "A locked skill must stop once the Editor acquisition toggle is off.");
-            Assert.That(wind.isPlaying, Is.False, "Stopping the skill must stop its wind loop.");
+            // After reconfiguration the original source may be playing an unrelated hit.
+            Assert.That(SkillAudioTestUtil.PlayingCount(SoundCue.TornadoWind), Is.Zero,
+                "Stopping the skill must stop its wind loop.");
             Assert.That(tornado.transform.localScale, Is.EqualTo(Vector3.one),
                 "Returning to the pool should restore the prefab scale.");
             combat.TryAbortRun(RunEndReason.UserExit, default, out _);
@@ -184,16 +187,14 @@ namespace CursorHunter.Combat.Tests
                 "A hit that applies no damage must not request an impact sound.");
 
             int skillHits = 0;
-            bool hitSoundPlayed = false;
+            int simultaneousImpacts = 0;
             combat.DamageApplied += hit =>
             {
                 if (hit.Source == CombatDamageSource.Skill && ReferenceEquals(hit.Target, target))
                 {
                     skillHits++;
-                    int playing = SkillAudioTestUtil.PlayingCount(SoundCue.TornadoHit);
-                    Assert.That(playing, Is.LessThanOrEqualTo(1),
-                        "Overlapping tornadoes must not stack impact voices.");
-                    hitSoundPlayed |= playing == 1;
+                    if (skillHits == activeCount)
+                        simultaneousImpacts = SkillAudioTestUtil.PlayingCount(SoundCue.TornadoHit);
                 }
             };
             combat.AdvanceTime(0.25f);
@@ -203,7 +204,8 @@ namespace CursorHunter.Combat.Tests
             yield return null;
             Assert.That(skillHits, Is.EqualTo(3),
                 "Each overlapping tornado should hit after 0.5 seconds.");
-            Assert.That(hitSoundPlayed, Is.True, "A successful tornado hit must play the selected impact.");
+            Assert.That(simultaneousImpacts, Is.GreaterThanOrEqualTo(activeCount),
+                "Each overlapping tornado must play its own impact on the same frame.");
             combat.AdvanceTime(0.25f);
             yield return null;
             Assert.That(skillHits, Is.EqualTo(3));

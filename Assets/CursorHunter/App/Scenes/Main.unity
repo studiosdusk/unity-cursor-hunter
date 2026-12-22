@@ -52599,7 +52599,6 @@ MonoBehaviour:
     sound:
       volume: 0.22
       pitch: {x: 0.96, y: 1.12}
-      minimumInterval: 0.1
     budget:
       poolSize: 256
       maxActive: 256

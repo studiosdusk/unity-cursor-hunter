@@ -2,6 +2,7 @@ using System.Collections;
 using System.Linq;
 using System.Reflection;
 using CursorHunter.App;
+using CursorHunter.Audio;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
@@ -85,6 +86,8 @@ namespace CursorHunter.Combat.Tests
             AssertAmountsMatch(list, combat);
             Assert.That(combat.GetResourceEarned("gem.dragon"), Is.EqualTo(3L));
             Assert.That(collection.ArrivedObjects, Is.EqualTo(5));
+            // Both gem types use the same clip. All five arrivals occur in one Unity frame.
+            Assert.That(SkillAudioTestUtil.PlayingCount(SoundCue.GemCommon), Is.EqualTo(5));
             foreach (var binding in collection.Bindings)
             {
                 var rect = binding.amountText.rectTransform;
@@ -100,8 +103,10 @@ namespace CursorHunter.Combat.Tests
             for (int frame = 0; frame < 90; frame++) collection.AdvancePresentation(1f / 60f);
             Assert.That(collection.Shown("gem.garnet"), Is.EqualTo(48));
             Assert.That((collection.EmittedLarge, collection.EmittedMedium, collection.EmittedSmall), Is.EqualTo((4L,1L,3L)));
+            Assert.That(SkillAudioTestUtil.PlayingCount(SoundCue.GemCommon), Is.EqualTo(8));
             collection.CancelPresentation(false);
-            Assert.That(Object.FindFirstObjectByType<AppUiRootController>().CurrentScreen, Is.EqualTo(UiScreenId.MainMenu));
+            Assert.That(SkillAudioTestUtil.PlayingCount(SoundCue.GemCommon), Is.Zero);
+            Assert.That(Object.FindFirstObjectByType<AppUiRootController>().CurrentScreen, Is.EqualTo(UiScreenId.Trait));
             Assert.That(PlayerPrefs.GetString("cursor_hunter.progression.v1", "missing"), Is.EqualTo(savedProfile));
 #else
             Assert.Ignore("Requires the Editor PlayMode scene loader.");

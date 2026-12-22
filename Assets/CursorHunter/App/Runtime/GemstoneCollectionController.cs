@@ -79,7 +79,7 @@ namespace CursorHunter.App
         private bool _ready, _finishing, _preview, _hasFocus = true, _dirtySettings = true, _soundPaused;
         private bool _cancelling;
         private UiScreenId _previewScreen;
-        private int _active, _garnetActive, _capacity, _queueCapacity, _configuredQueueCapacity, _soundRow = -1;
+        private int _active, _garnetActive, _capacity, _queueCapacity, _configuredQueueCapacity;
         public event Action PresentationFinished;
         public bool IsFinishing => _finishing;
         public bool IsPreviewing => _preview;
@@ -139,7 +139,7 @@ namespace CursorHunter.App
                 s.motion.birthDuration <= 0 || s.motion.shrinkDuration <= 0 || s.motion.fullDistance <= 0 ||
                 s.counter.countDuration <= 0 || s.counter.riseDuration <= 0 || s.counter.returnDuration <= 0 ||
                 s.counter.minimumPopInterval <= 0 || s.finishDuration < 0 ||
-                s.sound.minimumInterval <= 0 || !Range(s.sound.pitch))
+                !Range(s.sound.pitch))
                 return "시간·범위·곡선의 최솟값과 최댓값을 확인하세요.";
             return null;
         }
@@ -278,7 +278,7 @@ namespace CursorHunter.App
         {
             _piggyPending[row] -= Math.Min(_piggyPending[row], amount);
             _counters[row].Arrive(amount, _clock, bindings[row].currencyId == "gem.garnet", _live);
-            if (_soundRow < 0 || bindings[row].currencyId != "gem.garnet") _soundRow = row;
+            PlayArrivalSound(row);
         }
 
         private int IndexOf(string id)
@@ -344,15 +344,14 @@ namespace CursorHunter.App
             if (paused || (!_runId.IsValid && !_preview && _relicFlights.Count == 0)) return;
             RefreshSettings(); UpdateDestinations();
             _clock += seconds;
-            if (_runId.IsValid && !_finishing) LaunchPending();
-            _soundRow = -1;
+            if ((_runId.IsValid || _preview) && !_finishing) LaunchPending();
             for (int i = 0; i < _pool.Length; i++)
             {
                 GemstoneFlyView view = _pool[i];
                 if (!view.Flying || !view.Advance(seconds, _destinations[view.Row], _finishing ? Mathf.Max(0.001f, _finishLeft) : 0f)) continue;
                 int row = view.Row;
                 _counters[row].Arrive(view.Value, _clock, bindings[row].currencyId == "gem.garnet", _live);
-                if (_soundRow < 0 || bindings[row].currencyId != "gem.garnet") _soundRow = row;
+                PlayArrivalSound(row);
                 _active--; if (bindings[row].currencyId == "gem.garnet") _garnetActive--;
                 ArrivedObjects++; view.Release();
             }
@@ -363,7 +362,6 @@ namespace CursorHunter.App
             }
             AdvanceRelicFlights(seconds);
             _piggyPresentation?.Advance(seconds, _destinations);
-            PlayArrivalSound();
             if (_finishing)
             {
                 _finishLeft -= seconds;
@@ -633,10 +631,10 @@ namespace CursorHunter.App
             _soundPaused = paused;
             SoundEffects.PauseOwner(this, paused);
         }
-        private void PlayArrivalSound()
+        private void PlayArrivalSound(int row)
         {
-            if (_soundRow < 0 || _clock - _lastSound < _live.sound.minimumInterval || _live.sound.volume <= 0f) return;
-            bool bonus = bindings[_soundRow].currencyId != "gem.garnet";
+            if (_live.sound.volume <= 0f) return;
+            bool bonus = bindings[row].currencyId != "gem.garnet";
             SoundCue cue = bonus ? SoundCue.GemBonus : SoundCue.GemCommon;
             if (!SoundEffects.HasClip(cue)) return;
             float cadence = _clock - _lastSound < 0.35f ? 0.6f : 0f;

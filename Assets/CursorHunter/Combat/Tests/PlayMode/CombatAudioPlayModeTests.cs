@@ -67,23 +67,22 @@ namespace CursorHunter.Combat.Tests
         }
 
         [UnityTest]
-        public IEnumerator NormalHitsShareLimitAndPauseWithRun()
+        public IEnumerator SameFrameHitsOverlapAndPauseWithRun()
         {
             var combat = Start(RunMode.NormalField, "", 0f, out var request);
             var first = Target(request.RunId, "monster.01");
             var second = Target(request.RunId, "monster.02");
             Assert.That(combat.TryApplySkillDamage(request.RunId, first, 1), Is.True);
             Assert.That(combat.TryApplySkillDamage(request.RunId, second, 1), Is.True);
-            Assert.That(Playing(SoundCue.CombatHit), Is.EqualTo(1));
+            Assert.That(Playing(SoundCue.CombatHit), Is.EqualTo(2));
             Assert.That(Playing(SoundCue.CursorHit), Is.Zero);
             Assert.That(Playing(SoundCue.CombatCritical), Is.Zero);
-            var source = Sources().Single(s => s.isPlaying && s.clip == Clip(SoundCue.CombatHit));
             Assert.That(combat.PauseRun(), Is.True);
-            Assert.That(source.isPlaying, Is.False);
+            Assert.That(Playing(SoundCue.CombatHit), Is.Zero);
             Assert.That(combat.ResumeRun(), Is.True);
-            Assert.That(source.isPlaying, Is.True);
+            Assert.That(Playing(SoundCue.CombatHit), Is.EqualTo(2));
             Assert.That(combat.TryAbortRun(RunEndReason.UserExit, default, out _), Is.True);
-            Assert.That(source.isPlaying, Is.False);
+            Assert.That(Playing(SoundCue.CombatHit), Is.Zero);
             yield return null;
         }
 
@@ -96,9 +95,7 @@ namespace CursorHunter.Combat.Tests
             var lethal = Target(request.RunId, "monster.02", 1L);
             lethal.transform.position = Vector3.right * 5f;
             lethal.gameObject.AddComponent<BoxCollider2D>().isTrigger = true;
-            var cursor = new GameObject("Cursor").AddComponent<CircleCollider2D>();
-            cursor.transform.SetParent(_root.transform);
-            cursor.radius = 0.25f;
+            var cursor = CreateCursor();
 
             Assert.That(combat.TryAttack(cursor, false), Is.True);
             Assert.That(first.CurrentHealth, Is.LessThan(first.MaxHealth));
@@ -108,15 +105,34 @@ namespace CursorHunter.Combat.Tests
             Assert.That(Playing(SoundCue.CombatCritical), Is.Zero);
             Assert.That(Clip(SoundCue.CursorHit).name, Is.EqualTo("CursorHit_Claw02"));
 
-            SoundEffects.StopOwner(combat);
-            yield return new WaitForSecondsRealtime(0.12f);
             cursor.transform.position = Vector3.right * 5f;
             Assert.That(combat.TryAttack(cursor, false), Is.True);
             Assert.That(lethal.IsDead, Is.True);
-            Assert.That(Playing(SoundCue.CursorHit), Is.EqualTo(1));
+            Assert.That(Playing(SoundCue.CursorHit), Is.EqualTo(Mathf.Min(2, _catalog.cursorHitMaxVoices)));
             Assert.That(Playing(SoundCue.CombatHit), Is.Zero);
             Assert.That(Playing(SoundCue.CombatCritical), Is.Zero);
             Assert.That(Playing(SoundCue.CombatDeath), Is.Zero);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator CursorHitsDamageEveryTargetBeyondTheConfiguredSoundLimit()
+        {
+            var combat = Start(RunMode.NormalField, "", 0f, out var request);
+            int limit = _catalog.cursorHitMaxVoices;
+            Assert.That(limit, Is.InRange(1, 24));
+            var targets = new MonsterCombatTarget[limit + 1];
+            for (int i = 0; i < targets.Length; i++)
+            {
+                targets[i] = Target(request.RunId, "monster.01");
+                targets[i].gameObject.AddComponent<BoxCollider2D>().isTrigger = true;
+            }
+
+            Assert.That(combat.TryAttack(CreateCursor(), false), Is.True);
+            Assert.That(targets.All(target => target.CurrentHealth < target.MaxHealth), Is.True);
+            Assert.That(Playing(SoundCue.CursorHit), Is.EqualTo(limit));
+            Assert.That(Playing(SoundCue.CombatHit), Is.Zero);
+            yield return null;
         }
 
         [UnityTest]
@@ -125,11 +141,8 @@ namespace CursorHunter.Combat.Tests
             var combat = Start(RunMode.Boss, "boss.20", 0f, out var request);
             var boss = Target(request.RunId, "boss.20", 1L);
             boss.gameObject.AddComponent<BoxCollider2D>().isTrigger = true;
-            var cursor = new GameObject("Cursor").AddComponent<CircleCollider2D>();
-            cursor.transform.SetParent(_root.transform);
-            cursor.radius = 0.25f;
 
-            Assert.That(combat.TryAttack(cursor, false), Is.True);
+            Assert.That(combat.TryAttack(CreateCursor(), false), Is.True);
             Assert.That(boss.IsDead, Is.True);
             Assert.That(Playing(SoundCue.CursorHit), Is.EqualTo(1));
             Assert.That(Playing(SoundCue.CombatHit), Is.Zero);
@@ -147,13 +160,11 @@ namespace CursorHunter.Combat.Tests
             Assert.That(combat.TryApplySkillDamage(request.RunId, first, 1), Is.True);
             Assert.That(Playing(SoundCue.CombatCritical), Is.Zero);
             Assert.That(Playing(SoundCue.CombatHit), Is.EqualTo(1));
-            SoundEffects.StopOwner(combat);
-            yield return new WaitForSecondsRealtime(0.12f);
             Assert.That(combat.TryApplySkillDamage(request.RunId, second, 10000), Is.True);
             Assert.That(second.IsDead, Is.True);
             Assert.That(Playing(SoundCue.CombatDeath), Is.Zero);
             Assert.That(Playing(SoundCue.CombatBossDeath), Is.Zero);
-            Assert.That(Playing(SoundCue.CombatHit), Is.EqualTo(1));
+            Assert.That(Playing(SoundCue.CombatHit), Is.EqualTo(2));
             yield return null;
         }
 
@@ -164,9 +175,10 @@ namespace CursorHunter.Combat.Tests
             var target = Target(request.RunId, "monster.01");
             var method = typeof(CombatRunController).GetMethod("TryApplySkillDamageWithHitSound",
                 BindingFlags.Instance | BindingFlags.NonPublic);
-            Assert.That(method.Invoke(combat, new object[] { request.RunId, target, 1L, SoundCue.MagicBall }), Is.True);
-            Assert.That(Playing(SoundCue.MagicBall), Is.EqualTo(1));
-            Assert.That(Playing(SoundCue.CombatHit), Is.EqualTo(1));
+            for (int i = 0; i < 2; i++)
+                Assert.That(method.Invoke(combat, new object[] { request.RunId, target, 1L, SoundCue.MagicBall }), Is.True);
+            Assert.That(Playing(SoundCue.MagicBall), Is.EqualTo(2));
+            Assert.That(Playing(SoundCue.CombatHit), Is.EqualTo(2));
             Assert.That(Playing(SoundCue.CursorHit), Is.Zero);
             Assert.That(Playing(SoundCue.CombatCritical), Is.Zero);
             yield return null;
@@ -224,6 +236,14 @@ namespace CursorHunter.Combat.Tests
             var stats = new CombatSnapshot(10L, 1f, 1f, 1, critical, 1f, false, 0f);
             Assert.That(combat.StartRun(request, stats), Is.True);
             return combat;
+        }
+
+        private CircleCollider2D CreateCursor()
+        {
+            var cursor = new GameObject("Cursor").AddComponent<CircleCollider2D>();
+            cursor.transform.SetParent(_root.transform);
+            cursor.radius = 0.25f;
+            return cursor;
         }
 
         private MonsterCombatTarget Target(RunId id, string monsterId, long health = 100L)
