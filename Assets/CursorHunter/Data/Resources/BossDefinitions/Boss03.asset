@@ -18,8 +18,8 @@ MonoBehaviour:
   localizedNames:
   - locale: en
     text: Snow Fairy
-  visualPrefab: {fileID: 7769163388410658323, guid: 6b3d913f0654749b0a6e53692ec8044a, type: 3}
-  maxHealth: 2800
+  visualPrefab: {fileID: 2366199099267442288, guid: 8e35244d7f64461daee3c604a24c0b9c, type: 3}
+  maxHealth: 3400
   moveSpeed: 0.7
   visualScale: 3
   hitArea: {x: 2.7, y: 3.15}

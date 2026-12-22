@@ -143,7 +143,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 217047070
-    m_Localized: Drop chance of each unowned relic +0.05 percentage points
+    m_Localized: Increases the base drop chance of each unowned relic by 20%.
     m_Metadata:
       m_Items: []
   - m_Id: 217047071

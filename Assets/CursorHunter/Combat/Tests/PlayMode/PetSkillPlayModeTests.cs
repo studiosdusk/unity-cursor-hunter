@@ -206,6 +206,35 @@ namespace CursorHunter.Combat.Tests
         }
 
         [UnityTest]
+        public IEnumerator BombIsIgnoredByWalkingBlinkingAndMultiTargetPets()
+        {
+            var spawn = Vector3.right * 30;
+            CreateIsolatedPet(spawn);
+            var basis = typeof(PetSkillController).GetField("baseStat", BindingFlags.NonPublic | BindingFlags.Instance);
+            object stats = basis.GetValue(_skill);
+            stats.GetType().GetField("SimultaneousHits").SetValue(stats, 2);
+            basis.SetValue(_skill, stats);
+            foreach (bool blink in new[] { false, true })
+            {
+                Assert.That(_combat.TryAbortRun(RunEndReason.Reset, RunSettlementPolicy.Discard, out _), Is.True);
+                StartIsolatedRun("pet-bomb-" + blink);
+                SetField(_skill, "_teleports", blink);
+                var bomb = CreateTarget(spawn + Vector3.right * .3f);
+                SetField(bomb, "_isTraitBomb", true);
+                yield return Tick(.05f);
+                Assert.That(CurrentTarget, Is.Null);
+                var first = CreateTarget(spawn + Vector3.right);
+                var second = CreateTarget(spawn + Vector3.right * 1.2f);
+                yield return Tick(.3f);
+                Assert.That(CurrentTarget, Is.SameAs(first));
+                yield return Tick(.2f);
+                Assert.That(first.CurrentHealth, Is.LessThan(first.MaxHealth));
+                Assert.That(second.CurrentHealth, Is.LessThan(second.MaxHealth));
+                Assert.That(bomb.CurrentHealth, Is.EqualTo(bomb.MaxHealth));
+            }
+        }
+
+        [UnityTest]
         public IEnumerator IdleScansAreThrottledAndChooseNearestHitArea()
         {
             Vector3 spawn = new Vector3(30f, 0f, 0f);

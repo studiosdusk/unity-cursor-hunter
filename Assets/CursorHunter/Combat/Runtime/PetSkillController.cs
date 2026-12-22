@@ -296,7 +296,7 @@ namespace CursorHunter.Combat
         {
             return target != null && target.gameObject.activeInHierarchy &&
                 target.RunId == _runId && target.IsActive &&
-                target.IsRegistered && target.IsVulnerable;
+                target.IsRegistered && target.IsVulnerable && !target.IsTraitBomb;
         }
 
         private void SelectNearestTarget(Vector2 petPosition)
@@ -308,6 +308,7 @@ namespace CursorHunter.Combat
             for (int i = 0; i < _eligibleTargets.Count; i++)
             {
                 MonsterCombatTarget candidate = _eligibleTargets[i];
+                if (!IsValidTarget(candidate)) continue;
                 // A lone objective may spawn across the arena. Track it immediately,
                 // but still require melee range at both wind-up and impact.
                 if (_combat.IsBossTarget(candidate.MonsterId) || candidate == _combat.DragonEgg)

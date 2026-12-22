@@ -19,7 +19,7 @@ MonoBehaviour:
   - locale: en
     text: Thorn Cactus
   visualPrefab: {fileID: 3536296425710491461, guid: db4dbf00d3f0f420e991e828a0929161, type: 3}
-  maxHealth: 17500
+  maxHealth: 25000
   moveSpeed: 0.6
   visualScale: 3.15
   hitArea: {x: 2.7, y: 3.15}

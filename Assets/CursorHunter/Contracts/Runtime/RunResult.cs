@@ -55,7 +55,7 @@ namespace CursorHunter.Contracts
             IReadOnlyList<ResourceRewardSnapshot> rewards,
             IReadOnlyList<string> relicAwards,
             long experienceEarned = 0L,
-            PiggyBankProgressSnapshot piggyBankProgress = null,
+            PiggyBankPayout piggyBank = null,
             int luckyDiceRoll = 0, bool luckyDiceSucceeded = false, float luckyDiceMultiplier = 1f)
         {
             if (!request.IsValid)
@@ -110,7 +110,11 @@ namespace CursorHunter.Contracts
             LuckyDiceRoll = luckyDiceRoll;
             LuckyDiceSucceeded = luckyDiceSucceeded;
             LuckyDiceMultiplier = luckyDiceMultiplier;
-            PiggyBankProgress = piggyBankProgress;
+            if (request.Mode == RunMode.NormalField && !request.IsDragonEggRun &&
+                settlementPolicy == RunSettlementPolicy.Eligible && piggyBank != null && defeatedCount >= piggyBank.Trait.KillThreshold)
+                PiggyBank = piggyBank;
+            else
+                PiggyBank = null;
             Rewards = rewards == null
                 ? Array.Empty<ResourceRewardSnapshot>()
                 : CopyRewards(rewards);
@@ -139,7 +143,9 @@ namespace CursorHunter.Contracts
         public int LuckyDiceRoll { get; }
         public bool LuckyDiceSucceeded { get; }
         public float LuckyDiceMultiplier { get; }
-        public PiggyBankProgressSnapshot PiggyBankProgress { get; }
+        /// <summary>Already included in Rewards. Presentation must never grant a second payout.</summary>
+        public PiggyBankPayout PiggyBank { get; }
+        public long PiggyBankBonus(ResourceRewardSnapshot reward) => PiggyBank?.BonusFor(reward.CurrencyId) ?? 0L;
         public IReadOnlyList<ResourceRewardSnapshot> Rewards { get; }
         public IReadOnlyList<string> RelicAwards { get; }
 

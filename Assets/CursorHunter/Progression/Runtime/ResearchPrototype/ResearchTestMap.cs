@@ -27,9 +27,9 @@ namespace CursorHunter.Progression.ResearchPrototype
         private float normalTooltipWidth, normalTooltipHeight, normalCostLabelFontSize, normalCostFontSize;
         private readonly List<(Image Icon, TextMeshProUGUI Value)> extraCostViews = new List<(Image, TextMeshProUGUI)>();
         private int shownPriceCount;
-        private RectTransform effectBand, separator;
-        private float normalBandWidth, normalSeparatorWidth, normalDescriptionWidth, normalTitleWidth;
-        private float normalBandY, normalSeparatorY, normalRankY;
+        private RectTransform effectBand;
+        private float normalBandWidth, normalDescriptionWidth, normalTitleWidth;
+        private float normalBandY, normalRankY;
         private const float PriceRowHeight = 44f;
         private const float PriceIconSize = 30f;
         private const float PriceIconGap = 6f;
@@ -134,17 +134,11 @@ namespace CursorHunter.Progression.ResearchPrototype
             normalCostLabelFontSize = costLabel.fontSize;
             normalCostFontSize = costValue.fontSize;
             effectBand = tooltipPanel.Find("EffectBand") as RectTransform;
-            separator = tooltipPanel.Find("Separator") as RectTransform;
             normalRankY = rankInfo.rectTransform.anchoredPosition.y;
             if (effectBand != null)
             {
                 normalBandWidth = effectBand.sizeDelta.x;
                 normalBandY = effectBand.anchoredPosition.y;
-            }
-            if (separator != null)
-            {
-                normalSeparatorWidth = separator.sizeDelta.x;
-                normalSeparatorY = separator.anchoredPosition.y;
             }
             normalDescriptionWidth = effectDescription.rectTransform.sizeDelta.x;
             normalDescriptionHeight = effectDescription.rectTransform.sizeDelta.y;
@@ -604,11 +598,6 @@ namespace CursorHunter.Progression.ResearchPrototype
             {
                 effectBand.sizeDelta = new Vector2(normalBandWidth + expansion, effectBand.sizeDelta.y);
                 effectBand.anchoredPosition = new Vector2(0f, normalBandY + shift);
-            }
-            if (separator != null)
-            {
-                separator.sizeDelta = new Vector2(normalSeparatorWidth + expansion, separator.sizeDelta.y);
-                separator.anchoredPosition = new Vector2(0f, normalSeparatorY + shift);
             }
             var description = effectDescription.rectTransform;
             float descriptionY = beforeValue.gameObject.activeSelf ? normalDescriptionPosition.y :

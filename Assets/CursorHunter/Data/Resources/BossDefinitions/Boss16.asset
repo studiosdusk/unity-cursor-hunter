@@ -19,7 +19,7 @@ MonoBehaviour:
   - locale: en
     text: Stone Scorpion
   visualPrefab: {fileID: 6641928488224301989, guid: ddcca9ea8b52f4595b2dbcbac175782d, type: 3}
-  maxHealth: 72000
+  maxHealth: 86000
   moveSpeed: 0.6
   visualScale: 3.45
   hitArea: {x: 2.7, y: 3.15}
@@ -34,10 +34,10 @@ MonoBehaviour:
   - currencyId: gem.topaz
     amount: 180000
   - currencyId: gem.amethyst
-    amount: 44000
+    amount: 100000
   - currencyId: gem.sapphire
-    amount: 2300
+    amount: 8800
   - currencyId: gem.diamond
-    amount: 1200
+    amount: 3800
   - currencyId: gem.dragon
-    amount: 37
+    amount: 175

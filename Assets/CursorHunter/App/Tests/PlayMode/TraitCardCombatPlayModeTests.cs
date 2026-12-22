@@ -108,7 +108,7 @@ namespace CursorHunter.App.Tests
         }
 
         [UnityTest]
-        public IEnumerator PiggyBankUsesSoThresholdForCombat()
+        public IEnumerator PiggyBankAppliesAtAuthoredThresholdBeforeSettlement()
         {
 #if UNITY_EDITOR
             string[] keys = { Key, Key + ".before-v6", Key + ".before-v12" };
@@ -135,16 +135,17 @@ namespace CursorHunter.App.Tests
                 Assert.That(combat.PrepareRun(request, new CombatSnapshot(10, 1, 1, 1)), Is.True);
                 Assert.That(combat.ConfigureTraitEffects(loadout.Effects), Is.True);
                 Assert.That(combat.CommitStart(), Is.True);
-                int payouts = 0;
-                combat.PiggyBankPaid += (_, rewards) => { payouts++; Assert.That(rewards.Single(x => x.CurrencyId == "gem.garnet").Amount, Is.EqualTo(1200)); };
                 for (int i = 0; i < 3; i++)
                 {
                     var victim = new GameObject("PiggySoVictim"); objects.Add(victim);
                     var target = victim.AddComponent<MonsterCombatTarget>();
                     target.Initialize(new SpawnSnapshot("monster.piggy", "test", 1, 1, 1, 1, 1), request.RunId);
                     Assert.That(combat.TryApplySkillDamage(request.RunId, target, 100), Is.True);
-                    Assert.That(payouts, Is.EqualTo(i == 2 ? 1 : 0));
+                    Assert.That(combat.GarnetEarned, Is.EqualTo(i == 2 ? 4 : i + 1));
                 }
+                Assert.That(combat.TryCompleteRun(RunEndReason.TimeExpired, RunSettlementPolicy.Eligible, out var result), Is.True);
+                Assert.That(result.GarnetEarned, Is.EqualTo(4));
+                Assert.That(result.PiggyBankBonus(result.Rewards.Single()), Is.EqualTo(1));
             }
             finally
             {
@@ -199,7 +200,7 @@ namespace CursorHunter.App.Tests
                 // This run's card roll is about 7.27%: 7% would fail, 7.77% succeeds.
                 foreach (var test in new[] {
                     (mode: RunMode.NormalField, seed: 16027593385957174359UL, critical: true),
-                    (mode: RunMode.Boss, seed: 16027593385957174359UL, critical: true),
+                    (mode: RunMode.Boss, seed: 16027593385957174359UL, critical: false),
                     (mode: RunMode.NormalField, seed: 1UL, critical: false) })
                 {
                     var root = new GameObject("TripleSevenCombat"); objects.Add(root);
@@ -661,6 +662,8 @@ namespace CursorHunter.App.Tests
                 long health = (long)Math.Round(combat.PlayerCombatStatsRuntime.AttackPower *
                     (double)field.healthAttackMultiplier, MidpointRounding.AwayFromZero);
                 Assert.That(first.MaxHealth, Is.EqualTo(health));
+                Assert.That(combat.TryApplyPetDamage(runId, first, health), Is.False);
+                Assert.That(first.CurrentHealth, Is.EqualTo(health));
 
                 var feedback = first.GetComponentInChildren<TraitBombFeedback>(true);
                 Assert.That(feedback, Is.Not.Null);
@@ -691,6 +694,10 @@ namespace CursorHunter.App.Tests
                 Assert.That(combat.ActiveTraitExplosionCount, Is.Zero, "The fuse is still burning.");
                 combat.AdvanceTime(field.fuseSeconds);
                 Assert.That(combat.ActiveTraitExplosionCount, Is.EqualTo(1));
+                var blast = Object.FindObjectsByType<KillExplosionEffect>(FindObjectsSortMode.None)
+                    .Single(effect => effect.ActiveVariantIndex >= 0);
+                Assert.That(blast.AreaSize.x, Is.EqualTo(16.2f * combat.SpatialSkillScale).Within(.001f));
+                Assert.That(blast.AreaSize.y, Is.EqualTo(16.2f * combat.SpatialSkillScale).Within(.001f));
                 Assert.That(first.gameObject.activeSelf, Is.False);
                 Assert.That(second.CurrentHealth, Is.EqualTo(secondHealth), "Bombs never set each other off.");
                 Assert.That(!victim.IsActive || victim.CurrentHealth < victimHealth, Is.True);

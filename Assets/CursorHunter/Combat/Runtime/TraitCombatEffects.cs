@@ -66,7 +66,7 @@ namespace CursorHunter.Combat
         }
 
         public static bool TryCreate(IReadOnlyList<ITraitCombatEffectSnapshot> snapshots, ulong seed,
-            out TraitCombatEffects effects)
+            out TraitCombatEffects effects, bool normalField = true)
         {
             effects = new TraitCombatEffects();
             if (snapshots == null) return true;
@@ -78,6 +78,7 @@ namespace CursorHunter.Combat
                 switch (snapshot)
                 {
                     case PiggyBankTraitSnapshot piggy:
+                        if (!normalField) break;
                         if (effects.PiggyBank.HasValue) return false;
                         effects.PiggyBank = piggy;
                         break;
@@ -110,6 +111,7 @@ namespace CursorHunter.Combat
                         effects.BossCriticalMultiplierBonus += bossBonus.CriticalMultiplierBonus;
                         break;
                     case CriticalGuaranteeTraitSnapshot guarantee:
+                        if (!normalField) break;
                         if (TraitEffectRoll.Pass(new SeededRandom(effectSeed), guarantee.ChancePercent))
                             effects.GuaranteedCriticalChancePercent = Math.Max(
                                 effects.GuaranteedCriticalChancePercent, guarantee.CriticalChancePercent);

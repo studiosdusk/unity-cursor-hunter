@@ -89,6 +89,8 @@ namespace CursorHunter.App.Tests
             finally { Object.DestroyImmediate(brokenBomb); }
 
             Assert.That(cards[6].gameplay.effectKind, Is.EqualTo(TraitCardEffectKind.CriticalHitDamageBurst));
+            Assert.That(cards[6].gameplay.criticalBurst.damageMultiplier, Is.EqualTo(2f));
+            Assert.That(cards[6].gameplay.criticalBurst.chancePercent, Is.EqualTo(33f));
             var brokenBurst = Object.Instantiate(cards[6]);
             try
             {
@@ -122,6 +124,8 @@ namespace CursorHunter.App.Tests
 
             Assert.That(cards[9].gameplay.effectKind, Is.EqualTo(TraitCardEffectKind.BattleStartBombField));
             var field = cards[9].gameplay.bombField;
+            Assert.That(field.areaSize, Is.EqualTo(new Vector2(16.2f, 16.2f)));
+            Assert.That(field.effectScale, Is.EqualTo(1.8f));
             Assert.That(field.monsterDefinition.MonsterId, Is.EqualTo("monster.trait_bomb"));
             Assert.That(field.monsterDefinition.VisualPrefab
                 .GetComponentInChildren<CursorHunter.Combat.TraitBombFeedback>(true), Is.Not.Null);
@@ -172,10 +176,14 @@ namespace CursorHunter.App.Tests
             var piggy = Object.Instantiate(cards[12]);
             try
             {
-                Assert.That(piggy.gameplay.piggyBank.killThreshold, Is.GreaterThan(0));
+                Assert.That(piggy.gameplay.piggyBank.killThreshold, Is.EqualTo(100));
+                Assert.That(piggy.gameplay.piggyBank.bonusPercent, Is.EqualTo(50));
                 piggy.gameplay.piggyBank.killThreshold = 0;
                 Assert.That(piggy.TryValidate(out error), Is.False);
-                piggy.gameplay.piggyBank.killThreshold = 150;
+                piggy.gameplay.piggyBank.killThreshold = 50;
+                piggy.gameplay.piggyBank.bonusPercent = 0;
+                Assert.That(piggy.TryValidate(out error), Is.False);
+                piggy.gameplay.piggyBank.bonusPercent = 40;
                 Assert.That(piggy.TryValidate(out error), Is.True, error);
             }
             finally { Object.DestroyImmediate(piggy); }
@@ -188,7 +196,7 @@ namespace CursorHunter.App.Tests
             foreach (var card in cards)
                 Assert.That(card.rank, Is.EqualTo(card.stableId == "trait_card.farsight" ? TraitCardRank.Diamond :
                     card.stableId == "trait_card.expanding_focus" || card.stableId == "trait_card.boom" ||
-                    card.stableId == "trait_card.triple_seven" || card.stableId == "trait_card.piggy_bank"
+                    card.stableId == "trait_card.triple_critical" || card.stableId == "trait_card.triple_seven" || card.stableId == "trait_card.piggy_bank"
                         ? TraitCardRank.Gold : TraitCardRank.Normal), card.stableId);
 
             var weights = cards.ToDictionary(card => card.stableId, card => card.DrawWeight);
@@ -197,7 +205,7 @@ namespace CursorHunter.App.Tests
                 total => { if (firstRollTotal == 0) firstRollTotal = total; return total - 1; }, _ => true,
                 id => weights[id]);
             Assert.That(draft.Prepare(), Is.True);
-            Assert.That(firstRollTotal, Is.EqualTo(161));
+            Assert.That(firstRollTotal, Is.EqualTo(149));
             Assert.That(draft.CandidateIds[0], Is.EqualTo("trait_card.farsight"));
 
             var modified = Object.Instantiate(cards[0]);
@@ -285,23 +293,28 @@ namespace CursorHunter.App.Tests
             var rows = TraitCardTextWorkbook.ReadRows(TraitCardTextWorkbook.Path).ToDictionary(x => x.Key);
             Assert.That(rows.Keys.Count(key => !key.StartsWith("trait_card.ui.")), Is.EqualTo(30));
             Assert.That(TraitCardTextFormatter.Format(rows["trait_card.farsight.description"].Values["ko"], cards[13].gameplay),
-                Is.EqualTo("커서 공격 범위 +100%"));
+                Is.EqualTo("커서의 공격 범위가 100% 증가합니다."));
             Assert.That(TraitCardTextFormatter.Format(rows["trait_card.triple_seven.description"].Values["ko"], cards[10].gameplay),
-                Does.Contain("7.77%"));
+                Is.EqualTo("일반 전투 시작 시 7.77% 확률로 해당 전투 동안 치명타 확률이 100%가 됩니다."));
+            Assert.That(rows["trait_card.triple_critical.title"].Values["ko"], Is.EqualTo("크리티컬! 크리티컬!"));
+            Assert.That(TraitCardTextFormatter.Format(rows["trait_card.triple_critical.description"].Values["ko"],
+                cards[6].gameplay), Does.Contain("2배"));
             Assert.That(TraitCardTextFormatter.Format(rows["trait_card.triple_seven.description"].Values["en"], cards[10].gameplay),
                 Does.Contain("7.77%"));
             var piggy = Object.Instantiate(cards[12]);
             try
             {
-                piggy.gameplay.piggyBank.killThreshold = 150;
+                piggy.gameplay.piggyBank.killThreshold = 120;
+                piggy.gameplay.piggyBank.bonusPercent = 40;
                 foreach (string language in new[] { "ko", "en" })
-                    Assert.That(TraitCardTextFormatter.Format(rows["trait_card.piggy_bank.description"].Values[language], piggy.gameplay), Does.Contain("150"));
+                    Assert.That(TraitCardTextFormatter.Format(rows["trait_card.piggy_bank.description"].Values[language], piggy.gameplay), Does.Contain("120").And.Contain("40%").And.Not.Contain("{limit}"));
             }
             finally { Object.DestroyImmediate(piggy); }
             foreach (var card in cards)
             {
                 Assert.That(rows.ContainsKey(card.stableId + ".title"), Is.True);
                 var row = rows[card.stableId + ".description"];
+                Assert.That(row.Values["ko"], Does.EndWith("니다."), card.stableId);
                 foreach (string code in new[] { "ko", "en" })
                 {
                     Assert.That(TraitCardTextFormatter.TryValidateTemplate(row.Values[code], card.gameplay.effectKind, out error), Is.True, error);

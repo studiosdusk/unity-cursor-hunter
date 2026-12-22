@@ -493,6 +493,33 @@ namespace CursorHunter.App.Tests
         }
 
         [UnityTest]
+        public IEnumerator FinalBossMedalPrecedesAllSixGemsAndDisappearsOnFailure()
+        {
+            Object.FindFirstObjectByType<AppUiRootController>().EnterCombat();
+            Set(_view, "reduceMotion", true);
+            Set(_view, "holdSeconds", 0f);
+            var request = new RunRequest(RunId.Create(), 1, 1, RunMode.Boss, "boss.20", 0, 30, 20);
+            string[] ids = { "garnet", "topaz", "amethyst", "sapphire", "diamond", "dragon" };
+            var rewards = ids.Select(id => new ResourceRewardSnapshot("gem." + id, 999000)).ToArray();
+            _view.Show(new RunResult(request, RunEndReason.BossDefeated, RunSettlementPolicy.Eligible,
+                30, 1, 999000, 42, rewards));
+            yield return WaitForReady();
+            Canvas.ForceUpdateCanvases();
+            Assert.That(VisibleGems(), Is.EqualTo(new[] { "Reward_boss_point" }.Concat(ids.Select(id => "Reward_" + id))));
+            Assert.That(Amount("boss_point"), Is.EqualTo("+1"));
+            var rows = Get<RectTransform>(_view, "rewardRows");
+            foreach (var label in rows.GetComponentsInChildren<TMP_Text>())
+            {
+                label.ForceMeshUpdate();
+                Assert.That(label.isTextOverflowing, Is.False, label.text);
+            }
+            var retry = new RunRequest(RunId.Create(), 1, 1, RunMode.Boss, "boss.20", 0, 30, 20);
+            _view.Show(new RunResult(retry, RunEndReason.TimeExpired, RunSettlementPolicy.Discard, 30, 0, 0, 42));
+            yield return WaitForReady();
+            Assert.That(Row("boss_point").gameObject.activeInHierarchy, Is.False);
+        }
+
+        [UnityTest]
         public IEnumerator ResultUsesStringTableAndFormatsBossStageAcrossLanguages()
         {
             Object.FindFirstObjectByType<AppUiRootController>().EnterCombat();
@@ -515,6 +542,8 @@ namespace CursorHunter.App.Tests
 
                 LocalizationCatalog.SetLanguage("en-US");
                 yield return WaitFor(() => Get<TMP_Text>(_view, "title").text == "Boss Stage 3 · Victory");
+                yield return WaitFor(() => Row("boss_point").Find("Name").GetComponent<TMP_Text>().text == "Boss point");
+                Assert.That(Amount("boss_point"), Is.EqualTo("+1"));
                 Assert.That(Get<TMP_Text>(_view, "experienceLabel").text, Is.EqualTo("Experience Earned"));
 
                 LocalizationCatalog.SetLanguage("fr");

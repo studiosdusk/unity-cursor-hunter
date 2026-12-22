@@ -47,6 +47,16 @@ namespace CursorHunter.App.Tests
             Object.DestroyImmediate(_profile);
         }
 
+        [TestCase(8, 10)]
+        [TestCase(9, 12)]
+        [TestCase(10, 22)]
+        public void LateMonstersCarryTheirExperienceIntoCombat(int number, int expected)
+        {
+            var monster = Resources.Load<MonsterDefinition>($"MonsterDefinitions/Monster{number:00}");
+            Assert.That(monster, Is.Not.Null);
+            Assert.That(monster.CreateSnapshot(160).ExperienceReward, Is.EqualTo(expected));
+        }
+
         [Test]
         public void ExistingDefinitionsStillApplyAllProfileStatMultipliers()
         {

@@ -13,7 +13,7 @@
     {
       "id": "gem.garnet",
       "enabled": true,
-      "amount": 245
+      "amount": 0
     },
     {
       "id": "gem.topaz",
@@ -321,7 +321,7 @@
       "owned": false,
       "dropChancePercent": 0.01,
       "effectId": "relicDropChanceBonusPercent",
-      "effectValue": 0.05,
+      "effectValue": 0.002,
       "effectValue2": 0
     },
     {

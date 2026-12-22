@@ -19,7 +19,7 @@ MonoBehaviour:
   - locale: en
     text: Worker Ant
   visualPrefab: {fileID: 5612695387504037353, guid: 18ea0d5bd3b0b48529af5e507c52c795, type: 3}
-  maxHealth: 22800
+  maxHealth: 31000
   moveSpeed: 0.6
   visualScale: 3.15
   hitArea: {x: 2.7, y: 3.15}

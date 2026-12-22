@@ -1,11 +1,115 @@
 using System;
 using CursorHunter.Contracts;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace CursorHunter.Combat.Tests
 {
     public sealed class TraitCombatEffectTests
     {
+        [TestCase(3L, false)]
+        [TestCase(3L, true)]
+        [TestCase(6148914691236517205L, true)]
+        [TestCase(6148914691236517206L, true)]
+        public void PiggyBankIgnoresChestKillsAndDiscardsOverflow(long topaz, bool killMonster)
+        {
+            var root = new GameObject("Chest-only field");
+            try
+            {
+                var combat = root.AddComponent<CombatRunController>();
+                var request = new RunRequest("piggy-chest", 15f);
+                Assert.That(combat.PrepareRun(request, new CombatSnapshot(10, 1, 0, 1)), Is.True);
+                Assert.That(combat.ConfigureTraitEffects(new ITraitCombatEffectSnapshot[] {
+                    new PiggyBankTraitSnapshot("bank", 1, 50) }), Is.True);
+                Assert.That(combat.CommitStart(), Is.True);
+                var chest = new GameObject("Chest").AddComponent<MonsterCombatTarget>();
+                chest.transform.SetParent(root.transform);
+                chest.Initialize(new SpawnSnapshot("chest", "test", 1, 1, 1, 1, 5,
+                    "gem.topaz", topaz, 100, experienceReward: 7), request.RunId);
+                if (!killMonster) chest.MarkAsTraitChest();
+                RunEndReason? abort = null;
+                combat.AbortRequested += reason => abort = reason;
+                Assert.That(combat.TryApplySkillDamage(request.RunId, chest, 10), Is.True);
+                if (topaz > long.MaxValue - topaz / 2)
+                {
+                    Assert.That(abort, Is.EqualTo(RunEndReason.NumericOverflow));
+                    Assert.That(combat.TryAbortRun(abort.Value, RunSettlementPolicy.Discard, out var discarded), Is.True);
+                    Assert.That(discarded.SettlementPolicy, Is.EqualTo(RunSettlementPolicy.Discard));
+                    Assert.That(discarded.Rewards, Is.Empty);
+                    Assert.That(discarded.GarnetEarned, Is.Zero);
+                    Assert.That(discarded.ExperienceEarned, Is.Zero);
+                    return;
+                }
+                Assert.That(abort, Is.Null);
+                Assert.That(combat.TryCompleteRun(RunEndReason.UserExit, RunSettlementPolicy.Eligible, out var result), Is.True);
+                Assert.That(result.DefeatedCount, Is.EqualTo(killMonster ? 1 : 0));
+                Assert.That(result.SettlementPolicy, Is.EqualTo(RunSettlementPolicy.Eligible));
+                Assert.That(result.PiggyBank != null, Is.EqualTo(killMonster));
+                Assert.That(result.GarnetEarned, Is.EqualTo(killMonster ? 7 : 5));
+                Assert.That(result.ExperienceEarned, Is.EqualTo(7));
+                long bonus = killMonster ? topaz / 2 : 0;
+                Assert.That(result.Rewards, Has.Some.Matches<ResourceRewardSnapshot>(
+                    r => r.CurrencyId == "gem.topaz" && r.Amount == topaz + bonus && result.PiggyBankBonus(r) == bonus));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root); }
+        }
+
+        [Test]
+        public void OverflowAfterPiggyBankDiscardsAllGemsIncludingTheEarlierBonus()
+        {
+            var root = new GameObject("Bank overflow field");
+            try
+            {
+                var combat = root.AddComponent<CombatRunController>();
+                var request = new RunRequest("bank-overflow", 15f);
+                Assert.That(combat.PrepareRun(request, new CombatSnapshot(10, 1, 0, 1)), Is.True);
+                Assert.That(combat.ConfigureTraitEffects(new ITraitCombatEffectSnapshot[] {
+                    new PiggyBankTraitSnapshot("bank", 1, 50) }), Is.True);
+                Assert.That(combat.CommitStart(), Is.True);
+                RunEndReason? abort = null;
+                combat.AbortRequested += reason => abort = reason;
+                foreach (long amount in new[] { 10L, long.MaxValue })
+                {
+                    var monster = new GameObject("Monster").AddComponent<MonsterCombatTarget>();
+                    monster.transform.SetParent(root.transform);
+                    monster.Initialize(new SpawnSnapshot("monster.test", "test", 1, 1, 1, 1, amount), request.RunId);
+                    Assert.That(combat.TryApplySkillDamage(request.RunId, monster, 10), Is.True);
+                    if (amount == 10) Assert.That(combat.GarnetEarned, Is.EqualTo(15));
+                }
+                Assert.That(abort, Is.EqualTo(RunEndReason.NumericOverflow));
+                Assert.That(combat.TryAbortRun(abort.Value, RunSettlementPolicy.Discard, out var result), Is.True);
+                Assert.That(result.GarnetEarned, Is.Zero);
+                Assert.That(result.PiggyBank, Is.Null);
+                Assert.That(result.Rewards, Is.Empty);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root); }
+        }
+
+        [TestCase("monster.02", 6, 100)]
+        [TestCase("monster.03", 6, 101)]
+        [TestCase("monster.02", 18, 302)]
+        [TestCase("monster.03", 18, 304)]
+        public void TopazHarvestIncludesOneThirdIncreaseAndCarriesFractions(string species, int amount, int expected)
+        {
+            var root = new GameObject("Topaz field");
+            try
+            {
+                var combat = root.AddComponent<CombatRunController>();
+                var request = new RunRequest("topaz-harvest", 15f);
+                Assert.That(combat.StartRun(request, new CombatSnapshot(10, 1, 0, 1)), Is.True);
+                for (int i = 0; i < 10; i++)
+                {
+                    var target = new GameObject(species).AddComponent<MonsterCombatTarget>();
+                    target.transform.SetParent(root.transform);
+                    target.Initialize(new SpawnSnapshot(species, "test", 1, 1, 1, 1, 0,
+                        "gem.topaz", amount, 100), request.RunId);
+                    Assert.That(combat.TryApplySkillDamage(request.RunId, target, 10), Is.True);
+                }
+                Assert.That(combat.GetResourceEarned("gem.topaz"), Is.EqualTo(expected));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root); }
+        }
+
         [Test]
         public void DiceExperienceEffectRollsValidFacesAndRejectsOverflow()
         {

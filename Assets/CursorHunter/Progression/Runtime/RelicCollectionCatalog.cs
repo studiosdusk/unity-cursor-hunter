@@ -89,7 +89,7 @@ namespace CursorHunter.Progression
         {
             if (relic == null) return string.Empty;
             string percent = relic.effectValue.ToString("0.00", CultureInfo.InvariantCulture) + "%";
-            string value = relic.effectValue.ToString("0.##", CultureInfo.InvariantCulture);
+            string value = relic.effectValue.ToString("0.###", CultureInfo.InvariantCulture);
             string secondary = relic.effectValue2.ToString("0.##", CultureInfo.InvariantCulture);
             switch (relic.effectId)
             {

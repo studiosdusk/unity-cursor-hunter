@@ -101,6 +101,7 @@ namespace CursorHunter.App.Tests
             try
             {
                 var map = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<ResearchTestMap>(true)).Single();
+                Assert.That(map.tooltipPanel.Find("Separator"), Is.Null, scenePath);
                 Assert.That(map.nodes.Length, Is.EqualTo(scenePath.Contains("/App/") ? 146 : 12));
                 foreach (var node in map.nodes)
                 {

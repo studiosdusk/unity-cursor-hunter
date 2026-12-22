@@ -25,7 +25,7 @@ MonoBehaviour:
     visualScale: 1
     hitAreaWidth: 1
     hitAreaHeight: 1.2
-    experienceReward: 9
+    experienceReward: 22
     garnetReward: 0
     bonusDropCurrencyId: "gem.dragon"
     bonusDropAmount: 1

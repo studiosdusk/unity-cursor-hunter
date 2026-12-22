@@ -32,13 +32,20 @@ namespace CursorHunter.App.Tests
                 var map = scene.GetRootGameObjects().SelectMany(x => x.GetComponentsInChildren<ResearchTestMap>(true)).Single();
                 map.gameObject.SetActive(true);
                 yield return null;
-                var first = map.nodes.Single(x => x.placementId == "cursor.attack.start");
-                var second = map.nodes.Single(x => x.placementId == "cursor.attack.next");
-                Assert.That(first.definition, Is.EqualTo(second.definition));
+                var first = map.nodes.Single(x => x.requiredPrerequisites == 0 &&
+                    x.definition.gameplay.kind == ResearchEffectKind.CursorStat &&
+                    x.definition.gameplay.target == ResearchStat.Attack);
+                var second = map.nodes.First(x => x.requiredPrerequisites == 1 &&
+                    x.prerequisites.Length == 1 && x.prerequisites[0] == first);
+                // Exercise independent prices on two placements sharing one definition in this test scene.
+                second.definition = first.definition;
+                Assert.That(second.placementId, Is.Not.EqualTo(first.placementId));
+                Assert.That(second.IsUnlocked, Is.False);
                 foreach (var node in new[] { first, second })
                 {
                     node.usePlacementCosts = true;
                     node.placementCosts = node.definition.ranks.Select(x => x.cost).ToArray();
+                    node.placementExtraCosts = System.Array.Empty<ResearchRankExtraCosts>();
                 }
                 first.placementCosts[0] = new ResearchCost { currencyId = "gem.topaz", amount = 7 };
                 second.placementCosts[0] = new ResearchCost { currencyId = "gem.sapphire", amount = 9 };

@@ -663,6 +663,8 @@ namespace CursorHunter.App.Tests
             Assert.That(_result.GetComponentsInChildren<Button>(true).Any(b => b.name == "RepeatBoss"), Is.False);
             var medalRow = Get<RectTransform>(_result, "rewardRows").Find("Reward_boss_point");
             Assert.That(medalRow.gameObject.activeInHierarchy, Is.True);
+            Assert.That(medalRow.GetSiblingIndex(), Is.Zero);
+            Assert.That(medalRow.Find("Amount").GetComponent<TMP_Text>().text, Is.EqualTo("+1"));
             Assert.That(medalRow.GetComponentInChildren<Image>().sprite.name, Is.EqualTo("UI_Rewards_Badge_01_Gold"));
             Assert.That(medalRow.GetComponentsInChildren<TMP_Text>().Select(t => t.text), Does.Contain("보스 포인트"));
             long wallet = progress.GetResearchGemstoneBalance(0);
@@ -998,12 +1000,11 @@ namespace CursorHunter.App.Tests
         }
 
         [UnityTest]
-        public IEnumerator NewVisualsSpawnAnimateTakeDamageAndClearFromSixThroughTwenty()
+        public IEnumerator AllTwentyBossVisualsSpawnShowTheirTitlesAnimateAndTakeDamage()
         {
             foreach (MonoBehaviour skill in _combat.GetComponentsInChildren<MonoBehaviour>(true))
                 if (skill is IRunSkillController) skill.enabled = false;
-            Set(_hunt, "_sessionHighestBossStage", 5);
-            for (int stage = 6; stage <= 20; stage++)
+            for (int stage = 1; stage <= 20; stage++)
             {
                 _hunt.BeginBossStage(stage);
                 _combat.ResumeRun();
@@ -1386,7 +1387,8 @@ namespace CursorHunter.App.Tests
             _hunt.BeginPrototypeRun();
             Assert.That(_combat.IsRunActive, Is.True);
             MonsterCombatTarget target = Object.FindObjectsByType<MonsterCombatTarget>(FindObjectsSortMode.None)
-                .First(value => value.IsActive && value.IsRegistered);
+                .First(value => value.IsActive && value.RunId == _combat.CurrentRunId &&
+                    (value.GarnetReward > 0 || value.BonusDropCurrencyId == "gem.garnet"));
             RelicCombatSnapshot[] relics = _combat.RelicSnapshots.Select(relic => new RelicCombatSnapshot(
                 relic.RelicId, false, relic.RelicId == "relic.red_potion" ? 100f : float.Epsilon,
                 relic.EffectId, relic.EffectValue, relic.EffectValue2)).ToArray();
@@ -1402,9 +1404,13 @@ namespace CursorHunter.App.Tests
             Assert.That(RetireButton().interactable, Is.True);
         }
 
-        private void AssignSpawnRelic(MonsterCombatTarget target) =>
+        private void AssignSpawnRelic(MonsterCombatTarget target)
+        {
+            // A 100% candidate weight still goes through the world's drop-rate multiplier.
+            Set(_combat, "_relicRandom", new SeededRandom(1UL));
             typeof(CombatRunController).GetMethod("AssignSpawnRelic", BindingFlags.Instance | BindingFlags.NonPublic)
                 .Invoke(_combat, new object[] { target });
+        }
 
         private static void ExpectSettlementFailure(RunId run)
         {

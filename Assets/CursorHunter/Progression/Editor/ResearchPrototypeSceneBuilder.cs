@@ -114,7 +114,6 @@ namespace CursorHunter.Progression.Editor
             map.beforeValue=Text("CurrentValue",popup,new Vector2(0,-1),new Vector2(380,50),"0 <color=#21A6F2>→</color> <color=#A6E8BF>2</color>",32,TextAlignmentOptions.Center);
             map.afterValue=Text("NextValue",popup,new Vector2(110,-1),new Vector2(150,50),"2",32,TextAlignmentOptions.Center); map.afterValue.color=new Color(.65f,.91f,.75f); map.afterValue.gameObject.SetActive(false);
             var a=Image("ArrowIcon",popup,new Vector2(0,-1),new Vector2(28,28),AssetDatabase.LoadAssetAtPath<Sprite>(ResearchIcons+"UI_Common_Arrow_04_Blue_Right.png"),Color.white); a.preserveAspect=true; a.raycastTarget=false; map.arrow=a.gameObject; map.arrow.SetActive(false);
-            var separator=Image("Separator",popup,new Vector2(0,-58),new Vector2(446,2),null,new Color(.27f,.36f,.48f)); separator.raycastTarget=false;
             map.costLabel=Text("CostLabel",popup,new Vector2(-65,-88),new Vector2(100,40),"가격:",38,TextAlignmentOptions.Center);
             map.costLabel.enableAutoSizing=true; map.costLabel.fontSizeMin=24; map.costLabel.fontSizeMax=38;
             var gem=Image("GarnetIcon",popup,new Vector2(100,-88),new Vector2(36,36),AssetDatabase.LoadAssetAtPath<Sprite>("Assets/DownLoadAssets/GUI-CasualFantasy/ResourcesData/Sprites/Components/Icon_ItemIcons/512/ItemIcon_Gem_Pentagon_Red.png"),Color.white); gem.preserveAspect=true; gem.raycastTarget=false; map.gemIcon=gem.gameObject;

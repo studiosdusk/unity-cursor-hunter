@@ -85,6 +85,20 @@ namespace CursorHunter.App.Tests
         }
 
         [Test]
+        public void OwnedTelescopeMakesEachRemainingRelicOnePointTwoTimesAsLikely()
+        {
+            var data = ValidInformation();
+            var telescope = Array.Find(data.relics, relic => relic.id == "relic.telescope");
+            telescope.owned = true;
+            var snapshot = data.ToCombatSnapshot(GameInformationJson.Serialize(data));
+            float bonus = RelicCombatModifiers.From(snapshot.Relics).RelicDropChanceBonusPercent;
+            Assert.That(bonus, Is.EqualTo(.002f).Within(.000001f));
+            foreach (var relic in snapshot.Relics)
+                if (!relic.Owned) Assert.That(relic.DropChancePercent + bonus,
+                    Is.EqualTo(relic.DropChancePercent * 1.2f).Within(.000001f), relic.RelicId);
+        }
+
+        [Test]
         public void LaterProfileEditsCannotMutateTheCapturedRun()
         {
             var data = ValidInformation();

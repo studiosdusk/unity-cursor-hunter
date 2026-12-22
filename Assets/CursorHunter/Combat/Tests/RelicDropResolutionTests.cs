@@ -12,18 +12,19 @@ namespace CursorHunter.Combat.Tests
             new RelicDropRulesCombatSnapshot(1, "unownedOnly", "sumFixedChanceThenWeightedPick", true);
 
         [Test]
-        public void TelescopeAddsItsBonusToEachUnownedRelic()
+        public void TelescopeBoostsEachUnownedRelicByTwentyPercentBeforeWorldScaling()
         {
             var relics = new[] { Relic("first", false), Relic("second", false), Relic("owned", true) };
             float baseChance = CombatRunController.SumEligibleRelicDropChance(relics);
-            float withTelescope = CombatRunController.SumEligibleRelicDropChance(relics, .05f);
+            const float bonus = .002f;
+            float withTelescope = CombatRunController.SumEligibleRelicDropChance(relics, bonus);
             Assert.That(baseChance, Is.EqualTo(.02f).Within(.00001f));
-            Assert.That(withTelescope, Is.EqualTo(.12f).Within(.00001f));
+            Assert.That(withTelescope, Is.EqualTo(1.2f * baseChance).Within(.00001f));
             Assert.That(CombatRunController.PassesRelicDropRoll(withTelescope, withTelescope), Is.False);
-            Assert.That(CombatRunController.SelectRelicDropCandidate(relics, .059f, .05f), Is.EqualTo("first"));
-            Assert.That(CombatRunController.SelectRelicDropCandidate(relics, .061f, .05f), Is.EqualTo("second"));
+            Assert.That(CombatRunController.SelectRelicDropCandidate(relics, .0119f, bonus), Is.EqualTo("first"));
+            Assert.That(CombatRunController.SelectRelicDropCandidate(relics, .0121f, bonus), Is.EqualTo("second"));
             relics[0] = Relic("first", true);
-            Assert.That(CombatRunController.SumEligibleRelicDropChance(relics, .05f), Is.EqualTo(.06f).Within(.00001f));
+            Assert.That(CombatRunController.SumEligibleRelicDropChance(relics, bonus), Is.EqualTo(.012f).Within(.00001f));
         }
 
         [TestCase(RunMode.NormalField)]

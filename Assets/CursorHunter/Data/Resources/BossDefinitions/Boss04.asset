@@ -14,12 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: CursorHunter.Data::CursorHunter.Data.BossDefinition
   stage: 4
   bossId: boss.04
-  displayName: 골렘
+  displayName: 갑옷병사
   localizedNames:
   - locale: en
-    text: Golem
+    text: Armored Soldier
   visualPrefab: {fileID: 1262332049845763274, guid: cbdaa21cc641e4c6284c48dbb9017356, type: 3}
-  maxHealth: 4500
+  maxHealth: 5500
   moveSpeed: 0.45
   visualScale: 3
   hitArea: {x: 2.7, y: 3.15}

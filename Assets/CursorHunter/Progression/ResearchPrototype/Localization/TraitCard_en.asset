@@ -58,7 +58,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4349660603867136
-    m_Localized: On kill, {chance}% chance to explode, dealing heavy damage nearby.
+    m_Localized: Each normal monster you defeat has a {chance}% chance to explode
+      and damage nearby monsters.
     m_Metadata:
       m_Items: []
   - m_Id: 4673629387218944
@@ -71,7 +72,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4680084836311040
-    m_Localized: Critical! Critical! Critical!
+    m_Localized: Critical! Critical!
     m_Metadata:
       m_Items: []
   - m_Id: 4680084840505344
@@ -92,8 +93,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5479737584508928
-    m_Localized: Creates {count} flame zone at battle start that keeps burning monsters
-      touching it.
+    m_Localized: Creates {count} flame zone at the start of battle. Monsters inside
+      take damage over time.
     m_Metadata:
       m_Items: []
   - m_Id: 5489259841576960
@@ -101,8 +102,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5489259845771264
-    m_Localized: Places up to {count} bombs at battle start. Break one for a huge
-      explosion.
+    m_Localized: Up to {count} bombs appear at the start of combat. Pets ignore them.
+      Break them to blast nearby monsters.
     m_Metadata:
       m_Items: []
   - m_Id: 5799458825560064
@@ -118,8 +119,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5834101129994240
-    m_Localized: '{chance}% chance that your critical chance becomes 100% for this
-      battle.'
+    m_Localized: Each normal battle has a {chance}% chance to grant a {criticalChance}%
+      critical hit rate for that battle.
     m_Metadata:
       m_Items: []
   - m_Id: 6113779023601664
@@ -127,7 +128,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6113779031990272
-    m_Localized: Critical damage is +{bonus}% stronger in boss fights.
+    m_Localized: Adds {bonus} to your critical damage multiplier in boss battles.
     m_Metadata:
       m_Items: []
   - m_Id: 6124436003479552
@@ -135,8 +136,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6124436007673856
-    m_Localized: Every {count} normal kills in a run earn gems from the last boss
-      you beat. Up to 10 times.
+    m_Localized: At {kills} kills in a normal battle, gain {bonus}% of the gems collected
+      so far as a bonus.
     m_Metadata:
       m_Items: []
   - m_Id: 7999760450445312
@@ -144,7 +145,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7999764615389184
-    m_Localized: Cursor attack range +{bonus}%
+    m_Localized: Increases cursor attack range by {bonus}%.
     m_Metadata:
       m_Items: []
   - m_Id: 9838951605985280

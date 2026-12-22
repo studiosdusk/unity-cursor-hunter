@@ -19,7 +19,7 @@ MonoBehaviour:
   - locale: en
     text: Bomb Bloom
   visualPrefab: {fileID: 5318366260909885854, guid: b713658280de644e4afd91dffdaff828, type: 3}
-  maxHealth: 12900
+  maxHealth: 18000
   moveSpeed: 0.6
   visualScale: 3.15
   hitArea: {x: 2.7, y: 3.15}
