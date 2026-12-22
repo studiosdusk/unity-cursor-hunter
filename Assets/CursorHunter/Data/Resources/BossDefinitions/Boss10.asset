@@ -16,8 +16,26 @@ MonoBehaviour:
   bossId: boss.10
   displayName: 사마귀
   localizedNames:
+  - locale: de
+    text: Gottesanbeterin
   - locale: en
     text: Mantis
+  - locale: es
+    text: Mantis
+  - locale: fr
+    text: Mante religieuse
+  - locale: it
+    text: Mantide
+  - locale: ja
+    text: "\u30AB\u30DE\u30AD\u30EA"
+  - locale: pt-br
+    text: Louva-a-deus
+  - locale: ru
+    text: "\u0411\u043E\u0433\u043E\u043C\u043E\u043B"
+  - locale: zh-hans
+    text: "\u87B3\u8782"
+  - locale: zh-hant
+    text: "\u87B3\u8782"
   visualPrefab: {fileID: 445874300350154527, guid: 7bb33018b7d9945619db6629205be3c0, type: 3}
   maxHealth: 28500
   moveSpeed: 0.6

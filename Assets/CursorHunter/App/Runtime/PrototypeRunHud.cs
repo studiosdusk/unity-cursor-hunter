@@ -63,7 +63,7 @@ namespace CursorHunter.App
         private double _editorPlaytimeElapsed;
         private double _editorStageElapsed;
         private int _editorObservedBossTier = -1;
-        private string _editorClockLanguage;
+        private LocalizedTmpLabel _editorClockLabel;
         private long _editorPlaytimeLastSecond = -1;
         private bool _editorApplicationPaused;
 #endif
@@ -73,6 +73,8 @@ namespace CursorHunter.App
 
         private void RefreshHudLanguage()
         {
+            if (timerText == null && _timerText != null && _showingRun && _observedCombat != null)
+                RefreshPrototypeTimer(_observedCombat);
             if (_relicEffectTooltip != null && _relicEffectTooltip.gameObject.activeInHierarchy)
                 ShowRelicEffectTooltip(_hoveringBag);
             if (_resultPanel != null && _resultPanel.activeInHierarchy && _pendingResult.RunId.IsValid)
@@ -176,7 +178,10 @@ namespace CursorHunter.App
                 _editorPlaytimeText.fontSizeMin = 9f;
                 _editorPlaytimeText.fontSizeMax = 16f;
                 _editorPlaytimeText.textWrappingMode = TextWrappingModes.NoWrap;
-                LocalizedUiFont.Bind(_editorPlaytimeText);
+                // Change font and caption in one callback, even if another screen forces a canvas rebuild.
+                LocalizedTypography.ApplyKoreanTheme(_editorPlaytimeText);
+                _editorClockLabel = _editorPlaytimeText.gameObject.AddComponent<LocalizedTmpLabel>();
+                _editorPlaytimeLastSecond = -1;
             }
             else if (!_editorPlaytimeText.transform.parent.gameObject.activeSelf)
                 _editorPlaytimeText.transform.parent.gameObject.SetActive(true);
@@ -214,12 +219,11 @@ namespace CursorHunter.App
             }
 
             long elapsedSeconds = Math.Max(0L, (long)_editorPlaytimeElapsed);
-            if (elapsedSeconds == _editorPlaytimeLastSecond && _editorClockLanguage == LocalizationCatalog.Language)
+            if (elapsedSeconds == _editorPlaytimeLastSecond)
             {
                 return;
             }
 
-            _editorClockLanguage = LocalizationCatalog.Language;
             _editorPlaytimeLastSecond = elapsedSeconds;
             long hours = elapsedSeconds / 3600;
             int minutes = (int)(elapsedSeconds / 60 % 60);
@@ -229,7 +233,7 @@ namespace CursorHunter.App
             int stageRemainder = (int)(stageSeconds % 60);
             int displayedBoss = Mathf.Clamp(bossTier + 1, 1, 20);
             long stageHours = stageSeconds / 3600;
-            _editorPlaytimeText.text = LocalizationCatalog.Format(
+            _editorClockLabel.BindFormat(
                 "ui.timer.total.and.stage",
                 "전체 {0}   보스 {1}단계 {2}",
                 $"{hours:00}:{minutes:00}:{seconds:00}",
@@ -299,6 +303,7 @@ namespace CursorHunter.App
                     new Vector2(260f, 90f),
                     26,
                     TextAnchor.UpperCenter);
+                if (timerText == null) LocalizedUiFont.Bind(_timerText);
                 _displayedTimerCentiseconds = -1;
             }
 
@@ -341,20 +346,7 @@ namespace CursorHunter.App
             {
                 ShowRemainingTime(combat.RemainingSeconds, fever: combat.IsTraitFeverActive);
             }
-            else
-            {
-                int displaySeconds = Mathf.CeilToInt(Mathf.Max(0f, combat.RemainingSeconds));
-                _timerText.text = LocalizationCatalog.Format(
-                    "ui.combat.hud.time.kills",
-                    "남은 시간 {0}초\n처치 수 {1}",
-                    displaySeconds,
-                    combat.DefeatedCount);
-                if (gemstoneList == null)
-                    _timerText.text += "\n" + LocalizationCatalog.Format(
-                        "ui.combat.hud.garnet",
-                        "가넷 +{0}",
-                        CompactAmount.Format(combat.GarnetEarned));
-            }
+            else RefreshPrototypeTimer(combat);
             _timerText.gameObject.SetActive(true);
             ShowRelicEffects(combat);
 
@@ -368,6 +360,21 @@ namespace CursorHunter.App
                 _resultPanel.SetActive(false);
             }
 
+        }
+
+        private void RefreshPrototypeTimer(CombatRunController combat)
+        {
+            int displaySeconds = Mathf.CeilToInt(Mathf.Max(0f, combat.RemainingSeconds));
+            _timerText.text = LocalizationCatalog.Format(
+                "ui.combat.hud.time.kills",
+                "남은 시간 {0}초\n처치 수 {1}",
+                displaySeconds,
+                combat.DefeatedCount);
+            if (gemstoneList == null)
+                _timerText.text += "\n" + LocalizationCatalog.Format(
+                    "ui.combat.hud.garnet",
+                    "가넷 +{0}",
+                    CompactAmount.Format(combat.GarnetEarned));
         }
 
         public void ShowResult(RunResult result, IReadOnlyList<string> discoveries = null)

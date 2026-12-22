@@ -16,8 +16,26 @@ MonoBehaviour:
   bossId: boss.15
   displayName: 맹독거미
   localizedNames:
+  - locale: de
+    text: Giftspinne
   - locale: en
-    text: Venom Scorpion
+    text: Venom Spider
+  - locale: es
+    text: "Ara\xF1a venenosa"
+  - locale: fr
+    text: "Araign\xE9e venimeuse"
+  - locale: it
+    text: Ragno velenoso
+  - locale: ja
+    text: "\u731B\u6BD2\u30B0\u30E2"
+  - locale: pt-br
+    text: Aranha venenosa
+  - locale: ru
+    text: "\u042F\u0434\u043E\u0432\u0438\u0442\u044B\u0439 \u043F\u0430\u0443\u043A"
+  - locale: zh-hans
+    text: "\u5267\u6BD2\u8718\u86DB"
+  - locale: zh-hant
+    text: "\u5287\u6BD2\u8718\u86DB"
   visualPrefab: {fileID: 8190506557098578190, guid: 1aef6cba791c34c18b1c50cec9857ce3, type: 3}
   maxHealth: 66000
   moveSpeed: 0.6

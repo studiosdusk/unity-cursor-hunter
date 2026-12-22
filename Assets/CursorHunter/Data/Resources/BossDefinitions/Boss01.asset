@@ -16,8 +16,26 @@ MonoBehaviour:
   bossId: boss.01
   displayName: 그루터기
   localizedNames:
+  - locale: de
+    text: Baumstumpf
   - locale: en
     text: Stump
+  - locale: es
+    text: "Toc\xF3n"
+  - locale: fr
+    text: Souche
+  - locale: it
+    text: Ceppo
+  - locale: ja
+    text: "\u5207\u308A\u682A"
+  - locale: pt-br
+    text: Toco
+  - locale: ru
+    text: "\u041F\u0435\u043D\u044C"
+  - locale: zh-hans
+    text: "\u6811\u6869"
+  - locale: zh-hant
+    text: "\u6A39\u6A01"
   visualPrefab: {fileID: 5377580900226821509, guid: 76b40faaa9f5b364486f174c85bc38f5, type: 3}
   maxHealth: 480
   moveSpeed: 0.6

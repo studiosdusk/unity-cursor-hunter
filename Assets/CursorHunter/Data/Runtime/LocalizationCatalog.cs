@@ -18,6 +18,7 @@ namespace CursorHunter.Data
         // the same Unity tables as LocalizedString, and are indexed only once per locale.
         private static readonly string[] Tables = { "Common", "Combat", "Pet", "Info", "BossNames", "ResultUI", "TraitCard", "Relic" };
         private static readonly Dictionary<string, Dictionary<string, string>> Cache = new(StringComparer.Ordinal);
+        private static readonly HashSet<string> Prepared = new(StringComparer.Ordinal);
         private static readonly Dictionary<string, string> KoreanLabels = new(StringComparer.Ordinal);
         private static Dictionary<string, string> current;
         private static Dictionary<string, string> korean;
@@ -28,6 +29,7 @@ namespace CursorHunter.Data
         internal static void Reset()
         {
             Cache.Clear();
+            Prepared.Clear();
             KoreanLabels.Clear();
             current = korean = null;
             supported = null;
@@ -37,25 +39,38 @@ namespace CursorHunter.Data
 
         private static readonly string[] NativeTables = { "Settings", "Research", "WorldStage", "Tutorial" };
         public static bool IsLoaded(string code) => Cache.ContainsKey(code);
+        // SetLanguage may have indexed just the synchronous tables. Only Prepare
+        // loads the remaining UI tables and populates the selected TMP font.
+        public static bool IsPrepared(string code) => Prepared.Contains(code);
 
         // Keep the previous display language until the whole destination is ready.
         public static IEnumerator Prepare(Locale locale)
         {
             string code = LocaleCode.Normalize(locale.Identifier.Code);
-            if (IsLoaded(code)) yield break;
+            if (IsPrepared(code)) yield break;
             var database = LocalizationSettings.StringDatabase;
             var requests = new AsyncOperationHandle<StringTable>[Tables.Length + NativeTables.Length];
             for (int i = 0; i < requests.Length; i++)
                 requests[i] = database.GetTableAsync(i < Tables.Length ? Tables[i] : NativeTables[i - Tables.Length], locale);
             var index = new StringTable[Tables.Length];
+            var typography = LocalizedTypography.Settings;
+            var source = typography != null ? typography.GetSourceFont(code) : null;
+            var characters = source != null && source != typography.sourceFont
+                ? new HashSet<char>("0123456789%+−×. ,:\u00a0") : null;
             for (int i = 0; i < requests.Length; i++)
             {
                 var request = requests[i];
                 if (!request.IsDone) yield return request;
                 if (request.Status != AsyncOperationStatus.Succeeded || request.Result == null) yield break;
                 if (i < index.Length) index[i] = request.Result;
+                if (characters != null)
+                    foreach (var entry in request.Result.Values)
+                        if (!string.IsNullOrEmpty(entry.Value)) characters.UnionWith(entry.Value);
             }
+            if (characters != null)
+                yield return LocalizedTypography.PrepareCharacters(LocalizedTypography.GetFont(source), characters);
             Index(code, index);
+            Prepared.Add(code);
         }
 
         private static void Index(string code, IEnumerable<StringTable> tables)

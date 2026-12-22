@@ -334,15 +334,20 @@ namespace CursorHunter.Progression.ResearchPrototype
             hoveringEgg = true;
             tooltipRoot.SetActive(true);
             ConfigureDescriptionLayout(true);
-            title.text = LocalizationCatalog.Get("ui.pets.egg_node", "용의 알 연구");
-            effectDescription.text = LocalizationCatalog.Get("ui.pets.egg_description", "다음 일반 전투에서 알을 깨면 베이비 드래곤이 부화합니다.");
-            costLabel.text = LocalizationCatalog.Get("ui.pets.egg_price", "가격");
             if (afterValue != null) afterValue.gameObject.SetActive(false);
             if (arrow != null) arrow.SetActive(false);
             DisplayPrice(null, false, price, true);
+            RefreshEggText();
+            AnimateTooltip();
+        }
+
+        private void RefreshEggText()
+        {
+            title.text = LocalizationCatalog.Get("ui.pets.egg_node", "용의 알 연구");
+            effectDescription.text = LocalizationCatalog.Get("ui.pets.egg_description", "다음 일반 전투에서 알을 깨면 베이비 드래곤이 부화합니다.");
+            costLabel.text = LocalizationCatalog.Get("ui.pets.egg_price", "가격");
             ResizeCostLayout(false);
             PositionTooltip(dragonEggNode);
-            AnimateTooltip();
         }
 
         internal void HideEggPrice()
@@ -822,18 +827,24 @@ namespace CursorHunter.Progression.ResearchPrototype
                 .Append(node.transform.DOScale(basis * destination, duration * .5f).SetEase(Ease.OutCubic));
             animations[node] = sequence;
         }
-        private void OnEnable() => LocalizationCatalog.Changed += RefreshPreviewUnits;
+        private void OnEnable() => LocalizationCatalog.Changed += RefreshTooltipLanguage;
 
-        private void RefreshPreviewUnits()
+        private void RefreshTooltipLanguage()
         {
-            if (hoveredNode != null && hoveredNode.definition != null &&
-                hoveredNode.definition.presentation.valueDisplay == ResearchValueDisplay.Seconds)
+            if (hoveringEgg && dragonEggNode != null) RefreshEggText();
+            if (hoveredNode == null || hoveredNode.definition == null) return;
+            if (hoveredNode.definition.presentation.valueDisplay == ResearchValueDisplay.Seconds)
                 Select(hoveredNode);
+            else
+            {
+                UpdateDescriptionText();
+                RefreshTextLayout();
+            }
         }
 
         private void OnDisable()
         {
-            LocalizationCatalog.Changed -= RefreshPreviewUnits;
+            LocalizationCatalog.Changed -= RefreshTooltipLanguage;
             UnbindText();
             foreach (var entry in animations)
             {
@@ -896,14 +907,16 @@ namespace CursorHunter.Progression.ResearchPrototype
         }
         private void SetLocalizedDescription(string value)
         {
-            descriptionText = (value ?? string.Empty).Trim().TrimEnd('.', ':', '：').TrimEnd();
+            descriptionText = (value ?? string.Empty).Trim().TrimEnd('.', '。', ':', '：').TrimEnd();
             UpdateDescriptionText();
             RefreshTextLayout();
         }
         private void UpdateDescriptionText()
         {
             bool descriptionOnly = hoveredNode?.definition != null && hoveredNode.definition.UsesUnlockPresentation;
-            effectDescription.text = descriptionText.Length == 0 ? string.Empty : descriptionText + (descriptionOnly ? "" : " :");
+            string language = LocalizationCatalog.Language;
+            string separator = language == "ja" || language.StartsWith("zh-", StringComparison.Ordinal) ? "：" : " :";
+            effectDescription.text = descriptionOnly || descriptionText.Length == 0 ? descriptionText : descriptionText + separator;
         }
         private void SetLocalizedCostLabel(string value)
         {

@@ -1,0 +1,1089 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Common_de
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: de
+  m_SharedData: {fileID: 11400000, guid: 1c8ff26d4a2144774b1d48c5c5d7d454, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 154132480
+    m_Localized: Forschung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132481
+    m_Localized: Relikte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132482
+    m_Localized: Talente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132483
+    m_Localized: Welt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132484
+    m_Localized: Gebiet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132485
+    m_Localized: Boss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132486
+    m_Localized: Einstellungen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132487
+    m_Localized: Jagd starten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132488
+    m_Localized: Raid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132489
+    m_Localized: "Bossfortschritt zur\xFCcksetzen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132490
+    m_Localized: "Sprache konnte nicht ge\xE4ndert werden. Versuche es erneut."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132491
+    m_Localized: OK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132492
+    m_Localized: Fortschritt konnte nicht geladen werden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132493
+    m_Localized: 'Ein Teil des Spielstands ist nicht lesbar.
+
+      Dein Spielstand
+      wurde beibehalten.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132494
+    m_Localized: "Diese Version unterst\xFCtzt deinen Spielstand nicht.\n\xD6ffne
+      ihn mit einer kompatiblen Spielversion."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132495
+    m_Localized: Neu laden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132496
+    m_Localized: "Zur\xFCcksetzen beim ersten Start konnte nicht gespeichert werden.\nW\xE4hle
+      \u201ENeu laden\u201C, um es erneut zu versuchen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132497
+    m_Localized: Verbesserungen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132498
+    m_Localized: Werte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132499
+    m_Localized: "F\xE4higkeiten"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132500
+    m_Localized: Monster
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132501
+    m_Localized: Spielinfos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132502
+    m_Localized: JSON kopieren
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132503
+    m_Localized: Edelsteine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132504
+    m_Localized: "Zur\xFCck"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132505
+    m_Localized: "Alles zur\xFCcksetzen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132506
+    m_Localized: "Knoten zur\xFCcksetzen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132507
+    m_Localized: Verbessern / Freischalten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132508
+    m_Localized: "Schlie\xDFen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132509
+    m_Localized: Angriffskraft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132510
+    m_Localized: Reichweite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132511
+    m_Localized: Angriffsintervall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132512
+    m_Localized: Krit. Treffer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132513
+    m_Localized: Schadensfaktor gegen Bosse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132514
+    m_Localized: Normale Kampfdauer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132515
+    m_Localized: Begleiter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132516
+    m_Localized: Wertebaum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132517
+    m_Localized: Zum Erkunden ziehen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132518
+    m_Localized: "Verf\xFCgbar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132519
+    m_Localized: Gekauft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132520
+    m_Localized: Gesperrt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132521
+    m_Localized: "Gew\xE4hlte Verbesserung"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132522
+    m_Localized: Forschung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132523
+    m_Localized: Relikte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132524
+    m_Localized: Relikttest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132525
+    m_Localized: Relikttest beenden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132526
+    m_Localized: Testwerkzeuge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132527
+    m_Localized: Fortschritt testen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132528
+    m_Localized: "Gib Edelsteine aus und pr\xFCfe, welche Knoten je nach Vorforschung
+      verf\xFCgbar werden."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132529
+    m_Localized: "Alle Arten gew\xE4hren"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132530
+    m_Localized: "Nach Edelsteinart gew\xE4hren"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132531
+    m_Localized: Fortschritt steuern
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132532
+    m_Localized: Edelsteine entfernen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132533
+    m_Localized: "Alle Edelsteine zur\xFCckholen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132534
+    m_Localized: "Bedingungen ignorieren \xB7 Aus"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132535
+    m_Localized: "Bedingungen ignorieren \xB7 An"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132536
+    m_Localized: "Forschung abschlie\xDFen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132537
+    m_Localized: Relikterhalt testen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132538
+    m_Localized: "Relikt gew\xE4hren"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132539
+    m_Localized: Relikt entziehen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132540
+    m_Localized: "Gib 1\u201320 ein, um die Hervorhebung im Reiter \u201ERelikte\u201C
+      zu pr\xFCfen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132541
+    m_Localized: "Beim Zur\xFCckholen der Edelsteine bleibt die Forschung erhalten.
+      \u201EAlles zur\xFCcksetzen\u201C l\xF6scht auch die Forschung."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132542
+    m_Localized: "+ Gew\xE4hren"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132543
+    m_Localized: Aktuelle Kampfwerte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132544
+    m_Localized: Angriffskraft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132545
+    m_Localized: Reichweite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132546
+    m_Localized: Angriffsintervall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132547
+    m_Localized: Krit. Chance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132548
+    m_Localized: Schadensfaktor gegen Bosse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132549
+    m_Localized: Normale Kampfdauer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132550
+    m_Localized: Wert
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132551
+    m_Localized: Forschungskern
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132552
+    m_Localized: "{0} \xB7 Grundwert"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132553
+    m_Localized: "{0} \xB7 Verbesserung {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132554
+    m_Localized: "{0} \xB7 Schaden {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132555
+    m_Localized: "{0} \xB7 Bereich {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132556
+    m_Localized: "{0} \xB7 Ziele {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132557
+    m_Localized: "{0} \xB7 Abklingzeit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132558
+    m_Localized: "{0} \xB7 Mehr pro Welle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132559
+    m_Localized: "{0} \xB7 Mehr pro Welle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132560
+    m_Localized: Zuerst {0} freischalten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132561
+    m_Localized: Zufallsfund im Kampf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132562
+    m_Localized: "Aktiviere den mittleren Knoten, um vier Wege zu \xF6ffnen. Weitere
+      Forschung setzt vorherige Knoten und Edelsteine voraus."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132563
+    m_Localized: "Verl\xE4ngert normale K\xE4mpfe."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132564
+    m_Localized: "Erh\xF6ht den Schaden normaler Angriffe."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132565
+    m_Localized: "Erh\xF6ht die Reichweite normaler Angriffe."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132566
+    m_Localized: "Verk\xFCrzt die Wartezeit bis zum n\xE4chsten Angriff auf dasselbe
+      Ziel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132567
+    m_Localized: "Erh\xF6ht die Chance auf kritische Treffer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132568
+    m_Localized: "Erh\xF6ht den Schaden gegen Bosse."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132569
+    m_Localized: Ein Tornado trifft Monster in seinem Bereich mehrmals.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132570
+    m_Localized: "Ein m\xE4chtiger Schuss trifft das Ziel und Monster in der N\xE4he."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132571
+    m_Localized: "Ein Blitz trifft ein zuf\xE4lliges Ziel und Monster in der N\xE4he."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132572
+    m_Localized: Feuert ein Flammengeschoss auf Monster.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132573
+    m_Localized: "Eine Magiekugel bewegt sich \xFCbers Feld und verletzt ber\xFChrte
+      Monster."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132574
+    m_Localized: Ein Laserstrahl verletzt alle getroffenen Monster.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132575
+    m_Localized: "Ein Drachenbaby folgt dir und greift Monster in der N\xE4he an."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132576
+    m_Localized: "Verst\xE4rkt den Effekt der F\xE4higkeit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132577
+    m_Localized: "Erh\xF6ht den Begleiterschaden unabh\xE4ngig von deiner Angriffskraft."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132578
+    m_Localized: "Erh\xF6ht den Schaden dieser F\xE4higkeit unabh\xE4ngig von deiner
+      Angriffskraft."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132579
+    m_Localized: "Vergr\xF6\xDFert den Wirkungsbereich dieser F\xE4higkeit unabh\xE4ngig
+      von der normalen Angriffsreichweite."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132580
+    m_Localized: Dein Begleiter trifft mit einem Angriff mehr Monster.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132581
+    m_Localized: "Verk\xFCrzt die Abklingzeit dieser F\xE4higkeit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132582
+    m_Localized: Wendet den Forschungseffekt an.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132583
+    m_Localized: "\xD6ffnet vier Forschungswege"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132584
+    m_Localized: Begleiter freischalten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132585
+    m_Localized: Grundwert
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132586
+    m_Localized: "F\xE4higkeit freischalten"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132587
+    m_Localized: Monster freischalten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132588
+    m_Localized: Schaden +{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132589
+    m_Localized: Bereich +{0} %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132590
+    m_Localized: Gleichzeitige Ziele +{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132591
+    m_Localized: Mehr pro Welle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132592
+    m_Localized: "Pro Welle \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132593
+    m_Localized: ' Reichweite'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132594
+    m_Localized: ' s'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132595
+    m_Localized: "\xD7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132596
+    m_Localized: s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132597
+    m_Localized: Attribut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132598
+    m_Localized: Beschreibung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132599
+    m_Localized: Kosten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132600
+    m_Localized: "Verf\xFCgbar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132601
+    m_Localized: Erlernbar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132602
+    m_Localized: Freischaltbar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132603
+    m_Localized: Verbesserbar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132604
+    m_Localized: Zu wenig Ressourcen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132605
+    m_Localized: Gesperrt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132606
+    m_Localized: Erlernen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132607
+    m_Localized: Freischalten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132608
+    m_Localized: Verbessern
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132609
+    m_Localized: "Zur\xFCcksetzen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132610
+    m_Localized: Kampf starten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132611
+    m_Localized: Forschung starten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132612
+    m_Localized: Details anzeigen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132613
+    m_Localized: Erste Verbesserungen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132614
+    m_Localized: Dein erster Kampf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132615
+    m_Localized: "Zur\xFCck"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132616
+    m_Localized: "Fahre \xFCber ein Symbol, um Effekt und Kosten zu sehen.\nBeginne
+      mit dem mittleren Knoten."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132617
+    m_Localized: Klicke mit der rechten Maustaste auf das markierte Symbol.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132618
+    m_Localized: "Rechtsklick \xB7 Lernen / Verbessern"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132619
+    m_Localized: 'Ein Ausrufezeichen (!) zeigt, dass du dir die Verbesserung leisten
+      kannst.
+
+      Lies die Beschreibung und verbessere per Rechtsklick.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132620
+    m_Localized: "Erh\xF6he die Reichweite des Cursors.\nKlicke dazu mit der rechten
+      Maustaste auf das Symbol."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132621
+    m_Localized: Schalte das Drachenbaby frei, damit es dich im Kampf begleitet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132622
+    m_Localized: Schalte den Baumstumpf frei, damit er im ersten Kampf erscheint.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132623
+    m_Localized: Tornado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132624
+    m_Localized: Kopfschuss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132625
+    m_Localized: Blitzschlag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132626
+    m_Localized: "Feuersto\xDF"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132627
+    m_Localized: Magiekugel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132628
+    m_Localized: Laser
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132629
+    m_Localized: Begleiter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132630
+    m_Localized: Drachenbaby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132631
+    m_Localized: Baumstumpf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132632
+    m_Localized: "Bienenk\xF6nigin"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132633
+    m_Localized: Giftpilz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132634
+    m_Localized: Maskengeist
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132635
+    m_Localized: Panzersoldat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132636
+    m_Localized: Schneefee
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132637
+    m_Localized: Bienenstock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132638
+    m_Localized: Golem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132639
+    m_Localized: "Bl\xFCtenknospe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132640
+    m_Localized: "B\xFCchse der Pandora"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132641
+    m_Localized: "Einstieg \xB7 {0} / {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132642
+    m_Localized: "Einstieg \xB7 Geschafft"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132643
+    m_Localized: Dein erster Kampf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132644
+    m_Localized: "Du hast die n\xF6tige Forschung abgeschlossen. Gehe zur\xFCck und
+      w\xE4hle ein Gebiet f\xFCr deinen ersten Kampf."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132645
+    m_Localized: In der Lobby geht es weiter.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132646
+    m_Localized: "Erlerne die Grundwerte f\xFCr weitere Verbesserungen.\nEin Rechtsklick
+      auf das Symbol gen\xFCgt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132647
+    m_Localized: Details anzeigen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132648
+    m_Localized: Gestartet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132649
+    m_Localized: Erlernt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132650
+    m_Localized: Freigeschaltet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132651
+    m_Localized: Verbessert
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132652
+    m_Localized: Reliktsammlung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132653
+    m_Localized: Krit. Chance aktuell +{0} Prozentpunkte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132654
+    m_Localized: "F\xE4higkeitsforschung"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132655
+    m_Localized: Monsterforschung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132656
+    m_Localized: Granat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132657
+    m_Localized: Topas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132658
+    m_Localized: Amethyst
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132659
+    m_Localized: Saphir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132660
+    m_Localized: Diamant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132661
+    m_Localized: Drachenjuwel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132662
+    m_Localized: Edelstein
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132663
+    m_Localized: "Kosten \xB7 Nach Freischaltung sichtbar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132664
+    m_Localized: "Im Test gratis \xB7 Besitz {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132665
+    m_Localized: "Kosten {0}  {1} \xB7 Besitz {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132666
+    m_Localized: Gesperrter Eintrag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132667
+    m_Localized: "Forschung gesperrt.\nErf\xFClle die Bedingungen, um Details zu
+      sehen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132668
+    m_Localized: Verbessere per Rechtsklick auf das Symbol.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132669
+    m_Localized: Rechtsklick zum Verbessern
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132670
+    m_Localized: "Keine Verbesserung gew\xE4hlt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132671
+    m_Localized: "Keine Eintr\xE4ge vorhanden."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132672
+    m_Localized: "Aktiv \xB7 Knoten kann zur\xFCckgesetzt werden"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132673
+    m_Localized: "Aktiv \xB7 Zuerst abh\xE4ngige Verbesserungen zur\xFCcksetzen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132674
+    m_Localized: Effekt aktiv
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132675
+    m_Localized: Schalte zuerst das erforderliche Talent frei
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132676
+    m_Localized: Besiege zuerst den erforderlichen Boss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132677
+    m_Localized: Zufallsfund im Kampf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132678
+    m_Localized: Zu wenig Edelsteine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132679
+    m_Localized: Verbesserbar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132680
+    m_Localized: "Setze zuerst abh\xE4ngige Verbesserungen zur\xFCck"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132681
+    m_Localized: "Forschung zur\xFCckgesetzt. Der Startknoten bleibt bestehen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132682
+    m_Localized: Monster freischalten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132683
+    m_Localized: Mehr Monster pro Welle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132684
+    m_Localized: Begleiter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132685
+    m_Localized: Begleiter verbessern
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132686
+    m_Localized: "F\xE4higkeit verbessern"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132687
+    m_Localized: "Letzte Stufe \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132688
+    m_Localized: Beginne in der Mitte und folge mit Edelsteinen und abgeschlossenen
+      Forschungen den vier Wegen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132689
+    m_Localized: Zeitlimit eines normalen Kampfes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132690
+    m_Localized: "Erh\xF6ht den Schaden normaler Angriffe."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132691
+    m_Localized: "Erh\xF6ht die Reichweite normaler Angriffe."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132692
+    m_Localized: "Verk\xFCrzt die Wartezeit bis zum n\xE4chsten Angriff auf dasselbe
+      Ziel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132693
+    m_Localized: "Erh\xF6ht die Chance auf kritische Treffer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132694
+    m_Localized: "Erh\xF6ht den Schaden gegen Bosse."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132695
+    m_Localized: "Verl\xE4ngert normale K\xE4mpfe."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132696
+    m_Localized: Ein Tornado trifft Monster in seinem Bereich mehrmals. Nach dem
+      Erlernen automatisch aktiv.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132697
+    m_Localized: "Ein m\xE4chtiger Schuss trifft das Ziel und Monster in der N\xE4he.
+      Nach dem Erlernen automatisch aktiv."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132698
+    m_Localized: "Ein Blitz trifft ein zuf\xE4lliges Ziel und Monster in der N\xE4he.
+      Nach dem Erlernen automatisch aktiv."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132699
+    m_Localized: Feuert ein Flammengeschoss in Richtung des Cursors. Nach dem Erlernen
+      automatisch aktiv.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132700
+    m_Localized: "Eine Magiekugel bewegt sich \xFCbers Feld und verletzt ber\xFChrte
+      Monster. Nach dem Erlernen automatisch aktiv."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132701
+    m_Localized: Ein Laserstrahl verletzt alle getroffenen Monster. Nach dem Erlernen
+      automatisch aktiv.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132702
+    m_Localized: "Ein Drachenbaby folgt dir und greift Monster in der N\xE4he an."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132703
+    m_Localized: "Nach dem Erlernen wird diese F\xE4higkeit ab dem n\xE4chsten Kampf
+      automatisch eingesetzt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132704
+    m_Localized: "Erh\xF6ht den Begleiterschaden unabh\xE4ngig von deiner Angriffskraft."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132705
+    m_Localized: "Erh\xF6ht den Schaden dieser F\xE4higkeit unabh\xE4ngig von deiner
+      Angriffskraft."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132706
+    m_Localized: "Vergr\xF6\xDFert den Wirkungsbereich dieser F\xE4higkeit unabh\xE4ngig
+      von der normalen Angriffsreichweite."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132707
+    m_Localized: Dein Begleiter trifft mit einem Angriff mehr Monster.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132708
+    m_Localized: "Verk\xFCrzt die Abklingzeit dieser F\xE4higkeit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132709
+    m_Localized: Wendet den Forschungseffekt an.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132710
+    m_Localized: Kostenlos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132711
+    m_Localized: Kosten  Zufallsbeute
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132712
+    m_Localized: Zum Verschieben ziehen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132713
+    m_Localized: "F\xE4higkeiten \xB7 Zum Erkunden ziehen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132714
+    m_Localized: "Monster \xB7 Zum Erkunden ziehen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132715
+    m_Localized: "Keine Infos zu den Monstereigenschaften verf\xFCgbar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132716
+    m_Localized: "Verschwindet alle {0} s f\xFCr {1} s, um Angriffen auszuweichen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132717
+    m_Localized: "Erleidet alle {0} s f\xFCr {1} s {2} % weniger Schaden."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132718
+    m_Localized: Teleportiert sich alle {0} s an eine andere Stelle.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132719
+    m_Localized: "Stellt alle {0} s bei nahen Verb\xFCndeten {1} % der LP wieder
+      her."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132720
+    m_Localized: "Belebt alle {0} s gefallene Monster in der N\xE4he mit {1} % LP
+      wieder."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132721
+    m_Localized: Klein und schwer zu treffen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132722
+    m_Localized: "Gro\xDF und leicht zu treffen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132723
+    m_Localized: Bewegt sich schnell.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132724
+    m_Localized: "H\xE4lt dank vieler LP l\xE4nger durch."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132725
+    m_Localized: "Bewegt sich normal und hat keine Spezialf\xE4higkeiten."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132726
+    m_Localized: "Beute \xB7 Granat \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132727
+    m_Localized: "Beute \xB7 {0} \xD7{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132728
+    m_Localized: " \xB7 {0} \xD7{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132729
+    m_Localized: ' ({0} % Chance)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31311782731776
+    m_Localized: Spielen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31316765564928
+    m_Localized: Mitwirkende
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31316765564929
+    m_Localized: Spiel beenden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31316765564930
+    m_Localized: Entwickelt von
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31316765564931
+    m_Localized: Spiel beenden?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31316765564932
+    m_Localized: Abbrechen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686898212233216
+    m_Localized: "Belohnungen \xFCbrig {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686906953162752
+    m_Localized: "Bosspunkte \xB7 1 pro erstem Sieg"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

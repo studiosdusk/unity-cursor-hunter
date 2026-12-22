@@ -1,0 +1,204 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Relic_es
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: es
+  m_SharedData: {fileID: 11400000, guid: fd30bdd5ccbe64e4a9a1609fbbaaf124, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 204464128
+    m_Localized: "Poci\xF3n roja"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047040
+    m_Localized: "Da\xF1o del ataque b\xE1sico +25%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047041
+    m_Localized: "Poci\xF3n azul"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047042
+    m_Localized: "Da\xF1o de todas las habilidades +25%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047043
+    m_Localized: Carne de monstruo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047044
+    m_Localized: EXP obtenida +20%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047045
+    m_Localized: "Zapatos de ladr\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047046
+    m_Localized: Movimiento de mascotas +30%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047047
+    m_Localized: Arco de arquero
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047048
+    m_Localized: "Da\xF1o +30% contra monstruos con menos de 100 de vida m\xE1xima"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047049
+    m_Localized: Armadura de guerrero
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047050
+    m_Localized: "Duraci\xF3n del combate normal +5 s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047051
+    m_Localized: Sombrero de mago
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047052
+    m_Localized: Radio de ataque de las habilidades +20%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047053
+    m_Localized: Anillo del valor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047054
+    m_Localized: "Multiplicador de da\xF1o cr\xEDtico +0,5"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047055
+    m_Localized: Dado de la suerte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047056
+    m_Localized: "Un efecto por combate normal\nEXP +10% o vida de los monstruos
+      \u22125%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047057
+    m_Localized: Ojo del kraken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047058
+    m_Localized: 50% de prob. de ejecutar al golpear a un monstruo normal con un
+      30% de vida o menos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047059
+    m_Localized: "Tr\xE9bol de cuatro hojas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047060
+    m_Localized: 2% de probabilidad de duplicar las gemas al derrotar monstruos o
+      jefes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047061
+    m_Localized: Libro antiguo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047062
+    m_Localized: "Coste de investigaci\xF3n en gemas \u22127%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047063
+    m_Localized: Bolsa de aventurero
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047064
+    m_Localized: Mientras la tengas, +1 punto de talento cada 5 niveles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047065
+    m_Localized: "Br\xFAjula"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047066
+    m_Localized: Multiplicadores de EXP y gemas en combate normal +10%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047067
+    m_Localized: "Meg\xE1fono"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047068
+    m_Localized: "Intervalo de aparici\xF3n de monstruos \u221210%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047069
+    m_Localized: Telescopio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047070
+    m_Localized: Prob. de obtener cada reliquia que falta +0,05 pp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047071
+    m_Localized: Piedra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047072
+    m_Localized: "Da\xF1o del primer golpe +20% contra monstruos normales con toda
+      la vida"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047073
+    m_Localized: "Pluma arco\xEDris"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047074
+    m_Localized: "Prob. de cr\xEDtico +1 pp al obtenerla y por cada subida de nivel,
+      hasta +20 pp"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047075
+    m_Localized: Balanza del juicio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047076
+    m_Localized: "Multiplicador de da\xF1o a jefes +0,5"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047077
+    m_Localized: Cofre del tesoro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047078
+    m_Localized: Gemas por derrotar monstruos normales +20%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10204089177595904
+    m_Localized: "Colecci\xF3n de reliquias"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10204089177595905
+    m_Localized: Obtenidas {0:00} / {1:00}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10204089177595906
+    m_Localized: Reliquia sin descubrir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10204089177595907
+    m_Localized: NUEVA
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

@@ -283,6 +283,7 @@ namespace CursorHunter.App.Tests
         {
             Assert.That(TraitCardDefinitionResources.TryLoad(out var cards, out string error), Is.True, error);
             var rows = TraitCardTextWorkbook.ReadRows(TraitCardTextWorkbook.Path).ToDictionary(x => x.Key);
+            var published = GameLanguages.ReadSupported();
             Assert.That(rows.Keys.Count(key => !key.StartsWith("trait_card.ui.")), Is.EqualTo(30));
             Assert.That(TraitCardTextFormatter.Format(rows["trait_card.farsight.description"].Values["ko"], cards[13].gameplay),
                 Is.EqualTo("커서 공격 범위 +100%"));
@@ -294,7 +295,7 @@ namespace CursorHunter.App.Tests
             try
             {
                 piggy.gameplay.piggyBank.killThreshold = 150;
-                foreach (string language in new[] { "ko", "en" })
+                foreach (string language in published)
                     Assert.That(TraitCardTextFormatter.Format(rows["trait_card.piggy_bank.description"].Values[language], piggy.gameplay), Does.Contain("150"));
             }
             finally { Object.DestroyImmediate(piggy); }
@@ -302,7 +303,7 @@ namespace CursorHunter.App.Tests
             {
                 Assert.That(rows.ContainsKey(card.stableId + ".title"), Is.True);
                 var row = rows[card.stableId + ".description"];
-                foreach (string code in new[] { "ko", "en" })
+                foreach (string code in published)
                 {
                     Assert.That(TraitCardTextFormatter.TryValidateTemplate(row.Values[code], card.gameplay.effectKind, out error), Is.True, error);
                     string rendered = TraitCardTextFormatter.Format(row.Values[code], card.gameplay);
@@ -330,10 +331,10 @@ namespace CursorHunter.App.Tests
                 chest.gameplay.treasureChest.chancePercent = 27.5f;
                 chest.gameplay.treasureChest.spawnCount = 2;
                 var description = rows[chest.stableId + ".description"];
-                foreach (string code in new[] { "ko", "en" })
+                foreach (string code in published)
                 {
                     string output = TraitCardTextFormatter.Format(description.Values[code], chest.gameplay);
-                    Assert.That(output, Does.Contain("27.50%"), code);
+                    Assert.That(output, Does.Match(@"27\.50[ \u00A0\u202F]?%"), code);
                     Assert.That(output, Does.Not.Contain("{chance}"), code);
                     Assert.That(output, Does.Not.Contain("{count}"), code);
                 }
@@ -355,13 +356,13 @@ namespace CursorHunter.App.Tests
         }
 
         [Test]
-        public void WorkbookImportProducesMatchingKoreanAndEnglishTables()
+        public void WorkbookImportProducesMatchingTablesForEveryPublishedLanguage()
         {
             TraitCardTextWorkbook.Apply();
             var collection = LocalizationEditorSettings.GetStringTableCollection("TraitCard");
             Assert.That(collection, Is.Not.Null);
             var rows = TraitCardTextWorkbook.ReadRows(TraitCardTextWorkbook.Path);
-            foreach (string code in new[] { "ko", "en" })
+            foreach (string code in GameLanguages.ReadSupported())
             {
                 var table = collection.GetTable(new LocaleIdentifier(code)) as StringTable;
                 Assert.That(table, Is.Not.Null, code);
@@ -379,6 +380,8 @@ namespace CursorHunter.App.Tests
         {
             Assert.That(TraitCardTextFormatter.HighlightNumbers("전투 시작 시 100.00% 확률로 보물상자 1개가 생성됩니다.", "8CE63C"),
                 Is.EqualTo("전투 시작 시 <color=#8CE63C>100.00%</color> 확률로 보물상자 <color=#8CE63C>1</color>개가 생성됩니다."));
+            Assert.That(TraitCardTextFormatter.HighlightNumbers("27.50 % de chances", "8CE63C"),
+                Is.EqualTo("<color=#8CE63C>27.50 %</color> de chances"));
             Assert.That(TraitCardTextFormatter.HighlightNumbers("글자만 있는 문구", "8CE63C"), Is.EqualTo("글자만 있는 문구"));
             Assert.That(TraitCardTextFormatter.HighlightNumbers("7.00% chance, 100%", ""), Is.EqualTo("7.00% chance, 100%"));
         }

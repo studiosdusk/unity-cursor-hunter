@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Tutorial_de
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: de
+  m_SharedData: {fileID: 11400000, guid: 961ecdd33950942c5a5125da8a505657, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 242212864
+    m_Localized: Kampf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795776
+    m_Localized: "Bewege den Cursor \xFCber Monster, um alle in Reichweite automatisch
+      anzugreifen.\n\nBesiege Monster f\xFCr Edelsteine und EP. Du erh\xE4ltst die
+      Belohnungen am Ende des Kampfes.\n\nBesiege im Raid den Boss, bevor die Zeit
+      abl\xE4uft."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795777
+    m_Localized: Relikte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795778
+    m_Localized: "Im normalen Kampf lassen besiegte Monster mit geringer Chance ein
+      Relikt fallen.\n\nDu kannst h\xF6chstens ein Relikt pro Kampf erhalten.\n\nHier
+      siehst du deine Relikte. Sie wirken ab dem n\xE4chsten Kampf."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795779
+    m_Localized: Forschung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795780
+    m_Localized: "Nutze die im Kampf verdienten Edelsteine f\xFCr die Forschung.\n\nSchlie\xDFe
+      die verbundenen vorherigen Forschungen ab, um die n\xE4chsten Knoten freizuschalten.\n\nForschung
+      st\xE4rkt den Cursor und schaltet F\xE4higkeiten und Monster frei."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795781
+    m_Localized: Talente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795782
+    m_Localized: "Sammle EP im Kampf. Mit jeder neuen Stufe erh\xE4ltst du einen
+      Talentpunkt und darfst einmal neu ziehen.\n\nDecke mit Punkten bis zu drei
+      Karten auf und w\xE4hle eine. Deine Talente bleiben dauerhaft erhalten.\n\nMit
+      \u201ENeu ziehen\u201C kannst du eine aufgedeckte Karte ersetzen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795783
+    m_Localized: Stufe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795784
+    m_Localized: "F\xFCr den ersten Sieg \xFCber jeden Boss erh\xE4ltst du 1 Bosspunkt.\n\nSchalte
+      damit die Welten der Reihe nach frei. F\xFCr den Weltraum musst du auch den
+      Boss auf Stufe 17 besiegen.\n\nIn der gew\xE4hlten Welt k\xE4mpfst du gegen
+      Monster und Bosse."
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

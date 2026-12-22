@@ -91,7 +91,9 @@ namespace CursorHunter.App.Tests
             Assert.That(LocalizationCatalog.Get("ui.attack", "missing"), Is.EqualTo(english));
             LocalizationCatalog.SetLanguage("ko");
             string korean = LocalizationCatalog.Get("ui.attack", "missing");
-            LocalizationCatalog.SetLanguage("ja");
+            LocalizationCatalog.SetLanguage("ja-JP");
+            Assert.That(LocalizationCatalog.Get("ui.attack", "missing"), Is.EqualTo("攻撃力"));
+            LocalizationCatalog.SetLanguage("nl");
             Assert.That(LocalizationCatalog.Get("ui.attack", "missing"), Is.EqualTo(korean));
             Assert.That(LocalizationCatalog.Get("missing.key", "fallback"), Is.EqualTo("fallback"));
         }
@@ -120,6 +122,29 @@ namespace CursorHunter.App.Tests
                 Assert.That(settings.GetSourceFont("fr"), Is.SameAs(fallback));
             }
             finally { Object.DestroyImmediate(settings); Object.DestroyImmediate(fallback); Object.DestroyImmediate(japanese); }
+        }
+
+        [Test]
+        public void PublishedLocaleFontsRenderNativeNamesAndSharedGameplaySymbols()
+        {
+            var settings = LocalizedTypography.Settings;
+            var fallback = LocalizedTypography.GetDefaultUiFont();
+            foreach (string code in GameLanguages.ReadSupported())
+            {
+                if (code == "ko" || code == "en") continue;
+                LocalizationCatalog.SetLanguage(code);
+                var primary = LocalizedTypography.GetFont(null);
+                Assert.That(primary.sourceFontFile, Is.SameAs(settings.GetSourceFont(code)), code);
+                Assert.That(primary, Is.Not.SameAs(fallback), code);
+                Assert.That(primary.fallbackFontAssetTable, Does.Contain(fallback), code);
+                var settingsTable = AssetDatabase.LoadAssetAtPath<UnityEngine.Localization.Tables.StringTable>(
+                    $"Assets/CursorHunter/App/Localization/Settings_{code}.asset");
+                string nativeName = settingsTable.GetEntry("settings.language.name." + code).Value;
+                foreach (char c in nativeName)
+                    Assert.That(primary.HasCharacter(c, false, true), Is.True, code + " " + c);
+                foreach (char c in "ⅠⅡⅢⅣⅤ−×%공격력")
+                    Assert.That(primary.HasCharacter(c, true, true), Is.True, code + " " + c);
+            }
         }
 
         [Test]

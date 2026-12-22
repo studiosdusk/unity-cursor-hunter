@@ -1,0 +1,176 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: ResultUI_it
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: it
+  m_SharedData: {fileID: 11400000, guid: f971f4349bcd644bbbd9eb9e5afadeec, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 389013504
+    m_Localized: Ritirata
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402112
+    m_Localized: BOSS SCONFITTO!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402113
+    m_Localized: SCONFITTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402114
+    m_Localized: Tempo scaduto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402115
+    m_Localized: Fine caccia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402116
+    m_Localized: "Boss {0} \xB7 Ritirata"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402117
+    m_Localized: "Boss {0} \xB7 Vittoria"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402118
+    m_Localized: "Boss {0} \xB7 Sconfitta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402119
+    m_Localized: Caccia abbandonata
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402120
+    m_Localized: Fine caccia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402121
+    m_Localized: "Nessuna ricompensa perch\xE9 hai abbandonato prima di sconfiggere
+      il boss."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402122
+    m_Localized: Tempo scaduto. Potenziati e riprova.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402123
+    m_Localized: "Battaglia di prova \xB7 Nessuna ricompensa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402124
+    m_Localized: Potenzia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402125
+    m_Localized: Al menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402126
+    m_Localized: Fase successiva
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402127
+    m_Localized: Battaglia normale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402128
+    m_Localized: Riprova la fase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402129
+    m_Localized: Riprova
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402130
+    m_Localized: Ricompense
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402131
+    m_Localized: ESP ottenuta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402133
+    m_Localized: Granato
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402134
+    m_Localized: Topazio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402135
+    m_Localized: Ametista
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402136
+    m_Localized: Zaffiro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402137
+    m_Localized: Diamante
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402138
+    m_Localized: Gemma di drago
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402139
+    m_Localized: Fai clic per vedere le ricompense.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402140
+    m_Localized: Nessuna gemma ottenuta.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402141
+    m_Localized: Conferma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402142
+    m_Localized: Impossibile continuare. Premi di nuovo per riprovare.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 381514893221888
+    m_Localized: Reliquia scoperta!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9674670407147520
+    m_Localized: Prepara la schiusa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9674670407147521
+    m_Localized: "\xC8 nato!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9674670407147522
+    m_Localized: "\xC8 nato il draghetto!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9674670407147523
+    m_Localized: "Il draghetto \xE8 al tuo fianco."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9674670407147524
+    m_Localized: Riprova nella prossima battaglia normale.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9674670407147525
+    m_Localized: Punto boss
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

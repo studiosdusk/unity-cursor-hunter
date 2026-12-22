@@ -1,0 +1,257 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Info_es
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: es
+  m_SharedData: {fileID: 11400000, guid: d2621eb70e23d4af1bda0952535709e2, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 149938176
+    m_Localized: "Informaci\xF3n del juego"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938177
+    m_Localized: Cerrar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938178
+    m_Localized: "No se pudo cargar la informaci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938179
+    m_Localized: Atributos y desbloqueos actuales. Las claves e ID coinciden con
+      los datos del juego.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938180
+    m_Localized: Atributos al inicio de este combate. Las claves e ID coinciden con
+      los datos del juego.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938181
+    m_Localized: Copiar JSON del combate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938182
+    m_Localized: Copiar todo en JSON
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938183
+    m_Localized: Versiones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938184
+    m_Localized: Esquema de datos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938185
+    m_Localized: "Versi\xF3n de equilibrio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938186
+    m_Localized: Atributos del jugador
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938187
+    m_Localized: Poder de ataque
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938188
+    m_Localized: Alcance de ataque
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938189
+    m_Localized: Intervalo de ataque
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938190
+    m_Localized: "Prob. de cr\xEDtico"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938191
+    m_Localized: "Multiplicador de da\xF1o a jefes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938192
+    m_Localized: "Duraci\xF3n en campo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938193
+    m_Localized: Reglas de combate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938194
+    m_Localized: "Multiplicador de da\xF1o cr\xEDtico"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938195
+    m_Localized: "L\xEDmite de monstruos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938196
+    m_Localized: "L\xEDmite por tipo de monstruo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938197
+    m_Localized: "Duraci\xF3n de la incursi\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938198
+    m_Localized: Saldo y disponibilidad de gemas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938199
+    m_Localized: Disponibilidad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938200
+    m_Localized: Saldo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938201
+    m_Localized: Monstruos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938202
+    m_Localized: Estado de desbloqueo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938203
+    m_Localized: Cantidad por oleada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938204
+    m_Localized: Vida
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938205
+    m_Localized: "Intervalo de aparici\xF3n (s)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938206
+    m_Localized: Granates por baja
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938207
+    m_Localized: "Moneda de bot\xEDn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938208
+    m_Localized: "Cantidad de bot\xEDn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938209
+    m_Localized: "Prob. de bot\xEDn (%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938210
+    m_Localized: Habilidad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938211
+    m_Localized: Habilidades
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938212
+    m_Localized: "Efectos y obtenci\xF3n de reliquias"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938213
+    m_Localized: "Posesi\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938214
+    m_Localized: Prob. base al aparecer (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938215
+    m_Localized: ID de efecto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938216
+    m_Localized: Valor del efecto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938217
+    m_Localized: Valor secundario
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938218
+    m_Localized: "Progreso de investigaci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938219
+    m_Localized: Ninguno
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938220
+    m_Localized: "S\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938221
+    m_Localized: No
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938222
+    m_Localized: "Categor\xEDa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938223
+    m_Localized: Elemento (clave)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938224
+    m_Localized: Valor actual
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938225
+    m_Localized: Desbloqueado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938226
+    m_Localized: Bloqueado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938227
+    m_Localized: "En posesi\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938228
+    m_Localized: Sin obtener
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938229
+    m_Localized: '{0}  |  {1}  |  Requiere {2}  |  Efecto {3}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733722890240
+    m_Localized: Por defecto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733735473152
+    m_Localized: "Gratis en pruebas \xB7 Coste normal {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733735473153
+    m_Localized: Coste {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733735473154
+    m_Localized: '{0} (tienes {1})'
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

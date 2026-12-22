@@ -1,0 +1,214 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Settings_fr
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: fr
+  m_SharedData: {fileID: 11400000, guid: bcc79f2708fa742ec8e4bd5801fbff2c, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 1366286336
+    m_Localized: "Param\xE8tres"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5304737792
+    m_Localized: Son
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932096
+    m_Localized: Musique
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932097
+    m_Localized: Effets
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932098
+    m_Localized: Affichage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932099
+    m_Localized: "R\xE9solution"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932100
+    m_Localized: "Plein \xE9cran"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932101
+    m_Localized: Langue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932102
+    m_Localized: "Choisir la r\xE9solution"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932103
+    m_Localized: Choisir la langue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932104
+    m_Localized: "Si la langue n\u2019est pas disponible, le jeu s\u2019affiche en
+      cor\xE9en."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932105
+    m_Localized: Quitter le jeu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932106
+    m_Localized: "R\xE9initialiser"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932107
+    m_Localized: "Activ\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932108
+    m_Localized: "D\xE9sactiv\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932109
+    m_Localized: Quitter le jeu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932110
+    m_Localized: Quitter le jeu ?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932111
+    m_Localized: "R\xE9initialisation"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932112
+    m_Localized: "R\xE9initialiser toute la progression ?\nCette action est irr\xE9versible."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932113
+    m_Localized: "Garder ces r\xE9glages ?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932114
+    m_Localized: "\xC0 la fin du d\xE9lai, les r\xE9glages pr\xE9c\xE9dents seront
+      r\xE9tablis."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932115
+    m_Localized: Garder ({0} s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932116
+    m_Localized: Confirmer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932117
+    m_Localized: Quitter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932118
+    m_Localized: Annuler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932119
+    m_Localized: OK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932120
+    m_Localized: "\xC9chec de l\u2019op\xE9ration"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932121
+    m_Localized: "Impossible de r\xE9initialiser la progression.\nV\xE9rifiez votre
+      sauvegarde."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932122
+    m_Localized: "Cor\xE9en"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932123
+    m_Localized: Anglais
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932124
+    m_Localized: Japonais
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932125
+    m_Localized: "Chinois simplifi\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932126
+    m_Localized: Chinois traditionnel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932127
+    m_Localized: Espagnol
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932128
+    m_Localized: "Fran\xE7ais"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932129
+    m_Localized: Allemand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932130
+    m_Localized: "Portugais (Br\xE9sil)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932131
+    m_Localized: Italien
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932132
+    m_Localized: Russe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932133
+    m_Localized: Arabe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932134
+    m_Localized: Retour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56234492289024
+    m_Localized: "Mode d\u2019affichage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56244306960384
+    m_Localized: "Fen\xEAtr\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56244306960385
+    m_Localized: Appliquer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56244306960386
+    m_Localized: "R\xE9tablir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56244306960387
+    m_Localized: "Conseill\xE9e"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56244306960388
+    m_Localized: Actuelle
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

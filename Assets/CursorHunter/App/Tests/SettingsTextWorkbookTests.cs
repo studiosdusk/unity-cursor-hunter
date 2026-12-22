@@ -40,12 +40,15 @@ namespace CursorHunter.App.Tests
             try
             {
                 File.Copy(SettingsTextWorkbook.Path, copy, true);
-                ResearchTextWorkbookTests.Rewrite(copy, "D2", "設定");
+                ResearchTextWorkbookTests.Rewrite(copy, "AA1", "nl");
+                ResearchTextWorkbookTests.Rewrite(copy, "AA2", "Instellingen");
                 var rows = SettingsTextWorkbook.ReadValidated(copy);
-                Assert.That(rows.Single(r => r.Key == "settings.title").Values["ja"], Is.EqualTo("設定"));
-                Assert.That(GameLanguages.Resolve("EN_us", new[] { "ko", "en" }), Is.EqualTo("en"));
-                Assert.That(GameLanguages.Resolve("ja", new[] { "ko", "en" }), Is.EqualTo("ko"));
-                foreach (var (cell, value) in new[] { ("A3", "settings.title"), ("C2", ""), ("C23", "Keep"),
+                Assert.That(rows.Single(r => r.Key == "settings.title").Values["nl"], Is.EqualTo("Instellingen"));
+                var published = GameLanguages.ReadSupported();
+                Assert.That(GameLanguages.Resolve("EN_us", published), Is.EqualTo("en"));
+                Assert.That(GameLanguages.Resolve("ja-JP", published), Is.EqualTo("ja"));
+                Assert.That(GameLanguages.Resolve("nl", published), Is.EqualTo("ko"));
+                foreach (var (cell, value) in new[] { ("A3", "settings.title"), ("C2", ""), ("D2", ""), ("C23", "Keep"),
                              ("C23", "Keep {1}"), ("C23", "{0}{0}"), ("D1", "EN"), ("C4", "Music\nVolume") })
                 {
                     File.Copy(SettingsTextWorkbook.Path, copy, true);

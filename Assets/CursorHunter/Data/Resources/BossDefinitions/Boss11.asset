@@ -16,8 +16,26 @@ MonoBehaviour:
   bossId: boss.11
   displayName: 식충꽃
   localizedNames:
+  - locale: de
+    text: Venusfliegenfalle
   - locale: en
     text: Venus Flytrap
+  - locale: es
+    text: Venus atrapamoscas
+  - locale: fr
+    text: Plante carnivore
+  - locale: it
+    text: Pianta carnivora
+  - locale: ja
+    text: "\u30CF\u30A8\u30C8\u30EA\u30BD\u30A6"
+  - locale: pt-br
+    text: "Planta carn\xEDvora"
+  - locale: ru
+    text: "\u041C\u0443\u0445\u043E\u043B\u043E\u0432\u043A\u0430"
+  - locale: zh-hans
+    text: "\u98DF\u866B\u82B1"
+  - locale: zh-hant
+    text: "\u98DF\u87F2\u82B1"
   visualPrefab: {fileID: 720849349345110891, guid: c26b22afbc6094c16bebe61570fcfc5c, type: 3}
   maxHealth: 34500
   moveSpeed: 0.6

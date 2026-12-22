@@ -16,8 +16,26 @@ MonoBehaviour:
   bossId: boss.19
   displayName: 해골전사
   localizedNames:
+  - locale: de
+    text: Skelettkrieger
   - locale: en
     text: Skeleton Warrior
+  - locale: es
+    text: Guerrero esqueleto
+  - locale: fr
+    text: Guerrier squelette
+  - locale: it
+    text: Guerriero scheletro
+  - locale: ja
+    text: "\u9AB8\u9AA8\u6226\u58EB"
+  - locale: pt-br
+    text: Guerreiro esqueleto
+  - locale: ru
+    text: "\u0412\u043E\u0438\u043D-\u0441\u043A\u0435\u043B\u0435\u0442"
+  - locale: zh-hans
+    text: "\u9AB7\u9AC5\u6218\u58EB"
+  - locale: zh-hant
+    text: "\u9AB7\u9ACF\u6230\u58EB"
   visualPrefab: {fileID: 8184650464135539371, guid: dc82b4de80bbd483c85ed7657c9d5c48, type: 3}
   maxHealth: 265000
   moveSpeed: 0.6

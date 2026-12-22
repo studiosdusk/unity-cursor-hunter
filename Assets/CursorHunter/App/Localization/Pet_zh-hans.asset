@@ -1,0 +1,127 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Pet_zh-hans
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: zh-hans
+  m_SharedData: {fileID: 11400000, guid: 1a63deaca24424bdbaca32d47f8b47af, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 166715392
+    m_Localized: "\u5E7C\u9F99"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715393
+    m_Localized: "\u5C0F\u5154"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715394
+    m_Localized: "\u5C0F\u706B\u82D7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715395
+    m_Localized: "\u5C0F\u624B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715396
+    m_Localized: "\u51E4\u51F0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715397
+    m_Localized: "\u5C0F\u6B7B\u795E"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715398
+    m_Localized: "\u9B54\u6CD5\u4E66"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715399
+    m_Localized: "\u5BA0\u7269"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715400
+    m_Localized: "\u83B7\u5F97\u5BA0\u7269\uFF01"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715401
+    m_Localized: "\u5BA0\u7269\u5C5E\u6027"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715402
+    m_Localized: "\u653B\u51FB\u529B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715403
+    m_Localized: "\u653B\u51FB\u901F\u5EA6"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715404
+    m_Localized: "\u6BCF{0}\u79D2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715405
+    m_Localized: "\u5728\u666E\u901A\u6218\u6597\u4E2D\u6253\u7834\u9F99\u86CB"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715406
+    m_Localized: "\u5B8C\u6210\u6240\u6709\u666E\u901A\u7814\u7A76"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715407
+    m_Localized: "\u67E5\u770B\u9F99\u86CB\u7814\u7A76"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715408
+    m_Localized: "\u5B9D\u77F3\u4E0D\u8DB3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289984
+    m_Localized: "\u9A6F\u670D"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715410
+    m_Localized: "\u9F99\u86CB\u7814\u7A76"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289985
+    m_Localized: "\u653B\u51FB\u76EE\u6807"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289986
+    m_Localized: "\u79FB\u52A8\u901F\u5EA6"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289987
+    m_Localized: "\u5728\u4E0B\u4E00\u573A\u666E\u901A\u6218\u6597\u4E2D\u6253\u7834\u9F99\u86CB\uFF0C\u5373\u53EF\u5B75\u51FA\u5E7C\u9F99\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289988
+    m_Localized: "\u4EF7\u683C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289989
+    m_Localized: "\u5236\u4F5C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289990
+    m_Localized: "\u611F\u8C22\u4F60\u4E0E\u6211\u4EEC\u4E00\u540C\u5192\u9669\uFF01"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289991
+    m_Localized: "\u9F99\u86CB"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

@@ -54,11 +54,14 @@ namespace CursorHunter.Progression
             localizedDescription = new LocalizedString("TraitCard", card.presentation.textKey + ".description");
             localizedTitle.StringChanged += SetTitle;
             localizedDescription.StringChanged += SetDescription;
+            if (card.gameplay.effectKind == TraitCardEffectKind.PiggyBank)
+                LocalizationCatalog.Changed += RefreshRemaining;
             tween = TooltipSway.Play(tooltipPanel, baseRotation);
         }
 
         public void Hide()
         {
+            LocalizationCatalog.Changed -= RefreshRemaining;
             if (localizedTitle != null) localizedTitle.StringChanged -= SetTitle;
             if (localizedDescription != null) localizedDescription.StringChanged -= SetDescription;
             localizedTitle = localizedDescription = null;
@@ -73,6 +76,9 @@ namespace CursorHunter.Progression
         private void OnDestroy() => Hide();
 
         private void SetTitle(string value) { if (title != null) title.text = value ?? string.Empty; }
+
+        // Unity's string can arrive before the catalog switches the remaining-payment suffix.
+        private void RefreshRemaining() => localizedDescription?.RefreshString();
 
         private void SetDescription(string value)
         {

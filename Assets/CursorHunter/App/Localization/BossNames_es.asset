@@ -1,0 +1,103 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: BossNames_es
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: es
+  m_SharedData: {fileID: 11400000, guid: 81b4be50c23ea4b9d8eca0dad8abe8ad, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 166715392
+    m_Localized: "Toc\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104000
+    m_Localized: Seta venenosa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104001
+    m_Localized: Hada de nieve
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104002
+    m_Localized: "G\xF3lem"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104003
+    m_Localized: Caja de Pandora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104004
+    m_Localized: "Esp\xEDritu de la vela"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104005
+    m_Localized: Flor bomba
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104006
+    m_Localized: Cactus espinoso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104007
+    m_Localized: Hormiga obrera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104008
+    m_Localized: Mantis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104009
+    m_Localized: Venus atrapamoscas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104010
+    m_Localized: Mosca ojona
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104011
+    m_Localized: "Lib\xE9lula mec\xE1nica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104012
+    m_Localized: "Avispa demon\xEDaca"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104013
+    m_Localized: "Ara\xF1a venenosa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104014
+    m_Localized: "Escorpi\xF3n de piedra"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104015
+    m_Localized: "G\xF3lem de madera"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104016
+    m_Localized: Pirata fantasma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104017
+    m_Localized: Guerrero esqueleto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104018
+    m_Localized: Dragoncito
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

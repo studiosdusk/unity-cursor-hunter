@@ -25,12 +25,12 @@ namespace CursorHunter.App.Tests
             try
             {
                 File.Copy(ResultUiTextWorkbook.Path, copy, true);
-                Rewrite(copy, "D1", "ja");
-                Rewrite(copy, "D2", "撤退");
+                Rewrite(copy, "AA1", "nl");
+                Rewrite(copy, "AA2", "Opgegeven");
                 var rows = ResultUiTextWorkbook.ReadRows(copy);
                 Assert.That(rows.Length, Is.GreaterThanOrEqualTo(31));
-                Assert.That(rows.Single(x => x.Key == "ui.result.retired").Values["ja"], Is.EqualTo("撤退"));
-                Assert.That(rows.Single(x => x.Key == "ui.result.boss.clear").Values["ja"], Is.Empty);
+                Assert.That(rows.Single(x => x.Key == "ui.result.retired").Values["nl"], Is.EqualTo("Opgegeven"));
+                Assert.That(rows.Single(x => x.Key == "ui.result.boss.clear").Values["nl"], Is.Empty);
                 Assert.That(rows.Single(x => x.Key == "ui.result.retired").Values["en"], Is.EqualTo("Retired"));
             }
             finally { File.Delete(copy); }

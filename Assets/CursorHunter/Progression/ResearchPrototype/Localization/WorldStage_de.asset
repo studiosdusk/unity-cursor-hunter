@@ -1,0 +1,161 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: WorldStage_de
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: de
+  m_SharedData: {fileID: 11400000, guid: c2ded118033c842c8ae7c6337aa966a6, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 418373632
+    m_Localized: Wald
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426762240
+    m_Localized: Schlachtfeld im Wald
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956544
+    m_Localized: "W\xFCste"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956545
+    m_Localized: "Schlachtfeld in der W\xFCste"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956546
+    m_Localized: Winter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956547
+    m_Localized: Winterliches Schlachtfeld
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956548
+    m_Localized: Strand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956549
+    m_Localized: Schlachtfeld am Strand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956550
+    m_Localized: Weltraum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956551
+    m_Localized: Schlachtfeld im Weltraum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956552
+    m_Localized: Baustelle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956553
+    m_Localized: Schlachtfeld auf der Baustelle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956554
+    m_Localized: Stufen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956555
+    m_Localized: "Gew\xE4hlte Stufe \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956556
+    m_Localized: "Erhaltene EP  \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956557
+    m_Localized: "Monster-LP  \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956558
+    m_Localized: ???
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956559
+    m_Localized: ???
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956560
+    m_Localized: Freischalten  {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956561
+    m_Localized: Zu wenig Bosspunkte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956562
+    m_Localized: Erst die vorige Welt freischalten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956563
+    m_Localized: Bosspunkte  {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2389963694080
+    m_Localized: Kampf starten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2389976276992
+    m_Localized: Raid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956565
+    m_Localized: Startseite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956566
+    m_Localized: Hilfe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956567
+    m_Localized: "Der erste Sieg \xFCber jeden Boss bringt 1 Bosspunkt. Schalte damit
+      die Welten der Reihe nach frei. F\xFCr den Weltraum musst du auch den Boss
+      auf Stufe 17 besiegen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956568
+    m_Localized: Speichern fehlgeschlagen. Versuche es erneut.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16992860889088
+    m_Localized: '[Stufe {0}]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5382585352970240
+    m_Localized: "Monster pro Welle  \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5382585352970241
+    m_Localized: "Alle Edelsteine  \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5382585352970242
+    m_Localized: "Begleiterschaden  \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5382585352970243
+    m_Localized: "F\xE4higkeitsschaden  \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5382585352970244
+    m_Localized: "20 \xB7 Drache muss schl\xFCpfen"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

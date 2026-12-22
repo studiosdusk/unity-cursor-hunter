@@ -1,0 +1,204 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Relic_de
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: de
+  m_SharedData: {fileID: 11400000, guid: fd30bdd5ccbe64e4a9a1609fbbaaf124, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 204464128
+    m_Localized: Roter Trank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047040
+    m_Localized: Schaden normaler Angriffe +25 %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047041
+    m_Localized: Blauer Trank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047042
+    m_Localized: "Schaden aller F\xE4higkeiten +25 %"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047043
+    m_Localized: Monsterfleisch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047044
+    m_Localized: Erhaltene EP +20 %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047045
+    m_Localized: Diebesstiefel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047046
+    m_Localized: Bewegungstempo der Begleiter +30 %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047047
+    m_Localized: "Sch\xFCtzenbogen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047048
+    m_Localized: +30 % Schaden gegen Monster mit weniger als 100 max. LP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047049
+    m_Localized: Kriegerpanzer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047050
+    m_Localized: Normale Kampfdauer +5 s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047051
+    m_Localized: Zauberhut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047052
+    m_Localized: "Angriffsradius der F\xE4higkeiten +20 %"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047053
+    m_Localized: Ring des Mutes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047054
+    m_Localized: Krit. Schadensfaktor +0,5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047055
+    m_Localized: "Gl\xFCcksw\xFCrfel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047056
+    m_Localized: "Ein Effekt pro normalem Kampf\n+10 % EP oder \u22125 % Monster-LP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047057
+    m_Localized: Krakenauge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047058
+    m_Localized: "50 % Chance, ein normales Monster mit h\xF6chstens 30 % LP bei
+      einem Treffer zu t\xF6ten"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047059
+    m_Localized: "Vierbl\xE4ttriges Kleeblatt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047060
+    m_Localized: "2 % Chance auf doppelte Edelsteine f\xFCr besiegte Monster und
+      Bosse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047061
+    m_Localized: Antikes Buch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047062
+    m_Localized: "Edelsteinkosten f\xFCr Forschung \u22127 %"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047063
+    m_Localized: Abenteurertasche
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047064
+    m_Localized: "Mit dieser Tasche erh\xE4ltst du alle 5 Stufen 1 zus\xE4tzlichen
+      Talentpunkt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047065
+    m_Localized: Kompass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047066
+    m_Localized: EP- und Edelsteinmultiplikatoren im normalen Kampf +10 %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047067
+    m_Localized: Megafon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047068
+    m_Localized: "Zeit zwischen Monsterwellen \u221210 %"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047069
+    m_Localized: Fernrohr
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047070
+    m_Localized: Fundchance pro fehlendem Relikt +0,05 Prozentpunkte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047071
+    m_Localized: Stein
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047072
+    m_Localized: +20 % Schaden beim ersten Treffer gegen normale Monster mit vollen
+      LP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047073
+    m_Localized: Regenbogenfeder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047074
+    m_Localized: "Krit. Chance beim Fund +1 Prozentpunkt\nDanach +1 pro Stufe, h\xF6chstens
+      +20 Prozentpunkte"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047075
+    m_Localized: Waage des Urteils
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047076
+    m_Localized: Schadensfaktor gegen Bosse +0,5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047077
+    m_Localized: Schatztruhe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047078
+    m_Localized: "Edelsteine f\xFCr besiegte normale Monster +20 %"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10204089177595904
+    m_Localized: Reliktsammlung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10204089177595905
+    m_Localized: Im Besitz {0:00} / {1:00}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10204089177595906
+    m_Localized: Unentdecktes Relikt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10204089177595907
+    m_Localized: NEU
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

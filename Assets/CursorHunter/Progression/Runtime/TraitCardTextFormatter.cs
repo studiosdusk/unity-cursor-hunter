@@ -94,7 +94,7 @@ namespace CursorHunter.Progression
             return true;
         }
 
-        private static readonly Regex Numbers = new Regex(@"\d+(?:\.\d+)?%?");
+        private static readonly Regex Numbers = new Regex(@"\d+(?:\.\d+)?(?:[ \u00A0\u202F]?%)?");
 
         /// <summary>Wraps every number (and its trailing percent sign) of an already formatted text in a color tag.</summary>
         public static string HighlightNumbers(string text, string htmlColor)

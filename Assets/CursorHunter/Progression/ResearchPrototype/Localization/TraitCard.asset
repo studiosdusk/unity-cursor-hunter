@@ -16,6 +16,15 @@ MonoBehaviour:
   m_Tables:
   - {fileID: 11400000, guid: 49816e911955e4fbc95f391fe54916ac, type: 2}
   - {fileID: 11400000, guid: 7255c15b1075d4e9482d8aa7f76ac626, type: 2}
+  - {fileID: 11400000, guid: a39b6b1a9a37549a4acff339ec1a77fd, type: 2}
+  - {fileID: 11400000, guid: 8e5db1b10e7934162b62d77451c69ffd, type: 2}
+  - {fileID: 11400000, guid: 58dadd13996b64a9cbf4b83b89ba7d8e, type: 2}
+  - {fileID: 11400000, guid: d7d09fc894cac446ea06f4272ec9b063, type: 2}
+  - {fileID: 11400000, guid: 49585a141db514a9198abad51b1d4fb3, type: 2}
+  - {fileID: 11400000, guid: e9548e03d509240ccaf01990f5719a90, type: 2}
+  - {fileID: 11400000, guid: 803953102eaaa4b51a7656f0a5c54258, type: 2}
+  - {fileID: 11400000, guid: 844e5b236f3544275acf280307d157cd, type: 2}
+  - {fileID: 11400000, guid: f27e2eb3097e44192b66bd2393fad1da, type: 2}
   m_Extensions: []
   m_Group: String Table
   references:

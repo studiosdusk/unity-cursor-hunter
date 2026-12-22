@@ -16,8 +16,26 @@ MonoBehaviour:
   bossId: boss.05
   displayName: 판도라 상자
   localizedNames:
+  - locale: de
+    text: "B\xFCchse der Pandora"
   - locale: en
     text: "Pandora\u2019s Box"
+  - locale: es
+    text: Caja de Pandora
+  - locale: fr
+    text: "Bo\xEEte de Pandore"
+  - locale: it
+    text: Vaso di Pandora
+  - locale: ja
+    text: "\u30D1\u30F3\u30C9\u30E9\u306E\u7BB1"
+  - locale: pt-br
+    text: Caixa de Pandora
+  - locale: ru
+    text: "\u042F\u0449\u0438\u043A \u041F\u0430\u043D\u0434\u043E\u0440\u044B"
+  - locale: zh-hans
+    text: "\u6F58\u591A\u62C9\u9B54\u76D2"
+  - locale: zh-hant
+    text: "\u6F58\u591A\u62C9\u9B54\u76D2"
   visualPrefab: {fileID: 2625415614136960199, guid: 947519fa8f8194135b34e788dd766e0e, type: 3}
   maxHealth: 6800
   moveSpeed: 1

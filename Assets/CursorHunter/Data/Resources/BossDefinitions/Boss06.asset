@@ -16,8 +16,26 @@ MonoBehaviour:
   bossId: boss.06
   displayName: 촛불정령
   localizedNames:
+  - locale: de
+    text: Kerzengeist
   - locale: en
     text: Candle Spirit
+  - locale: es
+    text: "Esp\xEDritu de la vela"
+  - locale: fr
+    text: Esprit de la bougie
+  - locale: it
+    text: Spirito della candela
+  - locale: ja
+    text: "\u308D\u3046\u305D\u304F\u306E\u7CBE"
+  - locale: pt-br
+    text: "Esp\xEDrito da vela"
+  - locale: ru
+    text: "\u0414\u0443\u0445 \u0441\u0432\u0435\u0447\u0438"
+  - locale: zh-hans
+    text: "\u70DB\u706B\u7CBE\u7075"
+  - locale: zh-hant
+    text: "\u71ED\u706B\u7CBE\u9748"
   visualPrefab: {fileID: 5015741243905073674, guid: c7281a8eb6bbc4717b8acc7a6e2a1abb, type: 3}
   maxHealth: 9400
   moveSpeed: 0.6

@@ -92,17 +92,17 @@ namespace CursorHunter.App
                 if (saveRequested) yield return null;
                 var locales = LocalizationSettings.AvailableLocales;
                 var fallback = locales.GetLocale(GameLanguages.Default);
-                if (fallback != null && !LocalizationCatalog.IsLoaded(GameLanguages.Default))
+                if (fallback != null && !LocalizationCatalog.IsPrepared(GameLanguages.Default))
                     yield return LocalizationCatalog.Prepare(fallback);
 
                 while (true)
                 {
                     string code = requested;
                     var locale = locales.GetLocale(code);
-                    if (locale != null && !LocalizationCatalog.IsLoaded(code))
+                    if (locale != null && !LocalizationCatalog.IsPrepared(code))
                         yield return LocalizationCatalog.Prepare(locale);
                     if (requested != code) continue;
-                    if (locale == null || !LocalizationCatalog.IsLoaded(code))
+                    if (locale == null || !LocalizationCatalog.IsPrepared(code))
                     {
                         if (!saveRequested && code != GameLanguages.Default)
                         {

@@ -1,0 +1,101 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Combat_pt-br
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: pt-br
+  m_SharedData: {fileID: 11400000, guid: d28f9760c70c6489ab57b718b92524a8, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 149938176
+    m_Localized: Desistir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938177
+    m_Localized: "M\xC1X."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938178
+    m_Localized: +{0} pontos de talento ao fim desta batalha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938179
+    m_Localized: "+{1} pontos de talento no n\xEDvel {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938180
+    m_Localized: "N\xEDvel m\xE1ximo atingido"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938181
+    m_Localized: +{0}% de EXP nesta batalha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938182
+    m_Localized: "\u2212{0}% de vida dos monstros nesta batalha"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938183
+    m_Localized: "Total {0}   Chefe {1} \xB7 {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938184
+    m_Localized: 'Tempo restante {0} s
+
+      Abates {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938185
+    m_Localized: Granadas +{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938186
+    m_Localized: Batalha interrompida
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938187
+    m_Localized: "Batalha conclu\xEDda"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938188
+    m_Localized: 'Recompensas extras '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938189
+    m_Localized: "Dura\xE7\xE3o {0} s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938190
+    m_Localized: Monstros derrotados {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938191
+    m_Localized: Granadas +{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938192
+    m_Localized: Dano total {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938193
+    m_Localized: Ver agora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938194
+    m_Localized: Nenhuma recompensa obtida.
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

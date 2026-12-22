@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Tutorial_pt-br
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: pt-br
+  m_SharedData: {fileID: 11400000, guid: 961ecdd33950942c5a5125da8a505657, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 242212864
+    m_Localized: Batalha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795776
+    m_Localized: "Passe o cursor sobre os monstros para atacar automaticamente os
+      que estiverem ao alcance.\n\nDerrote monstros para ganhar gemas e EXP. Voc\xEA
+      recebe as recompensas no fim da batalha.\n\nNas incurs\xF5es, derrote o chefe
+      antes que o tempo acabe."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795777
+    m_Localized: "Rel\xEDquias"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795778
+    m_Localized: "Ao derrotar monstros em batalhas normais, h\xE1 uma pequena chance
+      de descobrir uma rel\xEDquia.\n\nVoc\xEA pode obter at\xE9 uma rel\xEDquia
+      por batalha.\n\nVeja aqui suas rel\xEDquias. Os efeitos valem a partir da pr\xF3xima
+      batalha."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795779
+    m_Localized: Pesquisa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795780
+    m_Localized: "Use as gemas obtidas em batalha para pesquisar.\n\nConclua as pesquisas
+      anteriores conectadas para liberar os pr\xF3ximos n\xF3s.\n\nA pesquisa fortalece
+      o cursor e desbloqueia habilidades e monstros."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795781
+    m_Localized: Talentos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795782
+    m_Localized: "Ao subir de n\xEDvel com a EXP de batalha, voc\xEA ganha 1 ponto
+      de talento e 1 troca de carta.\n\nGaste pontos para revelar cartas e escolha
+      uma entre at\xE9 tr\xEAs. Os talentos obtidos s\xE3o permanentes.\n\nUse uma
+      troca para substituir uma carta revelada por outra."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795783
+    m_Localized: Fase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795784
+    m_Localized: "Ganhe 1 ponto de chefe ao derrotar cada chefe pela primeira vez.\n\nUse
+      os pontos para liberar os mundos em ordem. O espa\xE7o tamb\xE9m exige derrotar
+      o chefe da fase 17.\n\nEnfrente monstros e chefes no mundo escolhido."
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

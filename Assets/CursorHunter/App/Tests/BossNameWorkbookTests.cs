@@ -42,8 +42,8 @@ namespace CursorHunter.App.Tests
             File.Copy(BossNameWorkbook.AssetPath, _path);
             EditSheet(doc =>
             {
-                SetCell(Row(doc, 4), "E4", "JA"); SetCell(Row(doc, 5), "E5", "森の守護者");
-                SetCell(Row(doc, 4), "AA4", "zh-Hans"); SetCell(Row(doc, 5), "AA5", "森林守卫");
+                SetCell(Row(doc, 4), "Z4", "NL"); SetCell(Row(doc, 5), "Z5", "Boswachter");
+                SetCell(Row(doc, 4), "AA4", "zh-Latn"); SetCell(Row(doc, 5), "AA5", "Senlin Shouwei");
                 SetCell(Row(doc, 4), "AB4", "zh"); SetCell(Row(doc, 5), "AB5", "森林守衛");
                 SetCell(Row(doc, 5), "D5", "Forest Guardian");
             });
@@ -51,13 +51,13 @@ namespace CursorHunter.App.Tests
             Assert.That(count, Is.EqualTo(1));
             BossDefinition boss = _bosses[0];
             Assert.That(boss.GetDisplayName("en-US"), Is.EqualTo("Forest Guardian"));
-            Assert.That(boss.GetDisplayName("ja_JP"), Is.EqualTo("森の守護者"));
-            Assert.That(boss.GetDisplayName("ZH-hans-CN"), Is.EqualTo("森林守卫"));
-            Assert.That(boss.GetDisplayName("zh-Hant-TW"), Is.EqualTo("森林守衛"));
-            Assert.That(boss.GetDisplayName("fr"), Is.EqualTo(boss.DefaultDisplayName));
-            Assert.That(_bosses[1].GetDisplayName("ja"), Is.EqualTo(_bosses[1].DefaultDisplayName));
-            LocalizationCatalog.SetLanguage("ja");
-            Assert.That(boss.DisplayName, Is.EqualTo("森の守護者"));
+            Assert.That(boss.GetDisplayName("nl_NL"), Is.EqualTo("Boswachter"));
+            Assert.That(boss.GetDisplayName("ZH-latn-CN"), Is.EqualTo("Senlin Shouwei"));
+            Assert.That(boss.GetDisplayName("zh-MO"), Is.EqualTo("森林守衛"));
+            Assert.That(boss.GetDisplayName("sv"), Is.EqualTo(boss.DefaultDisplayName));
+            Assert.That(_bosses[1].GetDisplayName("nl"), Is.EqualTo(_bosses[1].DefaultDisplayName));
+            LocalizationCatalog.SetLanguage("nl");
+            Assert.That(boss.DisplayName, Is.EqualTo("Boswachter"));
             Assert.That(BossNameWorkbook.TryApply(_path, _bosses, out count, out error), Is.True, error);
             Assert.That(count, Is.Zero);
         }
@@ -114,8 +114,8 @@ namespace CursorHunter.App.Tests
                 SetCell(Row(doc, 5), "C5", "적용되면 안 되는 이름");
                 if (problem == "duplicate-locale") SetCell(Row(doc, 4), "E4", "EN");
                 if (problem == "invalid-locale") SetCell(Row(doc, 4), "E4", "영어");
-                if (problem == "missing-ko") SetCell(Row(doc, 4), "C4", "ja");
-                if (problem == "missing-locale") SetCell(Row(doc, 24), "E24", "No header");
+                if (problem == "missing-ko") SetCell(Row(doc, 4), "C4", "nl");
+                if (problem == "missing-locale") SetCell(Row(doc, 24), "AA24", "No header");
                 if (problem == "translation-formula") SetCell(Row(doc, 24), "D24", "Formula").Add(new XElement(Ns + "f", "D5"));
                 if (problem == "translation-too-long") SetCell(Row(doc, 24), "D24", new string('a', 81));
             });
@@ -145,8 +145,14 @@ namespace CursorHunter.App.Tests
         {
             var rows = BossNameWorkbook.ReadRows(BossNameWorkbook.AssetPath);
             Assert.That(rows.Length, Is.EqualTo(20));
+            var published = GameLanguages.ReadSupported();
             foreach (var row in rows)
-                Assert.That(_bosses.Single(x => x.BossId == row.Id).DisplayName, Is.EqualTo(row.Name));
+            {
+                var boss = _bosses.Single(x => x.BossId == row.Id);
+                Assert.That(boss.DisplayName, Is.EqualTo(row.Name));
+                foreach (string code in published)
+                    Assert.That(boss.GetDisplayName(code), Is.EqualTo(row.Names[code]), row.Id + " " + code);
+            }
         }
 
         [TestCase(false)]

@@ -1,0 +1,202 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Relic_it
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: it
+  m_SharedData: {fileID: 11400000, guid: fd30bdd5ccbe64e4a9a1609fbbaaf124, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 204464128
+    m_Localized: Pozione rossa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047040
+    m_Localized: "Danni dell\u2019attacco base +25%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047041
+    m_Localized: Pozione blu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047042
+    m_Localized: "Danni di tutte le abilit\xE0 +25%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047043
+    m_Localized: Carne di mostro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047044
+    m_Localized: ESP ottenuta +20%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047045
+    m_Localized: Scarpe del ladro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047046
+    m_Localized: Movimento dei compagni +30%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047047
+    m_Localized: "Arco dell\u2019arciere"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047048
+    m_Localized: Danni +30% contro i mostri con meno di 100 punti vita massimi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047049
+    m_Localized: Armatura del guerriero
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047050
+    m_Localized: Durata battaglia normale +5 s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047051
+    m_Localized: Cappello del mago
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047052
+    m_Localized: "Raggio d\u2019attacco delle abilit\xE0 +20%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047053
+    m_Localized: Anello del valore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047054
+    m_Localized: Moltiplicatore danni critici +0,5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047055
+    m_Localized: Dado fortunato
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047056
+    m_Localized: "Un effetto per battaglia normale\nESP +10% o vita dei mostri \u22125%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047057
+    m_Localized: Occhio del kraken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047058
+    m_Localized: "50% di probabilit\xE0 di eliminare sul colpo un mostro normale
+      con il 30% di vita o meno"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047059
+    m_Localized: Quadrifoglio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047060
+    m_Localized: "2% di probabilit\xE0 di raddoppiare le gemme dei mostri o boss
+      sconfitti"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047061
+    m_Localized: Libro antico
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047062
+    m_Localized: "Costo in gemme delle ricerche \u22127%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047063
+    m_Localized: "Borsa dell\u2019avventuriero"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047064
+    m_Localized: "Finch\xE9 la possiedi, +1 punto talento ogni 5 livelli"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047065
+    m_Localized: Bussola
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047066
+    m_Localized: Moltiplicatori di ESP e gemme nelle battaglie normali +10%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047067
+    m_Localized: Megafono
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047068
+    m_Localized: "Intervallo di comparsa dei mostri \u221210%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047069
+    m_Localized: Telescopio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047070
+    m_Localized: Prob. di ottenere ogni reliquia mancante +0,05 p.p.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047071
+    m_Localized: Pietra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047072
+    m_Localized: Danni del primo colpo +20% contro i mostri normali con vita piena
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047073
+    m_Localized: Piuma arcobaleno
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047074
+    m_Localized: Prob. di critico +1 p.p. alla scoperta e a ogni livello successivo,
+      fino a +20 p.p.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047075
+    m_Localized: Bilancia del giudizio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047076
+    m_Localized: Moltiplicatore danni ai boss +0,5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047077
+    m_Localized: Forziere
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217047078
+    m_Localized: Gemme dai mostri normali sconfitti +20%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10204089177595904
+    m_Localized: Collezione di reliquie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10204089177595905
+    m_Localized: Ottenute {0:00} / {1:00}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10204089177595906
+    m_Localized: Reliquia da scoprire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10204089177595907
+    m_Localized: NUOVA
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

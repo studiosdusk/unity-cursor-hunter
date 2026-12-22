@@ -1,0 +1,1085 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Common_es
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: es
+  m_SharedData: {fileID: 11400000, guid: 1c8ff26d4a2144774b1d48c5c5d7d454, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 154132480
+    m_Localized: "Investigaci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132481
+    m_Localized: Reliquias
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132482
+    m_Localized: Talentos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132483
+    m_Localized: Mundo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132484
+    m_Localized: Campo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132485
+    m_Localized: Jefe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132486
+    m_Localized: Ajustes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132487
+    m_Localized: Iniciar caza
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132488
+    m_Localized: "Incursi\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132489
+    m_Localized: Reiniciar progreso de jefes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132490
+    m_Localized: No se pudo cambiar el idioma. Vuelve a intentarlo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132491
+    m_Localized: Aceptar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132492
+    m_Localized: No se pudo cargar tu progreso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132493
+    m_Localized: 'No se pudo leer parte de los datos.
+
+      Tu partida se ha conservado.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132494
+    m_Localized: "Esta versi\xF3n no admite tu partida guardada.\n\xC1brela con una
+      versi\xF3n compatible del juego."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132495
+    m_Localized: Volver a cargar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132496
+    m_Localized: "No se pudo guardar el estado inicial.\nPulsa \xABVolver a cargar\xBB
+      para reintentarlo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132497
+    m_Localized: Talentos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132498
+    m_Localized: Atributos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132499
+    m_Localized: Habilidades
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132500
+    m_Localized: Monstruos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132501
+    m_Localized: "Informaci\xF3n del juego"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132502
+    m_Localized: Copiar JSON
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132503
+    m_Localized: Gemas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132504
+    m_Localized: Volver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132505
+    m_Localized: Reiniciar todo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132506
+    m_Localized: Reiniciar nodo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132507
+    m_Localized: Mejorar / Desbloquear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132508
+    m_Localized: Cerrar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132509
+    m_Localized: Poder de ataque
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132510
+    m_Localized: Alcance de ataque
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132511
+    m_Localized: Intervalo de ataque
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132512
+    m_Localized: "Cr\xEDtico"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132513
+    m_Localized: "Multiplicador de da\xF1o a jefes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132514
+    m_Localized: "Duraci\xF3n del combate normal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132515
+    m_Localized: Mascota
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132516
+    m_Localized: "Investigaci\xF3n de atributos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132517
+    m_Localized: Arrastra para explorar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132518
+    m_Localized: Disponible
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132519
+    m_Localized: Comprado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132520
+    m_Localized: Bloqueado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132521
+    m_Localized: Mejora seleccionada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132522
+    m_Localized: "Investigaci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132523
+    m_Localized: Reliquias
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132524
+    m_Localized: Probar reliquia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132525
+    m_Localized: Terminar prueba de reliquia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132526
+    m_Localized: Herramientas de prueba
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132527
+    m_Localized: Prueba de progreso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132528
+    m_Localized: "A\xF1ade gemas y comprueba qu\xE9 nodos de investigaci\xF3n se
+      habilitan."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132529
+    m_Localized: "A\xF1adir todos los tipos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132530
+    m_Localized: "A\xF1adir por tipo de gema"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132531
+    m_Localized: Control de progreso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132532
+    m_Localized: Vaciar saldo de gemas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132533
+    m_Localized: Recuperar todas las gemas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132534
+    m_Localized: "Ignorar requisitos \xB7 No"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132535
+    m_Localized: "Ignorar requisitos \xB7 S\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132536
+    m_Localized: "Completar toda la investigaci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132537
+    m_Localized: "Prueba de obtenci\xF3n de reliquias"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132538
+    m_Localized: "A\xF1adir reliquia"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132539
+    m_Localized: Quitar reliquia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132540
+    m_Localized: "Introduce un n\xFAmero del 1 al 20 para ver la animaci\xF3n en
+      la pesta\xF1a Reliquias."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132541
+    m_Localized: "Recuperar las gemas conserva la investigaci\xF3n. Reiniciar todo
+      tambi\xE9n la borra."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132542
+    m_Localized: "+ A\xF1adir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132543
+    m_Localized: Atributos de combate actuales
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132544
+    m_Localized: Poder de ataque
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132545
+    m_Localized: Alcance de ataque
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132546
+    m_Localized: Intervalo de ataque
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132547
+    m_Localized: "Prob. de cr\xEDtico"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132548
+    m_Localized: "Multiplicador de da\xF1o a jefes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132549
+    m_Localized: "Duraci\xF3n del combate normal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132550
+    m_Localized: Atributo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132551
+    m_Localized: "N\xFAcleo de investigaci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132552
+    m_Localized: "{0} \xB7 Valor base"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132553
+    m_Localized: "{0} \xB7 Mejora {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132554
+    m_Localized: "{0} \xB7 Da\xF1o {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132555
+    m_Localized: "{0} \xB7 \xC1rea {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132556
+    m_Localized: "{0} \xB7 Golpe m\xFAltiple {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132557
+    m_Localized: "{0} \xB7 Recarga"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132558
+    m_Localized: "{0} \xB7 M\xE1s apariciones"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132559
+    m_Localized: "{0} \xB7 M\xE1s apariciones"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132560
+    m_Localized: Desbloquea primero {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132561
+    m_Localized: Puede aparecer en combate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132562
+    m_Localized: "Activa el nodo central para abrir cuatro v\xEDas de investigaci\xF3n.
+      Cumple los requisitos y gasta gemas para avanzar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132563
+    m_Localized: "Aumenta la duraci\xF3n de los combates normales."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132564
+    m_Localized: "Aumenta el da\xF1o del ataque b\xE1sico."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132565
+    m_Localized: "Ampl\xEDa el alcance del ataque b\xE1sico."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132566
+    m_Localized: Reduce la espera para volver a atacar al mismo objetivo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132567
+    m_Localized: "Aumenta la probabilidad de cr\xEDtico."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132568
+    m_Localized: "Aumenta el da\xF1o a los jefes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132569
+    m_Localized: "Un tornado golpea varias veces a los monstruos de su \xE1rea."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132570
+    m_Localized: "Un potente disparo da\xF1a al objetivo y a los monstruos cercanos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132571
+    m_Localized: Un rayo golpea a un objetivo al azar y a los monstruos cercanos.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132572
+    m_Localized: Lanza un proyectil de fuego a los monstruos.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132573
+    m_Localized: "Un orbe m\xE1gico recorre el campo y da\xF1a a los monstruos que
+      toca."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132574
+    m_Localized: "Un l\xE1ser da\xF1a a los monstruos que toca."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132575
+    m_Localized: Un dragoncito te sigue y ataca a los monstruos cercanos.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132576
+    m_Localized: Mejora el efecto de la habilidad.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132577
+    m_Localized: "Aumenta el da\xF1o de la mascota sin depender de tu poder de ataque."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132578
+    m_Localized: "Aumenta el da\xF1o de la habilidad sin depender de tu poder de
+      ataque."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132579
+    m_Localized: "Ampl\xEDa el \xE1rea de la habilidad sin afectar al alcance del
+      ataque b\xE1sico."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132580
+    m_Localized: "La mascota puede golpear a m\xE1s monstruos con un solo ataque."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132581
+    m_Localized: Reduce la espera para volver a usar la habilidad.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132582
+    m_Localized: "Aplica el efecto de la investigaci\xF3n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132583
+    m_Localized: "Conecta las cuatro v\xEDas iniciales"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132584
+    m_Localized: Obtener mascota
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132585
+    m_Localized: Valor base
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132586
+    m_Localized: Desbloquear habilidad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132587
+    m_Localized: Desbloquear monstruo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132588
+    m_Localized: "Da\xF1o +{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132589
+    m_Localized: "\xC1rea +{0}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132590
+    m_Localized: "Objetivos simult\xE1neos +{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132591
+    m_Localized: "M\xE1s apariciones"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132592
+    m_Localized: "Producci\xF3n \xB7 {0} por oleada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132593
+    m_Localized: ' de alcance'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132594
+    m_Localized: ' s'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132595
+    m_Localized: "\xD7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132596
+    m_Localized: s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132597
+    m_Localized: Atributo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132598
+    m_Localized: "Descripci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132599
+    m_Localized: Coste
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132600
+    m_Localized: Disponible
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132601
+    m_Localized: Se puede aprender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132602
+    m_Localized: Se puede desbloquear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132603
+    m_Localized: Se puede mejorar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132604
+    m_Localized: Recursos insuficientes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132605
+    m_Localized: Bloqueado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132606
+    m_Localized: Aprender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132607
+    m_Localized: Desbloquear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132608
+    m_Localized: Mejorar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132609
+    m_Localized: Reiniciar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132610
+    m_Localized: Iniciar combate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132611
+    m_Localized: "Iniciar investigaci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132612
+    m_Localized: Ver detalles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132613
+    m_Localized: Empieza con los talentos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132614
+    m_Localized: Inicia tu primer combate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132615
+    m_Localized: Volver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132616
+    m_Localized: 'Pasa el cursor sobre un icono para ver su efecto y coste.
+
+      Empieza
+      por el nodo central.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132617
+    m_Localized: Haz clic derecho en el icono resaltado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132618
+    m_Localized: "Clic derecho \xB7 Aprender / Mejorar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132619
+    m_Localized: "La exclamaci\xF3n (!) indica que puedes pagar la mejora.\nLee la
+      descripci\xF3n y haz clic derecho para mejorar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132620
+    m_Localized: "Ampl\xEDa el alcance de ataque del cursor.\nHaz clic derecho en
+      el icono para mejorarlo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132621
+    m_Localized: "Desbloquea al dragoncito para que te acompa\xF1e en combate."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132622
+    m_Localized: "Desbloquea el toc\xF3n para que aparezca en tu primer combate."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132623
+    m_Localized: Tornado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132624
+    m_Localized: Tiro a la cabeza
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132625
+    m_Localized: Rayo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132626
+    m_Localized: "Tajo \xEDgneo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132627
+    m_Localized: "Orbe m\xE1gico"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132628
+    m_Localized: "L\xE1ser"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132629
+    m_Localized: Mascota
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132630
+    m_Localized: Dragoncito
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132631
+    m_Localized: "Toc\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132632
+    m_Localized: Abeja reina
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132633
+    m_Localized: Seta venenosa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132634
+    m_Localized: Fantasma enmascarado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132635
+    m_Localized: Soldado acorazado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132636
+    m_Localized: Hada de nieve
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132637
+    m_Localized: Colmena
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132638
+    m_Localized: "G\xF3lem"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132639
+    m_Localized: Capullo floral
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132640
+    m_Localized: Caja de Pandora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132641
+    m_Localized: "Primeros pasos \xB7 {0} / {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132642
+    m_Localized: "Primeros pasos \xB7 Todo listo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132643
+    m_Localized: Inicia tu primer combate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132644
+    m_Localized: "Has completado la investigaci\xF3n necesaria. Vuelve y elige un
+      campo para iniciar tu primer combate."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132645
+    m_Localized: "Contin\xFAa en el men\xFA principal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132646
+    m_Localized: "Aprende los atributos b\xE1sicos para acceder a m\xE1s mejoras.\nTambi\xE9n
+      puedes hacer clic derecho en el icono para aprender."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132647
+    m_Localized: Ver detalles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132648
+    m_Localized: Iniciado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132649
+    m_Localized: Aprendido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132650
+    m_Localized: Desbloqueado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132651
+    m_Localized: Mejorado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132652
+    m_Localized: "Colecci\xF3n de reliquias"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132653
+    m_Localized: "Bonificaci\xF3n actual de prob. de cr\xEDtico +{0} pp"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132654
+    m_Localized: "Investigaci\xF3n de habilidades"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132655
+    m_Localized: "Investigaci\xF3n de monstruos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132656
+    m_Localized: Granate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132657
+    m_Localized: Topacio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132658
+    m_Localized: Amatista
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132659
+    m_Localized: Zafiro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132660
+    m_Localized: Diamante
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132661
+    m_Localized: "Gema de drag\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132662
+    m_Localized: Gema
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132663
+    m_Localized: "Coste \xB7 Visible tras desbloquear"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132664
+    m_Localized: "Gratis en pruebas \xB7 Tienes {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132665
+    m_Localized: "Coste {0}  {1} \xB7 Tienes {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132666
+    m_Localized: Elemento bloqueado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132667
+    m_Localized: "Esta investigaci\xF3n est\xE1 bloqueada.\nCumple los requisitos
+      para ver los detalles."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132668
+    m_Localized: Haz clic derecho en el icono para mejorar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132669
+    m_Localized: Clic derecho para mejorar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132670
+    m_Localized: Ninguna mejora seleccionada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132671
+    m_Localized: No hay nada que mostrar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132672
+    m_Localized: "Activo \xB7 Puedes reiniciar el nodo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132673
+    m_Localized: "Activo \xB7 Reinicia antes las mejoras conectadas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132674
+    m_Localized: Efecto activo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132675
+    m_Localized: Desbloquea primero el requisito previo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132676
+    m_Localized: Derrota primero al jefe requerido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132677
+    m_Localized: Aparece al azar en combate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132678
+    m_Localized: Gemas insuficientes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132679
+    m_Localized: Se puede mejorar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132680
+    m_Localized: Reinicia primero las mejoras conectadas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132681
+    m_Localized: "Investigaci\xF3n reiniciada. Se conserva el nodo inicial."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132682
+    m_Localized: Desbloquear monstruo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132683
+    m_Localized: "M\xE1s monstruos por oleada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132684
+    m_Localized: Mascota
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132685
+    m_Localized: Mejora de mascota
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132686
+    m_Localized: Mejora de habilidad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132687
+    m_Localized: "\xDAltimo nivel \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132688
+    m_Localized: "Empieza en el centro, cumple los requisitos y gasta gemas para
+      avanzar por las cuatro v\xEDas de investigaci\xF3n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132689
+    m_Localized: "Fija el l\xEDmite de tiempo del combate normal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132690
+    m_Localized: "Aumenta el da\xF1o del ataque b\xE1sico."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132691
+    m_Localized: "Ampl\xEDa el alcance del ataque b\xE1sico."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132692
+    m_Localized: Reduce la espera para volver a atacar al mismo objetivo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132693
+    m_Localized: "Aumenta la probabilidad de cr\xEDtico."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132694
+    m_Localized: "Aumenta el da\xF1o a los jefes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132695
+    m_Localized: "Aumenta la duraci\xF3n de los combates normales."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132696
+    m_Localized: "Un tornado golpea varias veces a los monstruos de su \xE1rea. Se
+      activa autom\xE1ticamente al aprenderla."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132697
+    m_Localized: "Un potente disparo da\xF1a al objetivo y a los monstruos cercanos.
+      Se activa autom\xE1ticamente al aprenderla."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132698
+    m_Localized: "Un rayo golpea a un objetivo al azar y a los monstruos cercanos.
+      Se activa autom\xE1ticamente al aprenderla."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132699
+    m_Localized: "Lanza un proyectil de fuego hacia el cursor para da\xF1ar a los
+      monstruos. Se activa autom\xE1ticamente al aprenderla."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132700
+    m_Localized: "Un orbe m\xE1gico recorre el campo y da\xF1a a los monstruos que
+      toca. Se activa autom\xE1ticamente al aprenderla."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132701
+    m_Localized: "Un l\xE1ser cruza el campo y da\xF1a a los monstruos a su paso.
+      Se activa autom\xE1ticamente al aprenderla."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132702
+    m_Localized: Un dragoncito te sigue y ataca a los monstruos cercanos.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132703
+    m_Localized: "Tras aprenderla, se activa autom\xE1ticamente a partir del siguiente
+      combate."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132704
+    m_Localized: "Aumenta el da\xF1o de la mascota sin depender de tu poder de ataque."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132705
+    m_Localized: "Aumenta el da\xF1o de la habilidad sin depender de tu poder de
+      ataque."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132706
+    m_Localized: "Ampl\xEDa el \xE1rea de la habilidad sin afectar al alcance del
+      ataque b\xE1sico."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132707
+    m_Localized: "La mascota puede golpear a m\xE1s monstruos con un solo ataque."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132708
+    m_Localized: Reduce la espera para volver a usar la habilidad.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132709
+    m_Localized: "Aplica el efecto de la investigaci\xF3n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132710
+    m_Localized: Sin coste
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132711
+    m_Localized: "Coste  Bot\xEDn aleatorio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132712
+    m_Localized: Arrastra para moverte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132713
+    m_Localized: "Habilidades \xB7 Arrastra para explorar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132714
+    m_Localized: "Monstruos \xB7 Arrastra para explorar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132715
+    m_Localized: Sin datos sobre los rasgos del monstruo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132716
+    m_Localized: Cada {0} s desaparece durante {1} s para esquivar ataques.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132717
+    m_Localized: "Cada {0} s recibe un {2}% menos de da\xF1o durante {1} s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132718
+    m_Localized: Se teletransporta a otro lugar cada {0} s.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132719
+    m_Localized: Cada {0} s restaura un {1}% de vida a los aliados cercanos.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132720
+    m_Localized: "Cada {0} s revive a los monstruos ca\xEDdos cercanos con un {1}%
+      de vida."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132721
+    m_Localized: "Su cuerpo y su zona de impacto son peque\xF1os."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132722
+    m_Localized: Su cuerpo y su zona de impacto son grandes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132723
+    m_Localized: Se mueve con rapidez.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132724
+    m_Localized: "Tiene mucha vida y resiste m\xE1s tiempo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132725
+    m_Localized: Se mueve de forma sencilla y no tiene habilidades especiales.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132726
+    m_Localized: "Recompensa \xB7 {0} granates"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132727
+    m_Localized: "Recompensa \xB7 {0} \xD7{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132728
+    m_Localized: " \xB7 {0} \xD7{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132729
+    m_Localized: ' ({0}% de probabilidad)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31311782731776
+    m_Localized: Jugar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31316765564928
+    m_Localized: "Cr\xE9ditos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31316765564929
+    m_Localized: Salir del juego
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31316765564930
+    m_Localized: Desarrollado por
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31316765564931
+    m_Localized: "\xBFSalir del juego?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31316765564932
+    m_Localized: Cancelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686898212233216
+    m_Localized: Recompensas restantes {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686906953162752
+    m_Localized: "Puntos de jefe \xB7 1 por primera victoria"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

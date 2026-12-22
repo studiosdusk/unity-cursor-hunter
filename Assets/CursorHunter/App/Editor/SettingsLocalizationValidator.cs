@@ -62,6 +62,8 @@ namespace CursorHunter.App.Editor
                         if (font != null) LocalizedTypography.ApplyOutline(text);
                         else text.fontSharedMaterial = styles[text].fontSharedMaterial;
                         text.text = value;
+                        var row = text.GetComponentInParent<SettingsMenuRow>();
+                        if (row != null && text == row.Label) row.FitToggleLabel();
                         bool body = text.name == "ConfirmationBody";
                         if (body) SettingsPanelController.FitConfirmation(text);
                         text.ForceMeshUpdate(true, true);
@@ -76,7 +78,6 @@ namespace CursorHunter.App.Editor
                         foreach (char c in value.Distinct())
                             if (!char.IsWhiteSpace(c) && !text.font.HasCharacter(c, true, true))
                                 reasons.Add($"누락 문자 {c}");
-                        var row = text.GetComponentInParent<SettingsMenuRow>();
                         if (row != null && text == row.Label)
                         {
                             var control = row.ControlBounds;

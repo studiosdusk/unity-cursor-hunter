@@ -1,7 +1,7 @@
 {
   "name": "CursorHunter.Localization.Editor",
   "rootNamespace": "CursorHunter.Data.Editor",
-  "references": ["CursorHunter.Data", "Unity.Localization", "Unity.Localization.Editor"],
+  "references": ["CursorHunter.Data", "Unity.Localization", "Unity.Localization.Editor", "Unity.Addressables.Editor"],
   "includePlatforms": ["Editor"],
   "autoReferenced": false
 }

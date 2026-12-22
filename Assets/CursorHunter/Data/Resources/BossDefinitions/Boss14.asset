@@ -16,8 +16,27 @@ MonoBehaviour:
   bossId: boss.14
   displayName: 악마벌
   localizedNames:
+  - locale: de
+    text: "D\xE4monenwespe"
   - locale: en
     text: Demon Wasp
+  - locale: es
+    text: "Avispa demon\xEDaca"
+  - locale: fr
+    text: "Gu\xEApe d\xE9moniaque"
+  - locale: it
+    text: Vespa demoniaca
+  - locale: ja
+    text: "\u60AA\u9B54\u30D0\u30C1"
+  - locale: pt-br
+    text: "Vespa demon\xEDaca"
+  - locale: ru
+    text: "\u0414\u0435\u043C\u043E\u043D\u0438\u0447\u0435\u0441\u043A\u0430\u044F
+      \u043E\u0441\u0430"
+  - locale: zh-hans
+    text: "\u6076\u9B54\u8702"
+  - locale: zh-hant
+    text: "\u60E1\u9B54\u8702"
   visualPrefab: {fileID: 5584616142698708564, guid: 0c29e4082cb004692991fe754b38a2b1, type: 3}
   maxHealth: 59000
   moveSpeed: 0.6

@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Tutorial_fr
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: fr
+  m_SharedData: {fileID: 11400000, guid: 961ecdd33950942c5a5125da8a505657, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 242212864
+    m_Localized: Combat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795776
+    m_Localized: "Survolez les monstres avec le curseur pour attaquer automatiquement
+      ceux \xE0 port\xE9e.\n\nBattez les monstres pour gagner des gemmes et de l\u2019EXP.
+      Vous recevrez vos r\xE9compenses \xE0 la fin du combat.\n\nEn raid, battez
+      le boss avant la fin du temps imparti."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795777
+    m_Localized: Reliques
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795778
+    m_Localized: "En combat normal, chaque monstre vaincu a une faible chance de
+      laisser une relique.\n\nVous pouvez obtenir une seule relique par combat.\n\nConsultez
+      ici vos reliques. Leurs effets s\u2019appliquent d\xE8s le combat suivant."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795779
+    m_Localized: Recherche
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795780
+    m_Localized: "D\xE9pensez les gemmes gagn\xE9es au combat pour mener des recherches.\n\nTerminez
+      les recherches reli\xE9es au n\u0153ud suivant pour le d\xE9bloquer.\n\nLa
+      recherche renforce le curseur et d\xE9bloque des comp\xE9tences et des monstres."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795781
+    m_Localized: Talents
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795782
+    m_Localized: "Gagnez de l\u2019EXP en combat. Chaque niveau vous rapporte un
+      point de talent et une relance.\n\nD\xE9pensez vos points pour r\xE9v\xE9ler
+      jusqu\u2019\xE0 trois cartes, puis choisissez-en une. Les talents acquis sont
+      permanents.\n\nUtilisez une relance pour remplacer une carte r\xE9v\xE9l\xE9e."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795783
+    m_Localized: Niveau
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795784
+    m_Localized: "Votre premi\xE8re victoire contre chaque boss rapporte 1 point
+      de boss.\n\nUtilisez ces points pour d\xE9bloquer les mondes dans l\u2019ordre.
+      Pour acc\xE9der \xE0 l\u2019espace, battez aussi le boss de niveau 17.\n\nAffrontez
+      les monstres et les boss du monde choisi."
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

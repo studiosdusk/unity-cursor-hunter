@@ -1,0 +1,199 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: TraitCard_es
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: es
+  m_SharedData: {fileID: 11400000, guid: 7755855de6ad148448e4b5258aada6ad, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 363847680
+    m_Localized: Dado de la suerte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6491725824
+    m_Localized: "Tira el dado al acabar el combate. Si sale {face}, EXP \xD7{multiplier}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6495920128
+    m_Localized: Cofre del tesoro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6495920129
+    m_Localized: "Al iniciar un combate normal, hay un {chance}% de probabilidad
+      de encontrar cofres del tesoro \xD7{count}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6495920130
+    m_Localized: "Ojo de \xE1guila"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6495920131
+    m_Localized: Cada {interval} s en combate, un {chance}% de probabilidad de ampliar
+      el alcance del cursor un {bonus}% durante {duration} s.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6495920132
+    m_Localized: "\xA1M\xE1s EXP!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6495920133
+    m_Localized: +{bonus}% de EXP al derrotar monstruos normales.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4349660591284224
+    m_Localized: "Explosi\xF3n en cadena"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4349660603867136
+    m_Localized: "Cada baja tiene un {chance}% de causar una explosi\xF3n devastadora
+      en la zona."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4673629387218944
+    m_Localized: Marca explosiva
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4673629399801856
+    m_Localized: "Marca un monstruo cada {interval} s. Al derrotarlo, provoca una
+      gran explosi\xF3n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4680084836311040
+    m_Localized: "\xA1Cr\xEDtico triple!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4680084840505344
+    m_Localized: "El {chance}% de los golpes cr\xEDticos inflige da\xF1o \xD7{multiplier}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5475564746956800
+    m_Localized: "Frenes\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5475564776316928
+    m_Localized: "Recompensas \xD7{multiplier} por monstruos normales en los \xFAltimos
+      {seconds} s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5479737580314624
+    m_Localized: Zona en llamas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5479737584508928
+    m_Localized: "Zonas de fuego al inicio \xD7{count}. Infligen da\xF1o continuo
+      a los monstruos que las tocan."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5489259841576960
+    m_Localized: "\xA1BUUUUM!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5489259845771264
+    m_Localized: "Coloca hasta {count} bombas al inicio. R\xF3mpelas para provocar
+      grandes explosiones."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5799458825560064
+    m_Localized: "Orbes en \xF3rbita"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5799458829754368
+    m_Localized: "Crea {count} orbes que giran por el borde del \xE1rea de ataque
+      del cursor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5834101121605632
+    m_Localized: 777
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5834101129994240
+    m_Localized: "{chance}% de probabilidad de tener un 100% de cr\xEDtico en este
+      combate."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6113779023601664
+    m_Localized: Cazajefes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6113779031990272
+    m_Localized: "Da\xF1o cr\xEDtico +{bonus}% contra jefes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6124436003479552
+    m_Localized: Hucha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6124436007673856
+    m_Localized: "Cada {count} bajas de monstruos normales, ganas gemas del \xFAltimo
+      jefe derrotado. Hasta 10 veces por combate."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7999760450445312
+    m_Localized: Vista aguda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7999764615389184
+    m_Localized: Alcance de ataque del cursor +{bonus}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985280
+    m_Localized: 'Nivel de talento: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985281
+    m_Localized: Revelar talentos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985282
+    m_Localized: Todos los talentos obtenidos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985283
+    m_Localized: "Revelando\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985284
+    m_Localized: "Obteniendo\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985285
+    m_Localized: 'Cambios restantes: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985286
+    m_Localized: 'Revelar talentos
+
+      {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985287
+    m_Localized: Has obtenido todos los talentos.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985288
+    m_Localized: Elige una carta para obtener su talento.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985289
+    m_Localized: Faltan puntos de talento.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985290
+    m_Localized: No se pudieron cargar o guardar los talentos. Vuelve a intentarlo.
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

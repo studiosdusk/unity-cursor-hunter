@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Tutorial_es
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: es
+  m_SharedData: {fileID: 11400000, guid: 961ecdd33950942c5a5125da8a505657, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 242212864
+    m_Localized: Combate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795776
+    m_Localized: "Mueve el cursor sobre los monstruos para atacar autom\xE1ticamente
+      a los que est\xE9n a su alcance.\n\nDerrota monstruos para ganar gemas y EXP.
+      Recibir\xE1s las recompensas al terminar el combate.\n\nEn las incursiones,
+      derrota al jefe antes de que se agote el tiempo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795777
+    m_Localized: Reliquias
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795778
+    m_Localized: "Al derrotar monstruos en combates normales, tienes una peque\xF1a
+      probabilidad de descubrir una reliquia.\n\nPuedes obtener una sola reliquia
+      por combate.\n\nAqu\xED puedes ver tus reliquias. Sus efectos se activan a
+      partir del siguiente combate."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795779
+    m_Localized: "Investigaci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795780
+    m_Localized: "Usa las gemas obtenidas en combate para investigar.\n\nCompleta
+      las investigaciones previas conectadas para desbloquear los siguientes nodos.\n\nLa
+      investigaci\xF3n mejora el cursor y desbloquea habilidades y monstruos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795781
+    m_Localized: Talentos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795782
+    m_Localized: 'Al subir de nivel con la EXP de combate, ganas 1 punto de talento
+      y 1 cambio de carta.
+
+
+      Gasta puntos para revelar cartas y elige una de
+      hasta tres. Los talentos obtenidos son permanentes.
+
+
+      Usa un cambio para
+      sustituir una carta revelada por otra.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795783
+    m_Localized: Fase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254795784
+    m_Localized: "La primera vez que derrotes a cada jefe ganar\xE1s 1 punto de jefe.\n\nUsa
+      los puntos para desbloquear los mundos en orden. El espacio tambi\xE9n requiere
+      derrotar al jefe de la fase 17.\n\nEn el mundo elegido puedes luchar contra
+      monstruos y jefes."
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

@@ -1,0 +1,257 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Info_fr
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: fr
+  m_SharedData: {fileID: 11400000, guid: d2621eb70e23d4af1bda0952535709e2, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 149938176
+    m_Localized: Infos de jeu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938177
+    m_Localized: Fermer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938178
+    m_Localized: Impossible de charger les infos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938179
+    m_Localized: "Stats et d\xE9blocages actuels. Les cl\xE9s et les ID reprennent
+      les donn\xE9es du jeu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938180
+    m_Localized: "Stats au d\xE9but de ce combat. Les cl\xE9s et les ID reprennent
+      les donn\xE9es du jeu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938181
+    m_Localized: Copier le JSON du combat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938182
+    m_Localized: Tout copier en JSON
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938183
+    m_Localized: "Versions des donn\xE9es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938184
+    m_Localized: "Sch\xE9ma de donn\xE9es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938185
+    m_Localized: "Version d\u2019\xE9quilibrage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938186
+    m_Localized: Stats du joueur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938187
+    m_Localized: "Puissance d\u2019attaque"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938188
+    m_Localized: "Port\xE9e d\u2019attaque"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938189
+    m_Localized: "D\xE9lai entre attaques"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938190
+    m_Localized: Chance de critique
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938191
+    m_Localized: "Multiplicateur de d\xE9g\xE2ts aux boss"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938192
+    m_Localized: "Dur\xE9e du combat normal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938193
+    m_Localized: "R\xE8gles de combat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938194
+    m_Localized: "Multiplicateur de d\xE9g\xE2ts critiques"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938195
+    m_Localized: "Limite de monstres simultan\xE9s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938196
+    m_Localized: Limite par type de monstre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938197
+    m_Localized: "Dur\xE9e du raid"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938198
+    m_Localized: "Stock et disponibilit\xE9 des gemmes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938199
+    m_Localized: "Disponibilit\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938200
+    m_Localized: Stock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938201
+    m_Localized: Monstres
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938202
+    m_Localized: "\xC9tat de d\xE9blocage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938203
+    m_Localized: Monstres par vague
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938204
+    m_Localized: Points de vie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938205
+    m_Localized: "D\xE9lai d\u2019apparition (s)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938206
+    m_Localized: "Grenats par \xE9limination"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938207
+    m_Localized: Monnaie obtenue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938208
+    m_Localized: "Quantit\xE9 obtenue"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938209
+    m_Localized: Chance de butin (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938210
+    m_Localized: "Capacit\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938211
+    m_Localized: "Comp\xE9tences"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938212
+    m_Localized: Effets et butin des reliques
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938213
+    m_Localized: "\xC9tat de collecte"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938214
+    m_Localized: "Chance de base \xE0 l\u2019apparition (%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938215
+    m_Localized: "ID de l\u2019effet"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938216
+    m_Localized: "Valeur de l\u2019effet"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938217
+    m_Localized: Valeur secondaire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938218
+    m_Localized: Progression des recherches
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938219
+    m_Localized: Aucun
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938220
+    m_Localized: Oui
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938221
+    m_Localized: Non
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938222
+    m_Localized: "Cat\xE9gorie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938223
+    m_Localized: "\xC9l\xE9ment (cl\xE9)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938224
+    m_Localized: Valeur actuelle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938225
+    m_Localized: "D\xE9bloqu\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938226
+    m_Localized: "Verrouill\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938227
+    m_Localized: Obtenu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938228
+    m_Localized: Non obtenu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938229
+    m_Localized: "{0}  |  {1}  |  Pr\xE9requis {2}  |  Effet {3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733722890240
+    m_Localized: "Par d\xE9faut"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733735473152
+    m_Localized: "Gratuit en test \xB7 Co\xFBt normal {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733735473153
+    m_Localized: "Co\xFBt {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733735473154
+    m_Localized: '{0} (stock {1})'
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

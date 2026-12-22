@@ -1,0 +1,161 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: WorldStage_fr
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: fr
+  m_SharedData: {fileID: 11400000, guid: c2ded118033c842c8ae7c6337aa966a6, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 418373632
+    m_Localized: "For\xEAt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426762240
+    m_Localized: "Champ de bataille en for\xEAt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956544
+    m_Localized: "D\xE9sert"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956545
+    m_Localized: "Champ de bataille du d\xE9sert"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956546
+    m_Localized: Hiver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956547
+    m_Localized: "Champ de bataille enneig\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956548
+    m_Localized: Plage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956549
+    m_Localized: Champ de bataille sur la plage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956550
+    m_Localized: Espace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956551
+    m_Localized: Champ de bataille spatial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956552
+    m_Localized: Chantier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956553
+    m_Localized: Champ de bataille du chantier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956554
+    m_Localized: Niveaux
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956555
+    m_Localized: "Niveau choisi \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956556
+    m_Localized: "EXP gagn\xE9e  \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956557
+    m_Localized: "PV des monstres  \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956558
+    m_Localized: ???
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956559
+    m_Localized: ???
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956560
+    m_Localized: "D\xE9bloquer  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956561
+    m_Localized: Pas assez de points de boss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956562
+    m_Localized: "D\xE9bloquez d\u2019abord le monde pr\xE9c\xE9dent"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956563
+    m_Localized: Points de boss  {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2389963694080
+    m_Localized: Combattre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2389976276992
+    m_Localized: Raid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956565
+    m_Localized: Accueil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956566
+    m_Localized: Aide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956567
+    m_Localized: "La premi\xE8re victoire contre chaque boss rapporte 1 point de
+      boss. D\xE9pensez vos points pour d\xE9bloquer les mondes dans l\u2019ordre.
+      Pour acc\xE9der \xE0 l\u2019espace, battez aussi le boss de niveau 17."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956568
+    m_Localized: "\xC9chec de la sauvegarde. R\xE9essayez."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16992860889088
+    m_Localized: '[Niveau {0}]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5382585352970240
+    m_Localized: "Monstres par vague  \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5382585352970241
+    m_Localized: "Toutes les gemmes  \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5382585352970242
+    m_Localized: "D\xE9g\xE2ts des familiers  \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5382585352970243
+    m_Localized: "D\xE9g\xE2ts des comp\xE9tences  \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5382585352970244
+    m_Localized: "20 \xB7 \xC9closion requise"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

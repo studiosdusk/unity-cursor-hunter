@@ -16,8 +16,26 @@ MonoBehaviour:
   bossId: boss.08
   displayName: 가시선인장
   localizedNames:
+  - locale: de
+    text: Stachelkaktus
   - locale: en
     text: Thorn Cactus
+  - locale: es
+    text: Cactus espinoso
+  - locale: fr
+    text: "Cactus \xE9pineux"
+  - locale: it
+    text: Cactus spinoso
+  - locale: ja
+    text: "\u30C8\u30B2\u30B5\u30DC\u30C6\u30F3"
+  - locale: pt-br
+    text: Cacto espinhoso
+  - locale: ru
+    text: "\u041A\u043E\u043B\u044E\u0447\u0438\u0439 \u043A\u0430\u043A\u0442\u0443\u0441"
+  - locale: zh-hans
+    text: "\u5C16\u523A\u4ED9\u4EBA\u638C"
+  - locale: zh-hant
+    text: "\u5C16\u523A\u4ED9\u4EBA\u638C"
   visualPrefab: {fileID: 3536296425710491461, guid: db4dbf00d3f0f420e991e828a0929161, type: 3}
   maxHealth: 17500
   moveSpeed: 0.6

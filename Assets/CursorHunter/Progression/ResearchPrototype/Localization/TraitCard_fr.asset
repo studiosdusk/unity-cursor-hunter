@@ -1,0 +1,198 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: TraitCard_fr
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: fr
+  m_SharedData: {fileID: 11400000, guid: 7755855de6ad148448e4b5258aada6ad, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 363847680
+    m_Localized: "D\xE9 chanceux"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6491725824
+    m_Localized: "Lancez le d\xE9 \xE0 la fin du combat. Sur un {face}, l\u2019EXP
+      est multipli\xE9e par {multiplier}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6495920128
+    m_Localized: "Coffre au tr\xE9sor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6495920129
+    m_Localized: "En d\xE9but de combat normal, {chance} % de chances de voir appara\xEEtre
+      des coffres au tr\xE9sor (\xD7{count})."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6495920130
+    m_Localized: "\u0152il d\u2019aigle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6495920131
+    m_Localized: "Toutes les {interval} s, {chance} % de chances d\u2019augmenter
+      la port\xE9e du curseur de {bonus} % pendant {duration} s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6495920132
+    m_Localized: "Bonus d\u2019EXP !"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6495920133
+    m_Localized: "+{bonus} % d\u2019EXP sur les monstres normaux."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4349660591284224
+    m_Localized: "Explosion en cha\xEEne"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4349660603867136
+    m_Localized: "\xC0 sa mort, un monstre a {chance} % de chances d\u2019exploser
+      et d\u2019infliger de lourds d\xE9g\xE2ts autour de lui."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4673629387218944
+    m_Localized: Marque explosive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4673629399801856
+    m_Localized: "Marque un monstre toutes les {interval} s. Sa mort d\xE9clenche
+      une vaste explosion."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4680084836311040
+    m_Localized: Critique ! Critique ! Critique !
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4680084840505344
+    m_Localized: "{chance} % des coups critiques infligent {multiplier}\xD7 les d\xE9g\xE2ts."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5475564746956800
+    m_Localized: "Fr\xE9n\xE9sie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5475564776316928
+    m_Localized: "Pendant les {seconds} derni\xE8res secondes, r\xE9compenses des
+      monstres normaux \xD7{multiplier}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5479737580314624
+    m_Localized: "Zone enflamm\xE9e"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5479737584508928
+    m_Localized: "Zones enflamm\xE9es au d\xE9but du combat \xD7{count}. Les monstres
+      y subissent des d\xE9g\xE2ts continus."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5489259841576960
+    m_Localized: BOUUUUM !
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5489259845771264
+    m_Localized: "Jusqu\u2019\xE0 {count} bombes apparaissent en d\xE9but de combat.
+      Brisez-les pour provoquer de fortes explosions."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5799458825560064
+    m_Localized: Orbes en orbite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5799458829754368
+    m_Localized: "Cr\xE9e des orbes (\xD7{count}) qui tournent autour de la zone
+      d\u2019attaque du curseur."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5834101121605632
+    m_Localized: 777
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5834101129994240
+    m_Localized: "{chance} % de chances de passer \xE0 100 % de coups critiques pour
+      ce combat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6113779023601664
+    m_Localized: "Fl\xE9au des boss"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6113779031990272
+    m_Localized: "D\xE9g\xE2ts critiques +{bonus} % contre les boss."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6124436003479552
+    m_Localized: Tirelire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6124436007673856
+    m_Localized: Tous les {count} monstres normaux vaincus, gagnez les gemmes du
+      dernier boss battu. 10 fois par combat au maximum.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7999760450445312
+    m_Localized: Vision lointaine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7999764615389184
+    m_Localized: "Port\xE9e du curseur +{bonus} %"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985280
+    m_Localized: "Niveau de talent \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985281
+    m_Localized: "R\xE9v\xE9ler les talents"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985282
+    m_Localized: Tous les talents acquis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985283
+    m_Localized: "R\xE9v\xE9lation\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985284
+    m_Localized: "Acquisition\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985285
+    m_Localized: "Relances restantes \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985286
+    m_Localized: "R\xE9v\xE9ler les talents\n{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985287
+    m_Localized: Vous avez obtenu tous les talents.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985288
+    m_Localized: Choisissez une carte pour obtenir son talent.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985289
+    m_Localized: Pas assez de points de talent.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985290
+    m_Localized: "Impossible de charger ou d\u2019enregistrer les talents. R\xE9essayez."
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

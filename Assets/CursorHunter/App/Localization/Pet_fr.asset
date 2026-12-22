@@ -1,0 +1,128 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Pet_fr
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: fr
+  m_SharedData: {fileID: 11400000, guid: 1a63deaca24424bdbaca32d47f8b47af, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 166715392
+    m_Localized: Dragonnet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715393
+    m_Localized: Lapinou
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715394
+    m_Localized: "\xC9tincelle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715395
+    m_Localized: Petite main
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715396
+    m_Localized: "Ph\xE9nix"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715397
+    m_Localized: Petit faucheur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715398
+    m_Localized: Grimoire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715399
+    m_Localized: Familiers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715400
+    m_Localized: Familier obtenu !
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715401
+    m_Localized: Stats du familier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715402
+    m_Localized: Attaque
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715403
+    m_Localized: "Vitesse d\u2019attaque"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715404
+    m_Localized: Toutes les {0} s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715405
+    m_Localized: "Brisez l\u2019\u0153uf en combat normal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715406
+    m_Localized: Terminez les recherches normales
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715407
+    m_Localized: "Voir la recherche sur l\u2019\u0153uf"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715408
+    m_Localized: Pas assez de gemmes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289984
+    m_Localized: Apprivoiser
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715410
+    m_Localized: "\xC9tude de l\u2019\u0153uf de dragon"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289985
+    m_Localized: Cibles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289986
+    m_Localized: "Vitesse de d\xE9placement"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289987
+    m_Localized: "Brisez l\u2019\u0153uf au prochain combat normal pour faire \xE9clore
+      le dragonnet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289988
+    m_Localized: Prix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289989
+    m_Localized: Un jeu de
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289990
+    m_Localized: "Merci d\u2019avoir partag\xE9 cette aventure avec nous !"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289991
+    m_Localized: "\u0152uf de dragon"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

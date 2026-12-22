@@ -16,8 +16,26 @@ MonoBehaviour:
   bossId: boss.09
   displayName: 일개미
   localizedNames:
+  - locale: de
+    text: Arbeiterameise
   - locale: en
     text: Worker Ant
+  - locale: es
+    text: Hormiga obrera
+  - locale: fr
+    text: "Fourmi ouvri\xE8re"
+  - locale: it
+    text: Formica operaia
+  - locale: ja
+    text: "\u50CD\u304D\u30A2\u30EA"
+  - locale: pt-br
+    text: "Formiga oper\xE1ria"
+  - locale: ru
+    text: "\u0420\u0430\u0431\u043E\u0447\u0438\u0439 \u043C\u0443\u0440\u0430\u0432\u0435\u0439"
+  - locale: zh-hans
+    text: "\u5DE5\u8681"
+  - locale: zh-hant
+    text: "\u5DE5\u87FB"
   visualPrefab: {fileID: 5612695387504037353, guid: 18ea0d5bd3b0b48529af5e507c52c795, type: 3}
   maxHealth: 22800
   moveSpeed: 0.6

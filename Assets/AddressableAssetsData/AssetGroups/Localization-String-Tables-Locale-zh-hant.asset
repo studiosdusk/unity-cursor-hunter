@@ -1,0 +1,108 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Localization-String-Tables-Locale-zh-hant
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: Localization-String-Tables-Locale-zh-hant
+  m_GUID: f3b7a305d94f44229b115ce132cedccc
+  m_SerializeEntries:
+  - m_GUID: 149d47a166f644c7789fa313841dccda
+    m_Address: Pet_zh-hant
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-zh-hant
+    - Preload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 153cfdb7eff1e4d97b8a056cee49ef52
+    m_Address: Settings_zh-hant
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-zh-hant
+    - Preload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1a5cf01d903804ff4adebf2dc7b2c829
+    m_Address: Common_zh-hant
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-zh-hant
+    - Preload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 63dcb4d0786c54d6f9b77373caeafb64
+    m_Address: WorldStage_zh-hant
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-zh-hant
+    - Preload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6fd314fdae613495283e5f844d0506f2
+    m_Address: ResultUI_zh-hant
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-zh-hant
+    - Preload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 798a895a6085c4a6bbb0f61d6ed2362e
+    m_Address: Combat_zh-hant
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-zh-hant
+    - Preload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9542bc7dee61e49dcab7799c467b74a5
+    m_Address: Research_zh-hant
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-zh-hant
+    - Preload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e76c988cede8d48749e71d32c7a02924
+    m_Address: Info_zh-hant
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-zh-hant
+    - Preload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f1dfade97c1504e9f8fc2a2aaab7eb66
+    m_Address: Relic_zh-hant
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-zh-hant
+    - Preload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f27e2eb3097e44192b66bd2393fad1da
+    m_Address: TraitCard_zh-hant
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-zh-hant
+    - Preload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f8a0d85325ff04ef19233cd8bc56d135
+    m_Address: BossNames_zh-hant
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-zh-hant
+    - Preload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fa8cacf7bc6284af89feb3e2670a12c5
+    m_Address: Tutorial_zh-hant
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-zh-hant
+    - Preload
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 1
+  m_Settings: {fileID: 11400000, guid: 2fbb3ae5aa1c1482095aa8bb383dc84e, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: f61a1864688c749de841b15e58ba4de3, type: 2}
+    - {fileID: 11400000, guid: 4c189cdad1d5649139308964cc656ef2, type: 2}
+    - {fileID: 11400000, guid: 9c040b11c37ce4340bf19c295718fd5f, type: 2}

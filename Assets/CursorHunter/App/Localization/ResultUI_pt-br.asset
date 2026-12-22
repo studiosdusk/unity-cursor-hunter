@@ -1,0 +1,175 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: ResultUI_pt-br
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: pt-br
+  m_SharedData: {fileID: 11400000, guid: f971f4349bcd644bbbd9eb9e5afadeec, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 389013504
+    m_Localized: "Desist\xEAncia"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402112
+    m_Localized: CHEFE DERROTADO!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402113
+    m_Localized: DERROTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402114
+    m_Localized: Tempo esgotado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402115
+    m_Localized: "Fim da ca\xE7a"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402116
+    m_Localized: "Chefe {0} \xB7 Desist\xEAncia"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402117
+    m_Localized: "Chefe {0} \xB7 Vit\xF3ria"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402118
+    m_Localized: "Chefe {0} \xB7 Derrota"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402119
+    m_Localized: "Ca\xE7a abandonada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402120
+    m_Localized: "Fim da ca\xE7a"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402121
+    m_Localized: Sem recompensas por desistir antes de derrotar o chefe.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402122
+    m_Localized: "O tempo acabou. Fa\xE7a melhorias e tente de novo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402123
+    m_Localized: "Batalha de teste \xB7 Sem recompensas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402124
+    m_Localized: Melhorar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402125
+    m_Localized: Voltar ao menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402126
+    m_Localized: "Pr\xF3xima fase"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402127
+    m_Localized: Batalha normal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402128
+    m_Localized: Repetir fase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402129
+    m_Localized: Tentar de novo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402130
+    m_Localized: Recompensas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402131
+    m_Localized: EXP obtida
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402133
+    m_Localized: Granada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402134
+    m_Localized: "Top\xE1zio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402135
+    m_Localized: Ametista
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402136
+    m_Localized: Safira
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402137
+    m_Localized: Diamante
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402138
+    m_Localized: "Gema de drag\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402139
+    m_Localized: Clique para ver suas recompensas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402140
+    m_Localized: Nenhuma gema obtida.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402141
+    m_Localized: Confirmar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402142
+    m_Localized: "N\xE3o foi poss\xEDvel continuar. Toque para tentar de novo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 381514893221888
+    m_Localized: "Rel\xEDquia descoberta!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9674670407147520
+    m_Localized: "Preparar eclos\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9674670407147521
+    m_Localized: Nasceu!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9674670407147522
+    m_Localized: "O drag\xE3o beb\xEA nasceu!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9674670407147523
+    m_Localized: "O drag\xE3o beb\xEA est\xE1 com voc\xEA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9674670407147524
+    m_Localized: "Tente de novo na pr\xF3xima batalha normal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9674670407147525
+    m_Localized: Ponto de chefe
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

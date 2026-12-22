@@ -16,8 +16,26 @@ MonoBehaviour:
   bossId: boss.16
   displayName: 돌전갈
   localizedNames:
+  - locale: de
+    text: Steinskorpion
   - locale: en
     text: Stone Scorpion
+  - locale: es
+    text: "Escorpi\xF3n de piedra"
+  - locale: fr
+    text: Scorpion de pierre
+  - locale: it
+    text: Scorpione di pietra
+  - locale: ja
+    text: "\u5CA9\u30B5\u30BD\u30EA"
+  - locale: pt-br
+    text: "Escorpi\xE3o de pedra"
+  - locale: ru
+    text: "\u041A\u0430\u043C\u0435\u043D\u043D\u044B\u0439 \u0441\u043A\u043E\u0440\u043F\u0438\u043E\u043D"
+  - locale: zh-hans
+    text: "\u5CA9\u77F3\u874E"
+  - locale: zh-hant
+    text: "\u5CA9\u77F3\u880D"
   visualPrefab: {fileID: 6641928488224301989, guid: ddcca9ea8b52f4595b2dbcbac175782d, type: 3}
   maxHealth: 72000
   moveSpeed: 0.6

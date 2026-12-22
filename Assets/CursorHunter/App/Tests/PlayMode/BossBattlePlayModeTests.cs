@@ -168,22 +168,28 @@ namespace CursorHunter.App.Tests
             string original = JsonUtility.ToJson(boss);
             try
             {
-                JsonUtility.FromJsonOverwrite("{\"localizedNames\":[{\"locale\":\"fr\",\"text\":\"Gardien de la foret\"}]}", boss);
+                // A draft translation lives only on the definition. Published names come from BossNames.
+                string japanese = boss.GetDisplayName("ja");
+                JsonUtility.FromJsonOverwrite("{\"localizedNames\":[{\"locale\":\"nl\",\"text\":\"Boswachter\"}]}", boss);
                 _hunt.BeginBossRun();
                 TMP_Text title = Slider().GetComponentsInChildren<TMP_Text>(true).Single(x => x.name == "Text_Title");
                 Assert.That(title.text, Is.EqualTo(boss.DefaultDisplayName));
                 Assert.That(title.fontSharedMaterial, Is.SameAs(LocalizedTypography.Settings.koreanUiFont.material));
-                LocalizationCatalog.SetLanguage("fr-CA");
-                Assert.That(title.text, Is.EqualTo("Gardien de la foret"));
+                LocalizationCatalog.SetLanguage("nl-BE");
+                Assert.That(title.text, Is.EqualTo("Boswachter"));
                 LocalizationCatalog.SetLanguage("ja");
+                Assert.That(japanese, Is.Not.EqualTo(boss.DefaultDisplayName));
+                Assert.That(title.text, Is.EqualTo(japanese));
+                Assert.That(title.font, Is.SameAs(LocalizedTypography.GetFont(null)));
+                LocalizationCatalog.SetLanguage("sv");
                 Assert.That(title.text, Is.EqualTo(boss.DefaultDisplayName));
                 LocalizationCatalog.SetLanguage("ko");
                 Assert.That(title.text, Is.EqualTo(boss.DefaultDisplayName));
                 Assert.That(title.fontSharedMaterial, Is.SameAs(LocalizedTypography.Settings.koreanUiFont.material));
                 _hunt.ResetPrototypeRun();
-                LocalizationCatalog.SetLanguage("fr");
+                LocalizationCatalog.SetLanguage("nl");
                 _hunt.BeginBossRun();
-                Assert.That(title.text, Is.EqualTo("Gardien de la foret"));
+                Assert.That(title.text, Is.EqualTo("Boswachter"));
                 yield return null;
                 LogAssert.NoUnexpectedReceived();
             }

@@ -47,7 +47,6 @@ namespace CursorHunter.App
 
         private void OnEnable()
         {
-            LocalizationCatalog.Changed += Refresh;
             if (progression != null) progression.ExperienceChanged += Refresh;
             Subscribe();
             displayedExperience = -1;
@@ -57,7 +56,6 @@ namespace CursorHunter.App
         private void OnDisable()
         {
             if (traitPointPopup != null) traitPointPopup.Hide();
-            LocalizationCatalog.Changed -= Refresh;
             if (progression != null) progression.ExperienceChanged -= Refresh;
             Unsubscribe();
         }
@@ -155,14 +153,22 @@ namespace CursorHunter.App
             if (live && displayedExperience >= 0 && level > DisplayedLevel && traitPointPopup != null && isActiveAndEnabled)
                 traitPointPopup.Play(level - DisplayedLevel, combat);
             displayedExperience = total;
+            bool wasMaximum = DisplayedLevel >= ProgressionLevelCurve.MaximumLevel;
             DisplayedLevel = level;
             bool maximum = level >= ProgressionLevelCurve.MaximumLevel;
             long required = ProgressionLevelCurve.ExperienceForNextLevel(level);
             long current = maximum ? 0 : total - ProgressionLevelCurve.TotalExperienceForLevel(level);
             if (levelText != null) levelText.text = level.ToString(CultureInfo.InvariantCulture);
             if (experienceText != null)
-                experienceText.text = maximum ? LocalizationCatalog.Get("ui.combat.max", "MAX") :
-                    CompactAmount.Format(current) + " / " + CompactAmount.Format(required);
+            {
+                if (maximum != wasMaximum)
+                {
+                    if (maximum) LocalizedTmpLabel.Attach(experienceText, "ui.combat.max", "MAX");
+                    else if (experienceText.TryGetComponent<LocalizedTmpLabel>(out var label)) label.Unbind();
+                }
+                if (!maximum)
+                    experienceText.text = CompactAmount.Format(current) + " / " + CompactAmount.Format(required);
+            }
             if (experienceSlider != null)
                 experienceSlider.SetValueWithoutNotify(maximum ? 1 : (float)((double)current / required));
         }
