@@ -139,7 +139,7 @@ namespace CursorHunter.App
         {
             Rect bounds = ((RectTransform)transform).rect;
             if (bounds.width < 1f || bounds.height < 1f) return;
-            float fit = Mathf.Min(1f, Mathf.Min(bounds.width / 1040f, bounds.height / 1000f));
+            float fit = Mathf.Min(1f, Mathf.Min(bounds.width / 1040f, bounds.height / 1080f));
             settingsCard.DOKill();
             settingsCard.localScale = Vector3.one * fit;
             dropdown.Fit();

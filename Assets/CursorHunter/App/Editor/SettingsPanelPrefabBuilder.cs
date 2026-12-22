@@ -56,10 +56,10 @@ namespace CursorHunter.App.Editor
                 RectTransform menu = Node("Menu", root);
                 Stretch(menu);
                 Assign(controller, "menu", menu.gameObject.AddComponent<CanvasGroup>());
-                RectTransform card = Node("SettingsCard", menu, 0, 0, 1000, 920);
+                RectTransform card = Node("SettingsCard", menu, 0, 0, 1000, 1024);
                 Assign(controller, "settingsCard", card);
 
-                var title = Text("Title", card, Caption("title"), 88, Gold, 0, 378, 680, 124);
+                var title = Text("Title", card, Caption("title"), 88, Gold, 0, 426, 680, 124);
                 title.transform.localRotation = Quaternion.Euler(0, 0, 3);
                 Assign(controller, "titleText", title);
                 var mushroom = ImageAt("Mushroom", title.transform, Load<Sprite>(MushroomPath),
@@ -67,13 +67,14 @@ namespace CursorHunter.App.Editor
                 mushroom.rectTransform.localRotation = Quaternion.Euler(0, 0, -13);
                 Assign(controller, "mushroom", mushroom.rectTransform);
 
-                Assign(controller, "music", Row(card, "Music", Caption("music"), 240));
-                Assign(controller, "sound", Row(card, "Sound", Caption("sound"), 144));
-                Assign(controller, "fullscreen", Row(card, "Fullscreen", Caption("fullscreen"), 48));
-                Assign(controller, "resolution", Row(card, "Resolution", Caption("resolution"), -48, "1920 × 1080"));
-                Assign(controller, "language", Row(card, "Language", Caption("language"), -144, Caption("language.name.ko")));
+                Assign(controller, "music", Row(card, "Music", Caption("music"), 288));
+                Assign(controller, "sound", Row(card, "Sound", Caption("sound"), 192));
+                Assign(controller, "fullscreen", Row(card, "Fullscreen", Caption("fullscreen"), 96));
+                Assign(controller, "resolution", Row(card, "Resolution", Caption("resolution"), 0, "1920 × 1080"));
+                Assign(controller, "language", Row(card, "Language", Caption("language"), -96, Caption("language.name.ko")));
 
-                var back = ActionButton(controller, card, "close", Caption("back"), 0, -410, 229, 48, Gold);
+                // Leave space for four 60-unit options below the language field, including the list frame.
+                var back = ActionButton(controller, card, "close", Caption("back"), 0, -458, 229, 48, Gold);
                 var reset = ActionButton(controller, menu, "reset", Caption("reset"), -159, 57, 260, 30, Muted);
                 reset.anchorMin = reset.anchorMax = new Vector2(1, 0);
 
@@ -224,7 +225,7 @@ namespace CursorHunter.App.Editor
             var panel = FieldFrame("List", overlay, -115, 568, 252, 14);
             panel.raycastTarget = true;
             panel.rectTransform.pivot = Vector2.up;
-            panel.rectTransform.anchoredPosition = new Vector2(-115, -96);
+            panel.rectTransform.anchoredPosition = new Vector2(-115, -48);
             Assign(view, "panel", panel.rectTransform);
 
             var viewport = ImageAt("Viewport", panel.transform, null, Color.clear);

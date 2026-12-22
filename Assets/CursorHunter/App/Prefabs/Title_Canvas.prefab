@@ -358,9 +358,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 879274645553569910}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Script: {fileID: 11500000, guid: 4c13aa20f0da4fe4a3eeb5aa56fef52f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_EditorClassIdentifier: CursorHunter.App::CursorHunter.App.TitleMenuButton
   m_Navigation:
     m_Mode: 4
     m_WrapAround: 0
@@ -378,7 +378,7 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
+    m_HighlightedSprite: {fileID: 21300000, guid: fde0e4ebc7b9c43ba8d27701233afcb1, type: 3}
     m_PressedSprite: {fileID: 21300000, guid: fde0e4ebc7b9c43ba8d27701233afcb1, type: 3}
     m_SelectedSprite: {fileID: 21300000, guid: fde0e4ebc7b9c43ba8d27701233afcb1, type: 3}
     m_DisabledSprite: {fileID: 0}
@@ -1701,9 +1701,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 6251319798606625378}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Script: {fileID: 11500000, guid: 4c13aa20f0da4fe4a3eeb5aa56fef52f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_EditorClassIdentifier: CursorHunter.App::CursorHunter.App.TitleMenuButton
   m_Navigation:
     m_Mode: 4
     m_WrapAround: 0
@@ -1721,7 +1721,7 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
+    m_HighlightedSprite: {fileID: 21300000, guid: fde0e4ebc7b9c43ba8d27701233afcb1, type: 3}
     m_PressedSprite: {fileID: 21300000, guid: fde0e4ebc7b9c43ba8d27701233afcb1, type: 3}
     m_SelectedSprite: {fileID: 21300000, guid: fde0e4ebc7b9c43ba8d27701233afcb1, type: 3}
     m_DisabledSprite: {fileID: 0}
@@ -2497,9 +2497,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 8145086962405072259}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Script: {fileID: 11500000, guid: 4c13aa20f0da4fe4a3eeb5aa56fef52f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_EditorClassIdentifier: CursorHunter.App::CursorHunter.App.TitleMenuButton
   m_Navigation:
     m_Mode: 4
     m_WrapAround: 0
@@ -2517,7 +2517,7 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
+    m_HighlightedSprite: {fileID: 21300000, guid: fde0e4ebc7b9c43ba8d27701233afcb1, type: 3}
     m_PressedSprite: {fileID: 21300000, guid: fde0e4ebc7b9c43ba8d27701233afcb1, type: 3}
     m_SelectedSprite: {fileID: 21300000, guid: fde0e4ebc7b9c43ba8d27701233afcb1, type: 3}
     m_DisabledSprite: {fileID: 0}
@@ -2939,9 +2939,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 8872816175319850426}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Script: {fileID: 11500000, guid: 4c13aa20f0da4fe4a3eeb5aa56fef52f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_EditorClassIdentifier: CursorHunter.App::CursorHunter.App.TitleMenuButton
   m_Navigation:
     m_Mode: 4
     m_WrapAround: 0
@@ -2959,7 +2959,7 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
+    m_HighlightedSprite: {fileID: 21300000, guid: fde0e4ebc7b9c43ba8d27701233afcb1, type: 3}
     m_PressedSprite: {fileID: 21300000, guid: fde0e4ebc7b9c43ba8d27701233afcb1, type: 3}
     m_SelectedSprite: {fileID: 21300000, guid: fde0e4ebc7b9c43ba8d27701233afcb1, type: 3}
     m_DisabledSprite: {fileID: 0}

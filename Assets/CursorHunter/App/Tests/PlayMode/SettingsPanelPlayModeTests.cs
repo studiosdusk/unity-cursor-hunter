@@ -421,6 +421,7 @@ namespace CursorHunter.App.Tests
                 {
                     Assert.That(Hit(row.Value.rectTransform), Is.SameAs(row.Control.gameObject));
                     ((Button)row.Control).onClick.Invoke();
+                    yield return null; // Let the new rows receive a canvas draw order before raycasting.
                     Canvas.ForceUpdateCanvases();
                     var field = row.ControlBounds;
                     Assert.That(list.rect.width, Is.EqualTo(field.rect.width));
@@ -433,15 +434,20 @@ namespace CursorHunter.App.Tests
                     Assert.That(EventSystem.current.currentSelectedGameObject.transform.IsChildOf(list), Is.True);
                     var scroll = dropdown.GetComponentInChildren<ScrollRect>();
                     var items = scroll.content.GetComponentsInChildren<Button>();
-                    // The lower language field has room for fewer rows than the resolution field.
-                    float available = -list.InverseTransformPoint(footer.TransformPoint(new Vector3(0, footer.rect.yMax))).y;
-                    int visible = Mathf.Min(4, items.Length, Mathf.FloorToInt((available - 12f - 6f) / 60f));
-                    Assert.That(visible, Is.GreaterThanOrEqualTo(Mathf.Min(2, items.Length)));
+                    int visible = Mathf.Min(4, items.Length);
+                    if (row == language) Assert.That(visible, Is.EqualTo(4));
                     Assert.That(scroll.viewport.rect.height, Is.EqualTo(visible * 60f).Within(.1f));
+                    int firstVisible = Mathf.RoundToInt(scroll.content.anchoredPosition.y / 60f);
+                    for (int i = firstVisible; i < firstVisible + visible; i++)
+                    {
+                        var option = (RectTransform)items[i].transform;
+                        Assert.That(Hit(option), Is.SameAs(items[i].gameObject), row.name + " option " + i);
+                    }
                     items.Last().Select();
                     yield return null;
                     Assert.That(scroll.verticalScrollbar.gameObject.activeSelf, Is.EqualTo(items.Length > visible));
                     Assert.That(scroll.content.anchoredPosition.y, Is.EqualTo((items.Length - visible) * 60f).Within(.5f));
+                    Assert.That(Hit((RectTransform)items.Last().transform), Is.SameAs(items.Last().gameObject));
                     var outside = Hit((RectTransform)back.transform);
                     Assert.That(outside, Is.SameAs(dropdown.transform.Find("Backdrop").gameObject));
                     outside.GetComponent<Button>().onClick.Invoke();

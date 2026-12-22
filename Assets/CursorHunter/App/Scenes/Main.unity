@@ -20274,7 +20274,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2467d360904e4d07bdb566e8637ebb3f, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: CursorHunter.App::CursorHunter.App.TraitPointPopup
 --- !u!1001 &366626018
 PrefabInstance:
@@ -117645,21 +117645,25 @@ MonoBehaviour:
     useSkyTints: 1
     skyTint: {r: 0.13, g: 0.28, b: 0.32, a: 1}
     cloudTint: {r: 0.4, g: 0.62, b: 0.66, a: 0.18}
+    starfieldMaterial: {fileID: 0}
   - stage: {fileID: 11400000, guid: 6c297853310c4446ad0ac6168ece0bb4, type: 2}
     area: {fileID: 2188999302}
     useSkyTints: 1
     skyTint: {r: 0.34, g: 0.24, b: 0.17, a: 1}
     cloudTint: {r: 0.7, g: 0.58, b: 0.43, a: 0.18}
+    starfieldMaterial: {fileID: 0}
   - stage: {fileID: 11400000, guid: 45e55a277e8a4554bb21912885b90408, type: 2}
     area: {fileID: 2188999402}
     useSkyTints: 1
     skyTint: {r: 0.19, g: 0.25, b: 0.32, a: 1}
     cloudTint: {r: 0.58, g: 0.68, b: 0.78, a: 0.18}
+    starfieldMaterial: {fileID: 0}
   - stage: {fileID: 11400000, guid: d15dab6856814ad89dda7c9433c6bae0, type: 2}
     area: {fileID: 2188999502}
     useSkyTints: 1
     skyTint: {r: 0.08, g: 0.3, b: 0.31, a: 1}
     cloudTint: {r: 0.43, g: 0.68, b: 0.67, a: 0.18}
+    starfieldMaterial: {fileID: 0}
   - stage: {fileID: 11400000, guid: 8955575cde94412fa6d2c25374d64529, type: 2}
     area: {fileID: 2188999602}
     useSkyTints: 1
@@ -117671,6 +117675,7 @@ MonoBehaviour:
     useSkyTints: 1
     skyTint: {r: 0.23, g: 0.18, b: 0.17, a: 1}
     cloudTint: {r: 0.57, g: 0.53, b: 0.5, a: 0.18}
+    starfieldMaterial: {fileID: 0}
   skyBackdrop: {fileID: 2188999102}
 --- !u!114 &2188000013
 MonoBehaviour:
@@ -117927,6 +117932,7 @@ MonoBehaviour:
   initialScreen: 7
   progression: {fileID: 760100001}
   profileErrorMessage: {fileID: 2191200024}
+  screenWipe: {fileID: 2188999961}
 --- !u!114 &2188000112
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -119036,6 +119042,70 @@ MonoBehaviour:
   references:
     version: 2
     RefIds: []
+--- !u!1001 &2188999950
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 100000, guid: 3be6ee6328fa4db0afd3f8b88c6eca64, type: 3}
+      propertyPath: m_Name
+      value: Companion
+      objectReference: {fileID: 0}
+    - target: {fileID: 100000, guid: 3be6ee6328fa4db0afd3f8b88c6eca64, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 3be6ee6328fa4db0afd3f8b88c6eca64, type: 3}
+--- !u!114 &2188999951 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 100002, guid: 3be6ee6328fa4db0afd3f8b88c6eca64, type: 3}
+  m_PrefabInstance: {fileID: 2188999950}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f01bf383ae8942609ea056fc3d52ee69, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CursorHunter.Combat::CursorHunter.Combat.PetSkillController
+--- !u!1001 &2188999960
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 221448559795396830, guid: fc85d8d83ef724454b311f19043f90b3, type: 3}
+      propertyPath: m_Name
+      value: StarWipe
+      objectReference: {fileID: 0}
+    - target: {fileID: 5811104116910817610, guid: fc85d8d83ef724454b311f19043f90b3, type: 3}
+      propertyPath: duration
+      value: 0.8
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: fc85d8d83ef724454b311f19043f90b3, type: 3}
+--- !u!114 &2188999961 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5811104116910817610, guid: fc85d8d83ef724454b311f19043f90b3, type: 3}
+  m_PrefabInstance: {fileID: 2188999960}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e6c18ddd9a8490c839023e2333036a7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CursorHunter.App::CursorHunter.App.StarWipe
 --- !u!1 &2189050100
 GameObject:
   m_ObjectHideFlags: 0
@@ -121483,8 +121553,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_Navigation:
     m_Mode: 3
     m_WrapAround: 0
@@ -121527,8 +121597,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_EffectColor: {r: 0, g: 0, b: 0, a: 0.07058824}
   m_EffectDistance: {x: 0, y: -9}
   m_UseGraphicAlpha: 1
@@ -121542,8 +121612,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
@@ -121617,8 +121687,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
@@ -132835,38 +132905,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 603742185294599784}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &2188999950
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 100000, guid: 3be6ee6328fa4db0afd3f8b88c6eca64, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 100000, guid: 3be6ee6328fa4db0afd3f8b88c6eca64, type: 3}
-      propertyPath: m_Name
-      value: Companion
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 3be6ee6328fa4db0afd3f8b88c6eca64, type: 3}
---- !u!114 &2188999951 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 100002, guid: 3be6ee6328fa4db0afd3f8b88c6eca64, type: 3}
-  m_PrefabInstance: {fileID: 2188999950}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f01bf383ae8942609ea056fc3d52ee69, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: CursorHunter.Combat::CursorHunter.Combat.PetSkillController
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -132886,3 +132924,4 @@ SceneRoots:
   - {fileID: 2188999201}
   - {fileID: 2188999100}
   - {fileID: 2188999950}
+  - {fileID: 2188999960}

@@ -153,19 +153,18 @@ namespace CursorHunter.App
         public void ShowRelics() => Select(1);
         public void ShowTalents() => Select(2);
         public void ShowPets() => Select(3);
-        private void ShowEggResearch()
-        {
-            ShowResearch();
-            researchMap.GetComponent<CursorHunter.Progression.ResearchPrototype.ResearchTestMap>().FocusDragonEgg();
-        }
+        private void ShowEggResearch() => Select(0, true);
         public void ShowFields() => ShowWorld();
         public void LeaveWorld() => Select(beforeWorld);
         public void ShowWorld() => Select(4);
-        public void StartBattle() { if (huntManager != null) huntManager.BeginPrototypeRun(); }
+        public void StartBattle()
+        {
+            if (huntManager != null) app.Navigate(huntManager.BeginPrototypeRun);
+        }
         public void StartBoss()
         {
             if (huntManager == null || huntManager.AllBossesCleared) return;
-            huntManager.BeginBossRun();
+            app.Navigate(huntManager.BeginBossRun);
         }
 
         private void ShowContentsInfo()
@@ -209,12 +208,23 @@ namespace CursorHunter.App
             if (battleWorldLabel != null && progression != null)
                 battleWorldLabel.SetEntry(progression.SelectedWorldStage.textKey + ".name");
         }
-        private void Select(int section)
+        private void Select(int section, bool focusEgg = false)
+        {
+            if (app != null && app.CurrentScreen == UiScreenId.Trait && section != selected)
+                app.Navigate(() => ApplySelection(section, focusEgg));
+            else ApplySelection(section, focusEgg);
+        }
+
+        private void ApplySelection(int section, bool focusEgg)
         {
             if (contentsPopup != null) contentsPopup.Hide();
+            bool changed = selected != section;
             if (section == 4 && selected != 4) beforeWorld = selected;
             selected = section;
             ApplyScreen(app == null || app.CurrentScreen == UiScreenId.Trait);
+            if (focusEgg)
+                researchMap.GetComponent<CursorHunter.Progression.ResearchPrototype.ResearchTestMap>().FocusDragonEgg();
+            if (changed && app != null && app.CurrentScreen == UiScreenId.Trait) app.PlayScreenWipe();
         }
         private void OnScreenChanged(UiScreenId previous, UiScreenId current)
         {

@@ -38,6 +38,7 @@ namespace CursorHunter.App
         [SerializeField] private UiScreenId initialScreen = UiScreenId.Trait;
         [SerializeField] private TraitScreenController progression;
         [SerializeField] private LocalizedTmpLabel profileErrorMessage;
+        [SerializeField] private StarWipe screenWipe;
         private readonly Dictionary<UiScreenId, UiScreenBinding> _bindings =
             new Dictionary<UiScreenId, UiScreenBinding>();
         private UiScreenId _currentScreen = UiScreenId.Trait;
@@ -112,7 +113,22 @@ namespace CursorHunter.App
             if (CurrentScreen == UiScreenId.Title) _title.Back();
             else ShowSettings();
         }
-        private void OnDisable() => BackgroundMusic.Stop();
+        private void OnDisable()
+        {
+            if (screenWipe != null) screenWipe.Cancel();
+            BackgroundMusic.Stop();
+        }
+
+        internal void Navigate(Action navigate)
+        {
+            if (screenWipe != null) screenWipe.Navigate(navigate);
+            else navigate();
+        }
+
+        internal void PlayScreenWipe()
+        {
+            if (screenWipe != null) screenWipe.Play();
+        }
 
         // Kept as compatibility entry points for older scene buttons. The menu is no longer a destination.
         public void ShowMainMenu() => ShowTrait();
@@ -155,6 +171,8 @@ namespace CursorHunter.App
                 }
             }
             UiScreenId previous = CurrentScreen;
+            bool settingsOverlay = previous == UiScreenId.Settings || screenId == UiScreenId.Settings;
+            if (settingsOverlay && screenWipe != null) screenWipe.Cancel();
             if (screenId == UiScreenId.Settings && previous != UiScreenId.Settings)
             {
                 _screenBeforeSettings = previous;
@@ -184,6 +202,9 @@ namespace CursorHunter.App
             if (screenId != UiScreenId.Settings) SetMusicForScreen(screenId);
             UiButtonAudioFeedback.Install(target.Root);
             bool changed = !_hasCurrentScreen || previous != screenId;
+            // Retry and next boss enter another run without changing the screen id.
+            if (_hasCurrentScreen && !settingsOverlay && (changed || screenId == UiScreenId.Combat))
+                PlayScreenWipe();
             _currentScreen = screenId;
             _hasCurrentScreen = true;
             if (changed) ScreenChanged?.Invoke(previous, screenId);
