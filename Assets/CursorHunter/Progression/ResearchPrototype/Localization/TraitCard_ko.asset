@@ -32,8 +32,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6495920129
-    m_Localized: "\uC804\uD22C \uC2DC\uC791 \uC2DC  {chance}% \uD655\uB960\uB85C
-      \uBCF4\uBB3C\uC0C1\uC790 {count}\uAC1C\uAC00 \uC0DD\uC131\uB429\uB2C8\uB2E4."
+    m_Localized: "\uC77C\uBC18 \uC804\uD22C \uC2DC\uC791 \uC2DC {chance}% \uD655\uB960\uB85C
+      \uBCF4\uBB3C\uC0C1\uC790 {count}\uAC1C\uAC00 \uB098\uD0C0\uB0A9\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
   - m_Id: 6495920130

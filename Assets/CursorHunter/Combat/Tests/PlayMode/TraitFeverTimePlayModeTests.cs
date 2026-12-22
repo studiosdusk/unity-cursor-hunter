@@ -10,9 +10,9 @@ namespace CursorHunter.Combat.Tests
 {
     public sealed class TraitFeverTimePlayModeTests
     {
-        [TestCase(19, 1)]
-        [TestCase(20, 0)]
-        public void OnlyFinalRaidExcludesBonusGemChests(int stage, int expected)
+        [Test]
+        public void EveryBossStageExcludesGuaranteedTraitChestsBeforeStart(
+            [NUnit.Framework.Range(1, RunRequest.FinalBossStage)] int stage)
         {
             var root = new GameObject("Raid chest");
             try
@@ -23,7 +23,7 @@ namespace CursorHunter.Combat.Tests
                 var chest = new SpawnSnapshot("trait.chest", "test", 1, 1, 1, 1, 100);
                 Assert.That(combat.ConfigureTraitEffects(new ITraitCombatEffectSnapshot[] {
                     new TreasureChestTraitSnapshot("chest", 100, 1, chest) }), Is.True);
-                Assert.That(combat.TraitChestSpawns.Count, Is.EqualTo(expected));
+                Assert.That(combat.TraitChestSpawns, Is.Empty);
             }
             finally { Object.Destroy(root); }
         }

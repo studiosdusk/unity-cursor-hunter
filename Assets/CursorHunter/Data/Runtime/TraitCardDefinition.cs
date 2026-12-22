@@ -54,9 +54,9 @@ namespace CursorHunter.Data
     [Serializable]
     public sealed class TraitCardTreasureChestEffect
     {
-        [Range(0f, 100f), Tooltip("전투 시작 시 보물상자를 생성할 확률 (%).")]
+        [Range(0f, 100f), Tooltip("일반 전투 시작 시 보물상자를 생성할 확률 (%).")]
         public float chancePercent = 100f;
-        [Min(1), Tooltip("전투 시작 시 생성할 보물상자 수. 재화 종류와 양은 보물상자 설정에서 정합니다.")]
+        [Min(1), Tooltip("일반 전투 시작 시 생성할 보물상자 수. 재화 종류와 양은 보물상자 설정에서 정합니다.")]
         public int spawnCount = 1;
         [Tooltip("보물상자의 체력, 외형, 보상을 관리하는 몬스터 SO입니다.")]
         public MonsterDefinition monsterDefinition;

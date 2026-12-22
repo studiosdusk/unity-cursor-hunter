@@ -482,6 +482,7 @@ namespace CursorHunter.App.Tests
                 var chest = Object.FindObjectsByType<MonsterCombatTarget>(FindObjectsSortMode.None)
                     .Single(t => t.RunId == combat.CurrentRunId && t.IsTraitChest);
                 Assert.That(chest.MonsterId, Is.EqualTo(chestCard.gameplay.treasureChest.monsterDefinition.MonsterId));
+                Assert.That(chest.CanBeAttackedByPets, Is.False);
                 Assert.That(chest.GarnetReward, Is.EqualTo(chestCard.gameplay.treasureChest.monsterDefinition.GarnetReward));
                 var spawner = Find<MonsterSpawner>(scene);
                 // Only enabled, positive-quantity rolls can supply a HUD currency.
@@ -572,7 +573,7 @@ namespace CursorHunter.App.Tests
         }
 
         [UnityTest]
-        public IEnumerator ChestInBossRunNeverCountsAsBossAndBossExperienceIsNotBoosted()
+        public IEnumerator BossRunSkipsGuaranteedChestAndKeepsBossRewardsAndExperience()
         {
 #if UNITY_EDITOR
             string[] keys = { Key, Key + ".before-v6", Key + ".before-v12" };
@@ -597,23 +598,21 @@ namespace CursorHunter.App.Tests
                 var coordinator = (RunCoordinator)Field(hunt, "_runCoordinator");
                 RunResult? result = null; coordinator.Completed += value => result = value;
                 var boss = spawner.BossTarget;
-                var chest = Object.FindObjectsByType<MonsterCombatTarget>(FindObjectsSortMode.None)
-                    .Single(t => t.RunId == combat.CurrentRunId && t.IsTraitChest);
+                Assert.That(combat.TraitChestSpawns, Is.Empty);
+                Assert.That(Object.FindObjectsByType<MonsterCombatTarget>(FindObjectsSortMode.None)
+                    .Any(t => t.RunId == combat.CurrentRunId && t.IsTraitChest), Is.False);
                 Assert.That(boss, Is.Not.Null); Assert.That(boss.IsTraitChest, Is.False);
                 Assert.That(boss.CanBeAttackedByPets, Is.True);
-                Assert.That(chest.CanBeAttackedByPets, Is.False);
-                long chestReward = chest.GarnetReward;
-                Assert.That(combat.TryApplySkillDamage(combat.CurrentRunId, chest, chest.CurrentHealth), Is.True);
-                Assert.That(combat.IsRunning, Is.True, "Opening the chest must not finish the boss run.");
                 Assert.That(combat.DefeatedCount, Is.Zero);
-                Assert.That(combat.GarnetEarned, Is.EqualTo(chestReward));
+                Assert.That(combat.GarnetEarned, Is.Zero);
+                long bossGarnet = combat.BossClearRewards.Single(r => r.CurrencyId == "gem.garnet").Amount;
                 long bossExperience = ((RunRequest)Field(combat, "_runRequest")).BossExperienceReward;
                 Assert.That(combat.TryApplySkillDamage(combat.CurrentRunId, boss, boss.CurrentHealth), Is.True);
                 Assert.That(result.HasValue, Is.True);
                 Assert.That(result.Value.BossDefeated, Is.True);
                 Assert.That(result.Value.DefeatedCount, Is.EqualTo(1));
                 Assert.That(result.Value.ExperienceEarned, Is.EqualTo(bossExperience));
-                Assert.That(result.Value.GarnetEarned, Is.GreaterThanOrEqualTo(chestReward));
+                Assert.That(result.Value.GarnetEarned, Is.EqualTo(bossGarnet));
             }
             finally
             {
@@ -659,6 +658,8 @@ namespace CursorHunter.App.Tests
                 Assert.That(Vector2.Distance(bombs[0].transform.position, bombs[1].transform.position),
                     Is.GreaterThanOrEqualTo(field.minSpacing - .001f));
                 var first = bombs[0]; var second = bombs[1];
+                // The fuse check needs an exact hit to leave 20% HP.
+                SetField(combat.PlayerCombatStatsRuntime, "criticalChancePercent", 0f);
                 Assert.That(first.MonsterId, Is.EqualTo(field.monsterDefinition.MonsterId));
                 long health = (long)Math.Round(combat.PlayerCombatStatsRuntime.AttackPower *
                     (double)field.healthAttackMultiplier, MidpointRounding.AwayFromZero);
