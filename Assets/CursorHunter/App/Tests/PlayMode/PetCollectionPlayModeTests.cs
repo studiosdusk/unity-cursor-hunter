@@ -66,32 +66,29 @@ namespace CursorHunter.App.Tests
             scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<T>(true)).Single();
 
         [UnityTest]
-        public IEnumerator BankUsesLastClearedBossAndStoresTheTenthPaymentOnce()
+        public IEnumerator LegacyPiggyLimitIsIgnoredAndSettlementRetriesPayOnce()
         {
             var profile = new TraitProgressionStore.SaveData
             {
                 version = 18, highestBossStageCleared = 2, highestBossRewarded = 2, bossPoints = 2,
                 hasNewTraitCardProgress = true, newTraitCards = new TraitCardProgressData
                     { ownedIds = new List<string> { "trait_card.piggy_bank" } },
-                piggyBank = new TraitProgressionStore.PiggyBankSaveData { paidCount = 9 }
+                piggyBank = new TraitProgressionStore.PiggyBankSaveData { paidCount = 10 }
             };
             PlayerPrefs.SetString(Key, JsonUtility.ToJson(profile));
             yield return Load();
             var state = Find<TraitScreenController>();
             var bank = TraitCardCombatLoadout.Capture(state).Effects.OfType<PiggyBankTraitSnapshot>().Single();
-            Assert.That(bank.Progress.Remaining, Is.EqualTo(1));
-            Assert.That(bank.Rewards.Count, Is.EqualTo(1), "Only garnet is currently harvestable.");
-            Assert.That(bank.Rewards[0].Amount, Is.EqualTo(2600L));
+            Assert.That(PiggyBankPayout.TryCreate(bank, new Dictionary<string, long> { ["gem.garnet"] = 10 }, out var bonus), Is.True);
             var request = new RunRequest(RunId.Create(), 1, 1, RunMode.NormalField, "", 1, 15);
             var payout = new RunResult(request, RunEndReason.TimeExpired, RunSettlementPolicy.Eligible,
-                15f, 250, 2600L, 3000L, bank.Rewards, null, piggyBankProgress: new PiggyBankProgressSnapshot(10));
+                15f, 100, 15L, 100L, new[] { new ResourceRewardSnapshot("gem.garnet", 15) }, null, piggyBank: bonus);
             long before = state.GetResearchGemstoneBalance(0);
             string save = PlayerPrefs.GetString(Key);
             PlayerPrefs.SetString(Key, "{\"version\":999}");
             LogAssert.Expect(LogType.Warning, "Trait progression changed in memory but could not be saved.");
             Assert.That(state.GrantSettledRun(payout), Is.False);
             Assert.That(state.GetResearchGemstoneBalance(0), Is.EqualTo(before));
-            Assert.That(state.PiggyBankProgress.PaidCount, Is.EqualTo(9));
             PlayerPrefs.SetString(Key, save);
             Assert.That(state.GrantSettledRun(payout), Is.True);
             Assert.That(state.GrantSettledRun(payout), Is.True);
@@ -99,11 +96,63 @@ namespace CursorHunter.App.Tests
             yield return Load();
             state = Find<TraitScreenController>();
             Assert.That(state.GrantSettledRun(payout), Is.True);
-            Assert.That(state.PiggyBankProgress.Remaining, Is.Zero);
-            Assert.That(state.GetResearchGemstoneBalance(0), Is.EqualTo(before + 2600));
+            Assert.That(state.GetResearchGemstoneBalance(0), Is.EqualTo(before + 15));
+            Assert.That(TraitCardCombatLoadout.Capture(state).Effects.OfType<PiggyBankTraitSnapshot>()
+                .Single().IsValid, Is.True);
             Assert.That(state.ExperiencePoints, Is.Zero);
             Assert.That(state.BossPoints, Is.EqualTo(2));
             yield return Close();
+        }
+
+        [UnityTest]
+        public IEnumerator PiggyBankBurstsAtHundredthKillWithoutHoldingResultsOrDoublePaying()
+        {
+            Assert.That(TraitProgressionStore.Save(123, new long[] { 123 }, null, null, null,
+                newTraitCards: new TraitCardProgressData { ownedIds = new List<string> { "trait_card.piggy_bank" } }), Is.True);
+            yield return Load();
+            var state = Find<TraitScreenController>();
+            var hunt = Find<HuntManager>();
+            typeof(HuntManager).GetField("playEntranceSequence", BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(hunt, false);
+            long before = state.GetResearchGemstoneBalance(0);
+            var combat = Find<CombatRunController>();
+            var result = Find<BattleResultPresentation>();
+            var collection = Find<GemstoneCollectionController>();
+            hunt.BeginPrototypeRun();
+            var target = Object.FindObjectsByType<MonsterCombatTarget>(FindObjectsSortMode.None)
+                .First(t => t.IsActive && t.RunId == combat.CurrentRunId && string.IsNullOrEmpty(t.CarriedRelicId) &&
+                    (t.GarnetReward > 0 || t.BonusDropCurrencyId == "gem.garnet"));
+            Assert.That(combat.TryApplySkillDamage(combat.CurrentRunId, target, target.CurrentHealth), Is.True);
+            for (int i = 1; i < 100; i++)
+            {
+                var victim = new GameObject("Stump");
+                victim.transform.SetParent(combat.transform);
+                var monster = victim.AddComponent<MonsterCombatTarget>();
+                monster.Initialize(new SpawnSnapshot("monster.01", "test", 1, 1, 1, 1, 7), combat.CurrentRunId);
+                Assert.That(combat.TryApplySkillDamage(combat.CurrentRunId, monster, 10), Is.True);
+            }
+            Assert.That(combat.DefeatedCount, Is.EqualTo(100));
+            long total = combat.GarnetEarned;
+            Assert.That(total, Is.Positive);
+            var pig = Object.FindObjectsByType<Image>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .Single(i => i.name == "PiggyBank");
+            Assert.That(combat.IsRunning, Is.True);
+            Assert.That(pig.gameObject.activeInHierarchy, Is.True);
+            Assert.That(collection.WaitingForPiggyBurst, Is.True);
+            Assert.That(result.IsVisible, Is.False);
+            combat.AdvanceTime(30f);
+            Assert.That(state.GetResearchGemstoneBalance(0), Is.EqualTo(before + total));
+            Assert.That(result.IsVisible, Is.True, "An active bank must not delay the usual result.");
+            float deadline = Time.realtimeSinceStartup + 10f;
+            while ((pig.gameObject.activeInHierarchy || collection.IsFinishing) && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            while (!result.IsReady && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.That(result.IsReady, Is.True);
+            Assert.That(collection.Shown("gem.garnet"), Is.EqualTo(total));
+            Assert.That(pig.gameObject.activeInHierarchy, Is.False);
+            Assert.That(GameObject.Find("Reward_garnet").transform.Find("Amount").GetComponent<TMP_Text>().text,
+                Is.EqualTo("+" + CompactAmount.Format(total)));
+            Assert.That(state.GetResearchGemstoneBalance(0), Is.EqualTo(before + total));
         }
 
         [UnityTest]
@@ -222,6 +271,12 @@ namespace CursorHunter.App.Tests
             MonsterCombatTarget[] Carriers() => Object.FindObjectsByType<MonsterCombatTarget>(FindObjectsSortMode.None)
                 .Where(t => t.IsActive && t.RunId == combat.CurrentRunId && !string.IsNullOrEmpty(t.CarriedRelicId)).ToArray();
             var carrier = Carriers().Single();
+            carrier.GetComponent<MonsterSpawnPresentation>().Advance(MonsterSpawnPresentation.PopupSeconds);
+            var icon = carrier.GetComponentsInChildren<SpriteRenderer>(true).Single(s => s.name == "CarriedRelic");
+            Assert.That(carrier.TryGetHitEffectBounds(out Bounds body), Is.True);
+            float originalSize = Mathf.Clamp(Mathf.Min(body.size.x, body.size.y) * .52f, .26f, .85f);
+            float iconSize = Mathf.Max(icon.sprite.bounds.size.x, icon.sprite.bounds.size.y) * Mathf.Abs(icon.transform.lossyScale.x);
+            Assert.That(iconSize, Is.EqualTo(originalSize * 1.5f).Within(.001f));
             string id = carrier.CarriedRelicId;
             Assert.That(state.OwnsRelic(id), Is.False);
             Assert.That(combat.TryApplySkillDamage(combat.CurrentRunId, carrier, 5000), Is.True);
@@ -648,7 +703,7 @@ namespace CursorHunter.App.Tests
             yield return Load();
             var map = Find<ResearchTestMap>();
             Assert.That(map.TryGetLayoutFingerprint(out var layout), Is.True);
-            long[] costs = { 1970670, 1131624, 281697, 14266, 8415, 204 };
+            long[] costs = { 630614, 565812, 197067, 60450, 35061, 6891 };
             var data = new TraitProgressionStore.SaveData
             {
                 version = 17, researchLayoutFingerprint = layout,
@@ -754,7 +809,7 @@ namespace CursorHunter.App.Tests
             eggNode.OnPointerEnter(new PointerEventData(Find<EventSystem>()));
             Assert.That(map.tooltipRoot.activeSelf, Is.True);
             Assert.That(map.tooltipRoot.GetComponentsInChildren<TMP_Text>().Count(t => t.name == "CostAmount"), Is.EqualTo(6));
-            long[] price = {2119000, 1216800, 302900, 15340, 9048, 219};
+            long[] price = { 678080, 608400, 211900, 65000, 37700, 7410 };
             var balances = Enumerable.Range(0, 6).Select(i => state.GetResearchGemstoneBalance(i)).ToArray();
             ClickAt(eggButton, nodeRect);
             for (int i = 0; i < price.Length; i++)

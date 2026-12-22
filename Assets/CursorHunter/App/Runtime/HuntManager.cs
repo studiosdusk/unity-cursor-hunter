@@ -837,7 +837,6 @@ namespace CursorHunter.App
                 ((result.Rewards == null || result.Rewards.Count == 0) &&
                  (result.RelicAwards == null || result.RelicAwards.Count == 0) &&
                  result.ExperienceEarned <= 0L &&
-                 result.PiggyBankProgress == null &&
                  !result.BossDefeated && !result.DragonEggHatched &&
                  !(result.Mode == RunMode.NormalField && !result.IsDragonEggRun && result.EndReason == RunEndReason.TimeExpired)) ||
                 progressionController == null ||

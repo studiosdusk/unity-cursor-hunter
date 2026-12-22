@@ -132,7 +132,7 @@ namespace CursorHunter.Combat
             if (_carriedRelicIcon != null) _carriedRelicIcon.gameObject.SetActive(false);
         }
 
-        internal void CarryRelic(string id, Sprite icon)
+        internal void CarryRelic(string id, Sprite icon, bool normalField)
         {
             CarriedRelicId = id;
             if (icon == null) return;
@@ -148,6 +148,7 @@ namespace CursorHunter.Combat
 
             if (!TryGetHitEffectBounds(out Bounds body)) body = new Bounds(transform.position, Vector3.one);
             float size = Mathf.Clamp(Mathf.Min(body.size.x, body.size.y) * 0.52f, 0.26f, 0.85f);
+            if (normalField) size *= 1.5f;
             _carriedRelicIcon.sprite = icon;
             var iconTransform = _carriedRelicIcon.transform;
             iconTransform.position = body.center + new Vector3(body.extents.x * 0.8f, body.extents.y * 0.6f, 0f);

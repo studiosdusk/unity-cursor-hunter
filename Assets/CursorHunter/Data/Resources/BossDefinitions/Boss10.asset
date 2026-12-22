@@ -19,7 +19,7 @@ MonoBehaviour:
   - locale: en
     text: Mantis
   visualPrefab: {fileID: 445874300350154527, guid: 7bb33018b7d9945619db6629205be3c0, type: 3}
-  maxHealth: 28500
+  maxHealth: 37000
   moveSpeed: 0.6
   visualScale: 3.15
   hitArea: {x: 2.7, y: 3.15}

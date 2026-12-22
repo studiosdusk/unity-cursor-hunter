@@ -18,8 +18,8 @@ MonoBehaviour:
   localizedNames:
   - locale: en
     text: "Pandora\u2019s Box"
-  visualPrefab: {fileID: 2625415614136960199, guid: 947519fa8f8194135b34e788dd766e0e, type: 3}
-  maxHealth: 6800
+  visualPrefab: {fileID: 1055932428988400584, guid: e0389eacbc514615a1b54ebbc2a3ac40, type: 3}
+  maxHealth: 8500
   moveSpeed: 1
   visualScale: 3
   hitArea: {x: 2.7, y: 3.15}

@@ -19,7 +19,7 @@ MonoBehaviour:
   - locale: en
     text: Ghost Pirate
   visualPrefab: {fileID: 7454071425769721146, guid: d3abd2c0f3fe842799745a1503c9cc9c, type: 3}
-  maxHealth: 194000
+  maxHealth: 335000
   moveSpeed: 0.6
   visualScale: 3.45
   hitArea: {x: 2.7, y: 3.15}
@@ -34,10 +34,10 @@ MonoBehaviour:
   - currencyId: gem.topaz
     amount: 220000
   - currencyId: gem.amethyst
-    amount: 53000
+    amount: 175000
   - currencyId: gem.sapphire
-    amount: 2800
+    amount: 25000
   - currencyId: gem.diamond
-    amount: 1500
+    amount: 12000
   - currencyId: gem.dragon
-    amount: 45
+    amount: 1200

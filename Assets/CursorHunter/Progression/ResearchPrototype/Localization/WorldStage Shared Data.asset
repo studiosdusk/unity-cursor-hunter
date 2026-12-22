@@ -151,6 +151,10 @@ MonoBehaviour:
     m_Key: stage.ui.skill_damage
     m_Metadata:
       m_Items: []
+  - m_Id: 11913256506482688
+    m_Key: stage.ui.no_effect
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

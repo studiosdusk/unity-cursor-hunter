@@ -17,9 +17,9 @@ MonoBehaviour:
   displayName: 맹독거미
   localizedNames:
   - locale: en
-    text: Venom Scorpion
+    text: Venom Spider
   visualPrefab: {fileID: 8190506557098578190, guid: 1aef6cba791c34c18b1c50cec9857ce3, type: 3}
-  maxHealth: 66000
+  maxHealth: 79000
   moveSpeed: 0.6
   visualScale: 3.3
   hitArea: {x: 2.7, y: 3.15}
@@ -34,10 +34,10 @@ MonoBehaviour:
   - currencyId: gem.topaz
     amount: 170000
   - currencyId: gem.amethyst
-    amount: 40000
+    amount: 70000
   - currencyId: gem.sapphire
-    amount: 2100
+    amount: 4500
   - currencyId: gem.diamond
-    amount: 1100
+    amount: 1900
   - currencyId: gem.dragon
-    amount: 33
+    amount: 90

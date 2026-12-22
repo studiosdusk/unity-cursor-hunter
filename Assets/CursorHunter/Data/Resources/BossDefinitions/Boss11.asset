@@ -19,7 +19,7 @@ MonoBehaviour:
   - locale: en
     text: Venus Flytrap
   visualPrefab: {fileID: 720849349345110891, guid: c26b22afbc6094c16bebe61570fcfc5c, type: 3}
-  maxHealth: 34500
+  maxHealth: 44000
   moveSpeed: 0.6
   visualScale: 3.3
   hitArea: {x: 2.7, y: 3.15}

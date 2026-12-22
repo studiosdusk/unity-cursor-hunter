@@ -425,7 +425,7 @@ namespace CursorHunter.Progression
             if (hoveredOwnedIcon != null && hoveredOwnedIcon != icon) hoveredOwnedIcon.SetHovered(false);
             hoveredOwnedIcon = icon;
             icon.SetHovered(true);
-            if (ownedTooltip != null) ownedTooltip.Show(definition, icon.transform as RectTransform, progression.PiggyBankProgress.Remaining);
+            if (ownedTooltip != null) ownedTooltip.Show(definition, icon.transform as RectTransform);
         }
 
         private void HideOwnedTooltip()

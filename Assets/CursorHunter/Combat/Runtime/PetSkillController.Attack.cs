@@ -95,7 +95,7 @@ namespace CursorHunter.Combat
             MonsterCombatTarget.CollectActiveForRun(_runId, _eligibleTargets);
             foreach (MonsterCombatTarget candidate in _eligibleTargets)
             {
-                if (candidate == primary) continue;
+                if (candidate == primary || !IsValidTarget(candidate)) continue;
                 float distance = (candidate.GetClosestHitPoint(position) - position).sqrMagnitude;
                 if (distance > range * range) continue;
 

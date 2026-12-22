@@ -345,9 +345,8 @@ namespace CursorHunter.App.Tests
                 Assert.That(tooltip.gameObject.activeSelf, Is.False);
                 ExecuteEvents.Execute(forest.transform.Find("Info").gameObject, pointer, ExecuteEvents.pointerEnterHandler);
                 Assert.That(tooltip.gameObject.activeSelf, Is.True);
-                // The forest has no modifiers. Its translated tooltip contains just the stage name.
-                Assert.That(tooltip.Find("Details").gameObject.activeSelf, Is.False);
-                Assert.That(tooltip.Find("Details/Stats").GetComponent<TMP_Text>().text, Is.Empty);
+                Assert.That(tooltip.Find("Details").gameObject.activeSelf, Is.True);
+                Assert.That(tooltip.Find("Details/Stats").GetComponent<TMP_Text>().text, Is.EqualTo("효과없음").Or.EqualTo("No effects"));
                 Assert.That(tooltip.GetComponentsInChildren<TMP_Text>().Any(label =>
                     label.text == forest.transform.Find("StageName").GetComponent<TMP_Text>().text), Is.True);
                 desert.OnPointerEnter(pointer);

@@ -22,8 +22,7 @@ namespace CursorHunter.App.Tests
             BossDefinition boss = bosses.Single(x => x.Stage == stage);
             GameObject Original(GameObject prefab) => PrefabUtility.GetCorrespondingObjectFromOriginalSource(prefab) ?? prefab;
             GameObject source = Original(boss.VisualPrefab);
-            // Master now uses the stage 16/20 source art for normal monsters too.
-            // Preserve the authored boss roster and require distinct dedicated boss variants.
+            // Shared research art still uses distinct boss variants for the later stages.
             foreach (BossDefinition other in bosses.Where(x => x.Stage >= 6 && x.Stage != stage))
                 Assert.That(source, Is.Not.SameAs(Original(other.VisualPrefab)), other.name);
             Assert.That(AssetDatabase.GetAssetPath(boss.VisualPrefab), Does.StartWith("Assets/CursorHunter/Combat/Prefabs/Monsters/BossVisuals/"));
@@ -46,6 +45,50 @@ namespace CursorHunter.App.Tests
             Assert.That(death.All(x => !AnimationUtility.GetAnimationClipSettings(x).loopTime), Is.True);
             foreach (Transform child in boss.VisualPrefab.GetComponentsInChildren<Transform>(true))
                 Assert.That(GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(child.gameObject), Is.Zero);
+        }
+
+        [Test]
+        public void BossRosterMatchesResearchNamesAndSourceArtIncludingPrefabVariants()
+        {
+            GameObject Original(GameObject prefab) => PrefabUtility.GetCorrespondingObjectFromOriginalSource(prefab) ?? prefab;
+            var roster = GameDataDocument.Load().information.monsters.Select(m => m.id).ToArray();
+            var research = Resources.LoadAll<MonsterDefinition>("MonsterDefinitions")
+                .Where(m => roster.Contains(m.MonsterId))
+                .ToDictionary(m => Original(m.VisualPrefab));
+            Assert.That(research.Count, Is.EqualTo(roster.Length));
+            var expected = new Dictionary<int, string>
+            {
+                [1] = "monster.01", [2] = "monster.03", [3] = "monster.06",
+                [4] = "monster.05", [5] = "monster.10", [17] = "monster.08"
+            };
+            foreach (var boss in Resources.LoadAll<BossDefinition>("BossDefinitions"))
+            {
+                bool shared = research.TryGetValue(Original(boss.VisualPrefab), out var monster);
+                Assert.That(shared, Is.EqualTo(expected.ContainsKey(boss.Stage)), boss.BossId);
+                if (!shared) continue;
+                Assert.That(monster.MonsterId, Is.EqualTo(expected[boss.Stage]), boss.BossId);
+                Assert.That(boss.DefaultDisplayName, Is.EqualTo(monster.DisplayName), boss.BossId);
+            }
+        }
+
+        [TestCase(15, 79000, 70000, 4500, 1900, 90)]
+        [TestCase(16, 86000, 100000, 8800, 3800, 175)]
+        [TestCase(17, 92000, 140000, 17000, 8000, 500)]
+        [TestCase(18, 335000, 175000, 25000, 12000, 1200)]
+        [TestCase(19, 385000, 205000, 40000, 20000, 2000)]
+        public void LateRaidsFundResearchOnlyWithAvailableCurrencies(int stage, int health, int amethyst,
+            int sapphire, int diamond, int dragon)
+        {
+            var boss = Resources.LoadAll<BossDefinition>("BossDefinitions").Single(b => b.Stage == stage);
+            Assert.That(boss.CreateSnapshot().MaxHealth, Is.EqualTo(health));
+            var rewards = boss.CreateClearRewards().ToDictionary(x => x.CurrencyId, x => x.Amount);
+            Assert.That(rewards["gem.amethyst"], Is.EqualTo(amethyst));
+            Assert.That(rewards["gem.sapphire"], Is.EqualTo(sapphire));
+            Assert.That(rewards["gem.diamond"], Is.EqualTo(diamond));
+            Assert.That(rewards["gem.dragon"], Is.EqualTo(dragon));
+            var beforePandora = boss.CreateClearRewards(id => id != "gem.dragon");
+            Assert.That(beforePandora.Any(x => x.CurrencyId == "gem.dragon"), Is.False);
+            Assert.That(beforePandora.Single(x => x.CurrencyId == "gem.amethyst").Amount, Is.EqualTo(amethyst));
         }
 
         [Test]

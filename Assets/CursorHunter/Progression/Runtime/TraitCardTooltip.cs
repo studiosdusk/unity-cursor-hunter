@@ -33,15 +33,12 @@ namespace CursorHunter.Progression
             if (tooltipRoot != null) tooltipRoot.SetActive(false);
         }
 
-        private int remaining;
-
-        public void Show(TraitCardDefinition card, RectTransform anchor, int remainingPayments = 10)
+        public void Show(TraitCardDefinition card, RectTransform anchor)
         {
             if (!isActiveAndEnabled || card == null || anchor == null || tooltipRoot == null || tooltipPanel == null ||
                 title == null || description == null) return;
             Hide();
             definition = card;
-            remaining = remainingPayments;
             if (normalTitleColor == null) normalTitleColor = title.color;
             title.color = card.rank == TraitCardRank.Diamond ? diamondTitleColor :
                 card.rank == TraitCardRank.Gold ? goldTitleColor : normalTitleColor.Value;
@@ -80,9 +77,6 @@ namespace CursorHunter.Progression
             {
                 LocalizedTypography.ApplyLineBreaks(description);
                 description.text = TraitCardTextFormatter.Format(value, definition.gameplay);
-                if (definition.gameplay.effectKind == TraitCardEffectKind.PiggyBank)
-                    description.text += "\n" + string.Format(
-                        LocalizationCatalog.Get("ui.traits.bank_remaining", "남은 횟수 {0}회"), remaining);
             }
         }
 

@@ -80,6 +80,7 @@ namespace CursorHunter.Combat
         private long _experienceEarned;
         private long _effectiveDamage;
         private long _rewardSequence;
+        private PiggyBankPayout _piggyBankPayout;
         private bool _isPrepared;
         private bool _isRunning;
         private bool _isPaused;
@@ -96,7 +97,6 @@ namespace CursorHunter.Combat
         public event Action<long> CriticalHit;
         public event Action<CombatDamageApplied> DamageApplied;
         public event Action<CombatRewardResolved> RewardResolved;
-        public event Action<RunId, IReadOnlyList<ResourceRewardSnapshot>> PiggyBankPaid;
         public event Action PresentationReset;
 
         public RunId CurrentRunId => _isRunning ? _runRequest.RunId : default;
@@ -336,13 +336,11 @@ namespace CursorHunter.Combat
             _experienceEarned = 0;
             _effectiveDamage = 0;
             _rewardSequence = 0;
+            _piggyBankPayout = null;
 #if UNITY_EDITOR
             _growthBase = null;
 #endif
             _resourceRewards.Clear();
-            _piggyPayments = 0;
-            _piggyPaid.Clear();
-            _piggyKills = 0;
             _fractionalRewardRemainders.Clear();
             _fractionalExperience = 0m;
             _relicAwards.Clear();
@@ -837,7 +835,8 @@ namespace CursorHunter.Combat
         /// <summary>Captures acquired trait modules before the run is committed.</summary>
         public bool ConfigureTraitEffects(IReadOnlyList<ITraitCombatEffectSnapshot> snapshots)
         {
-            if (!_isPrepared || _isRunning || !TraitCombatEffects.TryCreate(snapshots, _runRequest.Seed, out var effects))
+            if (!_isPrepared || _isRunning || !TraitCombatEffects.TryCreate(snapshots, _runRequest.Seed, out var effects,
+                    _runRequest.Mode == RunMode.NormalField && !_runRequest.IsDragonEggRun))
                 return false;
             ClearTraitExplosions();
             ClearTraitFlameZones();
@@ -845,10 +844,6 @@ namespace CursorHunter.Combat
             _traitEffects = effects;
             // Apply run-long range bonuses before the first combat frame or entrance preview.
             playerCombatStatsRuntime.SetTraitRangeMultiplier(effects.CursorRangeMultiplier);
-            _piggyPayments = 0;
-            _piggyPaid.Clear();
-            _piggyKills = 0;
-            _piggyPayments = effects.PiggyBank?.Progress.PaidCount ?? 0;
             return true;
         }
 
@@ -923,6 +918,7 @@ namespace CursorHunter.Combat
             return IsRunning && _elapsedSeconds < _durationSeconds &&
                    runId == _runRequest.RunId && target != null &&
                    target.RunId == runId && target.IsActive && target.IsRegistered &&
+                   !(petAttack && target is MonsterCombatTarget monster && monster.IsTraitBomb) &&
                    rawDamage > 0L &&
                    ApplyBundleWithHitSound(target, rawDamage, CombatDamageSource.Skill, petAttack, true, hitSound);
         }
@@ -995,16 +991,29 @@ namespace CursorHunter.Combat
             RunEndReason endReason,
             RunSettlementPolicy settlementPolicy)
         {
-            if (_runRequest.Mode == RunMode.Boss && endReason != RunEndReason.BossDefeated)
+            if (endReason == RunEndReason.NumericOverflow ||
+                (_runRequest.Mode == RunMode.Boss && endReason != RunEndReason.BossDefeated))
             {
                 settlementPolicy = RunSettlementPolicy.Discard;
                 _garnetEarned = 0L;
                 _experienceEarned = 0L;
                 _resourceRewards.Clear();
+                _piggyBankPayout = null;
                 _relicAwards.Clear();
             }
-            ResourceRewardSnapshot[] rewards = CreateResourceRewardsWithoutPiggy();
+            ResourceRewardSnapshot[] rewards = CreateResourceRewards();
             long garnet = _garnetEarned;
+            // Discarded runs can still preview the normal drops, but never a bank payout.
+            if (settlementPolicy == RunSettlementPolicy.Discard && _piggyBankPayout != null)
+            {
+                for (int i = 0; i < rewards.Length; i++)
+                {
+                    var reward = rewards[i];
+                    long bonus = _piggyBankPayout.BonusFor(reward.CurrencyId);
+                    rewards[i] = new ResourceRewardSnapshot(reward.CurrencyId, reward.Amount - bonus);
+                }
+                garnet -= _piggyBankPayout.BonusFor("gem.garnet");
+            }
             int luckyDiceRoll = 0;
             bool luckyDiceSucceeded = false;
             float luckyDiceMultiplier = 1f;
@@ -1019,20 +1028,6 @@ namespace CursorHunter.Combat
                     garnet = 0L;
                     _experienceEarned = 0L;
                 }
-                else if (!TryMergePiggyRewards(rewards, out rewards))
-                {
-                    endReason = RunEndReason.NumericOverflow;
-                    settlementPolicy = RunSettlementPolicy.Discard;
-                    rewards = Array.Empty<ResourceRewardSnapshot>();
-                    garnet = 0L;
-                    _experienceEarned = 0L;
-                }
-                else
-                {
-                    garnet = 0L;
-                    foreach (var reward in rewards)
-                        if (reward.CurrencyId == "gem.garnet") { garnet = reward.Amount; break; }
-                }
             }
             return new RunResult(
                 _runRequest,
@@ -1045,8 +1040,7 @@ namespace CursorHunter.Combat
                 rewards,
                 _relicAwards,
                 _experienceEarned,
-                settlementPolicy == RunSettlementPolicy.Eligible && _traitEffects?.PiggyBank != null
-                    ? new PiggyBankProgressSnapshot(_piggyPayments) : null,
+                _piggyBankPayout,
                 luckyDiceRoll, settlementPolicy == RunSettlementPolicy.Eligible && luckyDiceSucceeded, luckyDiceMultiplier);
         }
 
@@ -1264,14 +1258,22 @@ namespace CursorHunter.Combat
             TryRecordReward("gem.garnet", garnetReward);
             TryRecordReward(bonusId, bonusAmount);
             if (!string.IsNullOrEmpty(carriedRelic)) _relicAwards.Add(carriedRelic);
-            if (garnetReward > 0L || bonusAmount > 0L || !string.IsNullOrEmpty(carriedRelic) || experienceReward > 0L)
-                NotifyKillReward(rewardPosition, hasRewardPosition, garnetReward, bonusId, bonusAmount, carriedRelic, experienceReward);
-            if (normalMonsterKill && _traitEffects.PiggyBank.HasValue &&
-                !TryAccumulatePiggyBank())
+            // Include this kill and all modifiers. Later kills cannot grow or repeat this bonus.
+            PiggyBankPayout payout = null;
+            if (_piggyBankPayout == null && _traitEffects?.PiggyBank is PiggyBankTraitSnapshot bank &&
+                _defeatedCount == bank.KillThreshold)
             {
-                RequestAbort(RunEndReason.NumericOverflow);
-                return true;
+                if (!PiggyBankPayout.TryCreate(bank, _resourceRewards, out payout))
+                {
+                    RequestAbort(RunEndReason.NumericOverflow);
+                    return true;
+                }
+                _piggyBankPayout = payout;
+                foreach (var extra in payout.Bonuses) TryRecordReward(extra.CurrencyId, extra.Amount);
+                _garnetEarned = GetResourceEarned("gem.garnet");
             }
+            if (payout != null || garnetReward > 0L || bonusAmount > 0L || !string.IsNullOrEmpty(carriedRelic) || experienceReward > 0L)
+                NotifyKillReward(rewardPosition, hasRewardPosition, garnetReward, bonusId, bonusAmount, carriedRelic, experienceReward, payout);
             if (normalMonsterKill && canTriggerKillExplosion)
                 QueueTraitExplosions(explosionPosition);
             RequestBossCompletion();
@@ -1346,13 +1348,13 @@ namespace CursorHunter.Combat
         }
 
         private void NotifyKillReward(Vector3 position, bool hasPosition, long garnet, string bonusId,
-            long bonus, string relicAwardId = null, long experience = 0L)
+            long bonus, string relicAwardId = null, long experience = 0L, PiggyBankPayout piggyBank = null)
         {
             try
             {
                 RewardResolved?.Invoke(new CombatRewardResolved(_runRequest.RunId,
                     ++_rewardSequence, position, hasPosition, garnet, bonusId, bonus,
-                    relicAwardId, experience));
+                    relicAwardId, experience, piggyBank));
             }
             catch (Exception exception)
             {
@@ -1406,7 +1408,7 @@ namespace CursorHunter.Combat
                 if (selected != null)
                 {
                     _relicCarrier = target;
-                    target.CarryRelic(selected, _resolveRelicIcon?.Invoke(selected));
+                    target.CarryRelic(selected, _resolveRelicIcon?.Invoke(selected), _runRequest.Mode == RunMode.NormalField);
                 }
                 return;
             }
@@ -1419,7 +1421,7 @@ namespace CursorHunter.Combat
             // A profile change during this run must not redistribute a removed relic's chance to the others.
             if (string.IsNullOrEmpty(relic) || _profileOwnsRelic?.Invoke(relic) == true) return;
             _relicCarrier = target;
-            target.CarryRelic(relic, _resolveRelicIcon?.Invoke(relic));
+            target.CarryRelic(relic, _resolveRelicIcon?.Invoke(relic), _runRequest.Mode == RunMode.NormalField);
         }
 
         internal SpawnSnapshot ApplyRelicMonsterHealth(SpawnSnapshot snapshot)
@@ -1683,68 +1685,15 @@ namespace CursorHunter.Combat
         // Observe the ordinary, pre-world economy without advancing any gameplay RNG.
         private Dictionary<string, decimal> _growthBase;
         public void BeginGrowthSample() => _growthBase = new Dictionary<string, decimal>(StringComparer.Ordinal);
-        public void ReadGrowthSample(string currency, out long raw, out long world, out long bank)
+        public void ReadGrowthSample(string currency, out long raw, out long world)
         {
             decimal value = 0;
             _growthBase?.TryGetValue(currency, out value);
             raw = (long)Math.Min(value, long.MaxValue);
             long adjusted = (long)Math.Min(value * (decimal)_runRequest.WorldGemstoneMultiplier, long.MaxValue);
             world = adjusted - raw;
-            _piggyPaid.TryGetValue(currency, out bank);
         }
 #endif
-        private readonly Dictionary<string, long> _piggyPaid = new Dictionary<string, long>(StringComparer.Ordinal);
-        private int _piggyKills;
-        private int _piggyPayments;
-
-        private bool TryAccumulatePiggyBank()
-        {
-            var bank = _traitEffects.PiggyBank.Value;
-            if (_piggyPayments >= PiggyBankProgressSnapshot.Limit || ++_piggyKills < bank.KillThreshold) return true;
-            foreach (var reward in bank.Rewards)
-            {
-                string id = reward.CurrencyId;
-                if (!TryAddNonNegative(GetResourceEarned(id), reward.Amount, out _) ||
-                    (id == "gem.garnet" && !TryAddNonNegative(_garnetEarned, reward.Amount, out _))) return false;
-            }
-            foreach (var reward in bank.Rewards)
-            {
-                TryRecordReward(reward.CurrencyId, reward.Amount);
-                _piggyPaid[reward.CurrencyId] = (_piggyPaid.TryGetValue(reward.CurrencyId, out long old) ? old : 0L) + reward.Amount;
-                if (reward.CurrencyId == "gem.garnet") _garnetEarned += reward.Amount;
-            }
-            _piggyKills = 0;
-            ++_piggyPayments;
-            PiggyBankPaid?.Invoke(_runRequest.RunId, bank.Rewards);
-            return true;
-        }
-
-        private ResourceRewardSnapshot[] CreateResourceRewardsWithoutPiggy()
-        {
-            var rewards = new List<ResourceRewardSnapshot>(_resourceRewards.Count);
-            foreach (var entry in _resourceRewards)
-            {
-                long amount = entry.Value - (_piggyPaid.TryGetValue(entry.Key, out long paid) ? paid : 0L);
-                if (amount > 0) rewards.Add(new ResourceRewardSnapshot(entry.Key, amount));
-            }
-            return rewards.ToArray();
-        }
-
-        private bool TryMergePiggyRewards(ResourceRewardSnapshot[] original, out ResourceRewardSnapshot[] result)
-        {
-            var combined = new Dictionary<string, long>(StringComparer.Ordinal);
-            foreach (var item in original) combined.Add(item.CurrencyId, item.Amount);
-            foreach (var item in _piggyPaid)
-            {
-                if (!TryAddNonNegative(combined.TryGetValue(item.Key, out long current) ? current : 0L, item.Value, out long total))
-                { result = null; return false; }
-                combined[item.Key] = total;
-            }
-            result = new ResourceRewardSnapshot[combined.Count];
-            int i = 0;
-            foreach (var entry in combined) result[i++] = new ResourceRewardSnapshot(entry.Key, entry.Value);
-            return true;
-        }
 
         private void RequestAbort(RunEndReason reason)
         {

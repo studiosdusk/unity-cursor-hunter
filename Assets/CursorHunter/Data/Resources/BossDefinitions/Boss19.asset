@@ -19,7 +19,7 @@ MonoBehaviour:
   - locale: en
     text: Skeleton Warrior
   visualPrefab: {fileID: 8184650464135539371, guid: dc82b4de80bbd483c85ed7657c9d5c48, type: 3}
-  maxHealth: 265000
+  maxHealth: 385000
   moveSpeed: 0.6
   visualScale: 3.45
   hitArea: {x: 2.7, y: 3.15}
@@ -34,10 +34,10 @@ MonoBehaviour:
   - currencyId: gem.topaz
     amount: 250000
   - currencyId: gem.amethyst
-    amount: 60000
+    amount: 205000
   - currencyId: gem.sapphire
-    amount: 3100
+    amount: 40000
   - currencyId: gem.diamond
-    amount: 1700
+    amount: 20000
   - currencyId: gem.dragon
-    amount: 50
+    amount: 2000

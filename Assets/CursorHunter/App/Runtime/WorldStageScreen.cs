@@ -216,16 +216,12 @@ namespace CursorHunter.App
             Add("monster_hp", stage.monsterHealthMultiplier);
             Add("pet_damage", stage.petDamageMultiplier);
             Add("skill_damage", stage.skillDamageMultiplier);
-            tooltipBody.text = string.Join("\n", effects);
-            bool hasEffects = effects.Count > 0;
-            tooltipBody.transform.parent.gameObject.SetActive(hasEffects);
-            float height = tooltipVerticalPadding;
-            if (hasEffects)
-            {
-                float textHeight = tooltipBody.GetPreferredValues(tooltipBody.text, tooltipBody.rectTransform.rect.width,
-                    Mathf.Infinity).y;
-                height = Mathf.Max(minimumTooltipHeight, tooltipVerticalPadding + Mathf.Ceil(textHeight));
-            }
+            tooltipBody.text = effects.Count == 0 ? Ui("no_effect") : string.Join("\n", effects);
+            tooltipBody.transform.parent.gameObject.SetActive(true);
+            float textHeight = tooltipBody.GetPreferredValues(tooltipBody.text, tooltipBody.rectTransform.rect.width,
+                Mathf.Infinity).y;
+            float height = tooltipVerticalPadding + Mathf.Ceil(textHeight);
+            if (effects.Count > 0) height = Mathf.Max(minimumTooltipHeight, height);
             tooltip.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
 
             void Add(string key, float multiplier)

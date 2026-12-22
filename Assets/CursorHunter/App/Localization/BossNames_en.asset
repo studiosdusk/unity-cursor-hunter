@@ -31,7 +31,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 175104002
-    m_Localized: Golem
+    m_Localized: Armored Soldier
     m_Metadata:
       m_Items: []
   - m_Id: 175104003
@@ -75,7 +75,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 175104013
-    m_Localized: Venom Scorpion
+    m_Localized: Venom Spider
     m_Metadata:
       m_Items: []
   - m_Id: 175104014
@@ -83,7 +83,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 175104015
-    m_Localized: Wood Golem
+    m_Localized: Golem
     m_Metadata:
       m_Items: []
   - m_Id: 175104016

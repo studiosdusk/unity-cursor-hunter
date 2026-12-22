@@ -221,13 +221,13 @@ namespace CursorHunter.Combat.Tests
         }
 
         [Test]
-        public void CriticalBurstTriplesDamageAndKeepsItsLargerNumberSeparate()
+        public void CriticalBurstDoublesDamageAndKeepsItsLargerNumberSeparate()
         {
             _combat.TryAbortRun(RunEndReason.UserExit, default, out _);
             Assert.That(_combat.PrepareRun(new RunRequest("critical-burst", 30f),
                 new CombatSnapshot(10L, 1f, 0.1f, 1, 100f, 1f, true, 0.1f, 2f)), Is.True);
             Assert.That(_combat.ConfigureTraitEffects(new ITraitCombatEffectSnapshot[] {
-                new CriticalBurstTraitSnapshot("trait.burst", 100f, 3f, 1.5f) }), Is.True);
+                new CriticalBurstTraitSnapshot("trait.burst", 100f, 2f, 1.5f) }), Is.True);
             Assert.That(_combat.CommitStart(), Is.True);
             CombatDamageApplied captured = default;
             _combat.DamageApplied += hit => captured = hit;
@@ -235,8 +235,8 @@ namespace CursorHunter.Combat.Tests
 
             ApplyHit.Invoke(_combat, new object[] { target, 0L, CombatDamageSource.CursorAttack, false, true });
 
-            // Attack 10 x critical 2 x burst 3.
-            Assert.That(captured.DisplayDamage, Is.EqualTo(60L));
+            // Attack 10 x critical 2 x burst 2.
+            Assert.That(captured.DisplayDamage, Is.EqualTo(40L));
             Assert.That(captured.DamageTextScale, Is.EqualTo(1.5f));
             Show(target, 20L, true);
             Assert.That(_manager.ActiveCount, Is.EqualTo(2), "An ordinary critical keeps its own number.");

@@ -76,9 +76,9 @@ MonoBehaviour:
       minSpacing: 7
       healthAttackMultiplier: 5
       attackDamageMultiplier: 10
-      areaSize: {x: 13.5, y: 13.5}
+      areaSize: {x: 16.2, y: 16.2}
       fuseSeconds: 1
       effectPrefab: {fileID: 100000, guid: 614162fe2e8041609f8a95d430e5899f, type: 3}
-      effectScale: 1.5
+      effectScale: 1.8
       effectDurationSeconds: 1.5
       sortingOrder: 210

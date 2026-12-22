@@ -499,6 +499,7 @@ namespace CursorHunter.App.Tests
                     Assert.That(Find<AppUiRootController>().CurrentScreen, Is.EqualTo(UiScreenId.Trait));
                     Assert.That(map.gameObject.activeInHierarchy, Is.True);
                     Assert.That(map.nodes.All(n => n == null || n.rank == 0), Is.True);
+                    Assert.That(Enumerable.Range(0, 6).Select(progression.GetResearchGemstoneBalance), Is.All.EqualTo(0));
                     Assert.That(progression.GetResearchRank("other-map.node"), Is.Zero);
                     Assert.That(progression.PlayerLevel, Is.EqualTo(1));
                     Assert.That(progression.ExperiencePoints, Is.Zero);

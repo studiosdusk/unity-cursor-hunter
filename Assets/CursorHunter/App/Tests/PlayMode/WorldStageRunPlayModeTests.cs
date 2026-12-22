@@ -128,7 +128,7 @@ namespace CursorHunter.App.Tests
                 Assert.That(migrated.balanceVersion, Is.EqualTo(defaults.balanceVersion));
                 Assert.That(migrated.monsters.Select(m => m.hitPoints), Is.EqualTo(defaults.monsters.Select(m => m.hitPoints)));
 
-                float[] relicRates = { 1f, .90f, .59f, .34f, .14f, .065f };
+                float[] relicRates = { .80f, .72f, .472f, .272f, .112f, .052f };
                 int worldIndex = 0;
                 foreach (var stage in catalog)
                 {
@@ -249,8 +249,12 @@ namespace CursorHunter.App.Tests
                 screen.ShowInfo(cards.Single(c => c.Stage.stableId == "forest"));
                 Assert.That(tooltip.gameObject.activeInHierarchy, Is.True);
                 Assert.That(tooltip.Find("Title").GetComponent<TMP_Text>().text, Is.Not.Empty);
-                Assert.That(body.text, Is.Empty);
-                Assert.That(body.transform.parent.gameObject.activeSelf, Is.False);
+                Assert.That(body.text, Is.EqualTo("효과없음").Or.EqualTo("No effects"));
+                Assert.That(body.transform.parent.gameObject.activeSelf, Is.True);
+                Canvas.ForceUpdateCanvases();
+                body.ForceMeshUpdate();
+                Assert.That(body.isTextOverflowing, Is.False);
+                Assert.That(body.preferredHeight, Is.LessThanOrEqualTo(body.rectTransform.rect.height + 1f));
                 float forestHeight = tooltip.rect.height;
                 screen.ShowInfo(cards.Single(c => c.Stage.stableId == "desert"));
                 Assert.That(body.gameObject.activeInHierarchy, Is.True);
@@ -269,7 +273,7 @@ namespace CursorHunter.App.Tests
                 progress = Find<TraitScreenController>(scene);
                 Assert.That(progress.SelectedWorldStage.stableId, Is.EqualTo("space"));
                 Assert.That(progress.IsStageUnlocked(progress.WorldStages.Single(s => s.stableId == "construction")), Is.False);
-                Assert.That(progress.RelicDropMultiplier, Is.EqualTo(.065f));
+                Assert.That(progress.RelicDropMultiplier, Is.EqualTo(.052f));
                 yield return CheckFullyResearchedSpace(scene);
             }
             finally

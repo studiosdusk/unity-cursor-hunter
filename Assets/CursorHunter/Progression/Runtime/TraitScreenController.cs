@@ -36,9 +36,8 @@ namespace CursorHunter.Progression
 
         [Header("Data")]
         [SerializeField] private TraitCatalog catalog;
-        [SerializeField, Min(0)] private long startingGarnet = 245;
-        [SerializeField] private long[] startingGemstoneBalances =
-            new long[] { 245L, 0L, 0L, 0L, 0L, 0L };
+        [SerializeField, Min(0)] private long startingGarnet;
+        [SerializeField] private long[] startingGemstoneBalances = new long[6];
         [SerializeField, Range(0, 5)] private int unlockedBossTier;
         public int CurrentBossProgressTier => Mathf.Clamp(unlockedBossTier, 0, 5);
         [SerializeField] private bool loadSavedProgress = true;
@@ -1136,10 +1135,6 @@ namespace CursorHunter.Progression
                 result.Mode != RunMode.Boss) return false;
             if (_settledBossRunIds.Contains(result.RunId.Value)) return true;
             if (result.BossStage != _highestBossStageCleared + 1 || _bossPoints == long.MaxValue) return false;
-            if (result.PiggyBankProgress != null && (!result.PiggyBankProgress.IsValid ||
-                result.PiggyBankProgress.PaidCount < _piggyBankProgress.PaidCount)) return false;
-            var previousPiggy = _piggyBankProgress;
-            if (result.PiggyBankProgress != null) _piggyBankProgress = result.PiggyBankProgress;
             int previousStage = _highestBossStageCleared;
             int previousTier = unlockedBossTier;
             int previousRewarded = _highestBossRewarded;
@@ -1161,7 +1156,6 @@ namespace CursorHunter.Progression
             _highestBossRewarded = previousRewarded;
             if (firstClear) _bossPoints--;
             unlockedBossTier = previousTier;
-            _piggyBankProgress = previousPiggy;
             _settledBossRunIds.Remove(result.RunId.Value);
             RefreshAll();
             return false;
@@ -1495,14 +1489,14 @@ namespace CursorHunter.Progression
             _highestBossStageCleared = 0;
             _settledBossRunIds.Clear();
             _document = GameDataDocument.Load();
-            LoadBalancePatchOverrides();
-            if (PlayerPrefs.HasKey(BalanceProgressionPreferenceKey)) RefreshBalanceDescriptionOverrides();
-            // Data-file language does not select the player's UI locale.
+            // Saved balance patches include a copy of the old starting wallet.
+            // Only the authored defaults and the player's own save supply balances.
             startingGarnet = _document.information.gemstones[0].amount;
-            _garnetBalance = startingGarnet;
             startingGemstoneBalances = new long[_document.information.gemstones.Length];
             for (int i = 0; i < startingGemstoneBalances.Length; i++)
                 startingGemstoneBalances[i] = _document.information.gemstones[i].amount;
+            LoadBalancePatchOverrides();
+            if (PlayerPrefs.HasKey(BalanceProgressionPreferenceKey)) RefreshBalanceDescriptionOverrides();
             unlockedBossTier = 0;
             _runtimeCatalog = TraitCatalog.CreateFromDocument(_document);
             _activeCatalog = _runtimeCatalog;
@@ -1537,7 +1531,6 @@ namespace CursorHunter.Progression
             _completedIntroFields = 0;
             _newTraitCardData = new TraitCardProgressData();
             _newTraitCards = null;
-            _piggyBankProgress = new PiggyBankProgressSnapshot(0);
             _selectedFieldTier = 1;
             _availableTraitCards = 0;
             _traitCardDrawCount = 0;
@@ -1578,7 +1571,6 @@ namespace CursorHunter.Progression
                 foreach (string id in data.unseenRelicIds)
                     if (!string.IsNullOrWhiteSpace(id)) _unseenRelicIds.Add(id);
             _garnetBalance = Math.Max(0L, data.garnetBalance);
-            _piggyBankProgress = ReadPiggyBank(data.piggyBank);
             _experiencePoints = Math.Max(0L, data.experiencePoints);
             // Preserve legacy cards separately. Already-earned user levels fund the new system once.
             _newTraitCardData = data.hasNewTraitCardProgress && data.newTraitCards != null
@@ -1781,7 +1773,6 @@ namespace CursorHunter.Progression
             snapshot.bossPoints = _bossPoints;
             snapshot.highestBossRewarded = _highestBossRewarded;
             snapshot.completedIntroFields = _completedIntroFields;
-            snapshot.piggyBank = CapturePiggyBank();
             snapshot.ownedPets = new List<string>(ownedPets);
             snapshot.equippedPet = equippedPetId;
             snapshot.eggResearched = eggResearched;

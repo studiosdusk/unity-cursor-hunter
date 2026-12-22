@@ -14,12 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: CursorHunter.Data::CursorHunter.Data.BossDefinition
   stage: 17
   bossId: boss.17
-  displayName: 나무골렘
+  displayName: 골렘
   localizedNames:
   - locale: en
-    text: Wood Golem
+    text: Golem
   visualPrefab: {fileID: 2066156498536855185, guid: ed67c25a671324442b69a0b9a387605d, type: 3}
-  maxHealth: 79000
+  maxHealth: 92000
   moveSpeed: 0.6
   visualScale: 3.45
   hitArea: {x: 2.7, y: 3.15}
@@ -34,10 +34,10 @@ MonoBehaviour:
   - currencyId: gem.topaz
     amount: 200000
   - currencyId: gem.amethyst
-    amount: 48000
+    amount: 140000
   - currencyId: gem.sapphire
-    amount: 2500
+    amount: 17000
   - currencyId: gem.diamond
-    amount: 1300
+    amount: 8000
   - currencyId: gem.dragon
-    amount: 41
+    amount: 500

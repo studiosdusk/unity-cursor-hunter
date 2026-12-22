@@ -65,7 +65,7 @@ namespace CursorHunter.App
         private Sprite[] _sprites;
         private Vector2[] _destinations;
         private Image[] _glows;
-        private long[] _finalAmounts, _previewAmounts, _piggyPending;
+        private long[] _finalAmounts, _previewAmounts;
         private bool[] _previewVisibility;
         private Canvas _effectCanvas;
         private CombatRunController _subscribed;
@@ -82,6 +82,7 @@ namespace CursorHunter.App
         private int _active, _garnetActive, _capacity, _queueCapacity, _configuredQueueCapacity, _soundRow = -1;
         public event Action PresentationFinished;
         public bool IsFinishing => _finishing;
+        public bool WaitingForPiggyBurst => _piggyPresentation != null && _piggyPresentation.WaitingForBurst;
         public bool IsPreviewing => _preview;
         public int ActiveCount => _active;
         public int PendingBatches => _queue?.Count ?? 0;
@@ -165,7 +166,6 @@ namespace CursorHunter.App
             _counters = new GemstoneCounterPresenter[bindings.Length];
             _sprites = new Sprite[bindings.Length]; _destinations = new Vector2[bindings.Length];
             _glows = new Image[bindings.Length]; _finalAmounts = new long[bindings.Length];
-            _piggyPending = new long[bindings.Length];
             _previewAmounts = new long[bindings.Length]; _previewVisibility = new bool[bindings.Length];
             _effectCanvas = effectRoot.GetComponent<Canvas>();
             _effectCanvas.overrideSorting = true;
@@ -194,10 +194,9 @@ namespace CursorHunter.App
             }
             _subscribed = combat;
             _subscribed.RewardResolved += HandleReward;
-            _subscribed.PiggyBankPaid += HandlePiggyBankPaid;
             _subscribed.PresentationReset += HandleCombatReset;
             _piggyPresentation = new PiggyBankPresentation(effectRoot, hudCanvas, piggyBank, _sprites,
-                bindings.Length, OnPiggyGemArrived);
+                OnPiggyGemArrived);
             _ready = true;
             if (combat.IsRunActive) BeginRun(combat);
             return true;
@@ -257,26 +256,24 @@ namespace CursorHunter.App
             if (combat.IsBossRun) { _bossRewardOrigin = origin; return; }
             AddReward("gem.garnet", reward.Garnet, origin);
             AddReward(reward.BonusCurrencyId, reward.BonusAmount, origin);
-        }
-        private void HandlePiggyBankPaid(RunId runId, IReadOnlyList<ResourceRewardSnapshot> rewards)
-        {
-            if (!Owns(runId) || _completedRunId == runId || rewards == null) return;
-            var amounts = new long[bindings.Length];
-            foreach (var reward in rewards)
+            if (reward.PiggyBank != null)
             {
-                int row = IndexOf(reward.CurrencyId);
-                if (row < 0 || reward.Amount <= 0L) continue;
-                amounts[row] = reward.Amount;
-                _piggyPending[row] += reward.Amount;
-                _counters[row].Actual += reward.Amount;
-                bindings[row].row.SetActive(true);
+                // The totals were committed in Combat. Only the threshold event carries the visual.
+                var amounts = new long[bindings.Length];
+                foreach (var extra in reward.PiggyBank.Bonuses)
+                {
+                    int row = IndexOf(extra.CurrencyId);
+                    if (row < 0) continue;
+                    amounts[row] = extra.Amount;
+                    _counters[row].Actual += extra.Amount;
+                    bindings[row].row.SetActive(true);
+                }
+                _piggyPresentation.Play(amounts);
+                _piggyPresentation.Advance(0f, _destinations);
             }
-            _piggyPresentation.Enqueue(amounts);
         }
-
         private void OnPiggyGemArrived(int row, long amount)
         {
-            _piggyPending[row] -= Math.Min(_piggyPending[row], amount);
             _counters[row].Arrive(amount, _clock, bindings[row].currencyId == "gem.garnet", _live);
             if (_soundRow < 0 || bindings[row].currencyId != "gem.garnet") _soundRow = row;
         }
@@ -364,7 +361,7 @@ namespace CursorHunter.App
             AdvanceRelicFlights(seconds);
             _piggyPresentation?.Advance(seconds, _destinations);
             PlayArrivalSound();
-            if (_finishing)
+            if (_finishing && !_piggyPresentation.Busy)
             {
                 _finishLeft -= seconds;
                 if (_finishLeft <= 0f || _active == 0 && _relicFlights.Count == 0 && !settling) FinishNow();
@@ -488,7 +485,11 @@ namespace CursorHunter.App
                 long amount = 0L;
                 if (result.Rewards != null)
                     foreach (ResourceRewardSnapshot reward in result.Rewards)
-                        if (reward.CurrencyId == bindings[i].currencyId) { amount = reward.Amount; break; }
+                        if (reward.CurrencyId == bindings[i].currencyId)
+                        {
+                            amount = reward.Amount;
+                            break;
+                        }
                 _finalAmounts[i] = amount;
                 _counters[i].Actual = Math.Max(_counters[i].Actual, amount);
                 if (amount > 0L) bindings[i].row.SetActive(true);
@@ -499,10 +500,10 @@ namespace CursorHunter.App
                 LaunchBossBurst();
                 return;
             }
-            _piggyPresentation?.Clear();
-            Array.Clear(_piggyPending, 0, _piggyPending.Length);
-            _finishing = true; _finishLeft = _live.finishDuration;
-            if (_active == 0 || _finishLeft <= 0f) FinishNow();
+            _finishing = true;
+            _finishLeft = _live.finishDuration;
+            if (!_piggyPresentation.Busy && ((_active == 0 && _relicFlights.Count == 0) || _finishLeft <= 0f))
+                FinishNow();
         }
 
         private void LaunchBossBurst()
@@ -528,7 +529,7 @@ namespace CursorHunter.App
                 int before = budget;
                 for (int i = 0; i < bindings.Length && budget > 0; i++)
                 {
-                    if (_sprites[i] == null || flights[i] >= _finalAmounts[i] - _piggyPending[i]) continue;
+                    if (_sprites[i] == null || flights[i] >= _finalAmounts[i]) continue;
                     flights[i]++;
                     budget--;
                 }
@@ -539,7 +540,7 @@ namespace CursorHunter.App
             {
                 int count = flights[row];
                 if (count == 0) continue;
-                long amount = _finalAmounts[row] - _piggyPending[row];
+                long amount = _finalAmounts[row];
                 _counters[row].Snap(0L);
                 _counters[row].Actual = _finalAmounts[row];
                 long each = amount / count, extra = amount % count;
@@ -572,12 +573,10 @@ namespace CursorHunter.App
         private void FinishNow()
         {
             ClearFlights();
-            for (int i = 0; i < bindings.Length; i++)
-            {
-                _counters[i].Snap(Math.Max(0L, _finalAmounts[i] - _piggyPending[i]));
-                _counters[i].Actual = _finalAmounts[i];
-            }
-            _finishing = false; _finishLeft = 0f;
+            CompleteRelicFlights();
+            for (int i = 0; i < bindings.Length; i++) _counters[i].Snap(_finalAmounts[i]);
+            _finishLeft = 0f;
+            _finishing = false;
             PresentationFinished?.Invoke();
         }
         public void CancelPresentation(bool clearNumbers = true, bool restoreScreen = true)
@@ -586,7 +585,6 @@ namespace CursorHunter.App
             _cancelling = true;
             bool restore = _preview;
             ClearFlights(); _piggyPresentation?.Clear(); _finishing = false; _preview = false; _runId = default; _lastSequence = 0;
-            Array.Clear(_piggyPending, 0, _piggyPending.Length);
             for (int i = 0; i < bindings.Length; i++)
             {
                 _counters[i].Snap(restore ? _previewAmounts[i] : clearNumbers ? 0L : _counters[i].Actual);
@@ -647,7 +645,7 @@ namespace CursorHunter.App
         {
             if (_subscribed != null)
             {
-                _subscribed.RewardResolved -= HandleReward; _subscribed.PiggyBankPaid -= HandlePiggyBankPaid;
+                _subscribed.RewardResolved -= HandleReward;
                 _subscribed.PresentationReset -= HandleCombatReset;
                 _subscribed = null;
             }
@@ -669,23 +667,23 @@ namespace CursorHunter.App
     [Serializable]
     internal sealed class PiggyBankPresentationSettings
     {
-        [Min(1)] public int maxGemsPerCurrency = 60;
+        [Min(1)] public int maxGemsPerCurrency = 12;
         [Min(0.1f)] public float speed = 1f;
         [Range(0f, 0.48f)] public float horizontalSpread = 0.42f;
         [Range(0f, 0.48f)] public float verticalSpread = 0.35f;
-        [Min(0.01f)] public float popupSeconds = 0.18f;
-        [Min(0.01f)] public float shakeSeconds = 0.30f;
+        [Min(0.01f)] public float popupSeconds = 0.24f;
+        [Min(0.01f)] public float shakeSeconds = 0.48f;
         [Min(0.01f)] public float squeezeSeconds = 0.16f;
-        [Min(0.01f)] public float burstSeconds = 0.13f;
-        [Min(0.01f)] public float scatterSeconds = 0.48f;
-        [Min(0f)] public float holdSeconds = 0.2f;
-        [Min(0f)] public float staggerSeconds = 0.01f;
-        [Min(0.01f)] public float flightSeconds = 0.65f;
+        [Min(0.01f)] public float burstSeconds = 0.24f;
+        [Min(0.01f)] public float scatterSeconds = 0.28f;
+        [Min(0f)] public float holdSeconds = 0.16f;
+        [Min(0f)] public float staggerSeconds = 0.005f;
+        [Min(0.01f)] public float flightSeconds = 0.42f;
         [Min(1f)] public float piggySize = 190f;
         [Min(1f)] public float gemstoneSize = 38f;
     }
 
-    /// <summary>Visual queue only: all amounts were committed to the run before enqueueing.</summary>
+    /// <summary>Plays the bonus on the threshold kill without delaying combat or results.</summary>
     internal sealed class PiggyBankPresentation
     {
         private struct Gem
@@ -701,17 +699,19 @@ namespace CursorHunter.App
         private readonly Sprite[] _sprites;
         private readonly PiggyBankPresentationSettings _settings;
         private readonly Action<int, long> _arrived;
-        private readonly Queue<long[]> _queue = new Queue<long[]>();
         private readonly List<Gem> _gems = new List<Gem>();
         private readonly System.Random _random = new System.Random(49351);
         private readonly Sprite _raySprite;
         private readonly Texture2D _rayTexture;
         private float _time, _lastScatterStart;
         private bool _playing;
-        public bool Busy => _playing || _queue.Count > 0;
+        public bool Busy => _playing;
+        public bool WaitingForBurst => _playing && _time < BurstAt;
+        private float BurstAt => Mathf.Max(.01f, _settings.popupSeconds) +
+            Mathf.Max(.01f, _settings.shakeSeconds) + Mathf.Max(.01f, _settings.squeezeSeconds);
 
         public PiggyBankPresentation(RectTransform parent, Canvas hud, PiggyBankPresentationSettings settings,
-            Sprite[] sprites, int rows, Action<int, long> arrived)
+            Sprite[] sprites, Action<int, long> arrived)
         {
             _settings = settings; _sprites = sprites; _arrived = arrived;
             var layer = new GameObject("PiggyBankPresentation", typeof(RectTransform), typeof(Canvas));
@@ -741,28 +741,14 @@ namespace CursorHunter.App
             return image;
         }
 
-        public void Enqueue(long[] amounts)
+        public void Play(long[] amounts)
         {
-            if (_queue.Count > 0)
-            {
-                var pending = _queue.Peek();
-                for (int i = 0; i < amounts.Length; i++) pending[i] += amounts[i];
-                return;
-            }
-            _queue.Enqueue(amounts);
-            if (!_playing) StartNext();
-        }
-
-        private void StartNext()
-        {
-            if (_queue.Count == 0) { _playing = false; _root.gameObject.SetActive(false); return; }
             _playing = true; _time = 0f; _lastScatterStart = 0f; _gems.Clear();
             _root.gameObject.SetActive(true);
             _pig.gameObject.SetActive(true); _rays.gameObject.SetActive(true);
             _pig.rectTransform.anchoredPosition = _rays.rectTransform.anchoredPosition = Vector2.zero;
             _pig.rectTransform.sizeDelta = Vector2.one * _settings.piggySize;
             _rays.rectTransform.sizeDelta = Vector2.one * (_settings.piggySize * 3f);
-            long[] amounts = _queue.Dequeue();
             Rect bounds = _root.rect;
             for (int row = 0; row < amounts.Length; row++)
             {
@@ -795,7 +781,7 @@ namespace CursorHunter.App
             _time += seconds * Mathf.Max(.1f, _settings.speed);
             float popup = Mathf.Max(.01f, _settings.popupSeconds);
             float shakeEnd = popup + Mathf.Max(.01f, _settings.shakeSeconds);
-            float burstAt = shakeEnd + Mathf.Max(.01f, _settings.squeezeSeconds);
+            float burstAt = BurstAt;
             float flyAt = burstAt + _lastScatterStart + Mathf.Max(.01f, _settings.scatterSeconds) + Mathf.Max(0f, _settings.holdSeconds);
             float p = Mathf.Clamp01(_time / popup);
             float overshoot = 1f + 1.7f * Mathf.Pow(p - 1f, 3f) + 1.7f * Mathf.Pow(p - 1f, 2f);
@@ -839,11 +825,7 @@ namespace CursorHunter.App
                 }
                 else allDone = false;
             }
-            if (allDone)
-            {
-                foreach (var gem in _gems) DestroyObject(gem.Image.gameObject);
-                _gems.Clear(); StartNext();
-            }
+            if (allDone) Clear();
         }
 
         private static Texture2D CreateRays()
@@ -864,7 +846,7 @@ namespace CursorHunter.App
 
         public void Clear()
         {
-            _queue.Clear(); _playing = false;
+            _playing = false;
             foreach (var gem in _gems) if (gem.Image != null) DestroyObject(gem.Image.gameObject);
             _gems.Clear(); if (_root != null) _root.gameObject.SetActive(false);
         }

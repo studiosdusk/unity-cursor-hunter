@@ -321,7 +321,7 @@
       "owned": false,
       "dropChancePercent": 0.01,
       "effectId": "relicDropChanceBonusPercent",
-      "effectValue": 0.05,
+      "effectValue": 0.002,
       "effectValue2": 0
     },
     {

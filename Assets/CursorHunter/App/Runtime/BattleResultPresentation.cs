@@ -71,9 +71,9 @@ namespace CursorHunter.App
 
         public bool IsVisible => overlay != null && overlay.activeSelf;
         public bool IsReady => _phase == Phase.Ready;
-        private bool IsBossPresentationRunning =>
-            collection != null && collection.IsFinishingCollection || huntManager != null && huntManager.IsBossDeathPlaying;
-        private enum Phase { Hidden, BossLoot, TimeOut, Dismiss, Rewards, RelicDiscovery, Buttons, Ready }
+        private bool IsLootPresentationRunning => _currentResult.BossDefeated &&
+            ((collection != null && collection.IsFinishingCollection) || (huntManager != null && huntManager.IsBossDeathPlaying));
+        private enum Phase { Hidden, Loot, TimeOut, Dismiss, Rewards, RelicDiscovery, Buttons, Ready }
         private Phase _phase;
         private float _clock;
         private RunId _runId;
@@ -96,10 +96,11 @@ namespace CursorHunter.App
         {
             if (bossPointIcon != null && rewards.Length > 0)
             {
-                // The medal follows the same layout, localization and counting animation as gems.
+                // Put the one-time medal first, including on the six-gem final raid.
                 var template = rewards[0];
                 var group = Instantiate(template.group, rewardRows, false);
                 group.name = "Reward_boss_point";
+                group.transform.SetAsFirstSibling();
                 var icon = (RectTransform)group.transform.GetChild(template.icon.GetSiblingIndex());
                 icon.GetComponent<Image>().sprite = bossPointIcon;
                 Array.Resize(ref rewards, rewards.Length + 1);
@@ -109,7 +110,8 @@ namespace CursorHunter.App
                     name = group.transform.GetChild(template.name.transform.GetSiblingIndex()).GetComponent<TMP_Text>(),
                     amount = group.transform.GetChild(template.amount.transform.GetSiblingIndex()).GetComponent<TMP_Text>()
                 };
-                rewards[rewards.Length - 1].amount.color = new Color32(255, 202, 74, 255);
+                var medal = rewards[rewards.Length - 1];
+                medal.name.color = medal.amount.color = new Color32(255, 202, 74, 255);
             }
             upgradeButton.onClick.AddListener(OpenUpgrades);
             retryButton.onClick.AddListener(Retry);
@@ -168,8 +170,9 @@ namespace CursorHunter.App
             _currentResult = result;
             _discoveries = discoveries ?? result.RelicAwards;
             _hasCurrentResult = true;
-            _phase = Phase.TimeOut;
-            overlay.SetActive(true);
+            bool waitForLoot = IsLootPresentationRunning;
+            _phase = waitForLoot ? Phase.Loot : Phase.TimeOut;
+            overlay.SetActive(!waitForLoot);
             timeOutPanel.SetActive(true);
             ApplyLocalizedPresentation(result);
             _visibleRewardCount = 0;
@@ -183,7 +186,7 @@ namespace CursorHunter.App
                 row.group.alpha = 1f;
                 row.group.transform.localScale = Vector3.one;
                 row.icon.localScale = Vector3.one;
-                SetAmount(row, 0L);
+                SetAmount(row, row.currencyId == BossPoint ? row.earned : 0L);
             }
             emptyRewards.gameObject.SetActive(_visibleRewardCount == 0);
             _displayedExperience = -1;
@@ -191,11 +194,6 @@ namespace CursorHunter.App
             ResizeResult();
             FitLayout();
             RenderTimeOut(0f);
-            if (result.BossDefeated && IsBossPresentationRunning)
-            {
-                _phase = Phase.BossLoot;
-                overlay.SetActive(false); // Keep both the death animation and the loot burst visible.
-            }
         }
 
         public void Hide()
@@ -235,7 +233,7 @@ namespace CursorHunter.App
 
         private void RefreshLocalizedPresentation()
         {
-            if (!_hasCurrentResult || !IsVisible) return;
+            if (!_hasCurrentResult) return;
             ApplyLocalizedPresentation(_currentResult);
         }
 
@@ -350,8 +348,8 @@ namespace CursorHunter.App
             _clock += Time.unscaledDeltaTime;
             switch (_phase)
             {
-                case Phase.BossLoot:
-                    if (!IsBossPresentationRunning)
+                case Phase.Loot:
+                    if (!IsLootPresentationRunning)
                     {
                         overlay.SetActive(true);
                         Next(Phase.TimeOut);
@@ -415,7 +413,7 @@ namespace CursorHunter.App
                 StopCountTickAudio();
             foreach (RewardRow row in rewards)
             {
-                if (row.earned <= 0) continue;
+                if (row.earned <= 0 || row.currencyId == BossPoint) continue;
                 SetAmount(row, InterpolateAmount(row.earned, easedProgress));
             }
             SetExperienceAmount(InterpolateAmount(_currentResult.ExperienceEarned, easedProgress));
