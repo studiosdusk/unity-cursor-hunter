@@ -74,6 +74,34 @@ namespace CursorHunter.App.Tests
         }
 
         [Test]
+        public void RelicStripAllowsHoverAttacksButBlocksScrollAndDragUntilRelease()
+        {
+            _list.ShowRunning(_combat, _spawner);
+            GameObject strip = _list.transform.Find("RunRelicCollection").gameObject;
+            strip.SetActive(true);
+            Assert.That(strip.GetComponent<Image>().raycastTarget, Is.True);
+            Assert.That(strip.GetComponent<ScrollRect>(), Is.Not.Null);
+
+            var attack = _root.AddComponent<CursorAttackController>();
+            var update = typeof(CursorAttackController).GetMethod("UpdateUiBlock",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            bool Blocked(GameObject hit, bool pressed = false, bool held = false, bool scrolled = false) =>
+                (bool)update.Invoke(attack, new object[] { hit, pressed, held, scrolled });
+
+            Assert.That(Blocked(strip), Is.False);
+            Assert.That(Blocked(strip, scrolled: true), Is.True);
+            Assert.That(Blocked(strip, pressed: true, held: true), Is.True);
+            Assert.That(Blocked(null, held: true), Is.True, "Dragging off the strip still belongs to the UI.");
+            Assert.That(Blocked(null), Is.False);
+            Assert.That(Blocked(null, pressed: true, held: true), Is.False);
+            Assert.That(Blocked(strip, held: true), Is.False, "A press in the field did not start a UI drag.");
+
+            var button = new GameObject("Button", typeof(RectTransform), typeof(Image), typeof(Button));
+            button.transform.SetParent(strip.transform, false);
+            Assert.That(Blocked(button), Is.True, "Child controls do not inherit the strip's hover behavior.");
+        }
+
+        [Test]
         public void SceneContainsSixBoundRowsAndSecondaryDropsCompactIntoTwoColumns()
         {
             var icons = _list.GetComponentsInChildren<GemstoneIconView>(true);

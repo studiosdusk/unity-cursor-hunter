@@ -104,17 +104,8 @@ namespace CursorHunter.App
         {
             _customCursorActive = true;
             Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = false;
-
             ApplyRangeMultiplier();
-
-            if (_cursorObject != null)
-            {
-                _cursorObject.SetActive(true);
-            }
-
-            RefreshCursorPosition();
-            RefreshCursorOverlay();
+            SetWindowCursorVisible(Application.isFocused && RefreshCursorPosition());
         }
 
         /// <summary>
@@ -224,6 +215,14 @@ namespace CursorHunter.App
 
         private bool TryGetWorldPosition(Vector2 screenPosition, out Vector3 worldPosition)
         {
+            // FullScreenWindow reports pointer coordinates in the rendered image's space.
+            // Reject the black margins before unprojecting, without subtracting them twice.
+            if (!new Rect(0f, 0f, Screen.width, Screen.height).Contains(screenPosition))
+            {
+                worldPosition = default;
+                return false;
+            }
+
             Ray ray = worldCamera.ScreenPointToRay(screenPosition);
             Plane cursorPlane = new Plane(
                 Vector3.forward,

@@ -342,6 +342,17 @@ namespace CursorHunter.Combat
 
     internal readonly struct PetRuntimeStat
     {
+        internal PetRuntimeStat(PetCombatSnapshot pet, RelicCombatModifiers relics)
+        {
+            Damage = pet.Damage;
+            DamageMultiplier = pet.Damage;
+            SimultaneousHits = pet.TargetCount;
+            AttackIntervalSeconds = pet.AttackInterval;
+            MoveSpeedWorldUnitsPerSecond = pet.MoveSpeed * relics.PetMoveSpeedMultiplier;
+            DetectionRadiusWorldUnits = pet.DetectionRadius;
+            AttackRangeWorldUnits = pet.AttackRange * relics.AreaSkillRadiusMultiplier;
+        }
+
         internal PetRuntimeStat(PetBaseStat basis,
             SkillCombatSnapshot upgrades,
             RelicCombatModifiers relics = default)

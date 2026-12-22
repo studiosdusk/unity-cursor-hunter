@@ -1125,7 +1125,8 @@ namespace CursorHunter.App.Tests
                 var controllers = _combat.GetComponentsInChildren<MonoBehaviour>(true).OfType<IRunSkillController>().ToArray();
                 Assert.That(controllers.Select(skill => skill.Id), Is.EquivalentTo(snapshot.Skills.Select(skill => skill.SkillId)));
                 foreach (var skill in controllers) Assert.That(Get<bool>(skill, "_configured"), Is.True, skill.Id);
-                Assert.That(Object.FindFirstObjectByType<PetSkillController>(FindObjectsInactive.Include), Is.Null);
+                Assert.That(Object.FindFirstObjectByType<PetSkillController>(), Is.Null);
+                Assert.That(_combat.GetComponentsInChildren<PetSkillController>(true), Is.Empty);
                 _hunt.ReturnToMainMenu();
             }
         }

@@ -551,17 +551,18 @@ namespace CursorHunter.App.Tests
             Set(_view, "countSeconds", 2f);
             _view.Show(new RunResult(new RunRequest("experience-only-result", 15), RunEndReason.TimeExpired,
                 RunSettlementPolicy.Eligible, 15, 0, 0, 0, null, null, 1250));
-            yield return WaitFor(() => Get<CanvasGroup>(_view, "resultUI").gameObject.activeSelf);
+            var result = Get<CanvasGroup>(_view, "resultUI");
+            yield return WaitFor(() => result.gameObject.activeSelf);
+            Assert.That(result.transform.Find("Hint"), Is.Null);
             Assert.That(_view.IsReady, Is.False);
             Assert.That(Get<TMP_Text>(_view, "experienceAmount").text, Is.Not.EqualTo("+1.25k"));
-            _view.CompleteReveal();
+            Get<Button>(_view, "resultSkipButton").onClick.Invoke();
             Assert.That(Get<TMP_Text>(_view, "experienceAmount").text, Is.EqualTo("+1.25k"));
             yield return WaitForReady();
-            Assert.That(Get<TMP_Text>(_view, "hint").gameObject.activeSelf, Is.False);
             _view.Show(new RunResult(new RunRequest("experience-only-result-next", 15), RunEndReason.TimeExpired,
                 RunSettlementPolicy.Eligible, 15, 0, 0, 0, null, null, 1));
-            Assert.That(Get<TMP_Text>(_view, "hint").gameObject.activeSelf, Is.True,
-                "The skip hint must return for the next result.");
+            yield return WaitFor(() => result.gameObject.activeSelf);
+            Assert.That(result.transform.Find("Hint"), Is.Null);
         }
 
         [UnityTest]
@@ -829,7 +830,6 @@ namespace CursorHunter.App.Tests
             Assert.That(upgrade.transform.localScale, Is.EqualTo(Vector3.one));
             Assert.That(retry.transform.localScale, Is.EqualTo(Vector3.one));
             Assert.That(actions.interactable, Is.True);
-            Assert.That(Get<TMP_Text>(_view, "hint").gameObject.activeSelf, Is.False);
         }
 
         [UnityTest]

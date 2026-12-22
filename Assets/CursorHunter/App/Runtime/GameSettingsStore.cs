@@ -11,6 +11,9 @@ namespace CursorHunter.App
         private const string ResolutionWidthKey = "CursorHunter.Settings.ResolutionWidth";
         private const string ResolutionHeightKey = "CursorHunter.Settings.ResolutionHeight";
         private const string FullscreenKey = "CursorHunter.Settings.Fullscreen";
+        private static WindowsDisplayController _windowsDisplay;
+
+        internal static bool WindowsPlayer => Application.platform == RuntimePlatform.WindowsPlayer;
 
         public readonly struct DisplaySettings
         {
@@ -25,6 +28,13 @@ namespace CursorHunter.App
             public int Height { get; }
             public bool Fullscreen { get; }
             public Vector2Int Size => new Vector2Int(Width, Height);
+
+            public DisplaySettings ForWindowsMonitor(Vector2Int monitor)
+            {
+                if (!Fullscreen) return this;
+                var size = ResolutionPicker.FullscreenSize(monitor, Size);
+                return new DisplaySettings(size.x, size.y, true);
+            }
         }
 
         public static float MusicVolume => Mathf.Clamp01(PlayerPrefs.GetFloat(MusicVolumeKey, 1f));
@@ -56,6 +66,7 @@ namespace CursorHunter.App
         // A player may have resized the window since the last save; show its current dimensions.
         public static DisplaySettings CurrentDisplaySettings()
         {
+            if (_windowsDisplay != null) return _windowsDisplay.Current;
             if (Application.isEditor || Screen.width <= 0 || Screen.height <= 0) return ReadDisplaySettings();
             return new DisplaySettings(Screen.width, Screen.height, Screen.fullScreen);
         }
@@ -89,11 +100,22 @@ namespace CursorHunter.App
         public static bool HasSavedDisplaySettings =>
             PlayerPrefs.HasKey(ResolutionWidthKey) && PlayerPrefs.HasKey(ResolutionHeightKey);
 
-        public static void ApplyDisplaySettings(DisplaySettings settings)
+        public static DisplaySettings ApplyDisplaySettings(DisplaySettings settings)
         {
-            if (settings.Width <= 0 || settings.Height <= 0) return;
+            if (settings.Width <= 0 || settings.Height <= 0) return CurrentDisplaySettings();
+            if (WindowsPlayer)
+            {
+                if (_windowsDisplay == null)
+                {
+                    var root = new GameObject("CursorHunter Windows Display");
+                    Object.DontDestroyOnLoad(root);
+                    _windowsDisplay = root.AddComponent<WindowsDisplayController>();
+                }
+                return _windowsDisplay.Apply(settings);
+            }
             Screen.SetResolution(settings.Width, settings.Height,
                 settings.Fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed);
+            return settings;
         }
 
         public static void SaveDisplaySettings(DisplaySettings settings)

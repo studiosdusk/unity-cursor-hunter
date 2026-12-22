@@ -298,8 +298,8 @@ namespace CursorHunter.Progression
             targets.text = pet.targetCount.ToString();
             movementLabel.text = L("movement", "이동 속도");
             // The infinity glyph has a much smaller ink height than the digits in this font.
-            movement.rectTransform.localScale = Vector3.one * (pet.IsDragon ? 2f : 1f);
-            movement.text = pet.IsDragon ? "∞" : pet.moveSpeed.ToString("0.0", CultureInfo.InvariantCulture);
+            movement.rectTransform.localScale = Vector3.one * (pet.teleports ? 2f : 1f);
+            movement.text = pet.teleports ? "∞" : pet.moveSpeed.ToString("0.0", CultureInfo.InvariantCulture);
         }
 
         private void CreatePreview(PetDefinition pet)

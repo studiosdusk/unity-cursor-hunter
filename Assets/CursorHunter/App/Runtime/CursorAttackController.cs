@@ -2,6 +2,7 @@ using CursorHunter.Combat;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
 
 namespace CursorHunter.App
 {
@@ -21,6 +22,8 @@ namespace CursorHunter.App
 
         // Set while the cursor is able to attack this frame; circle balls follow it.
         private bool _circleBallsWanted;
+        private bool _pressedOnUi;
+        private Vector2Int _lastRenderSize;
 
         private void Awake()
         {
@@ -80,51 +83,46 @@ namespace CursorHunter.App
         private void LateUpdate()
         {
             _circleBallsWanted = false;
-            UpdateCursorAttack();
+            TryPerformAttack(false);
             if (combatRunController != null)
                 combatRunController.UpdateTraitCircleBallCursor(hitBox, _circleBallsWanted);
         }
 
-        private void UpdateCursorAttack()
-        {
-            ResolveReferences();
-            SyncCursorAttackRange();
-
-            if (cursorController == null || !cursorController.IsCustomCursorActive)
-            {
-                ResetAttackPath();
-                return;
-            }
-
-            Mouse mouse = Mouse.current;
-            if (mouse == null || !Application.isFocused)
-            {
-                cursorController.SetWindowCursorVisible(false);
-                ResetAttackPath();
-                return;
-            }
-
-            Vector2 screenPosition = mouse.position.ReadValue();
-            if (screenPosition.x < 0f || screenPosition.y < 0f ||
-                screenPosition.x > Screen.width || screenPosition.y > Screen.height)
-            {
-                cursorController.SetWindowCursorVisible(false);
-                ResetAttackPath();
-                return;
-            }
-
-            cursorController.SetWindowCursorVisible(true);
-            if (!CanAttack())
-            {
-                ResetAttackPath();
-                return;
-            }
-            TryPerformAttack(false);
-        }
-
         private void OnDisable()
         {
+            _pressedOnUi = false;
             ResetAttackPath();
+        }
+
+        private bool IsUiBlockingAttack()
+        {
+            EventSystem events = EventSystem.current;
+            Mouse mouse = Mouse.current;
+            if (events == null || mouse == null ||
+                events.currentInputModule is not InputSystemUIInputModule module)
+            {
+                _pressedOnUi = false;
+                return events != null && events.IsPointerOverGameObject();
+            }
+
+            // LateUpdate can reuse the UI module's hit without a second raycast.
+            GameObject hit = module.GetLastRaycastResult(mouse.deviceId).gameObject;
+            return UpdateUiBlock(hit, mouse.leftButton.wasPressedThisFrame, mouse.leftButton.isPressed,
+                mouse.scroll.ReadValue() != Vector2.zero);
+        }
+
+        private bool UpdateUiBlock(GameObject hit, bool pressed, bool held, bool scrolled)
+        {
+            if (pressed)
+                _pressedOnUi = hit != null;
+            else if (!held)
+                _pressedOnUi = false;
+
+            // A drag that began on the relic strip can continue outside its bounds.
+            if (_pressedOnUi) return true;
+            if (hit == null) return false;
+            return scrolled || !hit.TryGetComponent<CursorAttackPassthrough>(out var passthrough) ||
+                !passthrough.enabled;
         }
 
         private void ResetAttackPath()
@@ -167,37 +165,35 @@ namespace CursorHunter.App
             TryPerformAttack(true);
         }
 
-        private bool CanAttack()
-        {
-            return cursorController != null &&
-                   combatRunController != null &&
-                   combatRunController.PlayerCombatStatsRuntime != null &&
-                   hitBox != null &&
-                   cursorController.IsCustomCursorActive &&
-                   combatRunController.IsRunning;
-        }
-
         private void TryPerformAttack(bool allowUiPointer)
         {
             ResolveReferences();
+            SyncCursorAttackRange();
 
-            if (!CanAttack())
+            if (cursorController == null || !cursorController.IsCustomCursorActive)
             {
                 ResetAttackPath();
                 return;
             }
 
-            // Normal mouse attacks must not pass through UI controls. The test
-            // button explicitly opts out of this guard above.
-            if (!allowUiPointer &&
-                EventSystem.current != null &&
-                EventSystem.current.IsPointerOverGameObject())
+            // A display switch can move the pointer in game space without mouse movement.
+            var renderSize = new Vector2Int(Screen.width, Screen.height);
+            if (_lastRenderSize != renderSize)
+            {
+                _lastRenderSize = renderSize;
+                ResetAttackPath();
+            }
+
+            bool inside = Application.isFocused && cursorController.RefreshCursorPosition();
+            cursorController.SetWindowCursorVisible(inside);
+            if (!inside || combatRunController == null || !combatRunController.IsRunning ||
+                combatRunController.PlayerCombatStatsRuntime == null || hitBox == null)
             {
                 ResetAttackPath();
                 return;
             }
 
-            if (!cursorController.RefreshCursorPosition())
+            if (!allowUiPointer && IsUiBlockingAttack())
             {
                 ResetAttackPath();
                 return;
@@ -205,13 +201,7 @@ namespace CursorHunter.App
 
             _circleBallsWanted = true;
 
-            BattlefieldArea field = combatRunController.Battlefield;
-            if (field != null && !field.Contains(cursorController.CursorWorldPosition))
-            {
-                ResetAttackPath();
-                return;
-            }
-
+            // The cursor may reach across the field edge from anywhere in the rendered image.
             if (allowUiPointer ||
                 combatRunController.PlayerCombatStatsRuntime.AutoAttackEnabled)
             {
@@ -221,7 +211,6 @@ namespace CursorHunter.App
             {
                 ResetAttackPath();
             }
-
         }
     }
 }

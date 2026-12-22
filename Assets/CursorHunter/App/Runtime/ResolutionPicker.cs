@@ -26,16 +26,38 @@ namespace CursorHunter.App
             return ratio.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + ":1";
         }
 
-        public static void CollectSizes(List<Vector2Int> result, Resolution[] modes, Vector2Int monitor, Vector2Int current)
+        // FullScreenWindow scales the entire rendered image, including Overlay canvases,
+        // to the desktop. Only request exact 16:9 sizes, even on e.g. 1366 x 768 panels.
+        public static Vector2Int FullscreenSize(Vector2Int monitor, Vector2Int preferred = default)
+        {
+            int units = Mathf.Min(monitor.x / 16, monitor.y / 9);
+            if (units < 1) return new Vector2Int(1920, 1080);
+            return FitsFullscreen(preferred, monitor) ? preferred : new Vector2Int(units * 16, units * 9);
+        }
+
+        private static bool FitsFullscreen(Vector2Int size, Vector2Int monitor) =>
+            size.x >= 1280 && size.y >= 720 && size.x <= monitor.x && size.y <= monitor.y &&
+            size.x * 9L == size.y * 16L;
+
+        public static void CollectSizes(List<Vector2Int> result, Resolution[] modes, Vector2Int monitor,
+            Vector2Int current, bool fixedAspect = false)
         {
             result.Clear();
-            var unique = new HashSet<Vector2Int> { current };
             if (monitor.x < 1 || monitor.y < 1) monitor = current;
-            unique.Add(monitor);
+            if (fixedAspect)
+            {
+                current = FullscreenSize(monitor, current);
+                monitor = FullscreenSize(monitor);
+            }
+            var unique = new HashSet<Vector2Int> { current, monitor };
+            void Add(Vector2Int size)
+            {
+                if (!fixedAspect || FitsFullscreen(size, monitor)) unique.Add(size);
+            }
             foreach (var mode in modes)
-                if (mode.width >= 1280 && mode.height >= 720) unique.Add(new Vector2Int(mode.width, mode.height));
+                if (mode.width >= 1280 && mode.height >= 720) Add(new Vector2Int(mode.width, mode.height));
             foreach (var size in Presets)
-                if (size.x <= monitor.x && size.y <= monitor.y) unique.Add(size);
+                if (size.x <= monitor.x && size.y <= monitor.y) Add(size);
 
             result.AddRange(unique);
             // Keep both reference sizes visible on first open. Group the rest by aspect, then width.
@@ -58,14 +80,12 @@ namespace CursorHunter.App
             });
         }
 
-        public static Vector2Int CollectDisplaySizes(List<Vector2Int> sizes, Vector2Int current)
+        public static Vector2Int MonitorSize()
         {
             var desktop = Screen.mainWindowDisplayInfo;
-            var monitor = new Vector2Int(desktop.width, desktop.height);
-            if (monitor.x <= 0 || monitor.y <= 0)
-                monitor = new Vector2Int(Screen.currentResolution.width, Screen.currentResolution.height);
-            CollectSizes(sizes, Screen.resolutions, monitor, current);
-            return monitor;
+            if (desktop.width > 0 && desktop.height > 0) return new Vector2Int(desktop.width, desktop.height);
+            var native = Screen.currentResolution;
+            return new Vector2Int(native.width, native.height);
         }
     }
 }

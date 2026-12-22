@@ -36,7 +36,11 @@ namespace CursorHunter.Combat.Tests
             Assert.That(combat.ConfigureSkills(legacy, true), Is.True);
             Assert.That(combat.CommitStart(), Is.True);
             yield return null;
-            Assert.That(Object.FindFirstObjectByType<PetSkillController>(FindObjectsInactive.Include), Is.Null);
+            var companion = _mainScene.GetRootGameObjects()
+                .SelectMany(root => root.GetComponentsInChildren<PetSkillController>(true)).Single();
+            Assert.That(companion.transform.parent, Is.Null);
+            Assert.That(companion.gameObject.activeSelf, Is.False);
+            Assert.That(companion.IsPetVisible, Is.False);
             Assert.That(_mainScene.GetRootGameObjects().Any(root => root.name.Contains("BabyDragon")), Is.False);
             Assert.That(combat.TryAbortRun(RunEndReason.UserExit, default, out _), Is.True);
 #else

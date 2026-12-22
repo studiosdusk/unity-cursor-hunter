@@ -514,6 +514,44 @@ namespace CursorHunter.App.Tests
         }
 
         [UnityTest]
+        public IEnumerator PetRingPausesWithCombatAndIsReusedOnRestart()
+        {
+            var bunny = PetDefinition.Catalog[0];
+            PlayerPrefs.SetString(Key, JsonUtility.ToJson(new TraitProgressionStore.SaveData
+            {
+                version = 17, ownedPets = new List<string> { bunny.stableId }, equippedPet = bunny.stableId
+            }));
+            yield return Load();
+            var hunt = Find<HuntManager>();
+            var combat = Find<CombatRunController>();
+            var companion = Find<PetSkillController>();
+            typeof(HuntManager).GetField("playEntranceSequence", BindingFlags.NonPublic | BindingFlags.Instance)
+                .SetValue(hunt, false);
+            var anchor = companion.transform.Find("PetRoot");
+            var rings = anchor.GetComponentsInChildren<ParticleSystem>(true);
+            Assert.That(rings.Length, Is.EqualTo(PetDefinition.Catalog.Count));
+            Assert.That(rings.Any(r => r.gameObject.activeInHierarchy), Is.False);
+            var ring = anchor.Find(bunny.combatVisualPrefab.name).GetComponentInChildren<ParticleSystem>(true);
+            for (int run = 0; run < 2; run++)
+            {
+                hunt.BeginPrototypeRun();
+                yield return null;
+                yield return null;
+                Assert.That(anchor.GetComponentsInChildren<ParticleSystem>().Single(), Is.SameAs(ring));
+                Assert.That(ring.isPlaying, Is.True);
+                Assert.That(combat.PauseRun(), Is.True);
+                yield return null;
+                Assert.That(ring.isPaused, Is.True);
+                Assert.That(combat.ResumeRun(), Is.True);
+                yield return null;
+                Assert.That(ring.isPlaying, Is.True);
+                hunt.ResetPrototypeRun();
+                yield return null;
+                Assert.That(rings.Any(r => r.gameObject.activeInHierarchy), Is.False);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator CompanionHitsDistinctTargetsInRangeAndUsesPlayerCriticalChance()
         {
             var catalog = PetDefinition.Catalog;
@@ -531,17 +569,26 @@ namespace CursorHunter.App.Tests
             var combat = Find<CombatRunController>();
             const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;
             typeof(HuntManager).GetField("playEntranceSequence", flags).SetValue(hunt, false);
-            foreach (var definition in new[] { catalog[0], catalog[6] })
+            var existingPet = Find<PetSkillController>();
+            var existingObjects = existingPet.GetComponentsInChildren<Transform>(true);
+            Assert.That(existingPet.gameObject.activeSelf, Is.False);
+            foreach (var definition in catalog)
             {
                 Assert.That(state.TryEquipPet(definition), Is.True);
                 hunt.BeginPrototypeRun();
                 var pet = Object.FindFirstObjectByType<PetSkillController>();
+                Assert.That(pet, Is.SameAs(existingPet));
                 Assert.That(typeof(PetSkillController).GetField("_teleports", flags).GetValue(pet),
-                    Is.EqualTo(definition.IsDragon));
+                    Is.EqualTo(definition.teleports));
                 var runtime = typeof(PetSkillController).GetField("_runtime", flags).GetValue(pet);
                 float speed = (float)runtime.GetType().GetProperty("MoveSpeedWorldUnitsPerSecond", flags).GetValue(runtime);
                 Assert.That(speed, Is.EqualTo(definition.moveSpeed * 1.3f).Within(.001f));
                 var root = (Transform)typeof(PetSkillController).GetField("petRoot", flags).GetValue(pet);
+                Assert.That(root.localScale, Is.EqualTo(Vector3.one), definition.name);
+                var model = root.Cast<Transform>().Single(child => child.gameObject.activeSelf);
+                Assert.That(model.name, Is.EqualTo(definition.combatVisualPrefab.name));
+                Assert.That(model.localScale, Is.EqualTo(definition.combatVisualPrefab.transform.localScale));
+                model.localScale *= 2f;
                 root.position = new Vector3(100, 100);
                 var targets = new List<MonsterCombatTarget>();
                 try
@@ -556,32 +603,42 @@ namespace CursorHunter.App.Tests
                         target.Initialize(new SpawnSnapshot("test.pet", "test.pet", 5000000, 1, 1, 1, 0), combat.CurrentRunId);
                         targets.Add(target);
                     }
-                    typeof(PetSkillController).GetField("_target", flags).SetValue(pet, targets[0]);
                     var impact = typeof(PetSkillController).GetMethod("ResolveImpact", flags);
+                    long criticalDamage = (long)System.Math.Round(definition.damage * 1.5d, System.MidpointRounding.AwayFromZero);
                     foreach (float chance in new[] { 0f, 100f })
                     {
                         typeof(PlayerCombatStatsRuntime).GetField("criticalChancePercent", flags)
                             .SetValue(combat.PlayerCombatStatsRuntime, chance);
                         var before = targets.Select(t => t.CurrentHealth).ToArray();
-                        impact.Invoke(pet, new object[] { 0f });
+                        impact.Invoke(pet, new object[] { targets[0], 0f });
                         for (int i = 0; i < targets.Count; i++)
                         {
                             long damage = i < definition.targetCount
-                                ? (long)(definition.damage * (chance == 0 ? 1f : 1.5f)) : 0;
+                                ? (chance == 0 ? definition.damage : criticalDamage) : 0;
                             Assert.That(before[i] - targets[i].CurrentHealth, Is.EqualTo(damage), definition.name + " " + i);
                         }
                     }
                     foreach (var t in targets.Skip(1)) t.Unregister();
                     long remaining = targets[0].CurrentHealth;
-                    impact.Invoke(pet, new object[] { 1f });
-                    Assert.That(remaining - targets[0].CurrentHealth, Is.EqualTo(definition.damage * 1.5f));
+                    impact.Invoke(pet, new object[] { targets[0], 1f });
+                    Assert.That(remaining - targets[0].CurrentHealth, Is.EqualTo(criticalDamage));
+                    // A larger model must not increase the primary hit radius.
+                    float reach = definition.attackRange * combat.SpatialSkillScale * definition.hitRangeMultiplier;
+                    targets[0].transform.position = root.position + Vector3.right * (reach * 1.2f);
+                    remaining = targets[0].CurrentHealth;
+                    impact.Invoke(pet, new object[] { targets[0], 2f });
+                    Assert.That(targets[0].CurrentHealth, Is.EqualTo(remaining), definition.name);
                 }
                 finally
                 {
+                    model.localScale = definition.combatVisualPrefab.transform.localScale;
                     foreach (var t in targets) { t.Unregister(); Object.Destroy(t.gameObject); }
                     hunt.ResetPrototypeRun();
                 }
                 yield return null;
+                Assert.That(pet.gameObject.activeSelf, Is.False);
+                Assert.That(model.gameObject.activeSelf, Is.False);
+                CollectionAssert.AreEquivalent(existingObjects, pet.GetComponentsInChildren<Transform>(true));
             }
         }
 

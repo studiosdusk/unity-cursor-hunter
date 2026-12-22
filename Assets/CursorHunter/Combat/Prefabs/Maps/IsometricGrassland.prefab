@@ -3914,6 +3914,6 @@ MonoBehaviour:
   cursorScale: 0.65
   skillScale: 0.65
   magicBallScale: 0.55
-  petScale: 0.58
+  petBoundaryPadding: 0.58
   motionScale: 0.7
   damageTextScale: 0.85

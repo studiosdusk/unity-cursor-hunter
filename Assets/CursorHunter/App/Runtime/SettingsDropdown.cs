@@ -65,21 +65,24 @@ namespace CursorHunter.App
 
         public void BindCancel(Action cancel) => backdrop.onClick.AddListener(cancel.Invoke);
 
-        public void ShowResolutions(SettingsMenuRow owner, Vector2Int current, Vector2Int selected,
+        public void ShowResolutions(SettingsMenuRow owner, GameSettingsStore.DisplaySettings display,
             string currentLabel, string recommendedLabel, Action<Vector2Int> onChoose)
         {
-            var monitor = ResolutionPicker.CollectDisplaySizes(sizes, current);
-            int index = sizes.IndexOf(selected);
-            Show(owner, true, sizes.Count, index >= 0 ? index : sizes.IndexOf(current), i => onChoose(sizes[i]));
+            var monitor = ResolutionPicker.MonitorSize();
+            bool fixedAspect = GameSettingsStore.WindowsPlayer && display.Fullscreen;
+            var current = fixedAspect ? display.ForWindowsMonitor(monitor).Size : display.Size;
+            ResolutionPicker.CollectSizes(sizes, Screen.resolutions, monitor, current, fixedAspect);
+            var recommended = sizes[0];
+            Show(owner, true, sizes.Count, sizes.IndexOf(current), i => onChoose(sizes[i]));
             for (int i = 0; i < sizes.Count; i++)
             {
                 var size = sizes[i];
                 var row = rows[i];
                 row.Size.text = $"{size.x} × {size.y}";
                 row.Aspect.text = ResolutionPicker.Aspect(size);
-                bool both = size == current && size == monitor;
+                bool both = size == current && size == recommended;
                 SetMarker(row.Current, size == current ? currentLabel : "", both ? 1 : 0);
-                SetMarker(row.Recommended, size == monitor ? recommendedLabel : "", both ? -1 : 0);
+                SetMarker(row.Recommended, size == recommended ? recommendedLabel : "", both ? -1 : 0);
             }
         }
 

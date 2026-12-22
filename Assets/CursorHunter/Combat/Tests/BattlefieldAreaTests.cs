@@ -1,5 +1,4 @@
 using NUnit.Framework;
-using System.Reflection;
 using CursorHunter.Contracts;
 using UnityEditor;
 using UnityEngine;
@@ -105,12 +104,10 @@ namespace CursorHunter.Combat.Tests
             Assert.That(_field.TryGetBeamSegment(new Vector2(float.NaN, 0f), Vector2.right, 1f, out _, out _), Is.False);
         }
 
-        [Test]
-        public void CursorLeavingMapClearsSweepBeforeReentry()
+        private (CombatRunController combat, MonsterCombatTarget target, CircleCollider2D cursor) CreateCursorEncounter()
         {
             var combat = _root.AddComponent<CombatRunController>();
-            typeof(CombatRunController).GetField("battlefield", BindingFlags.Instance | BindingFlags.NonPublic)
-                .SetValue(combat, _field);
+            combat.SetBattlefield(_field);
             Assert.That(combat.StartRun(new RunRequest("field-cursor", 30f),
                 new CombatSnapshot(10L, 1f, 0.1f, 1)), Is.True);
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
@@ -120,10 +117,38 @@ namespace CursorHunter.Combat.Tests
             var cursor = new GameObject("cursor").AddComponent<CircleCollider2D>();
             cursor.transform.SetParent(_root.transform);
             cursor.radius = 0.25f;
+            return (combat, target, cursor);
+        }
+
+        [Test]
+        public void CursorOutsideSlopingEdgeHitsOnlyWhenItsCircleReachesTheMonster()
+        {
+            var (combat, target, cursor) = CreateCursorEncounter();
+            Vector2 edge = _field.Sample(1f, 0.5f);
+            target.transform.position = edge + Vector2.up * 0.8f;
+            cursor.transform.position = edge + Vector2.down * 0.2f;
+            Assert.That(_field.Contains(target.transform.position), Is.True);
+            Assert.That(_field.Contains(cursor.transform.position), Is.False);
+
+            combat.TryAttack(cursor);
+            Assert.That(target.CurrentHealth, Is.EqualTo(1000L));
+            cursor.radius = 1.12f;
+            Assert.That(combat.TryAttack(cursor), Is.True);
+            Assert.That(target.CurrentHealth, Is.LessThan(1000L));
+        }
+
+        [Test]
+        public void CursorLeavingMapClearsSweepBeforeReentry()
+        {
+            var (combat, target, cursor) = CreateCursorEncounter();
             cursor.transform.position = new Vector3(-5f, 0.5f);
             combat.TryAttack(cursor);
-            cursor.transform.position = new Vector3(30f, 0.5f);
-            Assert.That(combat.TryAttack(cursor), Is.False);
+            cursor.transform.position = new Vector3(20f, 0.5f);
+            combat.TryAttack(cursor);
+            Assert.That(target.CurrentHealth, Is.EqualTo(1000L), "Leaving cannot sweep across the target.");
+            cursor.transform.position = new Vector3(-20f, 0.5f);
+            combat.TryAttack(cursor);
+            Assert.That(target.CurrentHealth, Is.EqualTo(1000L), "Two outside points cannot sweep across the map.");
             cursor.transform.position = new Vector3(5f, 0.5f);
             combat.TryAttack(cursor);
             Assert.That(target.CurrentHealth, Is.EqualTo(1000L), "Reentry cannot sweep across the target.");

@@ -1,22 +1,21 @@
 using System.Collections.Generic;
-using CursorHunter.Audio;
 using CursorHunter.Contracts;
 using Spine;
 using Spine.Unity;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace CursorHunter.Combat
 {
+    public enum PetActionState { Idle, Chase, Windup, Recovery }
+
     /// <summary>
     /// Melee companion movement and attacks, also used by the original combat sandbox.
     /// </summary>
     [DefaultExecutionOrder(1000)]
     [DisallowMultipleComponent]
-    public sealed class PetSkillController : MonoBehaviour, IRunSkillController, ISkillBalanceController
+    public sealed partial class PetSkillController : MonoBehaviour, IRunSkillController, ISkillBalanceController
     {
         public const string SkillId = SkillStatUpgrade.LegacyPetId;
-        private const int GroundRingSortingOrder = -1;
         private const float ScanIntervalSeconds = 0.1f;
 
         string IRunSkillController.Id => SkillId;
@@ -32,17 +31,26 @@ namespace CursorHunter.Combat
          Tooltip("Treat BabyDragon as acquired in Editor Play Mode without changing saved progress.")]
         private bool editorSkillAcquired;
 
+        [System.Serializable]
+        private struct CompanionModel
+        {
+            public GameObject prefab;
+            public GameObject instance;
+        }
+
         [Header("Scene references")]
         [SerializeField] private Transform petRoot;
         [SerializeField] private Transform groundRing;
         [SerializeField] private Camera worldCamera;
-        [SerializeField] private GameObject attackEffectPrefab;
+        [SerializeField] private CompanionModel[] companionModels;
+        [SerializeField] private Transform impactPool;
+        [SerializeField] private Transform blinkRoot;
 
         [Header("Spawn area (viewport)")]
         [SerializeField] private Vector2 spawnViewportMin = new Vector2(0.08f, 0.15f);
         [SerializeField] private Vector2 spawnViewportMax = new Vector2(0.92f, 0.8f);
 
-        [Header("Base balance")]
+        [Header("Sandbox balance (Main uses PetDefinition)")]
         [SerializeField] private PetBaseStat baseStat = new PetBaseStat
         {
             SimultaneousHits = 1,
@@ -53,27 +61,16 @@ namespace CursorHunter.Combat
             AttackRangeWorldUnits = 1.5f
         };
 
-        [Header("Attack presentation")]
+        [Header("Sandbox attack timing")]
         [SerializeField, Min(0f)] private float impactDelaySeconds = 0.167f;
         [SerializeField, Min(0.1f)] private float attackAnimationSeconds = 0.5f;
+        [Header("Hit effects")]
         [SerializeField, Min(0.01f)] private float effectEmissionSeconds = 0.3f;
         [SerializeField, Min(0.1f)] private float effectMaximumSeconds = 4f;
-        [SerializeField, Min(1)] private int maximumPooledEffects = 8;
 
         private readonly List<MonsterCombatTarget> _eligibleTargets =
             new List<MonsterCombatTarget>(80);
-        private readonly List<MonsterCombatTarget> _attackTargets =
-            new List<MonsterCombatTarget>(8);
-        private readonly List<ImpactEffect> _activeEffects =
-            new List<ImpactEffect>(4);
-        private readonly Stack<ImpactEffect> _freeEffects =
-            new Stack<ImpactEffect>(4);
-
         private CombatRunController _combat;
-        private SkeletonAnimation _animation;
-        private SortingGroup _visualSortingGroup;
-        private SortingGroup _groundRingSortingGroup;
-        private Camera _sortingCamera;
         private MonsterCombatTarget _target;
         private RunId _runId;
         private PetRuntimeStat _runtime;
@@ -85,25 +82,23 @@ namespace CursorHunter.Combat
         private bool _configured;
         private SkillBalanceSettings _balance;
         private bool _visible;
-        private bool _attackPending;
+        private MonsterCombatTarget _lockedTarget;
+        public PetActionState State { get; private set; }
         private TrackEntry _attackTrack;
-        private bool _impactResolved;
-        private bool _visualsPaused;
+        private float _hitRangeMultiplier = 1.3f;
+        private float _approachRatio = 0.8f;
         private bool _teleports;
-        private BlinkFlash _blink;
+        private GameObject _activeModel;
         private Vector3 _spawnPosition;
         private Vector3 _authoredPosition;
         private bool _hasAuthoredPosition;
-        private Vector3 _authoredScale;
         private BattlefieldArea Battlefield => _combat != null ? _combat.Battlefield : null;
         private float SpatialScale => _combat != null ? _combat.SpatialSkillScale : 1f;
         private float AttackRange => _runtime.AttackRangeWorldUnits * SpatialScale;
         private float DetectionRadius => _runtime.DetectionRadiusWorldUnits * SpatialScale;
         private float MoveSpeed => _runtime.MoveSpeedWorldUnitsPerSecond *
             (_combat != null ? _combat.SpatialMotionScale : 1f);
-        private float GroundInset => Battlefield != null ? Battlefield.GroundMargin + Battlefield.PetScale : 0f;
-        private string _currentAnimation;
-
+        private float GroundInset => Battlefield != null ? Battlefield.PetInset : 0f;
         public bool IsPetVisible => _visible && petRoot != null &&
             petRoot.gameObject.activeInHierarchy;
         public int ActiveEffectCount => _activeEffects.Count;
@@ -114,7 +109,6 @@ namespace CursorHunter.Combat
         {
             if (petRoot != null)
             {
-                _animation = petRoot.GetComponent<SkeletonAnimation>();
                 petRoot.gameObject.SetActive(false);
             }
         }
@@ -128,25 +122,68 @@ namespace CursorHunter.Combat
         {
             StopSkill();
             if (combat == null || !runId.IsValid || petRoot == null ||
-                attackEffectPrefab == null)
+                impactPool == null || impactPool.childCount == 0)
                 return false;
             if (!string.IsNullOrEmpty(skill.SkillId) &&
                 (skill.SkillId != SkillId || !skill.IsValid)) return false;
 
+            if (_balance != null) skill = default;
+            _runtime = new PetRuntimeStat(BalanceBasis, skill, combat.RelicModifiers);
+            InitializeRun(combat, runId, seed);
+            return true;
+        }
+
+        private GameObject FindCompanionModel(GameObject prefab)
+        {
+            if (prefab == null || companionModels == null) return null;
+            foreach (var model in companionModels)
+                if (model.prefab == prefab) return model.instance;
+            return null;
+        }
+
+        public bool CanStartCompanion(PetCombatSnapshot pet, GameObject visualPrefab)
+        {
+            GameObject model = FindCompanionModel(visualPrefab);
+            return pet.IsValid && petRoot != null && impactPool != null && impactPool.childCount > 0 &&
+                (!pet.Teleports || blinkRoot != null && blinkRoot.childCount == BlinkFlash.SparkCount) &&
+                model != null && model.transform.parent == petRoot &&
+                model.TryGetComponent<SkeletonAnimation>(out var animation) && animation.enabled &&
+                model.TryGetComponent<SkeletonRenderer>(out var renderer) && renderer.SkeletonDataAsset != null;
+        }
+
+        public bool StartCompanion(CombatRunController combat, RunId run, ulong seed,
+            PetCombatSnapshot pet, GameObject visualPrefab)
+        {
+            if (combat == null || !run.IsValid || combat.CurrentRunId != run ||
+                !CanStartCompanion(pet, visualPrefab)) return false;
+
+            // Only the selected model and its nested ring will wake when ShowPet enables the anchor.
+            StopSkill();
+            _activeModel = FindCompanionModel(visualPrefab);
+            _activeModel.SetActive(true);
+            _runtime = new PetRuntimeStat(pet, combat.RelicModifiers);
+            _hitRangeMultiplier = pet.HitRangeMultiplier;
+            _approachRatio = pet.ApproachRatio;
+            impactDelaySeconds = pet.ImpactDelay;
+            attackAnimationSeconds = pet.AttackDuration;
+            _teleports = pet.Teleports;
+            if (_teleports) _blink ??= new BlinkFlash(blinkRoot);
+            InitializeRun(combat, run, seed);
+            return true;
+        }
+
+        private void InitializeRun(CombatRunController combat, RunId runId, ulong seed)
+        {
             // Keep the scene position only as a fallback for camera-less sandboxes.
             if (!_hasAuthoredPosition)
             {
                 _authoredPosition = petRoot.position;
-                _authoredScale = petRoot.localScale;
                 _hasAuthoredPosition = true;
             }
             _combat = combat;
             _runId = runId;
-            petRoot.localScale = _authoredScale * (Battlefield != null ? Battlefield.PetScale : 1f);
-            if (_balance != null) skill = default;
-            _runtime = new PetRuntimeStat(BalanceBasis, skill,
-                combat.RelicModifiers);
-            _animation = petRoot.GetComponent<SkeletonAnimation>();
+            _animation = _activeModel != null ? _activeModel.GetComponent<SkeletonAnimation>() :
+                petRoot.GetComponentInChildren<SkeletonAnimation>(true);
             ConfigureVisualSorting();
             _spawnPosition = ChooseSpawnPosition(seed);
             _lastElapsedSeconds = combat.ElapsedSeconds;
@@ -154,35 +191,9 @@ namespace CursorHunter.Combat
             _nextAttackAt = combat.ElapsedSeconds;
             _configured = true;
             _visualsPaused = false;
-            while (_activeEffects.Count + _freeEffects.Count <
-                Mathf.Max(1, maximumPooledEffects))
-            {
-                GameObject instance = Instantiate(attackEffectPrefab, transform);
-                _freeEffects.Push(new ImpactEffect(instance));
-            }
-            return true;
-        }
-
-        public bool StartCompanion(CombatRunController combat, RunId run, ulong seed,
-            SkeletonDataAsset species, int damage, float interval, int targets, float moveSpeed,
-            bool teleports = false)
-        {
-            if (species == null || combat == null || !run.IsValid || damage <= 0 || interval < .4f ||
-                targets < 1 || !(moveSpeed > 0f)) return false;
-            var model = SkeletonAnimation.NewSkeletonAnimationGameObject(species);
-            petRoot = model.skeletonRenderer.transform;
-            petRoot.SetParent(transform, false);
-            var setup = species.GetSkeletonData(false);
-            petRoot.localScale = Vector3.one * (1.6f / Mathf.Max(.1f, setup.Height * species.scale));
-            baseStat.SimultaneousHits = targets;
-            baseStat.MoveSpeedWorldUnitsPerSecond = moveSpeed;
-            baseStat.DamageMultiplier = damage;
-            baseStat.AttackIntervalSeconds = interval;
-            petRoot.gameObject.SetActive(false);
-            if (!ConfigureForRun(combat, run, seed)) return false;
-            _teleports = teleports;
-            if (_teleports) _blink ??= new BlinkFlash(transform);
-            return true;
+            if (_freeEffects.Count == 0)
+                for (int i = 0; i < impactPool.childCount; i++)
+                    _freeEffects.Push(new ImpactEffect(impactPool.GetChild(i).gameObject));
         }
 
         private void LateUpdate()
@@ -208,68 +219,50 @@ namespace CursorHunter.Combat
             float delta = Mathf.Max(0f, now - _lastElapsedSeconds);
             _lastElapsedSeconds = now;
             UpdateEffects(now);
-            if (_teleports)
+            _blink?.Tick(now);
+            if (State == PetActionState.Windup || State == PetActionState.Recovery)
             {
-                _blink?.Tick(now);
-                TrackBlinkTarget(now);
-            }
-
-            if (_attackPending)
-            {
-                if (!_impactResolved && now >= _impactAt)
-                {
-                    _impactResolved = true;
-                    ResolveImpact(now);
-                    if (!_configured || !_combat.IsRunning) return;
-                    if (_teleports && !IsValidTarget(_target))
-                    {
-                        // Arrive at the next enemy on the killing frame. Its attack
-                        // still has to wait for the existing cooldown.
-                        TrackBlinkTarget(now);
-                        return;
-                    }
-                }
-                // Combat time and Spine playback can advance at different rates.
-                // Keep locomotion locked until the actual attack finishes as well.
-                if (now < _attackEndsAt ||
-                    _attackTrack != null && !_attackTrack.IsComplete) return;
-                _attackPending = false;
-                _attackTrack = null;
-                PlayAnimation("Idle", true);
-                // Let the renderer replace the attack pose before moving the root.
+                AdvanceAttack(now);
                 return;
             }
 
-            Vector2 petPosition = petRoot.position;
-            if (!IsValidTarget(_target)) _target = null;
-            // Walking pets only scan while idle, at most ten times a second.
-            if (!_teleports && _target == null && now >= _nextScanAt)
+            PursueTarget(now, delta);
+        }
+
+        private void PursueTarget(float now, float delta)
+        {
+            if (_teleports)
+                TrackBlinkTarget(now);
+            else if (!IsValidTarget(_target))
             {
-                SelectNearestTarget(petPosition);
-                _nextScanAt = now + ScanIntervalSeconds;
+                _target = null;
+                if (now >= _nextScanAt)
+                {
+                    SelectNearestTarget(petRoot.position);
+                    _nextScanAt = now + ScanIntervalSeconds;
+                }
             }
 
             if (_target != null)
             {
-                Vector2 hitPoint = _target.GetClosestHitPoint(petPosition);
-                float distanceSquared = (hitPoint - petPosition).sqrMagnitude;
-                if (distanceSquared > AttackRange *
-                    AttackRange)
+                Vector2 position = petRoot.position;
+                Vector2 hitPoint = _target.GetClosestHitPoint(position);
+                float distance = Vector2.Distance(hitPoint, position);
+                if (distance <= AttackRange && now >= _nextAttackAt && TryStartAttack(now))
+                    return;
+
+                // Close the remaining gap during cooldown, without requiring a deeper
+                // approach for an attack that is already in reach near a wall.
+                float remaining = distance - AttackRange * _approachRatio;
+                if (!_teleports && remaining > .001f && MoveTowards(hitPoint, Mathf.Min(delta * MoveSpeed, remaining)))
                 {
-                    if (_teleports) return;
-                    float distance = Mathf.Sqrt(distanceSquared);
-                    float step = Mathf.Min(delta * MoveSpeed,
-                        distance - AttackRange * 0.9f);
-                    MoveTowards(hitPoint, step);
+                    State = PetActionState.Chase;
                     PlayAnimation("Walk", true);
                     return;
                 }
                 Face(hitPoint);
-                if (now >= _nextAttackAt && TryStartAttack(now)) return;
-                PlayAnimation("Idle", true);
-                return;
             }
-
+            State = PetActionState.Idle;
             PlayAnimation("Idle", true);
         }
 
@@ -297,16 +290,6 @@ namespace CursorHunter.Combat
                 random.NextFloat(minX, maxX), random.NextFloat(minY, maxY), distance));
             position.z = _authoredPosition.z;
             return position;
-        }
-
-        private void ShowPet()
-        {
-            petRoot.position = _spawnPosition;
-            petRoot.gameObject.SetActive(true);
-            _visible = true;
-            _currentAnimation = null;
-            if (_animation != null) _animation.timeScale = 1f;
-            PlayAnimation("Idle", true);
         }
 
         private bool IsValidTarget(MonsterCombatTarget target)
@@ -347,13 +330,6 @@ namespace CursorHunter.Combat
             if (acquire)
             {
                 _target = null;
-                // A target killed by another skill must never transfer a pending hit.
-                if (_attackPending)
-                {
-                    _attackPending = false;
-                    _attackTrack = null;
-                    PlayAnimation("Idle", true);
-                }
                 SelectNearestTarget(start);
                 if (_target == null) return;
             }
@@ -381,187 +357,17 @@ namespace CursorHunter.Combat
                 _blink?.Play(start, destination, now, SpatialScale);
         }
 
-        private void MoveTowards(Vector2 destination, float distance)
+        private bool MoveTowards(Vector2 destination, float distance)
         {
-            if (distance <= 0f) return;
+            if (distance <= 0f) return false;
             Vector2 start = petRoot.position;
             Vector2 end = Vector2.MoveTowards(start, destination, distance);
             if (Battlefield != null) end = Battlefield.Clamp(end, GroundInset);
+            if ((end - start).sqrMagnitude < .00000001f) return false;
             Face(end);
             Vector3 position = petRoot.position;
             petRoot.position = new Vector3(end.x, end.y, position.z);
-        }
-
-        private void ConfigureVisualSorting()
-        {
-            _sortingCamera = worldCamera != null ? worldCamera : Camera.main;
-            if (_visualSortingGroup == null)
-            {
-                _visualSortingGroup = petRoot.GetComponent<SortingGroup>();
-                if (_visualSortingGroup == null)
-                    _visualSortingGroup =
-                        petRoot.gameObject.AddComponent<SortingGroup>();
-            }
-            // Skill and some projectile renderers sort above the default world
-            // layer. Keep the whole rig together, below the screen-space HUD.
-            _visualSortingGroup.sortAtRoot = true;
-            _visualSortingGroup.sortingLayerName = "UI";
-            _visualSortingGroup.sortingOrder = short.MaxValue;
-
-            ConfigureGroundRingSorting();
-        }
-
-        private void ConfigureGroundRingSorting()
-        {
-            Transform ring = groundRing != null
-                ? groundRing : petRoot.Find("MagicCircle1_Green");
-            if (ring == null || ring == petRoot || !ring.IsChildOf(petRoot))
-                return;
-
-            if (_groundRingSortingGroup == null ||
-                _groundRingSortingGroup.transform != ring)
-            {
-                _groundRingSortingGroup = ring.GetComponent<SortingGroup>();
-                if (_groundRingSortingGroup == null)
-                    _groundRingSortingGroup =
-                        ring.gameObject.AddComponent<SortingGroup>();
-            }
-
-            // A nested group normally inherits the pet's foreground order.
-            // Sort at root keeps the child ring behind every monster group.
-            if (!_groundRingSortingGroup.sortAtRoot)
-                _groundRingSortingGroup.sortAtRoot = true;
-            if (_groundRingSortingGroup.sortingLayerID != 0)
-                _groundRingSortingGroup.sortingLayerID = 0;
-            if (_groundRingSortingGroup.sortingOrder != GroundRingSortingOrder)
-                _groundRingSortingGroup.sortingOrder = GroundRingSortingOrder;
-        }
-
-        private void Face(Vector2 destination)
-        {
-            if (_animation == null || _animation.Skeleton == null) return;
-            float difference = destination.x - petRoot.position.x;
-            if (Mathf.Abs(difference) < 0.01f) return;
-            float magnitude = Mathf.Abs(_animation.Skeleton.ScaleX);
-            _animation.Skeleton.ScaleX = magnitude * (difference < 0f ? -1f : 1f);
-        }
-
-        private bool TryStartAttack(float now)
-        {
-            // Enemy transforms can move after the last physics step. Synchronize
-            // only when an attack is ready, not on every pursuit frame.
-            Physics2D.SyncTransforms();
-            Vector2 petPosition = petRoot.position;
-            Vector2 hitPoint = _target.GetClosestHitPoint(petPosition);
-            if ((hitPoint - petPosition).sqrMagnitude >
-                AttackRange * AttackRange)
-                return false;
-            Face(hitPoint);
-            _attackPending = true;
-            _impactResolved = false;
-            _impactAt = now + Mathf.Max(0f, impactDelaySeconds);
-            float animationWindow = Mathf.Min(attackAnimationSeconds, _runtime.AttackIntervalSeconds * .9f);
-            _attackEndsAt = now + Mathf.Max(animationWindow, impactDelaySeconds);
-            _nextAttackAt = now + _runtime.AttackIntervalSeconds;
-            _attackTrack = PlayAnimation("Attack", false);
-            if (_attackTrack != null && animationWindow > 0f && _runtime.AttackIntervalSeconds < .5f)
-                _attackTrack.TimeScale = Mathf.Max(1f, _attackTrack.Animation.Duration / animationWindow);
             return true;
-        }
-
-        private void ResolveImpact(float now)
-        {
-            if (!IsValidTarget(_target))
-                return;
-            Physics2D.SyncTransforms();
-            Vector2 petPosition = petRoot.position;
-            Vector2 nearestPoint = _target.GetClosestHitPoint(petPosition);
-            if ((nearestPoint - petPosition).sqrMagnitude >
-                AttackRange *
-                AttackRange)
-                return;
-
-            Vector3 effectPosition = _target.TryGetHitEffectBounds(out Bounds bounds)
-                ? bounds.center : (Vector3)nearestPoint;
-            _attackTargets.Clear();
-            _attackTargets.Add(_target);
-            MonsterCombatTarget.CollectActiveForRun(_runId, _eligibleTargets);
-            float rangeSquared = AttackRange *
-                AttackRange;
-            while (_attackTargets.Count < _runtime.SimultaneousHits)
-            {
-                MonsterCombatTarget nearest = null;
-                float nearestDistanceSquared = rangeSquared;
-                for (int index = 0; index < _eligibleTargets.Count; index++)
-                {
-                    MonsterCombatTarget candidate = _eligibleTargets[index];
-                    if (!IsValidTarget(candidate) || _attackTargets.Contains(candidate))
-                        continue;
-                    Vector2 point = candidate.GetClosestHitPoint(petPosition);
-                    float distanceSquared = (point - petPosition).sqrMagnitude;
-                    if (distanceSquared > nearestDistanceSquared) continue;
-                    nearestDistanceSquared = distanceSquared;
-                    nearest = candidate;
-                }
-
-                if (nearest == null) break;
-                _attackTargets.Add(nearest);
-            }
-
-            for (int index = 0; index < _attackTargets.Count; index++)
-            {
-                MonsterCombatTarget candidate = _attackTargets[index];
-                if (!IsValidTarget(candidate)) continue;
-                Vector3 candidateEffectPosition = candidate.TryGetHitEffectBounds(
-                    out Bounds candidateBounds)
-                    ? candidateBounds.center
-                    : (Vector3)candidate.GetClosestHitPoint(petPosition);
-                if (_combat.TryApplyPetDamageWithHitSound(_runId, candidate, _runtime.Damage, SoundCue.Pet))
-                    PlayImpactEffect(index == 0 ? effectPosition : candidateEffectPosition, now);
-            }
-        }
-
-        private TrackEntry PlayAnimation(string name, bool loop)
-        {
-            if (_animation == null || loop && _currentAnimation == name) return null;
-            TrackEntry entry = _animation.AnimationState.SetAnimation(0, name, loop);
-            // Attack is a stationary action: neither the walk pose on entry nor
-            // the completed attack on exit should blend into a moving root.
-            if (name == "Attack" || entry.MixingFrom != null &&
-                entry.MixingFrom.Animation.Name == "Attack")
-                entry.MixDuration = 0f;
-            _currentAnimation = name;
-            return entry;
-        }
-
-        private void PlayImpactEffect(Vector3 position, float now)
-        {
-            if (_freeEffects.Count == 0) return;
-            ImpactEffect effect = _freeEffects.Pop();
-            effect.Play(position, now, effectEmissionSeconds,
-                effectMaximumSeconds, SpatialScale);
-            _activeEffects.Add(effect);
-        }
-
-        private void UpdateEffects(float now)
-        {
-            for (int i = _activeEffects.Count - 1; i >= 0; i--)
-            {
-                ImpactEffect effect = _activeEffects[i];
-                if (effect.Tick(now)) continue;
-                _activeEffects.RemoveAt(i);
-                effect.ReturnToPool();
-                _freeEffects.Push(effect);
-            }
-        }
-
-        private void SetVisualPaused(bool paused)
-        {
-            if (_visualsPaused == paused) return;
-            _visualsPaused = paused;
-            if (_animation != null) _animation.timeScale = paused ? 0f : 1f;
-            for (int i = 0; i < _activeEffects.Count; i++)
-                _activeEffects[i].SetPaused(paused);
         }
 
         private PetBaseStat BalanceBasis => _balance == null ? baseStat :
@@ -576,7 +382,7 @@ namespace CursorHunter.Combat
         {
             if (!SkillBalanceMath.Validate(settings, CaptureBalanceSettings(), out error))
                 return false;
-            if (settings.Enabled && (petRoot == null || attackEffectPrefab == null))
+            if (settings.Enabled && (petRoot == null || impactPool == null || impactPool.childCount == 0))
             {
                 error = "스킬 프리팹·카메라·전투 참조를 확인하세요.";
                 return false;
@@ -635,165 +441,20 @@ namespace CursorHunter.Combat
             _runtime = default;
             _configured = false;
             _visible = false;
-            _attackPending = false;
+            State = PetActionState.Idle;
+            _lockedTarget = null;
             _attackTrack = null;
-            _impactResolved = false;
+            _secondaryTargets.Clear();
             _visualsPaused = false;
             _currentAnimation = null;
             if (_animation != null) _animation.timeScale = 1f;
-            if (petRoot != null)
-            {
-                if (_hasAuthoredPosition) petRoot.localScale = _authoredScale;
-                petRoot.gameObject.SetActive(false);
-            }
+            if (petRoot != null) petRoot.gameObject.SetActive(false);
+            if (_activeModel != null) _activeModel.SetActive(false);
+            _activeModel = null;
+            _animation = null;
+            _ringParticles = null;
         }
 
         private void OnDisable() => StopSkill();
-
-        // Two reusable mint starbursts, driven by the combat clock (also freezes
-        // on pause). Repeated teleports restart them without spawning objects.
-        private sealed class BlinkFlash
-        {
-            private const float Lifetime = .23f;
-            private const int Spokes = 6;
-            private readonly SpriteRenderer[] sparks = new SpriteRenderer[Spokes * 2];
-            private readonly Vector3[] origins = new Vector3[2];
-            private float startedAt;
-            private float size;
-            private bool playing;
-
-            internal BlinkFlash(Transform parent)
-            {
-                for (int i = 0; i < sparks.Length; i++)
-                {
-                    var spark = new GameObject("Pet blink", typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
-                    spark.transform.SetParent(parent, false);
-                    spark.transform.localRotation = Quaternion.Euler(0f, 0f, i * 360f / Spokes);
-                    spark.sprite = TraitCircleBallSprites.Glow;
-                    spark.sortingLayerName = "UI";
-                    spark.sortingOrder = short.MaxValue - 1;
-                    sparks[i] = spark;
-                }
-                Hide();
-            }
-
-            internal void Play(Vector2 from, Vector2 to, float now, float scale)
-            {
-                startedAt = now;
-                size = scale;
-                playing = true;
-                for (int i = 0; i < sparks.Length; i++)
-                {
-                    var spark = sparks[i];
-                    spark.enabled = true;
-                    if (i == 0 || i == Spokes)
-                        origins[i / Spokes] = spark.transform.parent.InverseTransformPoint(
-                            (i == 0 ? from : to) + Vector2.up * (.55f * size));
-                }
-                Tick(now);
-            }
-
-            internal void Tick(float now)
-            {
-                if (!playing) return;
-                float t = (now - startedAt) / Lifetime;
-                if (t >= 1f) { Hide(); return; }
-                for (int i = 0; i < sparks.Length; i++)
-                {
-                    var spark = sparks[i];
-                    float length = (i < Spokes ? 1f - t : 1f - (1f - t) * (1f - t));
-                    spark.transform.localScale = new Vector3(.35f, 1.35f, 1f) * (size * (1f - .4f * t));
-                    spark.color = new Color(.49f, 1f, .94f, 1f - t);
-                    spark.transform.localPosition = origins[i < Spokes ? 0 : 1] +
-                        spark.transform.localRotation * Vector3.up * (size * (.33f + length));
-                }
-            }
-
-            internal void Hide()
-            {
-                playing = false;
-                foreach (var spark in sparks) spark.enabled = false;
-            }
-        }
-
-        private sealed class ImpactEffect
-        {
-            private readonly GameObject _root;
-            private readonly Vector3 _baseScale;
-            private readonly ParticleSystem[] _particles;
-            private float _stopEmissionAt;
-            private float _endBy;
-            private bool _emitting;
-
-            internal ImpactEffect(GameObject root)
-            {
-                _root = root;
-                _baseScale = root.transform.localScale;
-                _particles = root.GetComponentsInChildren<ParticleSystem>(true);
-                for (int i = 0; i < _particles.Length; i++)
-                {
-                    ParticleSystem.MainModule main = _particles[i].main;
-                    main.loop = false;
-                    main.playOnAwake = false;
-                }
-                ReturnToPool();
-            }
-
-            internal void Play(Vector3 position, float now,
-                float emissionSeconds, float maximumSeconds, float spatialScale)
-            {
-                _root.transform.position = position;
-                _root.transform.localScale = _baseScale * spatialScale;
-                _root.SetActive(true);
-                _stopEmissionAt = now + Mathf.Max(0.01f, emissionSeconds);
-                _endBy = now + Mathf.Max(maximumSeconds, emissionSeconds);
-                _emitting = true;
-                for (int i = 0; i < _particles.Length; i++)
-                {
-                    _particles[i].Stop(false,
-                        ParticleSystemStopBehavior.StopEmittingAndClear);
-                    _particles[i].Play(false);
-                }
-            }
-
-            internal bool Tick(float now)
-            {
-                if (now >= _endBy) return false;
-                if (_emitting && now >= _stopEmissionAt)
-                {
-                    _emitting = false;
-                    for (int i = 0; i < _particles.Length; i++)
-                        _particles[i].Stop(false,
-                            ParticleSystemStopBehavior.StopEmitting);
-                }
-                for (int i = 0; i < _particles.Length; i++)
-                    if (_particles[i].IsAlive(false)) return true;
-                return false;
-            }
-
-            internal void SetPaused(bool paused)
-            {
-                for (int i = 0; i < _particles.Length; i++)
-                {
-                    if (paused) _particles[i].Pause(false);
-                    else
-                    {
-                        _particles[i].Play(false);
-                        if (!_emitting)
-                            _particles[i].Stop(false,
-                                ParticleSystemStopBehavior.StopEmitting);
-                    }
-                }
-            }
-
-            internal void ReturnToPool()
-            {
-                for (int i = 0; i < _particles.Length; i++)
-                    _particles[i].Stop(false,
-                        ParticleSystemStopBehavior.StopEmittingAndClear);
-                _root.SetActive(false);
-                _emitting = false;
-            }
-        }
     }
 }

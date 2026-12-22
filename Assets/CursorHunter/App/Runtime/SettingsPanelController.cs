@@ -103,6 +103,7 @@ namespace CursorHunter.App
         private void OnEnable()
         {
             _openedFrame = Time.frameCount;
+            WindowsDisplayController.DisplayChanged += OnDisplayChanged;
             LocalizationCatalog.Changed += ReloadText;
             GameSettingsStore.ApplyAudioPreferences();
             music.ShowVolume(GameSettingsStore.MusicVolume);
@@ -145,6 +146,7 @@ namespace CursorHunter.App
 
         private void OnDisable()
         {
+            WindowsDisplayController.DisplayChanged -= OnDisplayChanged;
             LocalizationCatalog.Changed -= ReloadText;
             if (_selector != null) _selector.ChangeFailed -= ShowLanguageError;
             _selector = null;
@@ -165,6 +167,14 @@ namespace CursorHunter.App
             _activeRow?.Highlight(false, true);
             _activeRow = row;
             _activeRow.Highlight(true, true);
+        }
+
+        // The monitor can change while the menu is open, even at the same render size.
+        private void OnDisplayChanged(GameSettingsStore.DisplaySettings current)
+        {
+            _displaySettings = current;
+            RefreshDisplayControls();
+            if (dropdown.Owner == resolution) ShowOptions(resolution);
         }
 
         private void LateUpdate()
@@ -214,7 +224,7 @@ namespace CursorHunter.App
         private void ShowOptions(SettingsMenuRow row)
         {
             if (row == resolution)
-                dropdown.ShowResolutions(row, _displaySettings.Size, _displaySettings.Size,
+                dropdown.ShowResolutions(row, _displaySettings,
                     T("settings.resolution.current"), T("settings.resolution.recommended"), ChooseResolution);
             else
                 dropdown.ShowLanguages(row, _languages, _nativeNames,
@@ -346,10 +356,9 @@ namespace CursorHunter.App
         {
             if (next.Size == _displaySettings.Size && next.Fullscreen == _displaySettings.Fullscreen)
                 return;
-            _displaySettings = next;
             _lastDisplayChangeFrame = Time.frameCount;
-            GameSettingsStore.ApplyDisplaySettings(next);
-            GameSettingsStore.SaveDisplaySettings(next);
+            _displaySettings = GameSettingsStore.ApplyDisplaySettings(next);
+            GameSettingsStore.SaveDisplaySettings(_displaySettings);
             RefreshDisplayControls();
         }
 
