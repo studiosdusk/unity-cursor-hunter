@@ -57,3 +57,7 @@ MonoBehaviour:
     action: 10
     amount: 0
     enabled: 1
+  - id: unlock_all_worlds
+    action: 11
+    amount: 0
+    enabled: 1

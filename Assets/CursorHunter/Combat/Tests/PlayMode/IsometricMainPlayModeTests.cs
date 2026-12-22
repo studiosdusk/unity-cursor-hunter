@@ -127,6 +127,8 @@ namespace CursorHunter.Combat.Tests
                 cursor.SetRangeMultiplier(1f);
                 cursor.SetSpatialScale(field.CursorScale);
                 cursor.ShowCursorImage();
+                // This test drives the cursor at field center, independent of the editor mouse position.
+                cursor.SetWindowCursorVisible(true);
                 cursor.CursorTransform.position = field.transform.position;
                 var seen = new HashSet<string>();
                 for (int frame = 0; frame < 100; frame++)

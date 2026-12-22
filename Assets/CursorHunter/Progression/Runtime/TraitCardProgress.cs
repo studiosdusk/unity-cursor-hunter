@@ -101,6 +101,14 @@ namespace CursorHunter.Progression
         internal string SelectedStageId => state.selectedStageId;
         internal bool OwnsStage(string id) => state.purchasedStageIds.Contains(id);
 
+        internal bool GrantStagesForTesting(IEnumerable<string> ids)
+        {
+            var next = state.Copy();
+            foreach (string id in ids)
+                if (!next.purchasedStageIds.Contains(id)) next.purchasedStageIds.Add(id);
+            return next.purchasedStageIds.Count == state.purchasedStageIds.Count || Commit(next);
+        }
+
         internal bool CommitStage(string id, bool purchase)
         {
             var next = state.Copy();

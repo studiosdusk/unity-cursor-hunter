@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using CursorHunter.Contracts;
 using CursorHunter.Progression.ResearchPrototype;
 
@@ -63,6 +64,15 @@ namespace CursorHunter.Progression
             researchMap.RefreshAfterWalletChange();
             PetStateChanged?.Invoke();
             return true;
+        }
+
+        /// <summary>Grant all paid worlds in one save while keeping the selected world and raid progress.</summary>
+        public bool TryUnlockAllWorldsForTesting()
+        {
+            EnsureProgressionState();
+            if (!CanPersistProfile() || !useNewTraitCardSystem) return false;
+            var ids = WorldStages.Where(stage => !stage.initiallyUnlocked).Select(stage => stage.stableId);
+            return NotifyTraitCardChange(TraitCards.GrantStagesForTesting(ids));
         }
 
         /// <summary>Mark every raid cleared and grant only previously unclaimed first-clear points.</summary>

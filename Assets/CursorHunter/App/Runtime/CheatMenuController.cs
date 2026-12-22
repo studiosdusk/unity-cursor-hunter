@@ -159,6 +159,9 @@ namespace CursorHunter.App
                                 // Let a live raid settle its own first-clear rewards.
                                 success = !hunt.IsBossCombatActive && progression.TryClearAllBossesForTesting();
                                 break;
+                            case CheatAction.UnlockAllWorlds:
+                                success = progression.TryUnlockAllWorldsForTesting();
+                                break;
                             case CheatAction.ResetResearch:
                                 success = researchMap != null && researchMap.progression == progression && researchMap.TryResetResearchProgress();
                                 break;
