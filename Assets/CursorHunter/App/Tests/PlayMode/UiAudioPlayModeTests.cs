@@ -114,6 +114,7 @@ namespace CursorHunter.App.Tests
         public IEnumerator MainSceneAndNewPetButtonsReceiveOneFeedbackComponent()
         {
 #if UNITY_EDITOR
+            using var profile = new VisitedTabProfile(ProgressionTab.Pets);
             var scene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
                 "Assets/CursorHunter/App/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
             try

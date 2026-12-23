@@ -163,6 +163,7 @@ namespace CursorHunter.App.Tests
             var data = new TraitProgressionStore.SaveData
             {
                 version = 19, highestBossStageCleared = 2, highestBossRewarded = 2, bossPoints = 2,
+                experiencePoints = ProgressionLevelCurve.TotalExperienceForLevel(2),
                 garnetBalance = balance, gemstoneBalances = new List<long> { balance, 0, 0, 0, 0, 0 },
                 hasNewTraitCardProgress = true, newTraitCards = new TraitCardProgressData { points = 1 },
                 ownedRelicIds = new List<string> { RelicInformation.RainbowFeatherId },
@@ -319,6 +320,7 @@ namespace CursorHunter.App.Tests
         [UnityTest]
         public IEnumerator PreviewFloatsAboveAStationaryShadow()
         {
+            VisitedTabProfile.Seed(ProgressionTab.Pets);
             yield return Load();
             Find<ProgressionTopMenu>().ShowPets();
             yield return null;
@@ -369,6 +371,7 @@ namespace CursorHunter.App.Tests
         [UnityTest]
         public IEnumerator ShopPaysAllGemTypesAndTakesBrowsedOwnedPetToCombat()
         {
+            VisitedTabProfile.Seed(ProgressionTab.Pets);
             yield return Load();
             var state = Find<TraitScreenController>();
             var menu = Find<ProgressionTopMenu>();

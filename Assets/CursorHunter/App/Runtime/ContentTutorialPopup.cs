@@ -59,10 +59,10 @@ namespace CursorHunter.App
             popup.SetActive(false);
         }
 
-        public void Show(TutorialContentDefinition content)
+        public bool TryShow(TutorialContentDefinition content)
         {
             if (popup == null || panel == null || icon == null || title == null || description == null || close == null ||
-                content == null || !content.TryValidate(out _)) return;
+                content == null || !content.TryValidate(out _)) return false;
             Hide();
             current = content;
             icon.sprite = content.icon;
@@ -76,6 +76,7 @@ namespace CursorHunter.App
                 .Join(close.transform.DOScale(closeScale, 0.28f).SetEase(Ease.OutBack));
             LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
             RefreshText();
+            return popup.activeInHierarchy;
         }
 
         public void Hide()

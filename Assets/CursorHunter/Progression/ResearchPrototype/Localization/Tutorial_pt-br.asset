@@ -71,6 +71,16 @@ MonoBehaviour:
       o chefe da fase 17.\n\nEnfrente monstros e chefes no mundo escolhido."
     m_Metadata:
       m_Items: []
+  - m_Id: 7209773391929344
+    m_Localized: Mascotes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7209773404512256
+    m_Localized: "Use gemas para recrutar mascotes na ordem indicada.\n\nUse as setas
+      para escolher um dos seus mascotes. Ele lutar\xE1 ao seu lado na pr\xF3xima
+      batalha."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

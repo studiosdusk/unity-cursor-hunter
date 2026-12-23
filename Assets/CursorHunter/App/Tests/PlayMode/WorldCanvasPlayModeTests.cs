@@ -38,6 +38,7 @@ namespace CursorHunter.App.Tests
                 PlayerPrefs.DeleteKey(key);
                 Assert.That(TraitProgressionStore.Save(0, null, null, null, null,
                     bossPoints: 2, newTraitCards: new TraitCardProgressData { points = 1 }), Is.True);
+                VisitedTabProfile.Seed(ProgressionTab.World);
                 scene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
                     "Assets/CursorHunter/App/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
                 yield return null; yield return null;
@@ -121,6 +122,7 @@ namespace CursorHunter.App.Tests
             Scene scene = default;
             try
             {
+                using var profile = new VisitedTabProfile(ProgressionTab.World);
                 scene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
                     "Assets/CursorHunter/App/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
                 yield return null; yield return null;
@@ -224,6 +226,7 @@ namespace CursorHunter.App.Tests
             PlayerPrefs.DeleteKey(key);
             Assert.That(TraitProgressionStore.Save(1500, new long[] { 1500, 0, 0, 0, 0, 0 },
                 new string[0], new Dictionary<string, int>(), new Dictionary<string, string>()), Is.True);
+            VisitedTabProfile.Seed();
             var scene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
                 "Assets/CursorHunter/App/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
             try

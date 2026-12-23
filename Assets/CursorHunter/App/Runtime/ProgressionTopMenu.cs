@@ -27,7 +27,8 @@ namespace CursorHunter.App
         [SerializeField] private Sprite hintBulb;
         private readonly GameObject[] hints = new GameObject[5];
         private int hintRevision = -1;
-        private int selected, beforeWorld;
+        private ProgressionTab selected = ProgressionTab.Research;
+        private ProgressionTab beforeWorld = ProgressionTab.Research;
         private Button contentsInfoButton;
         private ContentTutorialPopup contentsPopup;
 
@@ -36,7 +37,9 @@ namespace CursorHunter.App
             var tabs = new[] { researchButton, relicButton, talentButton, petButton, worldButton };
             for (int i = 0; i < tabs.Length; i++)
             {
-                if (tabs[i] == null || hintBulb == null) continue;
+                if (tabs[i] == null) continue;
+                if (i != 0) tabs[i].gameObject.SetActive(false);
+                if (hintBulb == null) continue;
                 var icon = new GameObject("Available", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
                 icon.transform.SetParent(tabs[i].transform, false);
                 icon.GetComponent<LayoutElement>().ignoreLayout = true;
@@ -149,14 +152,14 @@ namespace CursorHunter.App
             if (bottomStageButton != null) bottomStageButton.onClick.RemoveListener(ShowFields);
             if (bottomBattleButton != null) bottomBattleButton.onClick.RemoveListener(StartBattle);
         }
-        public void ShowResearch() => Select(0);
-        public void ShowRelics() => Select(1);
-        public void ShowTalents() => Select(2);
-        public void ShowPets() => Select(3);
-        private void ShowEggResearch() => Select(0, true);
+        public void ShowResearch() => Select(ProgressionTab.Research);
+        public void ShowRelics() => Select(ProgressionTab.Relics);
+        public void ShowTalents() => Select(ProgressionTab.Traits);
+        public void ShowPets() => Select(ProgressionTab.Pets);
+        private void ShowEggResearch() => Select(ProgressionTab.Research, true);
         public void ShowFields() => ShowWorld();
         public void LeaveWorld() => Select(beforeWorld);
-        public void ShowWorld() => Select(4);
+        public void ShowWorld() => Select(ProgressionTab.World);
         public void StartBattle()
         {
             if (huntManager != null) app.Navigate(huntManager.BeginPrototypeRun);
@@ -172,14 +175,17 @@ namespace CursorHunter.App
             if (contentsPopup == null || (app != null && app.CurrentScreen != UiScreenId.Trait)) return;
             string content = selected switch
             {
-                0 => "research",
-                1 => "relic",
-                2 => "trait",
-                4 => "stage",
+                ProgressionTab.Research => "research",
+                ProgressionTab.Relics => "relic",
+                ProgressionTab.Traits => "trait",
+                ProgressionTab.Pets => "pet",
+                ProgressionTab.World => "stage",
                 _ => null
             };
-            if (content != null)
-                contentsPopup.Show(Resources.Load<TutorialContentDefinition>(TutorialContentDefinition.ResourceFolder + "/tutorial." + content));
+            if (content == null) return;
+            var definition = Resources.Load<TutorialContentDefinition>(TutorialContentDefinition.ResourceFolder + "/tutorial." + content);
+            if (contentsPopup.TryShow(definition) && progression != null)
+                progression.MarkTabGuideShown(selected);
         }
 
         // The scene's LocalizeStringEvent supplies the name again when the language changes.
@@ -208,18 +214,19 @@ namespace CursorHunter.App
             if (battleWorldLabel != null && progression != null)
                 battleWorldLabel.SetEntry(progression.SelectedWorldStage.textKey + ".name");
         }
-        private void Select(int section, bool focusEgg = false)
+        private void Select(ProgressionTab section, bool focusEgg = false)
         {
+            if (progression != null && !progression.IsTabUnlocked(section)) return;
             if (app != null && app.CurrentScreen == UiScreenId.Trait && section != selected)
                 app.Navigate(() => ApplySelection(section, focusEgg));
             else ApplySelection(section, focusEgg);
         }
 
-        private void ApplySelection(int section, bool focusEgg)
+        private void ApplySelection(ProgressionTab section, bool focusEgg)
         {
             if (contentsPopup != null) contentsPopup.Hide();
             bool changed = selected != section;
-            if (section == 4 && selected != 4) beforeWorld = selected;
+            if (section == ProgressionTab.World && selected != ProgressionTab.World) beforeWorld = selected;
             selected = section;
             ApplyScreen(app == null || app.CurrentScreen == UiScreenId.Trait);
             if (focusEgg)
@@ -229,7 +236,7 @@ namespace CursorHunter.App
         private void OnScreenChanged(UiScreenId previous, UiScreenId current)
         {
             if (previous == UiScreenId.Title && current == UiScreenId.Trait)
-                selected = 0;
+                selected = ProgressionTab.Research;
             if ((previous == UiScreenId.Settings || current == UiScreenId.Settings) &&
                 traitCardCanvas != null && traitCardCanvas.activeInHierarchy)
                 traitCardCanvas.GetComponentInChildren<TraitCardCanvas>()?.SetPresentationPaused(current == UiScreenId.Settings);
@@ -248,42 +255,57 @@ namespace CursorHunter.App
             if (topMenu != null) topMenu.SetActive(visible);
             if (bottomMenu != null) bottomMenu.SetActive(visible);
             hintRevision = -1;
-            if (visible) RefreshBattleDestinations();
-            if (researchMap != null) researchMap.SetActive(visible && selected == 0);
-            if (artifactCanvas != null) artifactCanvas.SetActive(visible && selected == 1);
-            if (traitCardCanvas != null) traitCardCanvas.SetActive(visible && selected == 2);
-            if (worldCanvas != null) worldCanvas.SetActive(visible && selected == 4);
-            if (petCanvas != null) petCanvas.gameObject.SetActive(visible && selected == 3);
-            if (contentsInfoButton != null) contentsInfoButton.gameObject.SetActive(selected != 3);
+            if (visible)
+            {
+                RefreshTabVisibility();
+                RefreshBattleDestinations();
+            }
+            if (researchMap != null) researchMap.SetActive(visible && selected == ProgressionTab.Research);
+            if (artifactCanvas != null) artifactCanvas.SetActive(visible && selected == ProgressionTab.Relics);
+            if (traitCardCanvas != null) traitCardCanvas.SetActive(visible && selected == ProgressionTab.Traits);
+            if (worldCanvas != null) worldCanvas.SetActive(visible && selected == ProgressionTab.World);
+            if (petCanvas != null) petCanvas.gameObject.SetActive(visible && selected == ProgressionTab.Pets);
             if (visible && progression != null)
-                progression.SetExternalMenuSection(selected == 1 || (selected == 2 && traitCardCanvas != null) || selected == 3 || selected == 4 ? 0 : selected);
+                progression.SetExternalMenuSection(selected == ProgressionTab.Traits && traitCardCanvas == null ? 2 : 0);
             if (visible) UiButtonAudioFeedback.Install(gameObject);
-            SetSelected(researchButton, selected == 0);
-            SetSelected(relicButton, selected == 1);
-            SetSelected(talentButton, selected == 2);
-            SetSelected(petButton, selected == 3);
-            SetSelected(worldButton, selected == 4);
+            SetSelected(researchButton, selected == ProgressionTab.Research);
+            SetSelected(relicButton, selected == ProgressionTab.Relics);
+            SetSelected(talentButton, selected == ProgressionTab.Traits);
+            SetSelected(petButton, selected == ProgressionTab.Pets);
+            SetSelected(worldButton, selected == ProgressionTab.World);
+            if (visible && progression != null && progression.NeedsTabGuide(selected))
+                ShowContentsInfo();
         }
+
+        private void RefreshTabVisibility()
+        {
+            if (progression == null) return;
+            relicButton?.gameObject.SetActive(progression.IsTabUnlocked(ProgressionTab.Relics));
+            talentButton?.gameObject.SetActive(progression.IsTabUnlocked(ProgressionTab.Traits));
+            petButton?.gameObject.SetActive(progression.IsTabUnlocked(ProgressionTab.Pets));
+            worldButton?.gameObject.SetActive(progression.IsTabUnlocked(ProgressionTab.World));
+        }
+
         // Read once after purchases/rollbacks, including bulk research. Hidden tabs do not prepare a draft.
         private void LateUpdate()
         {
             if (topMenu == null || !topMenu.activeInHierarchy || progression == null ||
                 hintRevision == progression.MenuStateRevision) return;
             hintRevision = progression.MenuStateRevision;
+            RefreshTabVisibility();
             bool available = !progression.IsProfileLoadBlocked;
-            bool world = false, pet = false;
-            if (available)
+            bool pet = false;
+            if (available && progression.IsTabUnlocked(ProgressionTab.Pets))
             {
-                foreach (var stage in progression.WorldStages)
-                    if (progression.CanUnlockStage(stage)) { world = true; break; }
                 foreach (var entry in PetDefinition.Catalog)
                     if (progression.CanPurchasePet(entry)) { pet = true; break; }
             }
             hints[0]?.SetActive(available && progression.CanBuyAnyResearch());
             hints[1]?.SetActive(available && progression.HasNewRelics);
-            hints[2]?.SetActive(available && (progression.TraitCards.CanAffordReveal || progression.TraitCards.Revealed));
+            hints[2]?.SetActive(available && progression.IsTabUnlocked(ProgressionTab.Traits) &&
+                (progression.TraitCards.CanAffordReveal || progression.TraitCards.Revealed));
             hints[3]?.SetActive(pet);
-            hints[4]?.SetActive(world);
+            hints[4]?.SetActive(available && progression.IsTabUnlocked(ProgressionTab.World) && progression.CanUnlockAnyStage());
         }
 
         private void SetSelected(Button button, bool isSelected)

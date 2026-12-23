@@ -99,6 +99,18 @@ MonoBehaviour:
       monsters and bosses in the world you select.'
     m_Metadata:
       m_Items: []
+  - m_Id: 7209773391929344
+    m_Localized: Pets
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7209773404512256
+    m_Localized: 'Use gemstones to recruit pets in order.
+
+
+      Use the arrows
+      to select a pet you own. It will fight by your side in the next battle.'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
