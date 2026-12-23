@@ -1,4 +1,5 @@
 using System.Reflection;
+using CursorHunter.Combat;
 using CursorHunter.Contracts;
 using CursorHunter.Data;
 using NUnit.Framework;
@@ -69,6 +70,24 @@ namespace CursorHunter.App.Tests
             Assert.That(snapshot.HitAreaWidth, Is.EqualTo(1.62f).Within(0.00001f));
             Assert.That(snapshot.HitAreaHeight, Is.EqualTo(2.34f).Within(0.00001f));
             Assert.That(snapshot.PackSize, Is.EqualTo(3));
+        }
+
+        [Test]
+        public void PetTargetPermissionIsCopiedFromTheDefinitionAndSurvivesBalanceChanges()
+        {
+            Assert.That(_definition.CreateSnapshot(12).CanBeAttackedByPets, Is.True);
+            var serialized = new SerializedObject(_definition);
+            serialized.FindProperty("canBeAttackedByPets").boolValue = false;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            SpawnSnapshot original = _definition.CreateSnapshotWithProductionBonus(12, 2);
+            Assert.That(original.CanBeAttackedByPets, Is.False);
+            var balance = new MonsterCombatSnapshot(_definition.MonsterId, true, 20L, 1f, 1f);
+            var adjusted = original.WithMaxHealth(10L).WithSpawnInterval(2f).WithCombatBalance(balance);
+            Assert.That(adjusted.CanBeAttackedByPets, Is.False);
+            var settings = MonsterBalanceSettings.FromSnapshot(adjusted);
+            Assert.That(settings.TryCreateSnapshot(adjusted, 12, out var updated, out string error), Is.True, error);
+            Assert.That(updated.CanBeAttackedByPets, Is.False);
         }
 
         [TestCase(101L)]

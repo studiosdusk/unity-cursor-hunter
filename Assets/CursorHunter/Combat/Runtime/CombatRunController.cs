@@ -140,10 +140,9 @@ namespace CursorHunter.Combat
         public RelicDropRulesCombatSnapshot RelicDropRules => _relicDropRules;
         public RelicCombatModifiers RelicModifiers => _relicModifiers;
         public LuckyDiceEffect RolledLuckyDiceEffect { get; private set; }
-        // A chest would add gems to the final raid's fixed award. Do not spawn a chest
-        // whose contents would have to be discarded at settlement.
+        // The spawner reads this before CommitStart, when IsBossRun is still false.
         public IReadOnlyList<TreasureChestTraitSnapshot> TraitChestSpawns =>
-            _traitEffects != null && !HasFixedRaidPayout
+            _traitEffects != null && _runRequest.Mode == RunMode.NormalField && !_runRequest.IsDragonEggRun
                 ? _traitEffects.Chests : Array.Empty<TreasureChestTraitSnapshot>();
         private bool HasFixedRaidPayout => _runRequest.Mode == RunMode.Boss &&
             _runRequest.BossStage == RunRequest.FinalBossStage;
@@ -1053,6 +1052,8 @@ namespace CursorHunter.Combat
         private bool ApplyBundleWithHitSound(ICombatTarget target, long skillDamage,
             CombatDamageSource source, bool isPetDamage, bool canTriggerKillExplosion, SoundCue? hitSound)
         {
+            if (isPetDamage && target is not MonsterCombatTarget { CanBeAttackedByPets: true })
+                return false;
             if (_runRequest.IsDragonEggRun &&
                 ((source != CombatDamageSource.CursorAttack && !isPetDamage) || !ReferenceEquals(target, DragonEgg))) return false;
             bool wasCritical = RollCriticalHit();

@@ -7,7 +7,7 @@
 | `IsometricGrassland.prefab` | 기본 숲 | `a/field_a.png`, 꽃, 작은 돌 |
 | `IsometricDesert.prefab` | 사막 | `o/field_o.png`, `g/g_tree2.png`·`g_tree3.png` 선인장, `g/g_bush.png` 마른 덤불, `o/o_weed.png`, `g/g_rock.png` |
 | `IsometricWinter.prefab` | 겨울 | `l/field_l.png`, `l/l_ice2.png`·`l_ice3.png`, `l/l_bush.png`, `l/l_weed2.png`, `l/l_rock.png` |
-| `IsometricBeach.prefab` | 해변 | `h/field_h.png`·`field_h2.png`·`field_h3.png`, `h/h_tree.png`, `h/h_shell.png`, `h/h_bottle.png`, `h/h_sand1.png`, `g/g_rock.png` |
+| `IsometricBeach.prefab` | 해변 | `h/field_h.png`, `h/h_tree.png`, `h/h_shell.png`, `h/h_bottle.png`, `h/h_sand1.png`, `g/g_rock.png` |
 | `IsometricSpace.prefab` | 우주 | `n/field_n.png`·`field_n2.png`, `n/n_crater1.png`·`n_crater2.png`, `n/n_hole1.png`·`n_hole2.png`, `n/n_head1.png`·`n_head2.png`, `n/n_bolt.png` |
 | `IsometricConstruction.prefab` | 공사장 | `i/field_i.png`, `i/i_barricade2.png`·`i_barricade3.png`, `i/i_cone.png`, `i/i_stop.png`, `i/i_drum.png`, `i/i_weed.png`, `i/i_rock.png` |
 
@@ -16,20 +16,20 @@
 
 사막은 모래색 지면과 사암 단면, 작은 선인장 4개·마른 덤불 8개·마른 풀 6개·돌 13개를 사용한다. 겨울은 옅은 눈빛 지면과 푸른 얼음 단면, 얼음 5개·서리 덤불 3개·눈 덩이 10개·돌 13개를 사용한다. `Ground_Color_Accents`는 여섯 테마 모두 비활성 상태다.
 
-해변은 `Prefabs/Landscape/Map/Map_19_Pirate Age.prefab`의 모래·야자수·조개·병을 사용하며, 윗면 뒤쪽 오른쪽 변 안쪽에 얕은 물과 흰 물결 스프라이트 두 장을 더했다. 물결은 정적인 외형이며 전투 경계를 바꾸지 않는다. 우주는 `Map_29_Robot Age.prefab`의 푸른 지면·크레이터·충돌 흔적·로봇 잔해를 사용한다. 공사장은 `Map_27_War on Terror Age.prefab`의 회색 지면·안전 바리케이드·돌과 같은 `i` 폴더의 라바콘·드럼통을 사용한다.
+해변은 `Prefabs/Landscape/Map/Map_19_Pirate Age.prefab`의 모래·야자수·조개·병을 사용한다. 윗면 전체가 모래이며 스테이지 선택 미리보기도 같은 지형을 표시한다. 우주는 `Map_29_Robot Age.prefab`의 푸른 지면·크레이터·충돌 흔적·로봇 잔해를 사용한다. 공사장은 `Map_27_War on Terror Age.prefab`의 회색 지면·안전 바리케이드·돌과 같은 `i` 폴더의 라바콘·드럼통을 사용한다.
 
-새 바닥 스프라이트는 `Combat/Art/Maps`의 각 테마 폴더에서 관리하며 원본 PNG의 불투명 사각 영역을 참조한다. 해변의 물·물결, 우주의 짙은 단면도 별도 Sprite 에셋으로 저장했다. 여섯 프리팹은 기존 `IsometricGrassland_Unlit.mat`을 공유하고 공급사 원본·임포터는 수정하지 않는다.
+새 바닥 스프라이트는 `Combat/Art/Maps`의 각 테마 폴더에서 관리하며 원본 PNG의 불투명 사각 영역을 참조한다. 우주의 짙은 단면도 별도 Sprite 에셋으로 저장했다. 여섯 프리팹은 기존 `IsometricGrassland_Unlit.mat`을 공유하고 공급사 원본·임포터는 수정하지 않는다.
 
 Main 씬의 루트 `IsometricMaps` 아래에 여섯 프리팹 인스턴스를 미리 배치했다. 부모는 Position `(0, 0, 0)`, Rotation `(0, 0, 0)`, Scale `(1, 1, 1)`이며, 여섯 자식의 Local Position은 기존 숲과 같은 `(-0.2981043, 0.018790722, 0)`, Rotation `(0, 0, 0)`, Scale `(1, 1, 1)`이다. 자식 순서는 숲·사막·겨울·해변·우주·공사장이고 숲만 `activeSelf=true`다.
 
 `IsometricMaps`는 기본 비활성이며 `AppUiRootController`의 Combat `Additional Roots`에 연결했다. 전투 화면에서 부모만 켜고 끄므로 비선택 맵이 동시에 표시되지 않고 자식별 선택 상태를 유지한다. 하늘 배경은 기존 독립 루트와 바인딩을 유지한다. 씬에서 외형을 비교할 때는 부모를 켠 뒤 자식 중 하나만 활성화한다.
 
-스테이지 선택·전환 코드는 아직 연결하지 않았다. 이후 실제 전투 전환을 연결할 때는 선택한 프리팹의 `BattlefieldArea`를 `CombatRunController`에 연결한다. 현재 Main의 참조는 기존 숲 맵에 고정되어 있으므로 활성화만으로 전투 참조가 자동 변경되지는 않는다.
+일반전과 보스전에서 `HuntManager`가 선택한 맵의 `BattlefieldArea`와 전투 배경을 함께 적용한다. 재도전 시에는 직전 전투의 맵을 사용한다.
 
 ## 기존 숲 스테이지
 
 Main 씬의 `Map_6_Neolithic Age/field_a`를 기준으로 만든 초원 맵이다.
-현재 Main에 배치된 인스턴스를 `CombatRunController.Battlefield`가 직접 참조하며, 생성·이동·공격의 공통 경계로 사용한다.
+기본 전장으로 `CombatRunController.Battlefield`에 연결되어 있으며, 생성·이동·공격의 공통 경계로 사용한다.
 Main의 맵 부모 `IsometricMaps`와 하늘 배경 인스턴스는 기본 비활성 상태다. `AppUiRootController`의 Combat 바인딩에 함께 연결되어 일반·보스 전투 입장부터 결과창까지 표시되며, 메인·특성·설정·필드/보스 선택 화면에서는 비활성화된다. 바인딩의 `Additional Roots`가 월드 오브젝트를 제어하므로 맵을 UI Transform 아래에 넣지 않는다.
 
 ## 배치
@@ -88,8 +88,9 @@ Main에는 별도의 `IsometricSkyBackdrop.prefab` 인스턴스를 배치했다.
 
 - 기본 숲의 **Sky Tint**는 `(0.13, 0.28, 0.32, 1)`, **Cloud Tint**는 `(0.4, 0.62, 0.66, 0.18)`이다. Main의 다른 스테이지 색상은 `HuntManager`의 `World Maps` 행에서 조정하며, 일반·보스 전투 시작 시 해당 맵과 함께 적용한다. 색은 전투 맵·몬스터·HUD에 적용되지 않는다.
 - 카메라에 맞춰 종횡비를 유지하며 화면 전체를 덮고, `Overscan 1.03`으로 가장자리 여유를 둔다. 화면 비율·Orthographic Size·카메라 위치가 바뀌어도 배경을 다시 맞춘다.
+- 우주만 `World Maps`의 **Starfield Material**에 `IsometricStarfield.mat`을 연결한다. 구름 4개를 끄고 기존 하늘 렌더러로 별·성운·고리 행성·유성을 그린다. 다른 맵을 시작하면 원래 재질과 구름이 돌아온다.
 - 구름은 각기 화면 폭의 13~18% 크기이며 초당 화면 폭의 0.18~0.32%만큼 서로 다른 방향으로 이동한다. 21~29초 주기의 작은 상하 움직임도 더했다. 구름 전체가 화면 밖으로 나간 뒤 반대쪽에서 순환한다.
-- `Clouds`에서 구름별 **Viewport Center / Viewport Width / Drift Speed / Bob Height / Bob Period**를 조정한다. Main의 `worldCamera`와 `combat` 참조는 씬 인스턴스에 연결했다. 전투 일시정지·입장 대기에는 구름도 멈춘다.
+- `Clouds`에서 구름별 **Viewport Center / Viewport Width / Drift Speed / Bob Height / Bob Period**를 조정한다. Main의 `worldCamera`와 `combat` 참조는 씬 인스턴스에 연결했다. 전투 일시정지·입장 대기에는 구름과 우주 배경의 움직임도 멈춘다.
 - Sky는 `Default / -1000`, 구름은 `Default / -990~-987`로 맵(`Default / -10`)보다 뒤에 그린다. 전체 레이어는 `Ignore Raycast`이고 Collider·Canvas·입력 컴포넌트가 없다. 스프라이트 5개를 재사용하며 매 프레임 새 오브젝트를 생성하지 않는다.
 
 ## 검증

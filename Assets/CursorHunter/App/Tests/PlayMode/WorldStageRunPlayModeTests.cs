@@ -10,6 +10,7 @@ using CursorHunter.Progression.ResearchPrototype;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization.Settings;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
@@ -142,7 +143,10 @@ namespace CursorHunter.App.Tests
                         if (boss) hunt.BeginBossRun(); else hunt.BeginPrototypeRun();
                         Assert.That(app.CurrentScreen, Is.EqualTo(UiScreenId.Combat));
                         Assert.That(combat.Battlefield.name, Is.EqualTo(stage.mapPrefab.name));
-                        AssertSkyTints(backdrop, expectedTints[stage.stableId]);
+                        AssertSky(backdrop, expectedTints[stage.stableId], stage.stableId == "space");
+                        if (stage.stableId == "beach")
+                            Assert.That(combat.Battlefield.GetComponentsInChildren<Transform>(true)
+                                .Select(t => t.name), Has.None.EqualTo("Shallow_Water").And.None.EqualTo("Shore_Foam"));
                         var active = combat.Battlefield.transform.parent.GetComponentsInChildren<BattlefieldArea>(false);
                         Assert.That(active, Is.EqualTo(new[] { combat.Battlefield }));
                         var request = (RunRequest)typeof(CombatRunController).GetField("_runRequest",
@@ -198,7 +202,7 @@ namespace CursorHunter.App.Tests
                         }
                         else Assert.That(spawner.ActiveSpawnedCount, Is.EqualTo(1));
                         hunt.ResetPrototypeRun(); app.ShowTrait();
-                        if (stage.stableId == "desert")
+                        if (stage.stableId == "desert" || stage.stableId == "space")
                         {
                             Assert.That(progress.TryChooseStage(catalog[0], false), Is.True);
                             hunt.ReplayLastRun();
@@ -207,7 +211,7 @@ namespace CursorHunter.App.Tests
                             var replay = (RunRequest)typeof(CombatRunController).GetField("_runRequest",
                                 BindingFlags.Instance | BindingFlags.NonPublic).GetValue(combat);
                             Assert.That(replay.WorldMonsterProductionMultiplier, Is.EqualTo(boss ? 1f : expected.production));
-                            AssertSkyTints(backdrop, expectedTints["desert"]);
+                            AssertSky(backdrop, expectedTints[stage.stableId], stage.stableId == "space");
                             hunt.ResetPrototypeRun(); app.ShowTrait();
                             Assert.That(progress.TryChooseStage(stage, false), Is.True);
                         }
@@ -228,10 +232,16 @@ namespace CursorHunter.App.Tests
                 hunt.BeginPrototypeRun();
                 Assert.That(Find<CombatRunController>(scene).Battlefield.name,
                     Is.EqualTo(progress.SelectedWorldStage.mapPrefab.name));
-                AssertSkyTints(backdrop, expectedTints["space"]);
+                AssertSky(backdrop, expectedTints["space"], true);
+                hunt.ResetPrototypeRun();
+                Find<AppUiRootController>(scene).ShowTrait();
+                Assert.That(progress.TryChooseStage(progress.WorldStages[0], false), Is.True);
+                hunt.BeginPrototypeRun();
+                AssertSky(backdrop, expectedTints["forest"], false);
                 hunt.ResetPrototypeRun();
                 Find<AppUiRootController>(scene).ShowTrait();
 
+                Assert.That(progress.TryChooseStage(progress.WorldStages.Single(s => s.stableId == "space"), false), Is.True);
                 Find<ProgressionTopMenu>(scene).ShowFields();
                 var screen = Find<WorldStageScreen>(scene);
                 screen.GetComponentInChildren<WorldStageScroll>().StopMovement();
@@ -249,7 +259,10 @@ namespace CursorHunter.App.Tests
                 screen.ShowInfo(cards.Single(c => c.Stage.stableId == "forest"));
                 Assert.That(tooltip.gameObject.activeInHierarchy, Is.True);
                 Assert.That(tooltip.Find("Title").GetComponent<TMP_Text>().text, Is.Not.Empty);
-                Assert.That(body.text, Is.EqualTo("효과없음").Or.EqualTo("No effects"));
+                var noEffectText = LocalizationSettings.StringDatabase.GetTable("WorldStage",
+                    LocalizationSettings.AvailableLocales.GetLocale(LocalizationCatalog.Language)).GetEntry("stage.ui.no_effect").Value;
+                Assert.That(noEffectText, Is.Not.Empty);
+                Assert.That(body.text, Is.EqualTo(noEffectText));
                 Assert.That(body.transform.parent.gameObject.activeSelf, Is.True);
                 Canvas.ForceUpdateCanvases();
                 body.ForceMeshUpdate();
@@ -345,13 +358,23 @@ namespace CursorHunter.App.Tests
         private static Scene Load() => UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
             "Assets/CursorHunter/App/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
 
-        private static void AssertSkyTints(IsometricSkyBackdrop backdrop, (Color sky, Color clouds) expected)
+        private static void AssertSky(IsometricSkyBackdrop backdrop, (Color sky, Color clouds) expected, bool space)
         {
             var visuals = backdrop.GetComponentsInChildren<SpriteRenderer>(true);
             Assert.That(visuals.Length, Is.EqualTo(5));
-            Assert.That(visuals.Single(visual => visual.name == "Sky_Clouds_Teal").color, Is.EqualTo(expected.sky));
-            foreach (var cloud in visuals.Where(visual => visual.name != "Sky_Clouds_Teal"))
-                Assert.That(cloud.color, Is.EqualTo(expected.clouds), cloud.name);
+            var sky = visuals.Single(visual => visual.name == "Sky_Clouds_Teal");
+            Assert.That(sky.color, Is.EqualTo(expected.sky));
+            Assert.That(sky.sharedMaterial.name, Is.EqualTo(space ? "IsometricStarfield" : "IsometricSky_Unlit"));
+            if (space)
+            {
+                Assert.That(sky.sharedMaterial.shader.isSupported, Is.True);
+                Assert.That(sky.sharedMaterial.GetTexture("_PlanetTex").name, Is.EqualTo("n_planet"));
+            }
+            foreach (var cloud in visuals.Where(visual => visual != sky))
+            {
+                Assert.That(cloud.enabled, Is.EqualTo(!space), cloud.name);
+                if (!space) Assert.That(cloud.color, Is.EqualTo(expected.clouds), cloud.name);
+            }
         }
 
         private static T Find<T>(Scene scene) where T : Component =>

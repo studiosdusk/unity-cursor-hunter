@@ -1,0 +1,101 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Combat_es
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: es
+  m_SharedData: {fileID: 11400000, guid: d28f9760c70c6489ab57b718b92524a8, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 149938176
+    m_Localized: Abandonar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938177
+    m_Localized: "M\xC1X."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938178
+    m_Localized: +{0} puntos de talento al terminar este combate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938179
+    m_Localized: +{1} puntos de talento al llegar al nivel {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938180
+    m_Localized: "Nivel m\xE1ximo alcanzado"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938181
+    m_Localized: +{0}% de EXP en este combate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938182
+    m_Localized: "\u2212{0}% de vida de los monstruos en este combate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938183
+    m_Localized: "Total {0}   Jefe {1} \xB7 {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938184
+    m_Localized: 'Tiempo restante {0} s
+
+      Bajas {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938185
+    m_Localized: Granates +{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938186
+    m_Localized: Combate interrumpido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938187
+    m_Localized: Combate completado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938188
+    m_Localized: 'Recompensas extra '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938189
+    m_Localized: "Duraci\xF3n {0} s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938190
+    m_Localized: Monstruos derrotados {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938191
+    m_Localized: Granates +{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938192
+    m_Localized: "Da\xF1o total {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938193
+    m_Localized: Ver ya
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938194
+    m_Localized: No se obtuvieron recompensas.
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

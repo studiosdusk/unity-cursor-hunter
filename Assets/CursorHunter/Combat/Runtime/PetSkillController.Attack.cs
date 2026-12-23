@@ -92,7 +92,7 @@ namespace CursorHunter.Combat
         {
             _secondaryTargets.Clear();
             if (count <= 0) return;
-            MonsterCombatTarget.CollectActiveForRun(_runId, _eligibleTargets);
+            MonsterCombatTarget.CollectActiveForRun(_runId, _eligibleTargets, petTargetsOnly: true);
             foreach (MonsterCombatTarget candidate in _eligibleTargets)
             {
                 if (candidate == primary || !IsValidTarget(candidate)) continue;

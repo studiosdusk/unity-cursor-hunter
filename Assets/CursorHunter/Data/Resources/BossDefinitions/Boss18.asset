@@ -16,8 +16,26 @@ MonoBehaviour:
   bossId: boss.18
   displayName: 해적유령
   localizedNames:
+  - locale: de
+    text: Geisterpirat
   - locale: en
     text: Ghost Pirate
+  - locale: es
+    text: Pirata fantasma
+  - locale: fr
+    text: "Pirate fant\xF4me"
+  - locale: it
+    text: Pirata fantasma
+  - locale: ja
+    text: "\u6D77\u8CCA\u306E\u4EA1\u970A"
+  - locale: pt-br
+    text: Pirata fantasma
+  - locale: ru
+    text: "\u041F\u0438\u0440\u0430\u0442-\u043F\u0440\u0438\u0437\u0440\u0430\u043A"
+  - locale: zh-hans
+    text: "\u5E7D\u7075\u6D77\u76D7"
+  - locale: zh-hant
+    text: "\u5E7D\u9748\u6D77\u76DC"
   visualPrefab: {fileID: 7454071425769721146, guid: d3abd2c0f3fe842799745a1503c9cc9c, type: 3}
   maxHealth: 335000
   moveSpeed: 0.6

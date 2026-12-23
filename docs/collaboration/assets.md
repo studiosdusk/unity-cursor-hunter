@@ -31,6 +31,7 @@ Main에는 여섯 연구 스킬과 별도로 [동행 펫 컨트롤러](../../Ass
 `Demo_Background/Background_01.png`와 `Demo_Image/Image_Cloud_00.png`, `Image_Cloud_01.png`다.
 `IsometricSky_Unlit.mat`과 SpriteRenderer tint로 청록색 톤을 만들며 원본 이미지/임포터는 보존한다.
 구름 4개는 맵 뒤에서 천천히 이동하고 전투 일시정지 때 정지한다.
+우주에서는 구름을 숨기고 `Combat/Art/Maps/IsometricSpace/IsometricStarfield.mat`을 하늘 렌더러에 적용한다. 고리 행성은 기존 `2D Maps - Age Battle Stages/Sprite/Prop/n/n_planet.png`를 사용한다.
 조정 방법은 [맵 README](../../Assets/CursorHunter/Combat/Prefabs/Maps/README.md#하늘-배경)에 기록했다.
 
 2026-10-28 젬 수집은 Main의 `GemstoneCollectionController`가

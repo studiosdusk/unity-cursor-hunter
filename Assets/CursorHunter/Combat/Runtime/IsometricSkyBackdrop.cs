@@ -27,33 +27,45 @@ namespace CursorHunter.Combat
         [SerializeField, Range(1f, 1.15f)] private float overscan = 1.03f;
         [SerializeField] private DriftingCloud[] clouds = Array.Empty<DriftingCloud>();
 
+        private static readonly int SkyTimeId = Shader.PropertyToID("_SkyTime");
         private float _motionTime;
-        private bool _hasDefaultTints;
+        private bool _showStarfield;
+        private MaterialPropertyBlock _starfieldProperties;
+        private bool _hasDefaults;
+        private Material _defaultSkyMaterial;
         private Color _defaultSkyTint;
         private Color _defaultCloudTint;
 
-        public void SetTints(Color skyColor, Color cloudColor)
+        public void SetTints(Color skyColor, Color cloudColor, Material starfield = null)
         {
-            RememberDefaultTints();
+            RememberDefaults();
             skyTint = skyColor;
             cloudTint = cloudColor;
+            _showStarfield = starfield != null;
+            if (sky != null)
+            {
+                sky.sharedMaterial = _showStarfield ? starfield : _defaultSkyMaterial;
+                if (!_showStarfield && _starfieldProperties != null) sky.SetPropertyBlock(null);
+            }
+            foreach (var cloud in clouds)
+                if (cloud != null && cloud.Visual != null)
+                    cloud.Visual.enabled = !_showStarfield;
             UpdateLayout();
         }
 
-        public void ResetTints()
+        public void ResetTints(Material starfield = null)
         {
-            RememberDefaultTints();
-            skyTint = _defaultSkyTint;
-            cloudTint = _defaultCloudTint;
-            UpdateLayout();
+            RememberDefaults();
+            SetTints(_defaultSkyTint, _defaultCloudTint, starfield);
         }
 
-        private void RememberDefaultTints()
+        private void RememberDefaults()
         {
-            if (_hasDefaultTints) return;
+            if (_hasDefaults) return;
+            if (sky != null) _defaultSkyMaterial = sky.sharedMaterial;
             _defaultSkyTint = skyTint;
             _defaultCloudTint = cloudTint;
-            _hasDefaultTints = true;
+            _hasDefaults = true;
         }
 
         private void OnEnable()
@@ -82,6 +94,14 @@ namespace CursorHunter.Combat
             float scale = Mathf.Max(width / sourceSize.x, height / sourceSize.y) * overscan;
             Place(sky, new Vector2(0.5f, 0.5f), distance, scale);
             sky.color = skyTint;
+
+            if (_showStarfield)
+            {
+                _starfieldProperties ??= new MaterialPropertyBlock();
+                _starfieldProperties.SetFloat(SkyTimeId, _motionTime);
+                sky.SetPropertyBlock(_starfieldProperties);
+                return;
+            }
 
             for (int i = 0; i < clouds.Length; i++)
             {

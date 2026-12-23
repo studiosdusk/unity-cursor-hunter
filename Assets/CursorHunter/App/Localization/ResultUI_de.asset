@@ -1,0 +1,176 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: ResultUI_de
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: de
+  m_SharedData: {fileID: 11400000, guid: f971f4349bcd644bbbd9eb9e5afadeec, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 389013504
+    m_Localized: Aufgegeben
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402112
+    m_Localized: BOSS BESIEGT!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402113
+    m_Localized: RAID GESCHEITERT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402114
+    m_Localized: Zeit abgelaufen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402115
+    m_Localized: Jagd beendet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402116
+    m_Localized: "Bossstufe {0} \xB7 Aufgegeben"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402117
+    m_Localized: "Bossstufe {0} \xB7 Sieg"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402118
+    m_Localized: "Bossstufe {0} \xB7 Niederlage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402119
+    m_Localized: Jagd aufgegeben
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402120
+    m_Localized: Kampfergebnis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402121
+    m_Localized: "Keine Belohnung, da du vor dem Sieg \xFCber den Boss aufgegeben
+      hast."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402122
+    m_Localized: Zeit abgelaufen. Verbessere deine Werte und versuche es erneut.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402123
+    m_Localized: "Testkampf \xB7 Keine Belohnung"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402124
+    m_Localized: Verbessern
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402125
+    m_Localized: Zur Lobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402126
+    m_Localized: "N\xE4chste Stufe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402127
+    m_Localized: Normaler Kampf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402128
+    m_Localized: Stufe wiederholen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402129
+    m_Localized: Erneut versuchen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402130
+    m_Localized: Belohnungen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402131
+    m_Localized: Erhaltene EP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402133
+    m_Localized: Granat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402134
+    m_Localized: Topas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402135
+    m_Localized: Amethyst
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402136
+    m_Localized: Saphir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402137
+    m_Localized: Diamant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402138
+    m_Localized: Drachenjuwel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402139
+    m_Localized: Klicke, um alle Belohnungen zu sehen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402140
+    m_Localized: Keine Edelsteine erhalten.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402141
+    m_Localized: "Best\xE4tigen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397402142
+    m_Localized: "Es geht nicht weiter. Dr\xFCcke erneut, um es noch einmal zu versuchen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 381514893221888
+    m_Localized: Relikt entdeckt!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9674670407147520
+    m_Localized: Schlupf vorbereiten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9674670407147521
+    m_Localized: "Geschl\xFCpft!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9674670407147522
+    m_Localized: "Drachenbaby geschl\xFCpft!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9674670407147523
+    m_Localized: Das Drachenbaby begleitet dich.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9674670407147524
+    m_Localized: "Versuche es im n\xE4chsten normalen Kampf erneut."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9674670407147525
+    m_Localized: Bosspunkt
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

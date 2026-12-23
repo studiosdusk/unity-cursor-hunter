@@ -6,23 +6,20 @@ namespace CursorHunter.Audio
     /// <summary>Bounded, shared 2D voices. Missing catalog clips are always silent.</summary>
     public static class SoundEffects
     {
-        private const int VoiceCount = 24;
+        internal const int VoiceCount = 24;
         private const string CatalogPath = "Audio/SoundCatalog";
         private sealed class Voice
         {
             public AudioSource source;
-            public SoundCue cue;
+            public SoundCatalog.Entry entry;
             public Object owner;
             public int token;
             public bool paused;
             public float requestedVolume;
+            public bool IsBusy => token != 0 && (paused || source.isPlaying);
         }
-        private sealed class CueState
-        {
-            public SoundCatalog.Entry entry;
-            public float lastTime = float.NegativeInfinity;
-        }
-        private static Dictionary<SoundCue, CueState> _cues;
+        private static SoundCatalog _catalog;
+        private static Dictionary<SoundCue, SoundCatalog.Entry> _cues;
         private static Voice[] _voices;
         private static GameObject _root;
         private static int _nextToken;
@@ -31,27 +28,27 @@ namespace CursorHunter.Audio
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
-            _cues = null; _voices = null; _root = null; _nextToken = 0; _masterVolume = 1f;
+            _catalog = null; _cues = null; _voices = null; _root = null; _nextToken = 0; _masterVolume = 1f;
         }
 
         public static void SetMasterVolume(float volume)
         {
             _masterVolume = Mathf.Clamp01(volume);
-            if (_voices == null || _cues == null) return;
+            if (_voices == null) return;
             foreach (Voice voice in _voices)
-                if (voice.token != 0 && _cues.TryGetValue(voice.cue, out CueState state))
-                    voice.source.volume = EffectiveVolume(voice.requestedVolume, state.entry);
+                if (voice.token != 0)
+                    voice.source.volume = EffectiveVolume(voice.requestedVolume, voice.entry);
         }
 
         private static void LoadCatalog()
         {
             if (_cues != null) return;
-            _cues = new Dictionary<SoundCue, CueState>();
-            SoundCatalog catalog = Resources.Load<SoundCatalog>(CatalogPath);
-            if (catalog == null || catalog.entries == null) return;
-            foreach (SoundCatalog.Entry entry in catalog.entries)
+            _cues = new Dictionary<SoundCue, SoundCatalog.Entry>();
+            _catalog = Resources.Load<SoundCatalog>(CatalogPath);
+            if (_catalog == null || _catalog.entries == null) return;
+            foreach (SoundCatalog.Entry entry in _catalog.entries)
                 if (entry != null && !_cues.ContainsKey(entry.cue))
-                    _cues.Add(entry.cue, new CueState { entry = entry });
+                    _cues.Add(entry.cue, entry);
         }
 
         private static void CreatePool()
@@ -73,48 +70,51 @@ namespace CursorHunter.Audio
         public static bool HasClip(SoundCue cue)
         {
             LoadCatalog();
-            return _cues.TryGetValue(cue, out CueState state) && state.entry.clip != null && state.entry.volume > 0f;
+            return _cues.TryGetValue(cue, out var entry) && entry.clip != null && entry.volume > 0f;
         }
 
-        // Return a token for loops, or zero if no sound could be played.
+        private static bool AtCursorHitLimit(SoundCatalog.Entry entry)
+        {
+            int limit = Mathf.Clamp(_catalog.cursorHitMaxVoices, 1, VoiceCount);
+            int active = 0;
+            foreach (Voice voice in _voices)
+            {
+                if (voice.entry == entry && voice.IsBusy && ++active >= limit) return true;
+            }
+            return false;
+        }
+
         public static int Play(SoundCue cue, float volume = 1f, float pitch = 1f,
             Object owner = null, bool loop = false)
         {
             if (!Application.isPlaying || volume <= 0f) return 0;
             LoadCatalog();
-            if (!_cues.TryGetValue(cue, out CueState state) || state.entry.clip == null ||
-                state.entry.volume <= 0f) return 0;
-            float now = Time.unscaledTime;
-            if (now - state.lastTime < Mathf.Max(0f, state.entry.minimumInterval)) return 0;
+            if (!_cues.TryGetValue(cue, out var entry) || entry.clip == null || entry.volume <= 0f) return 0;
             CreatePool();
-            int active = 0;
+            if (cue == SoundCue.CursorHit && AtCursorHitLimit(entry)) return 0;
             Voice free = null;
             Voice victim = null;
             foreach (Voice voice in _voices)
             {
-                bool busy = voice.token != 0 && (voice.paused || voice.source.isPlaying);
-                if (!busy) { if (free == null) free = voice; continue; }
-                if (voice.cue == cue) active++;
+                if (!voice.IsBusy) { free = voice; break; }
                 // A less important one-shot may be displaced, never an active loop.
-                if (!voice.source.loop && voice.source.priority > state.entry.priority &&
+                if (!voice.source.loop && voice.source.priority > entry.priority &&
                     (victim == null || voice.source.priority > victim.source.priority)) victim = voice;
             }
-            if (active >= Mathf.Max(1, state.entry.maxVoices)) return 0;
             Voice selected = free ?? victim;
             if (selected == null) return 0;
             AudioSource source = selected.source;
             source.Stop();
-            source.clip = state.entry.clip;
+            source.clip = entry.clip;
             source.loop = loop;
-            source.volume = EffectiveVolume(volume, state.entry);
+            source.volume = EffectiveVolume(volume, entry);
             source.pitch = Mathf.Clamp(pitch, 0.1f, 3f);
-            source.priority = Mathf.Clamp(state.entry.priority, 0, 256);
-            selected.cue = cue; selected.owner = owner; selected.paused = false;
+            source.priority = Mathf.Clamp(entry.priority, 0, 256);
+            selected.entry = entry; selected.owner = owner; selected.paused = false;
             selected.requestedVolume = volume;
             if (++_nextToken <= 0) _nextToken = 1;
             selected.token = _nextToken;
             source.Play();
-            state.lastTime = now;
             return selected.token;
         }
 
@@ -122,17 +122,17 @@ namespace CursorHunter.Audio
         {
             if (token == 0 || _voices == null) return null;
             foreach (Voice voice in _voices)
-                if (voice.token == token && (voice.paused || voice.source.isPlaying)) return voice;
+                if (voice.token == token && voice.IsBusy) return voice;
             return null;
         }
         public static bool IsPlaying(int token) => Find(token) != null;
         public static void SetVolume(int token, float volume)
         {
             Voice voice = Find(token);
-            if (voice != null && _cues.TryGetValue(voice.cue, out CueState state))
+            if (voice != null)
             {
                 voice.requestedVolume = Mathf.Clamp01(volume);
-                voice.source.volume = EffectiveVolume(voice.requestedVolume, state.entry);
+                voice.source.volume = EffectiveVolume(voice.requestedVolume, voice.entry);
             }
         }
         public static void Stop(int token)

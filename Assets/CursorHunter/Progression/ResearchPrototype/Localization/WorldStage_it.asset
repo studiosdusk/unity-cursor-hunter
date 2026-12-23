@@ -1,0 +1,165 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: WorldStage_it
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: it
+  m_SharedData: {fileID: 11400000, guid: c2ded118033c842c8ae7c6337aa966a6, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 418373632
+    m_Localized: Foresta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426762240
+    m_Localized: Campo di battaglia nella foresta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956544
+    m_Localized: Deserto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956545
+    m_Localized: Campo di battaglia nel deserto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956546
+    m_Localized: Inverno
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956547
+    m_Localized: Campo di battaglia invernale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956548
+    m_Localized: Spiaggia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956549
+    m_Localized: Campo di battaglia sulla spiaggia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956550
+    m_Localized: Spazio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956551
+    m_Localized: Campo di battaglia spaziale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956552
+    m_Localized: Cantiere
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956553
+    m_Localized: Campo di battaglia nel cantiere
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956554
+    m_Localized: Fasi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956555
+    m_Localized: "Fase scelta \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956556
+    m_Localized: "ESP ottenuta  \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956557
+    m_Localized: "Vita dei mostri  \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956558
+    m_Localized: ???
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956559
+    m_Localized: ???
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956560
+    m_Localized: Sblocca  {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956561
+    m_Localized: Punti boss insufficienti
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956562
+    m_Localized: Sblocca prima il mondo precedente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956563
+    m_Localized: Punti boss  {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2389963694080
+    m_Localized: Inizia battaglia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2389976276992
+    m_Localized: Incursione
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956565
+    m_Localized: Inizio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956566
+    m_Localized: Aiuto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956567
+    m_Localized: La prima vittoria contro ogni boss vale 1 punto boss. Usa i punti
+      per sbloccare i mondi in ordine. Per accedere allo spazio, sconfiggi anche
+      il boss della fase 17.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956568
+    m_Localized: Salvataggio non riuscito. Riprova.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16992860889088
+    m_Localized: '[Fase {0}]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5382585352970240
+    m_Localized: "Mostri per ondata  \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5382585352970241
+    m_Localized: "Tutte le gemme  \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5382585352970242
+    m_Localized: "Danni compagni  \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5382585352970243
+    m_Localized: "Danni abilit\xE0  \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5382585352970244
+    m_Localized: "20 \xB7 Fai schiudere l\u2019uovo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11913256506482688
+    m_Localized: "Nessun effetto"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

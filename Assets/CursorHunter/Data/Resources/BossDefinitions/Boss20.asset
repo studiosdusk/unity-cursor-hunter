@@ -16,8 +16,26 @@ MonoBehaviour:
   bossId: boss.20
   displayName: 베이비 드래곤
   localizedNames:
+  - locale: de
+    text: Drachenbaby
   - locale: en
     text: Baby Dragon
+  - locale: es
+    text: Dragoncito
+  - locale: fr
+    text: Dragonnet
+  - locale: it
+    text: Draghetto
+  - locale: ja
+    text: "\u30D9\u30D3\u30FC\u30C9\u30E9\u30B4\u30F3"
+  - locale: pt-br
+    text: "Drag\xE3o beb\xEA"
+  - locale: ru
+    text: "\u0414\u0440\u0430\u043A\u043E\u043D\u0447\u0438\u043A"
+  - locale: zh-hans
+    text: "\u5E7C\u9F99"
+  - locale: zh-hant
+    text: "\u5E7C\u9F8D"
   visualPrefab: {fileID: 1000, guid: f3a383a5171b4aa7b0b281dbd3d81550, type: 3}
   maxHealth: 500000000
   moveSpeed: 0.6

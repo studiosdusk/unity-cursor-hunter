@@ -209,9 +209,10 @@ namespace CursorHunter.Progression
             roll.gameObject.AddComponent<RectMask2D>();
             var content = Area("Scroll", roll, 0, 0, 1, 1);
             Text("Game", content, 0, .72f, 1, .94f, 76, Color.white).text = "Cursor Hunter";
-            Text("By", content, 0, .51f, 1, .61f, 31, Muted).text = L("created_by", "제작");
+            LocalizedTmpLabel.Attach(Text("By", content, 0, .51f, 1, .61f, 31, Muted), "ui.pets.created_by", "제작");
             Text("Studio", content, 0, .34f, 1, .51f, 52, Color.white).text = "Dusk Studios";
-            Text("Thanks", content, 0, .08f, 1, .24f, 38, Color.white).text = L("thanks", "함께 모험해 주셔서 감사합니다");
+            LocalizedTmpLabel.Attach(Text("Thanks", content, 0, .08f, 1, .24f, 38, Color.white),
+                "ui.pets.thanks", "함께 모험해 주셔서 감사합니다");
             var confirm = purchase.AddConfirm("EndingConfirm", discoveryConfirmFrame, string.Empty, () =>
             {
                 if (progression.TryCompleteDragonCredits()) ClosePurchase();

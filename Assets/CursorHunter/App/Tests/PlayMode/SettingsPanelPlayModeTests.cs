@@ -247,9 +247,15 @@ namespace CursorHunter.App.Tests
             var options = picker.GetComponentInChildren<ScrollRect>().content.GetComponentsInChildren<Button>();
             var codes = GameLanguages.ReadSupported();
             Assert.That(options.Length, Is.EqualTo(codes.Length));
+            var theme = LocalizedTypography.Settings;
             for (int i = 0; i < codes.Length; i++)
-                Assert.That(options[i].transform.Find("OptionLanguage").GetComponent<TMP_Text>().text,
-                    Is.EqualTo(Translation(codes[i], "settings.language.name." + codes[i])));
+            {
+                var name = options[i].transform.Find("OptionLanguage").GetComponent<TMP_Text>();
+                Assert.That(name.text, Is.EqualTo(Translation(codes[i], "settings.language.name." + codes[i])));
+                var source = theme.GetSourceFont(codes[i]);
+                Assert.That(name.font, Is.SameAs(source == theme.sourceFont
+                    ? theme.koreanUiFont : LocalizedTypography.GetFont(source)), codes[i]);
+            }
             options[System.Array.IndexOf(codes, code)].onClick.Invoke();
             Assert.That(picker.gameObject.activeSelf, Is.False);
         }
@@ -305,8 +311,41 @@ namespace CursorHunter.App.Tests
                 panel.SetActive(false);
                 panel.SetActive(true);
                 yield return WaitFor("en");
+                var originalFont = title.font;
+                var originalMaterial = title.fontSharedMaterial;
+                foreach (string code in GameLanguages.ReadSupported().Skip(2))
+                {
+                    ChooseLanguage(row, code);
+                    yield return WaitFor(code);
+                    Assert.That(title.font, Is.SameAs(LocalizedTypography.GetFont(null)), code);
+                    Assert.That(label.font, Is.SameAs(title.font), code);
+                    Assert.That(title.fontSharedMaterial.mainTexture, Is.SameAs(title.font.atlasTexture), code);
+                    // Query without generating new glyphs. The switch should have warmed up the full locale.
+                    var characters = new System.Collections.Generic.HashSet<char>();
+                    foreach (string tableName in new[] { "Settings", "Common", "Pet", "Combat", "Info", "BossNames",
+                                 "ResultUI", "Research", "WorldStage", "Tutorial", "TraitCard", "Relic" })
+                    {
+                        var table = LocalizationSettings.StringDatabase.GetTable(tableName);
+                        Assert.That(table.LocaleIdentifier.Code, Is.EqualTo(code), tableName);
+                        foreach (var entry in table.Values) characters.UnionWith(entry.Value);
+                    }
+                    var missing = characters.Where(c => !char.IsControl(c) && !title.font.HasCharacter(c, true, false));
+                    Assert.That(new string(missing.ToArray()), Is.Empty, code);
+                }
+                // Reopening must keep the last, scrolled-off choice and show its checkmark.
+                panel.SetActive(false);
+                panel.SetActive(true);
+                yield return WaitFor("ru");
+                ((Button)row.GetComponent<SettingsMenuRow>().Control).onClick.Invoke();
+                var scroll = panel.GetComponentInChildren<SettingsDropdown>().GetComponentInChildren<ScrollRect>();
+                var last = scroll.content.GetComponentsInChildren<Button>().Last();
+                Assert.That(last.transform.Find("Selected").gameObject.activeSelf, Is.True);
+                Assert.That(scroll.content.anchoredPosition.y, Is.GreaterThan(0f));
+                last.onClick.Invoke();
                 ChooseLanguage(row, "ko");
                 yield return WaitFor("ko");
+                Assert.That(title.font, Is.SameAs(originalFont));
+                Assert.That(title.fontSharedMaterial, Is.SameAs(originalMaterial));
                 ChooseLanguage(row, "en");
                 yield return WaitFor("en");
                 if (existing == null)
@@ -382,6 +421,7 @@ namespace CursorHunter.App.Tests
                 {
                     Assert.That(Hit(row.Value.rectTransform), Is.SameAs(row.Control.gameObject));
                     ((Button)row.Control).onClick.Invoke();
+                    yield return null; // Let the new rows receive a canvas draw order before raycasting.
                     Canvas.ForceUpdateCanvases();
                     var field = row.ControlBounds;
                     Assert.That(list.rect.width, Is.EqualTo(field.rect.width));
@@ -394,11 +434,20 @@ namespace CursorHunter.App.Tests
                     Assert.That(EventSystem.current.currentSelectedGameObject.transform.IsChildOf(list), Is.True);
                     var scroll = dropdown.GetComponentInChildren<ScrollRect>();
                     var items = scroll.content.GetComponentsInChildren<Button>();
-                    Assert.That(scroll.viewport.rect.height, Is.EqualTo(Mathf.Min(4, items.Length) * 60f).Within(.1f));
+                    int visible = Mathf.Min(4, items.Length);
+                    if (row == language) Assert.That(visible, Is.EqualTo(4));
+                    Assert.That(scroll.viewport.rect.height, Is.EqualTo(visible * 60f).Within(.1f));
+                    int firstVisible = Mathf.RoundToInt(scroll.content.anchoredPosition.y / 60f);
+                    for (int i = firstVisible; i < firstVisible + visible; i++)
+                    {
+                        var option = (RectTransform)items[i].transform;
+                        Assert.That(Hit(option), Is.SameAs(items[i].gameObject), row.name + " option " + i);
+                    }
                     items.Last().Select();
                     yield return null;
-                    Assert.That(scroll.verticalScrollbar.gameObject.activeSelf, Is.EqualTo(items.Length > 4));
-                    Assert.That(scroll.content.anchoredPosition.y, Is.EqualTo(Mathf.Max(0, items.Length - 4) * 60f).Within(.5f));
+                    Assert.That(scroll.verticalScrollbar.gameObject.activeSelf, Is.EqualTo(items.Length > visible));
+                    Assert.That(scroll.content.anchoredPosition.y, Is.EqualTo((items.Length - visible) * 60f).Within(.5f));
+                    Assert.That(Hit((RectTransform)items.Last().transform), Is.SameAs(items.Last().gameObject));
                     var outside = Hit((RectTransform)back.transform);
                     Assert.That(outside, Is.SameAs(dropdown.transform.Find("Backdrop").gameObject));
                     outside.GetComponent<Button>().onClick.Invoke();

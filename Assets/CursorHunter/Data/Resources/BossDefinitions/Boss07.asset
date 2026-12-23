@@ -16,8 +16,26 @@ MonoBehaviour:
   bossId: boss.07
   displayName: 폭탄꽃
   localizedNames:
+  - locale: de
+    text: Bombenblume
   - locale: en
     text: Bomb Bloom
+  - locale: es
+    text: Flor bomba
+  - locale: fr
+    text: Fleur explosive
+  - locale: it
+    text: Fiore bomba
+  - locale: ja
+    text: "\u7206\u5F3E\u82B1"
+  - locale: pt-br
+    text: Flor-bomba
+  - locale: ru
+    text: "\u0426\u0432\u0435\u0442\u043E\u043A-\u0431\u043E\u043C\u0431\u0430"
+  - locale: zh-hans
+    text: "\u70B8\u5F39\u82B1"
+  - locale: zh-hant
+    text: "\u70B8\u5F48\u82B1"
   visualPrefab: {fileID: 5318366260909885854, guid: b713658280de644e4afd91dffdaff828, type: 3}
   maxHealth: 18000
   moveSpeed: 0.6

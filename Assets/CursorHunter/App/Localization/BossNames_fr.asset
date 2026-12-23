@@ -1,0 +1,103 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: BossNames_fr
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: fr
+  m_SharedData: {fileID: 11400000, guid: 81b4be50c23ea4b9d8eca0dad8abe8ad, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 166715392
+    m_Localized: Souche
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104000
+    m_Localized: "Champignon v\xE9n\xE9neux"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104001
+    m_Localized: "F\xE9e des neiges"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104002
+    m_Localized: "Soldat en armure"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104003
+    m_Localized: "Bo\xEEte de Pandore"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104004
+    m_Localized: Esprit de la bougie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104005
+    m_Localized: Fleur explosive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104006
+    m_Localized: "Cactus \xE9pineux"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104007
+    m_Localized: "Fourmi ouvri\xE8re"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104008
+    m_Localized: Mante religieuse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104009
+    m_Localized: Plante carnivore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104010
+    m_Localized: Mouche aux gros yeux
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104011
+    m_Localized: "Libellule m\xE9canique"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104012
+    m_Localized: "Gu\xEApe d\xE9moniaque"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104013
+    m_Localized: "Araign\xE9e venimeuse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104014
+    m_Localized: Scorpion de pierre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104015
+    m_Localized: "Golem"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104016
+    m_Localized: "Pirate fant\xF4me"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104017
+    m_Localized: Guerrier squelette
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175104018
+    m_Localized: Dragonnet
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

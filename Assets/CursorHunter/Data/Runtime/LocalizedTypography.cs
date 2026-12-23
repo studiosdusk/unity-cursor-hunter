@@ -1,8 +1,10 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
+using UnityEngine.TextCore.LowLevel;
 
 namespace CursorHunter.Data
 {
@@ -71,49 +73,70 @@ namespace CursorHunter.Data
         }
 
         // Establish the base appearance even when a screen is first created in a locale with its own font.
-        public static TMP_FontAsset GetDefaultUiFont() => ResolveFont(null, false);
+        public static TMP_FontAsset GetDefaultUiFont() => GetOrCreate(Settings?.sourceFont);
 
-        public static TMP_FontAsset GetFont(Font source) => ResolveFont(source, true);
-
-        private static TMP_FontAsset ResolveFont(Font source, bool useLocale)
+        public static TMP_FontAsset GetFont(Font source)
         {
-            Font fallbackSource = null;
-            Font supportSource = null;
-            if (source == null)
+            var settings = Settings;
+            if (source == null && settings != null)
             {
-                var settings = Settings;
-                if (settings != null)
-                {
-                    if (useLocale && UsesKoreanTheme && settings.koreanUiFont != null) return settings.koreanUiFont;
-                    source = useLocale ? settings.GetSourceFont(LocalizationCatalog.Language) : settings.sourceFont;
-                    if (source != settings.sourceFont) fallbackSource = settings.sourceFont;
-                    if (source != settings.fallbackFont) supportSource = settings.fallbackFont;
-                }
+                if (UsesKoreanTheme && settings.koreanUiFont != null) return settings.koreanUiFont;
+                source = settings.GetSourceFont(LocalizationCatalog.Language);
             }
+            return GetOrCreate(source);
+        }
+
+        // The dropdown can request a font before it becomes the selected language.
+        // Build the same fallback chain regardless of which screen requests it first.
+        private static TMP_FontAsset GetOrCreate(Font source)
+        {
             if (source == null) return TMP_Settings.defaultFontAsset;
-            if (!Fonts.TryGetValue(source, out var font) || font == null)
+            if (Fonts.TryGetValue(source, out var font) && font != null) return font;
+            var settings = Settings;
+            bool dedicated = settings != null && source != settings.sourceFont && source != settings.fallbackFont;
+            font = dedicated
+                ? TMP_FontAsset.CreateFontAsset(source, 64, 7, GlyphRenderMode.SDFAA, 1024, 1024,
+                    AtlasPopulationMode.Dynamic, true)
+                : TMP_FontAsset.CreateFontAsset(source);
+            font.name = source.name + " Dynamic SDF";
+            ConfigureOutline(font.material);
+            Fonts[source] = font;
+            if (settings != null && source != settings.fallbackFont)
             {
-                font = TMP_FontAsset.CreateFontAsset(source);
-                font.name = source.name + " Dynamic SDF";
-                ConfigureOutline(font.material);
-                font.atlasPopulationMode = AtlasPopulationMode.Dynamic;
-                font.isMultiAtlasTexturesEnabled = true;
-                Fonts[source] = font;
-            }
-            // Untranslated Korean names must still render with a locale-specific primary font.
-            if (fallbackSource != null)
-            {
-                TMP_FontAsset fallback = GetFont(fallbackSource);
                 font.fallbackFontAssetTable ??= new List<TMP_FontAsset>();
-                if (!font.fallbackFontAssetTable.Contains(fallback)) font.fallbackFontAssetTable.Add(fallback);
-            }
-            if (supportSource != null)
-            {
-                TMP_FontAsset support = GetFont(supportSource);
-                font.fallbackFontAssetTable ??= new List<TMP_FontAsset>();
-                if (!font.fallbackFontAssetTable.Contains(support)) font.fallbackFontAssetTable.Add(support);
+                if (dedicated && settings.sourceFont != null)
+                    font.fallbackFontAssetTable.Add(GetOrCreate(settings.sourceFont));
+                else if (settings.fallbackFont != null)
+                    font.fallbackFontAssetTable.Add(GetOrCreate(settings.fallbackFont));
             }
             return font;
+        }
+
+        // Populate only the selected locale. Spread larger CJK sets over several
+        // frames before the switch, keeping the previous screen usable meanwhile.
+        internal static IEnumerator PrepareCharacters(TMP_FontAsset font, HashSet<char> characters)
+        {
+            const int batchSize = 96;
+            var buffer = new char[batchSize];
+            int count = 0;
+            foreach (char c in characters)
+            {
+                if (char.IsControl(c) || font.HasCharacter(c, false, false)) continue;
+                buffer[count++] = c;
+                if (count < batchSize) continue;
+                AddCharacters(font, new string(buffer));
+                count = 0;
+                yield return null;
+            }
+            if (count > 0) AddCharacters(font, new string(buffer, 0, count));
+        }
+
+        private static void AddCharacters(TMP_FontAsset font, string characters)
+        {
+            font.TryAddCharacters(characters, out string missing);
+            // E.g. the Roman numeral research ranks use the existing Noto Sans KR.
+            if (!string.IsNullOrEmpty(missing))
+                foreach (char c in missing) font.HasCharacter(c, true, true);
         }
 
         // Preserve authored font assets and share one outlined material per source material.

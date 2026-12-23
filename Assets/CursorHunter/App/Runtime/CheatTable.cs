@@ -16,7 +16,8 @@ namespace CursorHunter.App
         GrantGoldTraitCards = 7,
         GuaranteeDiamondOnNextReroll = 8,
         MasterAllResearch = 9,
-        ClearAllBosses = 10
+        ClearAllBosses = 10,
+        UnlockAllWorlds = 11
     }
 
     [Serializable]

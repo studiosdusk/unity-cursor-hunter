@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Combat_zh-hans
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: zh-hans
+  m_SharedData: {fileID: 11400000, guid: d28f9760c70c6489ab57b718b92524a8, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 149938176
+    m_Localized: "\u64A4\u9000"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938177
+    m_Localized: "\u5DF2\u6EE1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938178
+    m_Localized: "\u672C\u573A\u6218\u6597\u7ED3\u7B97\u65F6\uFF0C\u5929\u8D4B\u70B9
+      +{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938179
+    m_Localized: "\u8FBE\u5230{0}\u7EA7\u65F6\uFF0C\u5929\u8D4B\u70B9 +{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938180
+    m_Localized: "\u5DF2\u8FBE\u6700\u9AD8\u7B49\u7EA7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938181
+    m_Localized: "\u672C\u573A\u6218\u6597\u7ECF\u9A8C\u503C +{0}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938182
+    m_Localized: "\u672C\u573A\u6218\u6597\u602A\u7269\u751F\u547D\u503C \u2212{0}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938183
+    m_Localized: "\u603B\u8BA1 {0}   \u7B2C{1}\u9636\u9996\u9886 {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938184
+    m_Localized: "\u5269\u4F59\u65F6\u95F4 {0}\u79D2\n\u51FB\u6740\u6570 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938185
+    m_Localized: "\u77F3\u69B4\u77F3 +{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938186
+    m_Localized: "\u6218\u6597\u4E2D\u65AD"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938187
+    m_Localized: "\u6218\u6597\u5B8C\u6210"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938188
+    m_Localized: "\u989D\u5916\u5956\u52B1 "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938189
+    m_Localized: "\u6218\u6597\u65F6\u95F4 {0}\u79D2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938190
+    m_Localized: "\u51FB\u6740\u6570 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938191
+    m_Localized: "\u77F3\u69B4\u77F3 +{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938192
+    m_Localized: "\u603B\u4F24\u5BB3 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938193
+    m_Localized: "\u76F4\u63A5\u67E5\u770B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938194
+    m_Localized: "\u672A\u83B7\u5F97\u5956\u52B1\u3002"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

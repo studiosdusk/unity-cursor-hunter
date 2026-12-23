@@ -59,7 +59,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5308932104
-    m_Localized: Languages other than Korean and English currently use Korean.
+    m_Localized: Unsupported languages default to Korean.
     m_Metadata:
       m_Items: []
   - m_Id: 5308932105

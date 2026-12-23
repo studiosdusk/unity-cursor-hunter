@@ -15,7 +15,7 @@ namespace CursorHunter.App
 
         internal void Bind(AppUiRootController app)
         {
-            play.onClick.AddListener(app.ShowTrait);
+            play.onClick.AddListener(() => app.Navigate(app.ShowTrait));
             settings.onClick.AddListener(app.ShowSettings);
             credits.onClick.AddListener(() => Open(creditsPanel, back));
             quit.onClick.AddListener(() => Open(quitPanel, cancel));

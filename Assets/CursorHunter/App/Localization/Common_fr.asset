@@ -1,0 +1,1090 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Common_fr
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: fr
+  m_SharedData: {fileID: 11400000, guid: 1c8ff26d4a2144774b1d48c5c5d7d454, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 154132480
+    m_Localized: Recherche
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132481
+    m_Localized: Reliques
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132482
+    m_Localized: Talents
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132483
+    m_Localized: Monde
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132484
+    m_Localized: Terrain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132485
+    m_Localized: Boss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132486
+    m_Localized: "Param\xE8tres"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132487
+    m_Localized: Partir en chasse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132488
+    m_Localized: Raid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132489
+    m_Localized: "R\xE9initialiser les boss"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132490
+    m_Localized: "Impossible de changer de langue. R\xE9essayez."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132491
+    m_Localized: OK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132492
+    m_Localized: Impossible de charger la progression
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132493
+    m_Localized: "Une partie de la sauvegarde est illisible.\nVotre sauvegarde a
+      \xE9t\xE9 conserv\xE9e."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132494
+    m_Localized: 'Cette version ne prend pas en charge votre sauvegarde.
+
+      Ouvrez-la
+      dans une version compatible du jeu.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132495
+    m_Localized: Recharger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132496
+    m_Localized: "\xC9chec de la r\xE9initialisation au premier lancement.\nS\xE9lectionnez
+      \xAB Recharger \xBB pour r\xE9essayer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132497
+    m_Localized: "Am\xE9liorations"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132498
+    m_Localized: Stats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132499
+    m_Localized: "Comp\xE9tences"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132500
+    m_Localized: Monstres
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132501
+    m_Localized: Infos de jeu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132502
+    m_Localized: Copier le JSON
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132503
+    m_Localized: Gemmes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132504
+    m_Localized: Retour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132505
+    m_Localized: "Tout r\xE9initialiser"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132506
+    m_Localized: "R\xE9initialiser ce n\u0153ud"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132507
+    m_Localized: "Am\xE9liorer / D\xE9bloquer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132508
+    m_Localized: Fermer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132509
+    m_Localized: "Puissance d\u2019attaque"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132510
+    m_Localized: "Port\xE9e d\u2019attaque"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132511
+    m_Localized: "D\xE9lai entre attaques"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132512
+    m_Localized: Coup critique
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132513
+    m_Localized: "Multiplicateur de d\xE9g\xE2ts aux boss"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132514
+    m_Localized: "Dur\xE9e du combat normal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132515
+    m_Localized: Familier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132516
+    m_Localized: Arbre des stats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132517
+    m_Localized: Faites glisser pour explorer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132518
+    m_Localized: Disponible
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132519
+    m_Localized: "Achet\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132520
+    m_Localized: "Verrouill\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132521
+    m_Localized: "Am\xE9lioration choisie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132522
+    m_Localized: Recherche
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132523
+    m_Localized: Reliques
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132524
+    m_Localized: Test de relique
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132525
+    m_Localized: Terminer le test
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132526
+    m_Localized: Outils de test
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132527
+    m_Localized: Test de progression
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132528
+    m_Localized: "Ajoutez des gemmes et v\xE9rifiez quels n\u0153uds se d\xE9bloquent
+      selon les recherches termin\xE9es."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132529
+    m_Localized: Ajouter tous les types
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132530
+    m_Localized: Ajouter par type de gemme
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132531
+    m_Localized: "G\xE9rer la progression"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132532
+    m_Localized: "Vider les r\xE9serves"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132533
+    m_Localized: "R\xE9cup\xE9rer toutes les gemmes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132534
+    m_Localized: "Ignorer les conditions \xB7 Non"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132535
+    m_Localized: "Ignorer les conditions \xB7 Oui"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132536
+    m_Localized: Terminer les recherches
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132537
+    m_Localized: "Test d\u2019obtention des reliques"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132538
+    m_Localized: Ajouter la relique
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132539
+    m_Localized: Retirer la relique
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132540
+    m_Localized: "Entrez un num\xE9ro de 1 \xE0 20 pour voir l\u2019animation dans
+      l\u2019onglet Reliques."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132541
+    m_Localized: "R\xE9cup\xE9rer les gemmes conserve les recherches. La r\xE9initialisation
+      compl\xE8te les efface aussi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132542
+    m_Localized: + Ajouter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132543
+    m_Localized: Stats de combat actuelles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132544
+    m_Localized: "Puissance d\u2019attaque"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132545
+    m_Localized: "Port\xE9e d\u2019attaque"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132546
+    m_Localized: "D\xE9lai entre attaques"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132547
+    m_Localized: Chance de critique
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132548
+    m_Localized: "Multiplicateur de d\xE9g\xE2ts aux boss"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132549
+    m_Localized: "Dur\xE9e du combat normal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132550
+    m_Localized: Stat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132551
+    m_Localized: Noyau de recherche
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132552
+    m_Localized: "{0} \xB7 Valeur de base"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132553
+    m_Localized: "{0} \xB7 Am\xE9lioration {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132554
+    m_Localized: "{0} \xB7 D\xE9g\xE2ts {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132555
+    m_Localized: "{0} \xB7 Zone {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132556
+    m_Localized: "{0} \xB7 Cibles {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132557
+    m_Localized: "{0} \xB7 Recharge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132558
+    m_Localized: "{0} \xB7 Plus d\u2019apparitions"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132559
+    m_Localized: "{0} \xB7 Plus d\u2019apparitions"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132560
+    m_Localized: "D\xE9bloquez d\u2019abord {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132561
+    m_Localized: "Peut s\u2019obtenir en combat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132562
+    m_Localized: "Activez le n\u0153ud central pour ouvrir quatre voies. Pour avancer,
+      terminez les recherches requises et d\xE9pensez des gemmes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132563
+    m_Localized: Prolonge les combats normaux.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132564
+    m_Localized: "Augmente les d\xE9g\xE2ts des attaques de base."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132565
+    m_Localized: "\xC9tend la port\xE9e des attaques de base."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132566
+    m_Localized: "R\xE9duit le d\xE9lai entre deux attaques sur une m\xEAme cible."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132567
+    m_Localized: Augmente les chances de coup critique.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132568
+    m_Localized: "Augmente les d\xE9g\xE2ts inflig\xE9s aux boss."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132569
+    m_Localized: Une tornade frappe plusieurs fois les monstres dans sa zone.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132570
+    m_Localized: Un tir puissant blesse la cible et les monstres alentour.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132571
+    m_Localized: "La foudre frappe une cible al\xE9atoire et les monstres proches."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132572
+    m_Localized: "Lance un projectile enflamm\xE9 sur les monstres."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132573
+    m_Localized: "Un orbe magique traverse le terrain et blesse les monstres qu\u2019il
+      touche."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132574
+    m_Localized: Un laser blesse les monstres sur sa trajectoire.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132575
+    m_Localized: Un dragonnet vous suit et attaque les monstres proches.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132576
+    m_Localized: "Renforce l\u2019effet de la comp\xE9tence."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132577
+    m_Localized: "Augmente les d\xE9g\xE2ts du familier ind\xE9pendamment de votre
+      puissance d\u2019attaque."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132578
+    m_Localized: "Augmente les d\xE9g\xE2ts de cette comp\xE9tence ind\xE9pendamment
+      de votre puissance d\u2019attaque."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132579
+    m_Localized: "\xC9tend la zone de cette comp\xE9tence sans modifier la port\xE9e
+      des attaques de base."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132580
+    m_Localized: Le familier touche plus de monstres en une attaque.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132581
+    m_Localized: "R\xE9duit le temps de recharge de cette comp\xE9tence."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132582
+    m_Localized: "Applique l\u2019effet de la recherche."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132583
+    m_Localized: Ouvre quatre voies de recherche
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132584
+    m_Localized: Obtenir un familier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132585
+    m_Localized: Valeur de base
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132586
+    m_Localized: "D\xE9bloquer la comp\xE9tence"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132587
+    m_Localized: "D\xE9bloquer le monstre"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132588
+    m_Localized: "D\xE9g\xE2ts +{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132589
+    m_Localized: Zone +{0} %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132590
+    m_Localized: "Cibles simultan\xE9es +{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132591
+    m_Localized: Plus de monstres par vague
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132592
+    m_Localized: "Par vague \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132593
+    m_Localized: " de port\xE9e"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132594
+    m_Localized: ' s'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132595
+    m_Localized: "\xD7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132596
+    m_Localized: s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132597
+    m_Localized: Attribut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132598
+    m_Localized: Description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132599
+    m_Localized: "Co\xFBt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132600
+    m_Localized: Disponible
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132601
+    m_Localized: "Pr\xEAt \xE0 apprendre"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132602
+    m_Localized: "D\xE9blocage possible"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132603
+    m_Localized: "Am\xE9lioration possible"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132604
+    m_Localized: Ressources insuffisantes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132605
+    m_Localized: "Verrouill\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132606
+    m_Localized: Apprendre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132607
+    m_Localized: "D\xE9bloquer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132608
+    m_Localized: "Am\xE9liorer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132609
+    m_Localized: "R\xE9initialiser"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132610
+    m_Localized: Combattre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132611
+    m_Localized: Lancer la recherche
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132612
+    m_Localized: "Voir les d\xE9tails"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132613
+    m_Localized: "Premi\xE8res am\xE9liorations"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132614
+    m_Localized: Votre premier combat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132615
+    m_Localized: Retour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132616
+    m_Localized: "Survolez une ic\xF4ne pour voir son effet et son co\xFBt.\nCommencez
+      par le n\u0153ud central."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132617
+    m_Localized: "Faites un clic droit sur l\u2019ic\xF4ne en surbrillance."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132618
+    m_Localized: "Clic droit \xB7 Apprendre / Am\xE9liorer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132619
+    m_Localized: "Un point d\u2019exclamation (!) indique que vous avez assez de
+      ressources.\nLisez la description, puis faites un clic droit pour am\xE9liorer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132620
+    m_Localized: "\xC9tendez la port\xE9e d\u2019attaque du curseur.\nFaites un clic
+      droit sur l\u2019ic\xF4ne pour l\u2019am\xE9liorer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132621
+    m_Localized: "D\xE9bloquez le dragonnet pour qu\u2019il vous accompagne au combat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132622
+    m_Localized: "D\xE9bloquez la souche pour qu\u2019elle apparaisse au premier
+      combat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132623
+    m_Localized: Tornade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132624
+    m_Localized: "Tir \xE0 la t\xEAte"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132625
+    m_Localized: Foudre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132626
+    m_Localized: Jet de flammes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132627
+    m_Localized: Orbe magique
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132628
+    m_Localized: Laser
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132629
+    m_Localized: Familier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132630
+    m_Localized: Dragonnet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132631
+    m_Localized: Souche
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132632
+    m_Localized: Reine des abeilles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132633
+    m_Localized: "Champignon v\xE9n\xE9neux"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132634
+    m_Localized: "Fant\xF4me masqu\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132635
+    m_Localized: Soldat en armure
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132636
+    m_Localized: "F\xE9e des neiges"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132637
+    m_Localized: Ruche
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132638
+    m_Localized: Golem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132639
+    m_Localized: Bourgeon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132640
+    m_Localized: "Bo\xEEte de Pandore"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132641
+    m_Localized: "Premiers pas \xB7 {0} / {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132642
+    m_Localized: "Premiers pas \xB7 Termin\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132643
+    m_Localized: Votre premier combat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132644
+    m_Localized: "Les recherches requises sont termin\xE9es. Revenez en arri\xE8re
+      et choisissez un terrain pour votre premier combat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132645
+    m_Localized: "La suite se d\xE9roule dans le salon."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132646
+    m_Localized: "Apprenez les stats de base pour acc\xE9der aux am\xE9liorations.\nUn
+      clic droit sur l\u2019ic\xF4ne suffit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132647
+    m_Localized: "Voir les d\xE9tails"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132648
+    m_Localized: "Lanc\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132649
+    m_Localized: Appris
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132650
+    m_Localized: "D\xE9bloqu\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132651
+    m_Localized: "Am\xE9lior\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132652
+    m_Localized: Collection de reliques
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132653
+    m_Localized: Bonus de critique actuel +{0} pts de %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132654
+    m_Localized: "Recherche de comp\xE9tences"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132655
+    m_Localized: Recherche sur les monstres
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132656
+    m_Localized: Grenat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132657
+    m_Localized: Topaze
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132658
+    m_Localized: "Am\xE9thyste"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132659
+    m_Localized: Saphir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132660
+    m_Localized: Diamant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132661
+    m_Localized: Gemme de dragon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132662
+    m_Localized: Gemme
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132663
+    m_Localized: "Co\xFBt \xB7 Visible apr\xE8s d\xE9blocage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132664
+    m_Localized: "Gratuit en test \xB7 Stock {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132665
+    m_Localized: "Co\xFBt {0}  {1} \xB7 Stock {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132666
+    m_Localized: "\xC9l\xE9ment verrouill\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132667
+    m_Localized: "Recherche verrouill\xE9e.\nRemplissez les conditions pour voir
+      les d\xE9tails."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132668
+    m_Localized: "Faites un clic droit sur l\u2019ic\xF4ne pour am\xE9liorer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132669
+    m_Localized: "Clic droit pour am\xE9liorer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132670
+    m_Localized: "Aucune am\xE9lioration choisie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132671
+    m_Localized: "Rien \xE0 afficher."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132672
+    m_Localized: "Actif \xB7 Ce n\u0153ud peut \xEAtre r\xE9initialis\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132673
+    m_Localized: "Actif \xB7 R\xE9initialisez d\u2019abord les am\xE9liorations qui
+      en d\xE9pendent"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132674
+    m_Localized: Effet actif
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132675
+    m_Localized: "D\xE9bloquez d\u2019abord le talent requis"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132676
+    m_Localized: "Battez d\u2019abord le boss requis"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132677
+    m_Localized: "Trouvaille al\xE9atoire en combat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132678
+    m_Localized: Pas assez de gemmes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132679
+    m_Localized: "Am\xE9lioration possible"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132680
+    m_Localized: "R\xE9initialisez d\u2019abord les am\xE9liorations qui en d\xE9pendent"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132681
+    m_Localized: "Recherches r\xE9initialis\xE9es. Seul le n\u0153ud initial reste
+      actif."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132682
+    m_Localized: "D\xE9bloquer le monstre"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132683
+    m_Localized: Plus de monstres par vague
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132684
+    m_Localized: Familier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132685
+    m_Localized: "Am\xE9liorer le familier"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132686
+    m_Localized: "Am\xE9liorer la comp\xE9tence"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132687
+    m_Localized: "Dernier palier \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132688
+    m_Localized: "Commencez au centre. D\xE9pensez des gemmes et terminez les recherches
+      requises pour progresser dans quatre directions."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132689
+    m_Localized: "Limite de temps d\u2019un combat normal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132690
+    m_Localized: "Augmente les d\xE9g\xE2ts des attaques de base."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132691
+    m_Localized: "\xC9tend la port\xE9e des attaques de base."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132692
+    m_Localized: "R\xE9duit le d\xE9lai entre deux attaques sur une m\xEAme cible."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132693
+    m_Localized: Augmente les chances de coup critique.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132694
+    m_Localized: "Augmente les d\xE9g\xE2ts inflig\xE9s aux boss."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132695
+    m_Localized: Prolonge les combats normaux.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132696
+    m_Localized: "Une tornade frappe plusieurs fois les monstres dans sa zone. Activation
+      automatique apr\xE8s apprentissage."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132697
+    m_Localized: "Un tir puissant blesse la cible et les monstres alentour. Activation
+      automatique apr\xE8s apprentissage."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132698
+    m_Localized: "La foudre frappe une cible al\xE9atoire et les monstres proches.
+      Activation automatique apr\xE8s apprentissage."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132699
+    m_Localized: "Lance un projectile enflamm\xE9 vers le curseur. Activation automatique
+      apr\xE8s apprentissage."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132700
+    m_Localized: "Un orbe magique traverse le terrain et blesse les monstres qu\u2019il
+      touche. Activation automatique apr\xE8s apprentissage."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132701
+    m_Localized: "Un laser blesse les monstres sur sa trajectoire. Activation automatique
+      apr\xE8s apprentissage."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132702
+    m_Localized: Un dragonnet vous suit et attaque les monstres proches.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132703
+    m_Localized: "Une fois apprise, cette comp\xE9tence s\u2019active automatiquement
+      d\xE8s le prochain combat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132704
+    m_Localized: "Augmente les d\xE9g\xE2ts du familier ind\xE9pendamment de votre
+      puissance d\u2019attaque."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132705
+    m_Localized: "Augmente les d\xE9g\xE2ts de cette comp\xE9tence ind\xE9pendamment
+      de votre puissance d\u2019attaque."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132706
+    m_Localized: "\xC9tend la zone de cette comp\xE9tence sans modifier la port\xE9e
+      des attaques de base."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132707
+    m_Localized: Le familier touche plus de monstres en une attaque.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132708
+    m_Localized: "R\xE9duit le temps de recharge de cette comp\xE9tence."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132709
+    m_Localized: "Applique l\u2019effet de la recherche."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132710
+    m_Localized: Sans frais
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132711
+    m_Localized: "Co\xFBt  Butin al\xE9atoire"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132712
+    m_Localized: "Faites glisser pour d\xE9placer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132713
+    m_Localized: "Comp\xE9tences \xB7 Faites glisser pour explorer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132714
+    m_Localized: "Monstres \xB7 Faites glisser pour explorer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132715
+    m_Localized: "Les caract\xE9ristiques du monstre sont indisponibles."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132716
+    m_Localized: "Dispara\xEEt {1} s toutes les {0} s pour esquiver les attaques."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132717
+    m_Localized: "Subit {2} % de d\xE9g\xE2ts en moins pendant {1} s toutes les {0}
+      s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132718
+    m_Localized: "Se t\xE9l\xE9porte toutes les {0} s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132719
+    m_Localized: "Rend {1} % de PV aux alli\xE9s proches toutes les {0} s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132720
+    m_Localized: Ressuscite les monstres proches avec {1} % de PV toutes les {0}
+      s.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132721
+    m_Localized: "Petite taille et zone de touche r\xE9duite."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132722
+    m_Localized: Grande taille et large zone de touche.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132723
+    m_Localized: "Se d\xE9place rapidement."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132724
+    m_Localized: Ses nombreux PV lui permettent de tenir plus longtemps.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132725
+    m_Localized: "D\xE9placement normal, sans capacit\xE9 sp\xE9ciale."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132726
+    m_Localized: "Butin \xB7 Grenat \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132727
+    m_Localized: "Butin \xB7 {0} \xD7{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132728
+    m_Localized: " \xB7 {0} \xD7{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154132729
+    m_Localized: ' ({0} % de chance)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31311782731776
+    m_Localized: Jouer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31316765564928
+    m_Localized: "Cr\xE9dits"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31316765564929
+    m_Localized: Quitter le jeu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31316765564930
+    m_Localized: "D\xE9velopp\xE9 par"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31316765564931
+    m_Localized: Quitter le jeu ?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31316765564932
+    m_Localized: Annuler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686898212233216
+    m_Localized: Gains restants {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686906953162752
+    m_Localized: "Points de boss \xB7 1 par premi\xE8re victoire"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

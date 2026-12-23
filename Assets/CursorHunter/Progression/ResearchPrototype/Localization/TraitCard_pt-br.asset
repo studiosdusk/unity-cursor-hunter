@@ -1,0 +1,194 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: TraitCard_pt-br
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: pt-br
+  m_SharedData: {fileID: 11400000, guid: 7755855de6ad148448e4b5258aada6ad, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 363847680
+    m_Localized: Dado da sorte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6491725824
+    m_Localized: "Role o dado ao fim da batalha. Se sair {face}, EXP \xD7{multiplier}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6495920128
+    m_Localized: "Ba\xFA do tesouro"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6495920129
+    m_Localized: "No in\xEDcio da batalha normal, h\xE1 {chance}% de chance de aparecerem
+      ba\xFAs do tesouro \xD7{count}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6495920130
+    m_Localized: "Olho de \xE1guia"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6495920131
+    m_Localized: A cada {interval} s em batalha, {chance}% de chance de aumentar
+      o alcance do cursor em {bonus}% por {duration} s.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6495920132
+    m_Localized: Mais EXP!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6495920133
+    m_Localized: +{bonus}% de EXP ao derrotar monstros comuns.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4349660591284224
+    m_Localized: "Explos\xE3o em cadeia"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4349660603867136
+    m_Localized: "Cada monstro comum abatido tem {chance}% de chance de explodir e causar dano aos monstros pr\xF3ximos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4673629387218944
+    m_Localized: Marca explosiva
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4673629399801856
+    m_Localized: "Marca um monstro a cada {interval} s. Ao derrot\xE1-lo, causa uma
+      grande explos\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4680084836311040
+    m_Localized: "Cr\xEDtico! Cr\xEDtico!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4680084840505344
+    m_Localized: "{chance}% dos golpes cr\xEDticos causam dano \xD7{multiplier}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5475564746956800
+    m_Localized: Frenesi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5475564776316928
+    m_Localized: "Recompensas \xD7{multiplier} por monstros comuns nos \xFAltimos
+      {seconds} s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5479737580314624
+    m_Localized: Zona de fogo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5479737584508928
+    m_Localized: "Zonas de fogo no in\xEDcio da batalha (\xD7{count}). Os monstros nessas zonas sofrem dano cont\xEDnuo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5489259841576960
+    m_Localized: BUUUM!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5489259845771264
+    m_Localized: "No in\xEDcio da batalha, surgem at\xE9 {count} bombas. Quebre-as para causar dano aos monstros pr\xF3ximos. Os mascotes as ignoram."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5799458825560064
+    m_Localized: "Orbes em \xF3rbita"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5799458829754368
+    m_Localized: "Cria {count} orbes que giram na borda da \xE1rea de ataque do cursor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5834101121605632
+    m_Localized: 777
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5834101129994240
+    m_Localized: "No in\xEDcio de uma batalha normal, h\xE1 {chance}% de chance de a taxa de cr\xEDtico passar a {criticalChance}% nessa batalha."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6113779023601664
+    m_Localized: "Ca\xE7a-chefes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6113779031990272
+    m_Localized: "Em batalhas contra chefes, o multiplicador de dano cr\xEDtico aumenta em {bonus}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6124436003479552
+    m_Localized: Cofrinho
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6124436007673856
+    m_Localized: "Uma vez por batalha normal, ao atingir {kills} abates, ganhe um b\xF4nus de {bonus}% das gemas coletadas at\xE9 ent\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7999760450445312
+    m_Localized: "Vis\xE3o agu\xE7ada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7999764615389184
+    m_Localized: "Aumenta o alcance de ataque do cursor em {bonus}%."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985280
+    m_Localized: "N\xEDvel de talento: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985281
+    m_Localized: Revelar talentos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985282
+    m_Localized: Todos os talentos obtidos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985283
+    m_Localized: "Revelando\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985284
+    m_Localized: "Obtendo\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985285
+    m_Localized: 'Trocas restantes: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985286
+    m_Localized: 'Revelar talentos
+
+      {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985287
+    m_Localized: "Voc\xEA obteve todos os talentos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985288
+    m_Localized: Escolha uma carta para obter o talento dela.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985289
+    m_Localized: Faltam pontos de talento.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985290
+    m_Localized: "N\xE3o foi poss\xEDvel carregar ou salvar os talentos. Tente de
+      novo."
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

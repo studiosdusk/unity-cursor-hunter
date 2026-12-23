@@ -18,6 +18,7 @@ namespace CursorHunter.App
         [SerializeField] private Slider experienceSlider;
         [SerializeField] private TMP_Text levelText;
         [SerializeField] private TMP_Text experienceText;
+        [SerializeField] private TraitPointPopup traitPointPopup;
 
         private CombatRunController combat;
         private CombatRunController subscribedCombat;
@@ -27,7 +28,7 @@ namespace CursorHunter.App
         private long? resultExperience;
         private bool useProgression = true;
         public long DisplayedExperience => displayedExperience;
-        public int DisplayedLevel => ProgressionLevelCurve.GetLevel(displayedExperience);
+        public int DisplayedLevel { get; private set; } = 1;
 
         private void Awake()
         {
@@ -46,7 +47,6 @@ namespace CursorHunter.App
 
         private void OnEnable()
         {
-            LocalizationCatalog.Changed += Refresh;
             if (progression != null) progression.ExperienceChanged += Refresh;
             Subscribe();
             displayedExperience = -1;
@@ -55,7 +55,7 @@ namespace CursorHunter.App
 
         private void OnDisable()
         {
-            LocalizationCatalog.Changed -= Refresh;
+            if (traitPointPopup != null) traitPointPopup.Hide();
             if (progression != null) progression.ExperienceChanged -= Refresh;
             Unsubscribe();
         }
@@ -72,9 +72,11 @@ namespace CursorHunter.App
             if (source == null || !source.IsRunActive) return;
             if (runId != source.CurrentRunId)
             {
+                if (traitPointPopup != null) traitPointPopup.Hide();
                 Unsubscribe();
                 runId = source.CurrentRunId;
                 runStartExperience = SavedExperience;
+                displayedExperience = -1;
                 resultExperience = null;
             }
             combat = source;
@@ -87,6 +89,9 @@ namespace CursorHunter.App
             if (!runId.IsValid || result.RunId != runId) return;
             Unsubscribe();
             combat = null;
+            // A boss kill can finish the run in the same frame as its level-up.
+            if (result.SettlementPolicy == RunSettlementPolicy.Discard && traitPointPopup != null)
+                traitPointPopup.Hide();
             // Settlement may have already succeeded. Never add the run to the new saved total.
             // Retain the earned preview while an eligible settlement is waiting for a save retry.
             resultExperience = result.SettlementPolicy == RunSettlementPolicy.Eligible
@@ -97,6 +102,7 @@ namespace CursorHunter.App
 
         public void ResetDisplay()
         {
+            if (traitPointPopup != null) traitPointPopup.Hide();
             Unsubscribe();
             combat = null;
             runId = default;
@@ -133,30 +139,36 @@ namespace CursorHunter.App
         {
             if (reward.RunId != runId || reward.Experience <= 0) return;
             // Read the authoritative cumulative amount instead of summing repeatable notifications.
-            if (combat != null && combat.CurrentRunId == runId)
-                Display(AddSaturating(runStartExperience, combat.ExperienceEarned));
+            if (combat != null && combat.CurrentRunId == runId) Refresh();
         }
 
         private void Refresh()
         {
-            if (combat != null && combat.IsRunActive && combat.CurrentRunId == runId)
-                Display(AddSaturating(runStartExperience, combat.ExperienceEarned));
-            else Display(resultExperience ?? SavedExperience);
-        }
-
-        private void Display(long total)
-        {
+            bool live = combat != null && combat.IsRunActive && combat.CurrentRunId == runId;
+            long total = live ? AddSaturating(runStartExperience, combat.ExperienceEarned) : resultExperience ?? SavedExperience;
             total = Math.Max(0, total);
             if (displayedExperience == total) return;
-            displayedExperience = total;
             int level = ProgressionLevelCurve.GetLevel(total);
+            // Opening the HUD or switching runs establishes a baseline, even mid-level.
+            if (live && displayedExperience >= 0 && level > DisplayedLevel && traitPointPopup != null && isActiveAndEnabled)
+                traitPointPopup.Play(level - DisplayedLevel, combat);
+            displayedExperience = total;
+            bool wasMaximum = DisplayedLevel >= ProgressionLevelCurve.MaximumLevel;
+            DisplayedLevel = level;
             bool maximum = level >= ProgressionLevelCurve.MaximumLevel;
             long required = ProgressionLevelCurve.ExperienceForNextLevel(level);
             long current = maximum ? 0 : total - ProgressionLevelCurve.TotalExperienceForLevel(level);
             if (levelText != null) levelText.text = level.ToString(CultureInfo.InvariantCulture);
             if (experienceText != null)
-                experienceText.text = maximum ? LocalizationCatalog.Get("ui.combat.max", "MAX") :
-                    CompactAmount.Format(current) + " / " + CompactAmount.Format(required);
+            {
+                if (maximum != wasMaximum)
+                {
+                    if (maximum) LocalizedTmpLabel.Attach(experienceText, "ui.combat.max", "MAX");
+                    else if (experienceText.TryGetComponent<LocalizedTmpLabel>(out var label)) label.Unbind();
+                }
+                if (!maximum)
+                    experienceText.text = CompactAmount.Format(current) + " / " + CompactAmount.Format(required);
+            }
             if (experienceSlider != null)
                 experienceSlider.SetValueWithoutNotify(maximum ? 1 : (float)((double)current / required));
         }

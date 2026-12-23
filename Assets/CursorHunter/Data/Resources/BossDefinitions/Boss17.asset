@@ -16,8 +16,26 @@ MonoBehaviour:
   bossId: boss.17
   displayName: 골렘
   localizedNames:
+  - locale: de
+    text: Golem
   - locale: en
     text: Golem
+  - locale: es
+    text: "G\xF3lem"
+  - locale: fr
+    text: Golem
+  - locale: it
+    text: Golem
+  - locale: ja
+    text: "\u30B4\u30FC\u30EC\u30E0"
+  - locale: pt-br
+    text: Golem
+  - locale: ru
+    text: "\u0413\u043E\u043B\u0435\u043C"
+  - locale: zh-hans
+    text: "\u9B54\u50CF"
+  - locale: zh-hant
+    text: "\u9B54\u50CF"
   visualPrefab: {fileID: 2066156498536855185, guid: ed67c25a671324442b69a0b9a387605d, type: 3}
   maxHealth: 92000
   moveSpeed: 0.6

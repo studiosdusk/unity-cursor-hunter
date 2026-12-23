@@ -1,0 +1,165 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: WorldStage_es
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: es
+  m_SharedData: {fileID: 11400000, guid: c2ded118033c842c8ae7c6337aa966a6, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 418373632
+    m_Localized: Bosque
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426762240
+    m_Localized: Campo de batalla del bosque
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956544
+    m_Localized: Desierto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956545
+    m_Localized: Campo de batalla del desierto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956546
+    m_Localized: Invierno
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956547
+    m_Localized: Campo de batalla invernal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956548
+    m_Localized: Playa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956549
+    m_Localized: Campo de batalla de la playa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956550
+    m_Localized: Espacio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956551
+    m_Localized: Campo de batalla espacial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956552
+    m_Localized: Obras
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956553
+    m_Localized: Campo de batalla en obras
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956554
+    m_Localized: Fases
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956555
+    m_Localized: "Fase elegida \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956556
+    m_Localized: "EXP obtenida  \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956557
+    m_Localized: "Vida de monstruos  \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956558
+    m_Localized: ???
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956559
+    m_Localized: ???
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956560
+    m_Localized: Desbloquear  {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956561
+    m_Localized: Faltan puntos de jefe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956562
+    m_Localized: Desbloquea primero el mundo anterior
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956563
+    m_Localized: Puntos de jefe  {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2389963694080
+    m_Localized: Iniciar combate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2389976276992
+    m_Localized: "Incursi\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956565
+    m_Localized: Inicio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956566
+    m_Localized: Ayuda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956567
+    m_Localized: "La primera victoria contra cada jefe otorga 1 punto de jefe. \xDAsalos
+      para desbloquear los mundos en orden. Para acceder al espacio, derrota tambi\xE9n
+      al jefe de la fase 17."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956568
+    m_Localized: No se pudo guardar. Vuelve a intentarlo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16992860889088
+    m_Localized: '[Fase {0}]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5382585352970240
+    m_Localized: "Monstruos por oleada  \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5382585352970241
+    m_Localized: "Todas las gemas  \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5382585352970242
+    m_Localized: "Da\xF1o de mascotas  \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5382585352970243
+    m_Localized: "Da\xF1o de habilidades  \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5382585352970244
+    m_Localized: "20 \xB7 Haz nacer al drag\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11913256506482688
+    m_Localized: "Sin efectos"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

@@ -16,8 +16,26 @@ MonoBehaviour:
   bossId: boss.02
   displayName: 독버섯
   localizedNames:
+  - locale: de
+    text: Giftpilz
   - locale: en
     text: Poison Mushroom
+  - locale: es
+    text: Seta venenosa
+  - locale: fr
+    text: "Champignon v\xE9n\xE9neux"
+  - locale: it
+    text: Fungo velenoso
+  - locale: ja
+    text: "\u6BD2\u30AD\u30CE\u30B3"
+  - locale: pt-br
+    text: Cogumelo venenoso
+  - locale: ru
+    text: "\u042F\u0434\u043E\u0432\u0438\u0442\u044B\u0439 \u0433\u0440\u0438\u0431"
+  - locale: zh-hans
+    text: "\u6BD2\u8611\u83C7"
+  - locale: zh-hant
+    text: "\u6BD2\u8611\u83C7"
   visualPrefab: {fileID: 7181800864280875092, guid: 5199f7f24931ec249be66cc4e940a24d, type: 3}
   maxHealth: 1450
   moveSpeed: 1.5

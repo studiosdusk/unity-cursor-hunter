@@ -98,6 +98,7 @@ namespace CursorHunter.App.Tests
                 ["clear_currencies"] = "모든 재화 0으로", ["increase_user_level"] = "유저 레벨 1 올리기",
                 ["reset_all_progress"] = "모든 진행도 초기화",
                 ["master_all_research"] = "모든 연구 활성", ["clear_all_bosses"] = "모든 보스 처치",
+                ["unlock_all_worlds"] = "모든 월드맵 해금",
                 ["grant_gold_trait_cards"] = "모든 황금 특성 카드 획득",
                 ["guarantee_diamond_next_reroll"] = "다음 특성카드 재설정 시 다이아 카드 등장!" };
             foreach (var entry in requiredLabels)
@@ -123,7 +124,7 @@ namespace CursorHunter.App.Tests
             Assert.That(authoredButtons.Select(button => button.transform.parent), Is.EqualTo(authoredParents));
             Canvas.ForceUpdateCanvases();
             var eventSystem = Find<EventSystem>();
-            foreach (Button button in buttons.Take(8))
+            foreach (Button button in buttons.Take(9))
             {
                 var pointer = new PointerEventData(eventSystem) {
                     position = RectTransformUtility.WorldToScreenPoint(null, button.transform.position),
@@ -397,6 +398,41 @@ namespace CursorHunter.App.Tests
         }
 
         [UnityTest]
+        public IEnumerator UnlockAllWorldsPreservesSelectionAndBossProgressAcrossReload()
+        {
+            Find<ProgressionTopMenu>().ShowWorld();
+            var screen = Find<WorldStageScreen>();
+            screen.GetComponentInChildren<WorldStageScroll>().StopMovement();
+            var space = screen.GetComponentsInChildren<WorldStageCard>().Single(card => card.Stage.stableId == "space");
+            var lockIcon = space.InfoAnchor.GetComponent<Image>().sprite;
+            Assert.That(progression.CanUnlockStage(space.Stage), Is.False);
+            Assert.That(progression.BossPoints, Is.Zero);
+            Assert.That(progression.SelectedWorldStage.stableId, Is.EqualTo("desert"));
+            var expected = progression.TraitCards.Capture();
+            expected.purchasedStageIds = progression.WorldStages.Where(s => !s.initiallyUnlocked)
+                .Select(s => s.stableId).ToList();
+
+            yield return PressEquals();
+            Click("unlock_all_worlds");
+            Assert.That(root.transform.Find("CheatStatusSuccess").gameObject.activeSelf, Is.True);
+            Assert.That(progression.WorldStages.All(progression.IsStageUnlocked), Is.True);
+            Assert.That(space.InfoAnchor.GetComponent<Image>().sprite, Is.Not.EqualTo(lockIcon));
+            Assert.That(progression.SelectedWorldStage.stableId, Is.EqualTo("desert"));
+            string saved = PlayerPrefs.GetString(Key);
+            Click("unlock_all_worlds");
+            Assert.That(PlayerPrefs.GetString(Key), Is.EqualTo(saved));
+            Assert.That(JsonUtility.ToJson(progression.TraitCards.Capture()), Is.EqualTo(JsonUtility.ToJson(expected)));
+
+            yield return SceneManager.UnloadSceneAsync(scene);
+            yield return LoadMain();
+            Assert.That(progression.WorldStages.All(progression.IsStageUnlocked), Is.True);
+            Assert.That(progression.SelectedWorldStage.stableId, Is.EqualTo("desert"));
+            Assert.That(progression.BossPoints, Is.Zero);
+            Assert.That(progression.HighestBossStageCleared, Is.EqualTo(2));
+            Assert.That(progression.TryChooseStage(progression.WorldStages.Single(s => s.stableId == "space"), false), Is.True);
+        }
+
+        [UnityTest]
         public IEnumerator ClearAllBossesCannotOverrideAnActiveRaid()
         {
             var hunt = Find<HuntManager>();
@@ -419,7 +455,7 @@ namespace CursorHunter.App.Tests
             long experience = progression.ExperiencePoints;
             PlayerPrefs.SetString(Key, "{\"version\":999}");
             foreach (string id in new[] { "grant_currencies", "clear_currencies", "reset_research", "reset_relics", "reset_trait_cards", "increase_user_level", "grant_gold_trait_cards",
-                "master_all_research", "clear_all_bosses" })
+                "master_all_research", "clear_all_bosses", "unlock_all_worlds" })
             {
                 LogAssert.Expect(LogType.Warning, "Trait progression changed in memory but could not be saved.");
                 if (id == "reset_trait_cards")

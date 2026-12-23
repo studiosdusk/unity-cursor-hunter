@@ -1,0 +1,197 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: TraitCard_de
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: de
+  m_SharedData: {fileID: 11400000, guid: 7755855de6ad148448e4b5258aada6ad, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 363847680
+    m_Localized: "Gl\xFCcksw\xFCrfel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6491725824
+    m_Localized: "Am Kampfende f\xE4llt der W\xFCrfel. Bei einer {face} erh\xE4ltst
+      du {multiplier}\xD7 EP."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6495920128
+    m_Localized: Schatztruhe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6495920129
+    m_Localized: "Zu Beginn normaler K\xE4mpfe erscheinen mit {chance} % Chance Schatztruhen
+      (\xD7{count})."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6495920130
+    m_Localized: Adlerauge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6495920131
+    m_Localized: "Alle {interval} s steigt die Cursorreichweite mit {chance} % Chance
+      f\xFCr {duration} s um {bonus} %."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6495920132
+    m_Localized: Mehr EP!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6495920133
+    m_Localized: "+{bonus} % EP f\xFCr besiegte normale Monster."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4349660591284224
+    m_Localized: Kettenexplosion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4349660603867136
+    m_Localized: "Besiegte normale Monster explodieren mit einer Chance von {chance} % und schaden Monstern in der N\xE4he."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4673629387218944
+    m_Localized: Bombenmal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4673629399801856
+    m_Localized: "Markiert alle {interval} s ein Monster. Bei seinem Tod gibt es
+      eine gro\xDFfl\xE4chige Explosion."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4680084836311040
+    m_Localized: "Krit! Krit!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4680084840505344
+    m_Localized: '{chance} % der kritischen Treffer verursachen {multiplier}-fachen
+      Schaden.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5475564746956800
+    m_Localized: Endspurt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5475564776316928
+    m_Localized: In den letzten {seconds} s geben normale Monster {multiplier}-fache
+      Belohnungen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5479737580314624
+    m_Localized: Feuerzone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5479737584508928
+    m_Localized: "Feuerzonen zu Kampfbeginn (\xD7{count}). Monster darin erleiden fortlaufend Schaden."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5489259841576960
+    m_Localized: KABUMM!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5489259845771264
+    m_Localized: "Zu Kampfbeginn erscheinen bis zu {count} Bomben. Zerst\xF6re sie, um Monstern in der N\xE4he zu schaden. Begleiter ignorieren sie."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5799458825560064
+    m_Localized: Kreiskugeln
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5799458829754368
+    m_Localized: "Erzeugt Kugeln (\xD7{count}), die den Angriffsbereich des Cursors
+      umkreisen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5834101121605632
+    m_Localized: 777
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5834101129994240
+    m_Localized: "Zu Beginn eines normalen Kampfes steigt deine kritische Trefferchance mit {chance} % Wahrscheinlichkeit f\xFCr diesen Kampf auf {criticalChance} %."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6113779023601664
+    m_Localized: "Bossj\xE4ger"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6113779031990272
+    m_Localized: "In Bossk\xE4mpfen erh\xF6ht sich der Multiplikator f\xFCr kritischen Schaden um {bonus}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6124436003479552
+    m_Localized: Sparschwein
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6124436007673856
+    m_Localized: "Einmal pro normalem Kampf erh\xE4ltst du nach {kills} besiegten Monstern {bonus}% der bisher gesammelten Edelsteine als Bonus."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7999760450445312
+    m_Localized: Weitblick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7999764615389184
+    m_Localized: "Die Angriffsreichweite des Cursors steigt um {bonus} %."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985280
+    m_Localized: "Talentstufe \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985281
+    m_Localized: Talente aufdecken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985282
+    m_Localized: Alle Talente erhalten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985283
+    m_Localized: "Aufdecken\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985284
+    m_Localized: "Erhalten\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985285
+    m_Localized: "Neu ziehen \xB7 {0} \xFCbrig"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985286
+    m_Localized: 'Talente aufdecken
+
+      {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985287
+    m_Localized: Du hast alle Talente erhalten.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985288
+    m_Localized: "W\xE4hle eine Karte, um ihr Talent zu erhalten."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985289
+    m_Localized: Zu wenig Talentpunkte.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9838951605985290
+    m_Localized: Talente konnten nicht geladen oder gespeichert werden. Versuche
+      es erneut.
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

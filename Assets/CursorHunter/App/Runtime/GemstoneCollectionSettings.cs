@@ -72,7 +72,6 @@ namespace CursorHunter.App
         {
             [Range(0f, 1f)] public float volume = 0.22f;
             public Vector2 pitch = new Vector2(0.96f, 1.12f);
-            [Min(0.05f)] public float minimumInterval = 0.1f;
         }
         [Serializable] public sealed class BudgetOptions
         {

@@ -132,6 +132,7 @@ namespace CursorHunter.App.Tests
                     newTraitCards: new TraitCardProgressData { revealed = true,
                         candidateIds = new List<string> { chestId, "trait_card.lucky_settlement", "trait_card.expanding_focus" } }), Is.True);
                 LocalizationSettings.SelectedLocale = LocalizationSettings.AvailableLocales.GetLocale("ko");
+                yield return LocalizationSettings.InitializationOperation;
                 scene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
                     "Assets/CursorHunter/App/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
                 yield return null; yield return null;
@@ -147,6 +148,7 @@ namespace CursorHunter.App.Tests
                 string koTitle = koTable.GetEntry(chestId + ".title").Value;
                 for (int frame = 0; frame < 180 && (slot.DisplayedTitle != koTitle || !slot.DisplayedDescription.Contains("27.50%")); frame++) yield return null;
                 Assert.That(slot.DisplayedTitle, Is.EqualTo(koTitle));
+                Assert.That(slot.DisplayedDescription, Does.Contain("일반 전투"));
                 Assert.That(slot.DisplayedDescription, Does.Contain("27.50%"));
                 Assert.That(slot.DisplayedDescription, Does.Not.Contain("{chance}"));
                 Assert.That(slot.ShowsGold, Is.False);
@@ -154,6 +156,7 @@ namespace CursorHunter.App.Tests
                     .Single(card => card.CardId == "trait_card.expanding_focus").ShowsGold, Is.True);
 
                 LocalizationSettings.SelectedLocale = LocalizationSettings.AvailableLocales.GetLocale("en");
+                yield return LocalizationSettings.InitializationOperation;
                 var enTable = LocalizationSettings.StringDatabase.GetTable("TraitCard", LocalizationSettings.SelectedLocale);
                 string enTitle = enTable.GetEntry(chestId + ".title").Value;
                 string enDescription = TraitCardTextFormatter.Format(enTable.GetEntry(chestId + ".description").Value, chest.gameplay);
@@ -161,6 +164,7 @@ namespace CursorHunter.App.Tests
                     Regex.Replace(slot.DisplayedDescription, "</?(nobr|color[^>]*)>", "") != enDescription); frame++) yield return null;
                 Assert.That(slot.DisplayedTitle, Is.EqualTo(enTitle));
                 Assert.That(Regex.Replace(slot.DisplayedDescription, "</?(nobr|color[^>]*)>", ""), Is.EqualTo(enDescription));
+                Assert.That(slot.DisplayedDescription, Does.Contain("Normal battles"));
                 Assert.That(slot.DisplayedDescription, Does.Contain("<color=#"));
                 Assert.That(slot.DisplayedDescription, Does.Contain("27.50%"));
                 Assert.That(slot.DisplayedDescription, Does.Not.Contain("{count}"));
@@ -174,6 +178,8 @@ namespace CursorHunter.App.Tests
                     if (previous[i] == null) PlayerPrefs.DeleteKey(keys[i]); else PlayerPrefs.SetString(keys[i], previous[i]);
                 PlayerPrefs.Save();
             }
+            // Finish restoring the string tables before the next test loads Main.
+            yield return LocalizationSettings.InitializationOperation;
 #else
             yield return null;
 #endif

@@ -16,8 +16,26 @@ MonoBehaviour:
   bossId: boss.03
   displayName: 눈요정
   localizedNames:
+  - locale: de
+    text: Schneefee
   - locale: en
     text: Snow Fairy
+  - locale: es
+    text: Hada de nieve
+  - locale: fr
+    text: "F\xE9e des neiges"
+  - locale: it
+    text: Fata delle nevi
+  - locale: ja
+    text: "\u96EA\u306E\u5996\u7CBE"
+  - locale: pt-br
+    text: Fada da neve
+  - locale: ru
+    text: "\u0421\u043D\u0435\u0436\u043D\u0430\u044F \u0444\u0435\u044F"
+  - locale: zh-hans
+    text: "\u96EA\u7CBE\u7075"
+  - locale: zh-hant
+    text: "\u96EA\u7CBE\u9748"
   visualPrefab: {fileID: 2366199099267442288, guid: 8e35244d7f64461daee3c604a24c0b9c, type: 3}
   maxHealth: 3400
   moveSpeed: 0.7

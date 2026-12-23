@@ -1,0 +1,101 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Combat_de
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: de
+  m_SharedData: {fileID: 11400000, guid: d28f9760c70c6489ab57b718b92524a8, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 149938176
+    m_Localized: Aufgeben
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938177
+    m_Localized: MAX
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938178
+    m_Localized: Talentpunkte am Kampfende +{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938179
+    m_Localized: Auf Stufe {0} +{1} Talentpunkte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938180
+    m_Localized: "H\xF6chststufe erreicht"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938181
+    m_Localized: +{0} % EP in diesem Kampf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938182
+    m_Localized: "\u2212{0} % Monster-LP in diesem Kampf"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938183
+    m_Localized: "Gesamt {0}   Bossstufe {1} \xB7 {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938184
+    m_Localized: 'Restzeit {0} s
+
+      Besiegt {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938185
+    m_Localized: Granat +{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938186
+    m_Localized: Kampf abgebrochen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938187
+    m_Localized: Kampf beendet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938188
+    m_Localized: 'Zusatzbelohnungen '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938189
+    m_Localized: Kampfdauer {0} s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938190
+    m_Localized: Besiegte Monster {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938191
+    m_Localized: Granat +{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938192
+    m_Localized: Gesamtschaden {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938193
+    m_Localized: Alles zeigen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938194
+    m_Localized: Keine Belohnungen erhalten.
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

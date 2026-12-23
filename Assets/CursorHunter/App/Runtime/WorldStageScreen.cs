@@ -236,8 +236,9 @@ namespace CursorHunter.App
             if (scroll.Moving || !progression.IsStageUnlocked(card.Stage) || open == card) return;
             Dismiss();
             open = card;
-            RefreshInfo(card);
+            // LocalizedUiFont applies the selected font on enable, before we measure the text.
             tooltip.gameObject.SetActive(true);
+            RefreshInfo(card);
             var parent = (RectTransform)tooltip.parent;
             card.InfoAnchor.GetWorldCorners(anchorCorners);
             Vector2 min = parent.InverseTransformPoint(anchorCorners[0]);

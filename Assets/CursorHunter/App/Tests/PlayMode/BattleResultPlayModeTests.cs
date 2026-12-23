@@ -111,6 +111,23 @@ namespace CursorHunter.App.Tests
                 Label("Artifact_Canvas/ArtifactTitle").gameObject.SetActive(true);
                 app.ShowSettings();
                 yield return SettingsPanelPlayModeTests.WaitForLanguageField(row);
+                foreach (string code in GameLanguages.ReadSupported().Skip(2))
+                {
+                    SettingsPanelPlayModeTests.ChooseLanguage(row, code);
+                    yield return WaitFor(code);
+                    var heading = Label("Artifact_Canvas/ArtifactTitle");
+                    Assert.That(heading.text, Is.EqualTo(LocalizationCatalog.Get("relic.ui.title", "")), code);
+                    app.CloseSettings();
+                    yield return null;
+                    Assert.That(tab.isActiveAndEnabled, Is.True, code);
+                    Assert.That(tab.text, Is.EqualTo(LocalizationCatalog.Get("ui.menu.research", "")), code);
+                    Assert.That(tab.font, Is.SameAs(LocalizedTypography.GetFont(null)), code);
+                    Assert.That(heading.font, Is.SameAs(tab.font), code);
+                    tab.ForceMeshUpdate();
+                    Assert.That(tab.isTextTruncated, Is.False, code + " " + tab.text);
+                    app.ShowSettings();
+                    yield return SettingsPanelPlayModeTests.WaitForLanguageField(row);
+                }
                 SettingsPanelPlayModeTests.ChooseLanguage(row, "en");
                 yield return WaitFor("en");
                 Assert.That(Label("Artifact_Canvas/ArtifactTitle").text, Is.EqualTo("Relic Collection"));
@@ -547,6 +564,11 @@ namespace CursorHunter.App.Tests
                 Assert.That(Get<TMP_Text>(_view, "experienceLabel").text, Is.EqualTo("Experience Earned"));
 
                 LocalizationCatalog.SetLanguage("fr");
+                string french = LocalizationCatalog.Format("ui.result.boss.clear.title", "", 3);
+                Assert.That(french, Does.Contain("3").And.Contain("Victoire"));
+                yield return WaitFor(() => Get<TMP_Text>(_view, "title").text == french);
+
+                LocalizationCatalog.SetLanguage("nl");
                 yield return WaitFor(() => Get<TMP_Text>(_view, "title").text == "보스 3단계 · 토벌 성공");
 
                 LocalizationCatalog.SetLanguage("en");

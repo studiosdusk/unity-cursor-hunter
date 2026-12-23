@@ -15,5 +15,23 @@ MonoBehaviour:
   sourceFont: {fileID: 12800000, guid: 3ee8ce1b30ef4eb99633117ea94e0927, type: 3}
   fallbackFont: {fileID: 12800000, guid: cc4f0bd639844f7da54be1b06991b913, type: 3}
   numericFont: {fileID: 11400000, guid: c9f0ab9a170fa4c3596972aa1db04a9a, type: 2}
-  localeFonts: []
+  localeFonts:
+  - locale: ja
+    sourceFont: {fileID: 12800000, guid: 11f75a74385946db881011958076f5a6, type: 3}
+  - locale: zh-hans
+    sourceFont: {fileID: 12800000, guid: b39450bc05c84e25ba1f62c28708ba1d, type: 3}
+  - locale: zh-hant
+    sourceFont: {fileID: 12800000, guid: d89638237c11424da4c2ee2d4cac94a8, type: 3}
+  - locale: es
+    sourceFont: {fileID: 12800000, guid: ea5040cfa6384f309dd31256fcfcb176, type: 3}
+  - locale: fr
+    sourceFont: {fileID: 12800000, guid: ea5040cfa6384f309dd31256fcfcb176, type: 3}
+  - locale: de
+    sourceFont: {fileID: 12800000, guid: ea5040cfa6384f309dd31256fcfcb176, type: 3}
+  - locale: pt-br
+    sourceFont: {fileID: 12800000, guid: ea5040cfa6384f309dd31256fcfcb176, type: 3}
+  - locale: it
+    sourceFont: {fileID: 12800000, guid: ea5040cfa6384f309dd31256fcfcb176, type: 3}
+  - locale: ru
+    sourceFont: {fileID: 12800000, guid: ea5040cfa6384f309dd31256fcfcb176, type: 3}
   koreanUiFont: {fileID: 11400000, guid: 6f56c350ea67a447ca2ab60c5e70a292, type: 2}

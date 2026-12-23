@@ -32,8 +32,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6495920129
-    m_Localized: At the start of combat, there is a {chance}% chance to spawn {count}
-      treasure chest(s).
+    m_Localized: Normal battles have a {chance}% chance to start with {count} treasure
+      chest(s).
     m_Metadata:
       m_Items: []
   - m_Id: 6495920130

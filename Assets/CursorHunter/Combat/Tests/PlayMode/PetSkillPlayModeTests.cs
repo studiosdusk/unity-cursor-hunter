@@ -268,6 +268,54 @@ namespace CursorHunter.Combat.Tests
         }
 
         [UnityTest]
+        public IEnumerator PetSkipsIneligibleTargetsForBothHitSlotsButCursorStillHitsThem()
+        {
+            var spawn = Vector3.right * 30f;
+            CreateIsolatedPet(spawn);
+            SetSimultaneousHits(2);
+            var ignored = CreateTarget(spawn + Vector3.up * .75f, canBeAttackedByPets: false);
+            var primary = CreateTarget(spawn + Vector3.right);
+            var secondary = CreateTarget(spawn + Vector3.left * 1.5f);
+
+            yield return Tick(.01f);
+            Assert.That(CurrentTarget, Is.SameAs(primary), "The closest object is reserved for the player.");
+            yield return Tick(.2f);
+            Assert.That(primary.CurrentHealth, Is.EqualTo(primary.MaxHealth - 3L));
+            Assert.That(secondary.CurrentHealth, Is.EqualTo(secondary.MaxHealth - 3L),
+                "An ineligible target must not consume a secondary hit.");
+            Assert.That(_combat.TryApplyPetDamage(_combat.CurrentRunId, ignored, 1L), Is.False);
+            Assert.That(ignored.CurrentHealth, Is.EqualTo(ignored.MaxHealth));
+
+            var cursor = new GameObject("Cursor").AddComponent<CircleCollider2D>();
+            cursor.transform.SetParent(_combatRoot.transform, false);
+            cursor.transform.position = ignored.transform.position;
+            cursor.radius = .1f;
+            Assert.That(_combat.TryAttack(cursor, false), Is.True);
+            Assert.That(ignored.CurrentHealth, Is.LessThan(ignored.MaxHealth));
+        }
+
+        [UnityTest]
+        public IEnumerator ReusedTargetLosesItsPendingPetHitWhenNewDefinitionDisablesPetAttacks()
+        {
+            var spawn = Vector3.right * 30f;
+            CreateIsolatedPet(spawn);
+            var target = CreateTarget(spawn + Vector3.right);
+            yield return Tick(.01f);
+            Assert.That(_skill.State, Is.EqualTo(PetActionState.Windup));
+
+            target.Initialize(new SpawnSnapshot("reserved", "pet-test", 10L, 1f, 1, 80, 0L,
+                string.Empty, 0L, 0f, canBeAttackedByPets: false), _combat.CurrentRunId);
+            yield return Tick(.2f);
+            yield return Tick(1.2f);
+            Assert.That(CurrentTarget, Is.Null);
+            Assert.That(target.CurrentHealth, Is.EqualTo(target.MaxHealth));
+
+            target.Initialize(new SpawnSnapshot("normal", "pet-test", 10L, 1f, 1, 80, 0L), _combat.CurrentRunId);
+            yield return Tick(.12f);
+            Assert.That(CurrentTarget, Is.SameAs(target), "A pooled target must use the new definition's default.");
+        }
+
+        [UnityTest]
         public IEnumerator WalkingPetStartsInMeleeRangeAndHitsItsOriginalTargetAfterASmallStep()
         {
             Vector3 spawn = new Vector3(30f, 0f, 0f);
@@ -626,7 +674,8 @@ namespace CursorHunter.Combat.Tests
             }), Is.True);
         }
 
-        private MonsterCombatTarget CreateTarget(Vector3 position, float radius = 0.5f, long health = 1000L)
+        private MonsterCombatTarget CreateTarget(Vector3 position, float radius = 0.5f, long health = 1000L,
+            bool canBeAttackedByPets = true)
         {
             var root = new GameObject("Pet test enemy");
             root.transform.SetParent(_combatRoot.transform, false);
@@ -636,7 +685,7 @@ namespace CursorHunter.Combat.Tests
             hitArea.isTrigger = true;
             var target = root.AddComponent<MonsterCombatTarget>();
             target.Initialize(new SpawnSnapshot("pet-test", "pet-test", health,
-                1f, 1, 80, 0L), _combat.CurrentRunId);
+                1f, 1, 80, 0L, string.Empty, 0L, 0f, canBeAttackedByPets: canBeAttackedByPets), _combat.CurrentRunId);
             return target;
         }
 

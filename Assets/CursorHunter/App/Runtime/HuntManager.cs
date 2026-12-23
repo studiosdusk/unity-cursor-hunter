@@ -58,6 +58,8 @@ namespace CursorHunter.App
             public bool useSkyTints;
             public Color skyTint;
             public Color cloudTint;
+            [Tooltip("Assign a starfield material to replace the sky and hide the drifting clouds.")]
+            public Material starfieldMaterial;
         }
         [SerializeField] private WorldMapBinding[] worldMaps = Array.Empty<WorldMapBinding>();
         [SerializeField] private IsometricSkyBackdrop skyBackdrop;
@@ -478,9 +480,9 @@ namespace CursorHunter.App
             if (skyBackdrop != null)
             {
                 if (worldArea != null && worldBinding.useSkyTints)
-                    skyBackdrop.SetTints(worldBinding.skyTint, worldBinding.cloudTint);
+                    skyBackdrop.SetTints(worldBinding.skyTint, worldBinding.cloudTint, worldBinding.starfieldMaterial);
                 else
-                    skyBackdrop.ResetTints();
+                    skyBackdrop.ResetTints(worldBinding.starfieldMaterial);
             }
 
             _runUsesTraitScreen = connectTraitScreenToCombat;
@@ -1202,7 +1204,8 @@ namespace CursorHunter.App
                     authored.SpecialAbilityDurationSeconds,
                     authored.SpecialAbilityRadius,
                     authored.SpecialAbilityStrength,
-                    authored.ExperienceReward);
+                    authored.ExperienceReward,
+                    authored.CanBeAttackedByPets);
             }
 
             return authored;

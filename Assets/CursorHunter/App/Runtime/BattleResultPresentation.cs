@@ -652,21 +652,16 @@ namespace CursorHunter.App
             actions.interactable = true;
         }
 
-        private void OpenUpgrades()
-        {
-            if (!IsReady || _navigating || huntManager == null) return;
-            _navigating = true;
-            actions.interactable = false;
-            huntManager.ReturnToResearch();
-            if (IsVisible) RestoreActionsAfterRejectedNavigation();
-        }
+        private void OpenUpgrades() => uiRoot.Navigate(() => NavigateFromResult(false));
+        private void Retry() => uiRoot.Navigate(() => NavigateFromResult(true));
 
-        private void Retry()
+        private void NavigateFromResult(bool retry)
         {
             if (!IsReady || _navigating || huntManager == null) return;
             _navigating = true;
             actions.interactable = false;
-            huntManager.ContinueFromResult();
+            if (retry) huntManager.ContinueFromResult();
+            else huntManager.ReturnToResearch();
             // A rejected start keeps the result available instead of stranding the player.
             if (IsVisible) RestoreActionsAfterRejectedNavigation();
         }

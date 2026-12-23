@@ -74,10 +74,15 @@ namespace CursorHunter.App
             ResolutionPicker.CollectSizes(sizes, Screen.resolutions, monitor, current, fixedAspect);
             var recommended = sizes[0];
             Show(owner, true, sizes.Count, sizes.IndexOf(current), i => onChoose(sizes[i]));
+            var font = OptionFont(LocalizationCatalog.Language);
             for (int i = 0; i < sizes.Count; i++)
             {
                 var size = sizes[i];
                 var row = rows[i];
+                ApplyFont(row.Size, font);
+                ApplyFont(row.Aspect, font);
+                ApplyFont(row.Current, font);
+                ApplyFont(row.Recommended, font);
                 row.Size.text = $"{size.x} × {size.y}";
                 row.Aspect.text = ResolutionPicker.Aspect(size);
                 bool both = size == current && size == recommended;
@@ -96,19 +101,29 @@ namespace CursorHunter.App
         public void ShowLanguages(SettingsMenuRow owner, string[] codes, string[] names, string selected, Action<string> onChoose)
         {
             Show(owner, false, codes.Length, Array.IndexOf(codes, selected), i => onChoose(codes[i]));
-            var theme = LocalizedTypography.Settings;
             for (int i = 0; i < codes.Length; i++)
             {
                 var label = rows[i].Language;
                 label.text = names[i];
                 // Native language names must continue to render after switching to another script.
-                var source = theme.GetSourceFont(codes[i]);
-                if (source == theme.sourceFont) LocalizedTypography.ApplyKoreanTheme(label);
-                else
-                {
-                    label.font = LocalizedTypography.GetFont(source);
-                    LocalizedTypography.ApplyOutline(label);
-                }
+                ApplyFont(label, OptionFont(codes[i]));
+            }
+        }
+
+        private static TMP_FontAsset OptionFont(string code)
+        {
+            var theme = LocalizedTypography.Settings;
+            var source = theme.GetSourceFont(code);
+            return source == theme.sourceFont ? theme.koreanUiFont : LocalizedTypography.GetFont(source);
+        }
+
+        private static void ApplyFont(TMP_Text label, TMP_FontAsset font)
+        {
+            if (font == LocalizedTypography.Settings.koreanUiFont) LocalizedTypography.ApplyKoreanTheme(label);
+            else
+            {
+                label.font = font;
+                LocalizedTypography.ApplyOutline(label);
             }
         }
 

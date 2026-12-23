@@ -10,6 +10,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.Localization.Settings;
 using UnityEngine.Localization.Tables;
+using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -126,7 +127,7 @@ namespace CursorHunter.App
             FitMenu();
             var rest = settingsCard.localScale;
             settingsCard.localScale = rest * 0.92f;
-            settingsCard.DOScale(rest, 0.24f).SetEase(Ease.OutBack).SetUpdate(true);
+            settingsCard.DOScale(rest, 0.24f).SetEase(Ease.OutBack).SetUpdate(true).OnUpdate(dropdown.Fit);
         }
 
         private void OnRectTransformDimensionsChange()
@@ -138,7 +139,7 @@ namespace CursorHunter.App
         {
             Rect bounds = ((RectTransform)transform).rect;
             if (bounds.width < 1f || bounds.height < 1f) return;
-            float fit = Mathf.Min(1f, Mathf.Min(bounds.width / 1040f, bounds.height / 1000f));
+            float fit = Mathf.Min(1f, Mathf.Min(bounds.width / 1040f, bounds.height / 1080f));
             settingsCard.DOKill();
             settingsCard.localScale = Vector3.one * fit;
             dropdown.Fit();
@@ -297,6 +298,7 @@ namespace CursorHunter.App
 
             ApplyLocaleFont();
             foreach (var (label, key) in MenuLabels(code)) label.text = T(key);
+            fullscreen.FitToggleLabel();
             titleText.ForceMeshUpdate();
             mushroom.anchoredPosition = new Vector2(titleText.textBounds.max.x + 72f, 8f);
             RefreshDisplayControls();
@@ -305,18 +307,24 @@ namespace CursorHunter.App
 
             if (_nativeNames == null)
             {
-                // Cache each language's own name, independently of the current display locale.
+                // Request the independent name tables together so opening the menu
+                // never waits for a chain of one load per supported language.
                 var names = new string[_languages.Length];
+                var tables = new AsyncOperationHandle<StringTable>[names.Length];
                 for (int i = 0; i < names.Length; i++)
                 {
-                    string languageCode = _languages[i];
-                    string key = "settings.language.name." + languageCode;
-                    var locale = locales.GetLocale(languageCode);
-                    if (locale != null)
+                    var locale = locales.GetLocale(_languages[i]);
+                    if (locale != null) tables[i] = db.GetTableAsync(TableName, locale);
+                }
+                for (int i = 0; i < names.Length; i++)
+                {
+                    string key = "settings.language.name." + _languages[i];
+                    var table = tables[i];
+                    if (table.IsValid())
                     {
-                        var table = db.GetTableAsync(TableName, locale);
                         if (!table.IsDone) yield return table;
-                        if (table.IsValid()) names[i] = table.Result?.GetEntry(key)?.Value;
+                        if (table.IsValid() && table.Status == AsyncOperationStatus.Succeeded)
+                            names[i] = table.Result?.GetEntry(key)?.Value;
                     }
                     if (string.IsNullOrWhiteSpace(names[i])) names[i] = T(key);
                 }

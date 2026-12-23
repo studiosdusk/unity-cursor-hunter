@@ -1,0 +1,212 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Settings_pt-br
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: pt-br
+  m_SharedData: {fileID: 11400000, guid: bcc79f2708fa742ec8e4bd5801fbff2c, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 1366286336
+    m_Localized: "Op\xE7\xF5es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5304737792
+    m_Localized: Som
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932096
+    m_Localized: "M\xFAsica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932097
+    m_Localized: Efeitos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932098
+    m_Localized: Tela
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932099
+    m_Localized: "Resolu\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932100
+    m_Localized: Tela cheia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932101
+    m_Localized: Idioma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932102
+    m_Localized: "Escolher resolu\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932103
+    m_Localized: Escolher idioma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932104
+    m_Localized: "Para idiomas sem suporte, ser\xE1 usado o coreano."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932105
+    m_Localized: Sair do jogo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932106
+    m_Localized: Apagar dados
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932107
+    m_Localized: Sim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932108
+    m_Localized: "N\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932109
+    m_Localized: Sair do jogo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932110
+    m_Localized: Sair do jogo?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932111
+    m_Localized: Apagar dados
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932112
+    m_Localized: "Apagar todo o seu progresso?\nEsta a\xE7\xE3o n\xE3o pode ser desfeita."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932113
+    m_Localized: "Manter altera\xE7\xF5es?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932114
+    m_Localized: "Ao fim do prazo, as op\xE7\xF5es anteriores ser\xE3o restauradas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932115
+    m_Localized: Manter ({0} s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932116
+    m_Localized: Apagar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932117
+    m_Localized: Sair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932118
+    m_Localized: Cancelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932119
+    m_Localized: OK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932120
+    m_Localized: Falha ao apagar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932121
+    m_Localized: "N\xE3o foi poss\xEDvel apagar o progresso.\nVerifique os dados
+      salvos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932122
+    m_Localized: Coreano
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932123
+    m_Localized: "Ingl\xEAs"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932124
+    m_Localized: "Japon\xEAs"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932125
+    m_Localized: "Chin\xEAs simplificado"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932126
+    m_Localized: "Chin\xEAs tradicional"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932127
+    m_Localized: Espanhol
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932128
+    m_Localized: "Franc\xEAs"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932129
+    m_Localized: "Alem\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932130
+    m_Localized: "Portugu\xEAs (Brasil)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932131
+    m_Localized: Italiano
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932132
+    m_Localized: Russo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932133
+    m_Localized: "\xC1rabe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5308932134
+    m_Localized: Voltar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56234492289024
+    m_Localized: Modo de tela
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56244306960384
+    m_Localized: Janela
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56244306960385
+    m_Localized: Aplicar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56244306960386
+    m_Localized: Reverter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56244306960387
+    m_Localized: Recomendada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56244306960388
+    m_Localized: Atual
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

@@ -1,0 +1,165 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: WorldStage_pt-br
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: pt-br
+  m_SharedData: {fileID: 11400000, guid: c2ded118033c842c8ae7c6337aa966a6, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 418373632
+    m_Localized: Floresta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426762240
+    m_Localized: Campo de batalha da floresta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956544
+    m_Localized: Deserto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956545
+    m_Localized: Campo de batalha do deserto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956546
+    m_Localized: Inverno
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956547
+    m_Localized: Campo de batalha de inverno
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956548
+    m_Localized: Praia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956549
+    m_Localized: Campo de batalha da praia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956550
+    m_Localized: "Espa\xE7o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956551
+    m_Localized: Campo de batalha espacial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956552
+    m_Localized: Canteiro de obras
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956553
+    m_Localized: Campo de batalha em obras
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956554
+    m_Localized: Fases
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956555
+    m_Localized: "Fase escolhida \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956556
+    m_Localized: "EXP obtida  \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956557
+    m_Localized: "Vida dos monstros  \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956558
+    m_Localized: ???
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956559
+    m_Localized: ???
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956560
+    m_Localized: Desbloquear  {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956561
+    m_Localized: Faltam pontos de chefe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956562
+    m_Localized: Desbloqueie o mundo anterior primeiro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956563
+    m_Localized: Pontos de chefe  {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2389963694080
+    m_Localized: Iniciar batalha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2389976276992
+    m_Localized: "Incurs\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956565
+    m_Localized: "In\xEDcio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956566
+    m_Localized: Ajuda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956567
+    m_Localized: "Ganhe 1 ponto de chefe na primeira vit\xF3ria contra cada chefe.
+      Use os pontos para liberar os mundos em ordem. Para acessar o espa\xE7o, derrote
+      tamb\xE9m o chefe da fase 17."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430956568
+    m_Localized: "N\xE3o foi poss\xEDvel salvar. Tente de novo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16992860889088
+    m_Localized: '[Fase {0}]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5382585352970240
+    m_Localized: "Monstros por onda  \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5382585352970241
+    m_Localized: "Todas as gemas  \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5382585352970242
+    m_Localized: "Dano dos mascotes  \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5382585352970243
+    m_Localized: "Dano das habilidades  \xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5382585352970244
+    m_Localized: "20 \xB7 Requer eclos\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11913256506482688
+    m_Localized: "Sem efeitos"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

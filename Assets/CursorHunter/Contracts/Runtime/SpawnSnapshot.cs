@@ -14,7 +14,8 @@ namespace CursorHunter.Contracts
             float spawnIntervalSeconds,
             int packSize,
             int aliveLimit,
-            long garnetReward)
+            long garnetReward,
+            bool canBeAttackedByPets = true)
             : this(
                 monsterId,
                 prefabKey,
@@ -25,7 +26,8 @@ namespace CursorHunter.Contracts
                 garnetReward,
                 string.Empty,
                 0L,
-                0f)
+                0f,
+                canBeAttackedByPets: canBeAttackedByPets)
         {
         }
 
@@ -53,7 +55,8 @@ namespace CursorHunter.Contracts
             float specialAbilityDurationSeconds = 1f,
             float specialAbilityRadius = 3f,
             float specialAbilityStrength = 0.3f,
-            long experienceReward = 0L)
+            long experienceReward = 0L,
+            bool canBeAttackedByPets = true)
         {
             MonsterId = monsterId ?? string.Empty;
             PrefabKey = prefabKey ?? string.Empty;
@@ -87,6 +90,7 @@ namespace CursorHunter.Contracts
                 : 3f;
             SpecialAbilityStrength = SanitizeUnit(specialAbilityStrength);
             ExperienceReward = Math.Max(0L, experienceReward);
+            CanBeAttackedByPets = canBeAttackedByPets;
         }
 
         public string MonsterId { get; }
@@ -113,6 +117,7 @@ namespace CursorHunter.Contracts
         public float SpecialAbilityRadius { get; }
         public float SpecialAbilityStrength { get; }
         public long ExperienceReward { get; }
+        public bool CanBeAttackedByPets { get; }
 
         /// <summary>Applies resolved research balance while preserving the species' presentation and abilities.</summary>
         public SpawnSnapshot WithCombatBalance(MonsterCombatSnapshot balance)
@@ -125,7 +130,7 @@ namespace CursorHunter.Contracts
                 chance, BehaviorType, MovementMode, MoveSpeed, VisualScale, HitAreaWidth,
                 HitAreaHeight, OrbitRadius, OrbitAngularSpeedDegrees, SpecialAbility,
                 SpecialAbilityIntervalSeconds, SpecialAbilityDurationSeconds,
-                SpecialAbilityRadius, SpecialAbilityStrength, ExperienceReward);
+                SpecialAbilityRadius, SpecialAbilityStrength, ExperienceReward, CanBeAttackedByPets);
         }
 
         public SpawnSnapshot WithSpawnInterval(float spawnIntervalSeconds)
@@ -143,7 +148,7 @@ namespace CursorHunter.Contracts
                 VisualScale, HitAreaWidth, HitAreaHeight, OrbitRadius,
                 OrbitAngularSpeedDegrees, SpecialAbility,
                 SpecialAbilityIntervalSeconds, SpecialAbilityDurationSeconds,
-                SpecialAbilityRadius, SpecialAbilityStrength, ExperienceReward);
+                SpecialAbilityRadius, SpecialAbilityStrength, ExperienceReward, CanBeAttackedByPets);
         }
 
         public bool IsValid =>

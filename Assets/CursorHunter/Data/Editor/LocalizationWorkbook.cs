@@ -7,6 +7,7 @@ using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
 using UnityEditor;
+using UnityEditor.AddressableAssets;
 using UnityEditor.Localization;
 using UnityEngine;
 using UnityEngine.Localization;
@@ -54,6 +55,7 @@ namespace CursorHunter.Data.Editor
                 locales.Add(EnsureLocale(folder, code, ko));
             var collection = LocalizationEditorSettings.GetStringTableCollection(tableName) ??
                 LocalizationEditorSettings.CreateStringTableCollection(tableName, folder, locales);
+            var addressables = AddressableAssetSettingsDefaultObject.Settings;
             int previousKeyCount = collection.SharedData.Entries.Count;
             int previousTableCount = collection.StringTables.Count;
             foreach (Locale locale in locales)
@@ -77,8 +79,12 @@ namespace CursorHunter.Data.Editor
                     modified = true;
                 }
                 if (modified) EditorUtility.SetDirty(table);
+                // A saved table can outlive an unsaved group entry after an editor restart.
+                var guid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(table));
+                if (addressables.FindAssetEntry(guid) == null) collection.RefreshAddressables();
                 if (!LocalizationEditorSettings.GetPreloadTableFlag(table))
                     LocalizationEditorSettings.SetPreloadTableFlag(table, true);
+                AssetDatabase.SaveAssetIfDirty(addressables.FindAssetEntry(guid).parentGroup);
             }
             // A removed language column must not leave old translations in generated tables.
             var importedLocales = new HashSet<string>(locales.Select(x => x.Identifier.Code), StringComparer.OrdinalIgnoreCase);
@@ -102,6 +108,7 @@ namespace CursorHunter.Data.Editor
                 if (table != null) AssetDatabase.SaveAssetIfDirty(table);
             AssetDatabase.SaveAssetIfDirty(collection.SharedData);
             AssetDatabase.SaveAssetIfDirty(collection);
+            AssetDatabase.SaveAssetIfDirty(addressables);
         }
         private static Locale EnsureLocale(string folder, string code, Locale fallback)
         {

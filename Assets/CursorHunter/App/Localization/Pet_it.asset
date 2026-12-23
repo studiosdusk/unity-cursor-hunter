@@ -1,0 +1,128 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Pet_it
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: it
+  m_SharedData: {fileID: 11400000, guid: 1a63deaca24424bdbaca32d47f8b47af, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 166715392
+    m_Localized: Draghetto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715393
+    m_Localized: Coniglietto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715394
+    m_Localized: Fuoco
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715395
+    m_Localized: Mano
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715396
+    m_Localized: Fenice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715397
+    m_Localized: Mietitore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715398
+    m_Localized: Grimorio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715399
+    m_Localized: Compagni
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715400
+    m_Localized: Nuovo compagno!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715401
+    m_Localized: Statistiche compagno
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715402
+    m_Localized: Attacco
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715403
+    m_Localized: "Velocit\xE0 d\u2019attacco"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715404
+    m_Localized: Ogni {0} s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715405
+    m_Localized: "Rompi l\u2019uovo sul campo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715406
+    m_Localized: Completa tutte le ricerche normali
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715407
+    m_Localized: "Vedi ricerca dell\u2019uovo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715408
+    m_Localized: Gemme insufficienti
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289984
+    m_Localized: Doma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166715410
+    m_Localized: "Ricerca dell\u2019uovo di drago"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289985
+    m_Localized: Bersagli
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289986
+    m_Localized: "Velocit\xE0 di movimento"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289987
+    m_Localized: "Rompi l\u2019uovo nella prossima battaglia normale per far nascere
+      il draghetto."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289988
+    m_Localized: Prezzo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289989
+    m_Localized: Creato da
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289990
+    m_Localized: Grazie per aver vissuto questa avventura con noi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 686907301289991
+    m_Localized: Uovo di drago
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

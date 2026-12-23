@@ -1,0 +1,99 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Combat_fr
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: fr
+  m_SharedData: {fileID: 11400000, guid: d28f9760c70c6489ab57b718b92524a8, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 149938176
+    m_Localized: Abandonner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938177
+    m_Localized: MAX
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938178
+    m_Localized: Points de talent en fin de combat +{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938179
+    m_Localized: Au niveau {0}, points de talent +{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938180
+    m_Localized: Niveau maximal atteint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938181
+    m_Localized: "+{0} % d\u2019EXP pour ce combat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938182
+    m_Localized: "\u2212{0} % de PV des monstres pour ce combat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938183
+    m_Localized: "Total {0}   Boss niv. {1} \xB7 {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938184
+    m_Localized: "Temps restant {0} s\n\xC9liminations {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938185
+    m_Localized: Grenat +{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938186
+    m_Localized: Combat interrompu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938187
+    m_Localized: "Combat termin\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938188
+    m_Localized: "R\xE9compenses bonus "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938189
+    m_Localized: "Dur\xE9e du combat {0} s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938190
+    m_Localized: Monstres vaincus {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938191
+    m_Localized: Grenat +{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938192
+    m_Localized: "D\xE9g\xE2ts totaux {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938193
+    m_Localized: Tout afficher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938194
+    m_Localized: Aucun gain.
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

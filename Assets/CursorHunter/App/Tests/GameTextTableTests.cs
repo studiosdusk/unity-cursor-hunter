@@ -16,6 +16,8 @@ namespace CursorHunter.App.Tests
         public void PublishedTablesHaveNoMissingEntriesOrDuplicateKeys()
         {
             var published = GameLanguages.ReadSupported();
+            Assert.That(published, Is.EqualTo(new[]
+                { "ko", "en", "ja", "zh-hans", "zh-hant", "es", "fr", "de", "pt-br", "it", "ru" }));
             var seen = new HashSet<string>();
             foreach (string feature in new[] { "Settings", "Common", "Pet", "Combat", "Info", "BossNames",
                          "ResultUI", "Research", "WorldStage", "Tutorial", "TraitCard", "Relic" })
@@ -29,11 +31,13 @@ namespace CursorHunter.App.Tests
                 {
                     var table = collection.GetTable(new LocaleIdentifier(code)) as StringTable;
                     Assert.That(table, Is.Not.Null, feature + " " + code);
+                    Assert.That(LocaleCode.Normalize(table.LocaleIdentifier.Code), Is.EqualTo(code), feature);
+                    Assert.That(LocalizationEditorSettings.GetPreloadTableFlag(table), Is.True, feature + " " + code);
                     foreach (var row in collection.SharedData.Entries)
                     {
                         var text = table.GetEntry(row.Id)?.Value;
                         Assert.That(string.IsNullOrWhiteSpace(text), Is.False, row.Key + " " + code);
-                        if (code == "en") Assert.That(text, Does.Not.Match("[가-힣]"), row.Key);
+                        if (code != "ko") Assert.That(text, Does.Not.Match("[가-힣]"), row.Key + " " + code);
                     }
                 }
             }

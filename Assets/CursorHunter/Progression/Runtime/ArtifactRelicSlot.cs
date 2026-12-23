@@ -1,3 +1,4 @@
+using CursorHunter.Data;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
@@ -87,7 +88,7 @@ namespace CursorHunter.Progression
                 lockIcon.SetActive(!owned);
             if (newBadge != null)
             {
-                newBadge.text = CursorHunter.Data.LocalizationCatalog.Get("relic.ui.new", "NEW");
+                if (owned && isNew) LocalizedTmpLabel.Attach(newBadge, "relic.ui.new", "NEW");
                 newBadge.gameObject.SetActive(owned && isNew);
             }
             if (_frame != null)

@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: "\uBCF4\uBB3C\uC0C1\uC790"
   prefabKey: trait/treasure_chest
   visualPrefab: {fileID: 1495144199231011915, guid: a0ade0acd5924406cbf6e6f5f0beb823, type: 3}
+  canBeAttackedByPets: 0
   baseStats:
     maxHealth: 10
     spawnIntervalSeconds: 1

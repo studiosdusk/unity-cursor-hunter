@@ -1,0 +1,257 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Info_it
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: it
+  m_SharedData: {fileID: 11400000, guid: d2621eb70e23d4af1bda0952535709e2, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 149938176
+    m_Localized: Dati di gioco
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938177
+    m_Localized: Chiudi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938178
+    m_Localized: Impossibile caricare i dati
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938179
+    m_Localized: Statistiche e sblocchi attuali. Le chiavi e gli ID corrispondono
+      ai dati di gioco.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938180
+    m_Localized: "Statistiche all\u2019inizio della battaglia. Le chiavi e gli ID
+      corrispondono ai dati di gioco."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938181
+    m_Localized: Copia JSON battaglia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938182
+    m_Localized: Copia tutto in JSON
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938183
+    m_Localized: Versioni
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938184
+    m_Localized: Schema dati
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938185
+    m_Localized: Versione bilanciamento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938186
+    m_Localized: Statistiche giocatore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938187
+    m_Localized: "Potenza d\u2019attacco"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938188
+    m_Localized: "Portata d\u2019attacco"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938189
+    m_Localized: "Intervallo d\u2019attacco"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938190
+    m_Localized: Prob. di critico
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938191
+    m_Localized: Moltiplicatore danni ai boss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938192
+    m_Localized: Durata sul campo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938193
+    m_Localized: Regole di combattimento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938194
+    m_Localized: Moltiplicatore danni critici
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938195
+    m_Localized: Limite mostri
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938196
+    m_Localized: Limite per tipo di mostro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938197
+    m_Localized: Durata incursione
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938198
+    m_Localized: "Saldo e disponibilit\xE0 gemme"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938199
+    m_Localized: "Disponibilit\xE0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938200
+    m_Localized: Saldo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938201
+    m_Localized: Mostri
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938202
+    m_Localized: Stato di sblocco
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938203
+    m_Localized: "Quantit\xE0 per ondata"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938204
+    m_Localized: Vita
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938205
+    m_Localized: Intervallo di comparsa (s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938206
+    m_Localized: Granati per uccisione
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938207
+    m_Localized: Valuta del bottino
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938208
+    m_Localized: "Quantit\xE0 di bottino"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938209
+    m_Localized: Prob. di bottino (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938210
+    m_Localized: "Abilit\xE0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938211
+    m_Localized: "Abilit\xE0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938212
+    m_Localized: Effetti e ottenimento reliquie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938213
+    m_Localized: Possesso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938214
+    m_Localized: Prob. base alla comparsa (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938215
+    m_Localized: ID effetto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938216
+    m_Localized: Valore effetto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938217
+    m_Localized: Valore secondario
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938218
+    m_Localized: Progressi ricerca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938219
+    m_Localized: Nessuno
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938220
+    m_Localized: "S\xEC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938221
+    m_Localized: No
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938222
+    m_Localized: Categoria
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938223
+    m_Localized: Elemento (chiave)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938224
+    m_Localized: Valore attuale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938225
+    m_Localized: Sbloccato
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938226
+    m_Localized: Bloccato
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938227
+    m_Localized: In possesso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938228
+    m_Localized: Non ottenuta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149938229
+    m_Localized: '{0}  |  {1}  |  Richiede {2}  |  Effetto {3}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733722890240
+    m_Localized: Predefinito
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733735473152
+    m_Localized: "Gratis in prova \xB7 Costo normale {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733735473153
+    m_Localized: Costo {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1733735473154
+    m_Localized: '{0} (saldo {1})'
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []
