@@ -79,6 +79,7 @@ namespace CursorHunter.App.Tests
             try
             {
                 PlayerPrefs.DeleteKey(key);
+                VisitedTabProfile.Seed();
                 scene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
                     "Assets/CursorHunter/App/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
                 yield return null; yield return null;
@@ -99,6 +100,7 @@ namespace CursorHunter.App.Tests
                     (action: (System.Action)menu.ShowResearch, id: "research", name: "연구"),
                     (action: (System.Action)menu.ShowRelics, id: "relic", name: "유물"),
                     (action: (System.Action)menu.ShowTalents, id: "trait", name: "특성"),
+                    (action: (System.Action)menu.ShowPets, id: "pet", name: "펫"),
                     (action: (System.Action)menu.ShowWorld, id: "stage", name: "스테이지")
                 };
                 foreach (var item in cases)
@@ -194,6 +196,7 @@ namespace CursorHunter.App.Tests
                 PlayerPrefs.DeleteKey(key);
                 Assert.That(TraitProgressionStore.Save(1500, new long[] { 1500, 0, 0, 0, 0, 0 },
                     new string[0], new Dictionary<string, int>(), new Dictionary<string, string>()), Is.True);
+                VisitedTabProfile.Seed(ProgressionTab.World);
                 scene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
                     "Assets/CursorHunter/App/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
                 yield return null;
@@ -391,6 +394,7 @@ namespace CursorHunter.App.Tests
             string previous = PlayerPrefs.GetString(key), backup = PlayerPrefs.GetString(backupKey);
             Assert.That(TraitProgressionStore.Save(1500, new long[] { 1500, 0, 0, 0, 0, 0 },
                 new string[0], new Dictionary<string, int>(), new Dictionary<string, string>()), Is.True);
+            VisitedTabProfile.Seed();
             var scene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
                 "Assets/CursorHunter/App/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
             try

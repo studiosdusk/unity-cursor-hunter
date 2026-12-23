@@ -33,6 +33,8 @@ namespace CursorHunter.App.Tests
             _timeScale = Time.timeScale;
             _originalProfile = PlayerPrefs.HasKey(ProfileKey) ? PlayerPrefs.GetString(ProfileKey) : null;
 #if UNITY_EDITOR
+            PlayerPrefs.DeleteKey(ProfileKey);
+            VisitedTabProfile.Seed();
             _scene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
                 "Assets/CursorHunter/App/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
 #endif
@@ -83,8 +85,10 @@ namespace CursorHunter.App.Tests
             }
             IEnumerator WaitFor(string code)
             {
-                for (int i = 0; i < 180 && (LocalizationCatalog.Language != code ||
-                    PlayerPrefs.GetString(preference) != code); i++) yield return null;
+                // Batch mode can render hundreds of frames while the locale tables are still loading.
+                float deadline = Time.realtimeSinceStartup + 10f;
+                while (Time.realtimeSinceStartup < deadline && (LocalizationCatalog.Language != code ||
+                    PlayerPrefs.GetString(preference) != code)) yield return null;
                 yield return null;
                 Assert.That(LocalizationCatalog.Language, Is.EqualTo(code));
                 Assert.That(LocalizationSettings.SelectedLocale.Identifier.Code, Is.EqualTo(code));

@@ -82,6 +82,16 @@ MonoBehaviour:
       Affronta mostri e boss nel mondo scelto.'
     m_Metadata:
       m_Items: []
+  - m_Id: 7209773391929344
+    m_Localized: Compagni
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7209773404512256
+    m_Localized: "Usa le gemme per reclutare i compagni in ordine.\n\nUsa le frecce
+      per scegliere uno dei tuoi compagni. Combatter\xE0 al tuo fianco nella prossima
+      battaglia."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

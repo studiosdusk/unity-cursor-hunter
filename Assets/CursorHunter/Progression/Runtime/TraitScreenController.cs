@@ -1429,6 +1429,7 @@ namespace CursorHunter.Progression
             InitializeGemstoneBalances();
             InitializePurchasedState();
             LoadSavedProgress();
+            _unlockedTabs = ResolveUnlockedTabs(_newTraitCardData);
         }
 
         /// <summary>
@@ -1546,6 +1547,8 @@ namespace CursorHunter.Progression
             _profileLoadStatus = TraitProgressionStore.Load(out var data);
             if (_profileLoadStatus != ProgressionLoadStatus.Loaded) return;
 
+            _unlockedTabs |= data.unlockedTabs;
+            _seenTabGuides = data.seenTabGuides;
             _researchRanks.Clear();
             ownedPets.Clear();
             if (data.ownedPets != null) ownedPets.UnionWith(data.ownedPets);
@@ -1753,11 +1756,23 @@ namespace CursorHunter.Progression
         {
             if (_retiredProfile || IsProfileLoadBlocked) return false;
             MenuStateRevision++;
+            var tabs = ResolveUnlockedTabs(cardStateOverride ?? _newTraitCardData);
             // Preview sessions can change their in-memory profile without writing the player's save.
-            if (!loadSavedProgress || _document?.progression.savedProgressPolicy == "fileOnly") return true;
-            bool saved = TraitProgressionStore.Save(CaptureProgressionSnapshot(cardStateOverride));
-            if (saved) _pendingResearchLayoutSave = false;
-            if (!saved)
+            if (!loadSavedProgress || _document?.progression.savedProgressPolicy == "fileOnly")
+            {
+                _unlockedTabs = tabs;
+                return true;
+            }
+            var snapshot = CaptureProgressionSnapshot(cardStateOverride);
+            snapshot.unlockedTabs = tabs;
+            snapshot.seenTabGuides = _seenTabGuides;
+            bool saved = TraitProgressionStore.Save(snapshot);
+            if (saved)
+            {
+                _unlockedTabs = snapshot.unlockedTabs;
+                _pendingResearchLayoutSave = false;
+            }
+            else
             {
                 Debug.LogWarning(
                     "Trait progression changed in memory but could not be saved.",

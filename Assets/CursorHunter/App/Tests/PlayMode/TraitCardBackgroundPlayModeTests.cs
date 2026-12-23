@@ -22,6 +22,7 @@ namespace CursorHunter.App.Tests
             string backupKey = key + ".before-v6";
             bool existed = PlayerPrefs.HasKey(key), backupExisted = PlayerPrefs.HasKey(backupKey);
             string previous = PlayerPrefs.GetString(key), backup = PlayerPrefs.GetString(backupKey);
+            VisitedTabProfile.Seed();
             var scene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
                 "Assets/CursorHunter/App/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
             try

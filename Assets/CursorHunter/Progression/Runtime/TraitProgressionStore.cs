@@ -54,6 +54,8 @@ namespace CursorHunter.Progression
         {
             // Missing version must stay invalid when deserializing an incomplete save.
             public int version;
+            public ProgressionTab unlockedTabs;
+            public ProgressionTab seenTabGuides;
             public long garnetBalance;
             public List<long> gemstoneBalances = new List<long>();
             public List<string> purchasedNodeIds = new List<string>();
@@ -399,6 +401,8 @@ namespace CursorHunter.Progression
                 if (hadPreviousSave)
                 {
                     if (ReadProfile(previousJson, out SaveData previous) != ProgressionLoadStatus.Loaded) return false;
+                    snapshot.unlockedTabs |= previous.unlockedTabs;
+                    snapshot.seenTabGuides |= previous.seenTabGuides;
                     // Older callers must not erase the new draft when saving unrelated progress.
                     if (!snapshot.hasNewTraitCardProgress && previous.hasNewTraitCardProgress)
                     {

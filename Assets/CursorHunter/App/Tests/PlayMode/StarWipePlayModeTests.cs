@@ -17,6 +17,7 @@ namespace CursorHunter.App.Tests
         [UnityTest]
         public IEnumerator TabsAndCombatReuseOneWipeAndSkipOverlays()
         {
+            using var profile = new VisitedTabProfile();
             yield return SceneManager.LoadSceneAsync(Main, LoadSceneMode.Additive);
             var scene = SceneManager.GetSceneByPath(Main);
             float scale = Time.timeScale;
@@ -106,6 +107,7 @@ namespace CursorHunter.App.Tests
         public IEnumerator PointerReleaseRevealsTheNextPageFromTheClick()
         {
             if (Application.isBatchMode) Assert.Ignore("Needs a rendered Game view for the outgoing frame.");
+            using var profile = new VisitedTabProfile();
             var background = InputSystem.settings.backgroundBehavior;
             var editor = InputSystem.settings.editorInputBehaviorInPlayMode;
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;

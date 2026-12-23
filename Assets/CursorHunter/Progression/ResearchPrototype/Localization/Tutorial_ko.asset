@@ -84,6 +84,17 @@ MonoBehaviour:
       \uC804\uD22C\uC640 \uBCF4\uC2A4 \uC804\uD22C\uB97C \uC9C4\uD589\uD569\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
+  - m_Id: 7209773391929344
+    m_Localized: "\uD3AB"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7209773404512256
+    m_Localized: "\uC82C\uC2A4\uD1A4\uC73C\uB85C \uD3AB\uC744 \uCC28\uB840\uB85C
+      \uC601\uC785\uD558\uC138\uC694.\n\n\uD654\uC0B4\uD45C\uB85C \uBCF4\uC720\uD55C
+      \uD3AB\uC744 \uC120\uD0DD\uD558\uBA74 \uB2E4\uC74C \uC804\uD22C\uC5D0\uC11C
+      \uD568\uAED8 \uC2F8\uC6C1\uB2C8\uB2E4."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -40,6 +40,7 @@ namespace CursorHunter.App.Tests
                 Assert.That(TraitProgressionStore.Save(25, new long[] { 25 }, new string[0], null, null,
                     newTraitCards: new TraitCardProgressData { ownedIds = new List<string>(Ids) }), Is.True);
                 LocalizationSettings.SelectedLocale = LocalizationSettings.AvailableLocales.GetLocale("ko");
+                VisitedTabProfile.Seed(ProgressionTab.Traits);
                 scene = LoadMain(); yield return null; yield return null;
                 var ui = Find<ProgressionTopMenu>(scene);
                 ui.ShowTalents(); yield return null;
@@ -192,6 +193,7 @@ namespace CursorHunter.App.Tests
                 foreach (string key in keys) PlayerPrefs.DeleteKey(key);
                 Assert.That(TraitProgressionStore.Save(25, new long[] { 25 }, new string[0], null, null,
                     newTraitCards: new TraitCardProgressData { ownedIds = new List<string> { Ids[0] } }), Is.True);
+                VisitedTabProfile.Seed(ProgressionTab.Traits);
                 scene = LoadMain(); yield return null; yield return null;
                 var menu = Find<ProgressionTopMenu>(scene);
                 menu.ShowTalents(); yield return null;
@@ -252,6 +254,7 @@ namespace CursorHunter.App.Tests
                 foreach (string key in keys) PlayerPrefs.DeleteKey(key);
                 Assert.That(TraitProgressionStore.Save(25, new long[] { 25 }, new string[0], null, null,
                     newTraitCards: new TraitCardProgressData { points = 1 }), Is.True);
+                VisitedTabProfile.Seed(ProgressionTab.Traits);
                 scene = LoadMain(); yield return null; yield return null;
                 Find<ProgressionTopMenu>(scene).ShowTalents(); yield return null;
                 var canvas = Find<TraitCardCanvas>(scene);

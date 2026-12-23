@@ -78,6 +78,15 @@ MonoBehaviour:
       monstruos y jefes."
     m_Metadata:
       m_Items: []
+  - m_Id: 7209773391929344
+    m_Localized: Mascotas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7209773404512256
+    m_Localized: "Usa gemas para reclutar mascotas en orden.\n\nUsa las flechas para
+      elegir una de tus mascotas. Luchar\xE1 a tu lado en la pr\xF3xima batalla."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

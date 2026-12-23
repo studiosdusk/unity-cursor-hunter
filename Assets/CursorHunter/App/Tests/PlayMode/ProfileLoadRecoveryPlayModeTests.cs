@@ -120,6 +120,7 @@ namespace CursorHunter.App.Tests
         public IEnumerator PreparingCardsInAnUnsavedPreviewPreservesThePlayerProfile()
         {
             PlayerPrefs.SetString(SaveKey, ValidProfile);
+            VisitedTabProfile.Seed(ProgressionTab.Traits);
             yield return LoadMain();
             string original = PlayerPrefs.GetString(SaveKey);
             typeof(TraitScreenController).GetField("loadSavedProgress", BindingFlags.Instance | BindingFlags.NonPublic)

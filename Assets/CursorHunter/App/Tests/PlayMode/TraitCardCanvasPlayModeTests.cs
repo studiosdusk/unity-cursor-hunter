@@ -41,6 +41,7 @@ namespace CursorHunter.App.Tests
                     newTraitCards: new TraitCardProgressData { points = 1, candidateIds = new List<string> {
                         id, "trait_card.expanding_focus", "trait_card.hunting_wisdom" } }), Is.True);
                 LocalizationSettings.SelectedLocale = LocalizationSettings.AvailableLocales.GetLocale("ko");
+                VisitedTabProfile.Seed(ProgressionTab.Traits);
                 scene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
                     "Assets/CursorHunter/App/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
                 yield return null; yield return null;
@@ -133,6 +134,7 @@ namespace CursorHunter.App.Tests
                         candidateIds = new List<string> { chestId, "trait_card.lucky_settlement", "trait_card.expanding_focus" } }), Is.True);
                 LocalizationSettings.SelectedLocale = LocalizationSettings.AvailableLocales.GetLocale("ko");
                 yield return LocalizationSettings.InitializationOperation;
+                VisitedTabProfile.Seed(ProgressionTab.Traits);
                 scene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
                     "Assets/CursorHunter/App/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
                 yield return null; yield return null;
@@ -203,6 +205,7 @@ namespace CursorHunter.App.Tests
                 foreach (string key in keys) PlayerPrefs.DeleteKey(key);
                 Assert.That(TraitProgressionStore.Save(25, new long[] { 25 }, new string[0], null, null,
                     newTraitCards: new TraitCardProgressData { points = 1 }), Is.True);
+                VisitedTabProfile.Seed(ProgressionTab.Traits);
                 scene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
                     "Assets/CursorHunter/App/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
                 yield return null; yield return null;
@@ -280,6 +283,7 @@ namespace CursorHunter.App.Tests
             string[] keys = { Key, Key + ".before-v6", Key + ".before-v12" };
             var previous = keys.Select(key => PlayerPrefs.HasKey(key) ? PlayerPrefs.GetString(key) : null).ToArray();
             foreach (string key in keys) PlayerPrefs.DeleteKey(key);
+            VisitedTabProfile.Seed(ProgressionTab.Traits);
             var scene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
                 "Assets/CursorHunter/App/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
             float oldTimeScale = Time.timeScale;
@@ -511,6 +515,7 @@ namespace CursorHunter.App.Tests
                 foreach (string key in keys) PlayerPrefs.DeleteKey(key);
                 Assert.That(TraitProgressionStore.Save(25, new long[] { 25 }, new string[0], null, null,
                     newTraitCards: new TraitCardProgressData { points = 1 }), Is.True);
+                VisitedTabProfile.Seed(ProgressionTab.Traits);
                 scene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
                     "Assets/CursorHunter/App/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
                 yield return null; yield return null;
@@ -616,6 +621,7 @@ namespace CursorHunter.App.Tests
                 Assert.That(TraitProgressionStore.Save(25, new long[] { 25 }, new string[0], null, null,
                     newTraitCards: new TraitCardProgressData { points = 1, candidateIds = new List<string> {
                         "trait_card.farsight", "trait_card.expanding_focus", "trait_card.hunting_wisdom" } }), Is.True);
+                VisitedTabProfile.Seed(ProgressionTab.Traits);
                 scene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
                     "Assets/CursorHunter/App/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
                 yield return null; yield return null;
@@ -777,6 +783,7 @@ namespace CursorHunter.App.Tests
                 var draft = new TraitCardProgressData { points = 100, revealed = true,
                     candidateIds = ids.Take(3).ToList(), ownedIds = ids.Skip(3).ToList() };
                 Assert.That(TraitProgressionStore.Save(0, null, null, null, null, newTraitCards: draft), Is.True);
+                VisitedTabProfile.Seed(ProgressionTab.Traits);
                 scene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
                     "Assets/CursorHunter/App/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
                 yield return null; yield return null;
@@ -825,6 +832,7 @@ namespace CursorHunter.App.Tests
                 foreach (string key in keys) PlayerPrefs.DeleteKey(key);
                 Assert.That(TraitProgressionStore.Save(25, new long[] { 25 }, new string[0], null, null,
                     newTraitCards: new TraitCardProgressData { points = 1 }), Is.True);
+                VisitedTabProfile.Seed(ProgressionTab.Traits);
                 scene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
                     "Assets/CursorHunter/App/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
                 yield return null; yield return null;

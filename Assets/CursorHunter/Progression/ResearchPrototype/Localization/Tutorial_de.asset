@@ -71,6 +71,16 @@ MonoBehaviour:
       Monster und Bosse."
     m_Metadata:
       m_Items: []
+  - m_Id: 7209773391929344
+    m_Localized: Begleiter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7209773404512256
+    m_Localized: "Wirb die Begleiter der Reihe nach mit Edelsteinen an.\n\nW\xE4hle
+      mit den Pfeilen einen deiner Begleiter aus. Er k\xE4mpft im n\xE4chsten Kampf
+      an deiner Seite."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

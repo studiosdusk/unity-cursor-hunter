@@ -71,6 +71,16 @@ MonoBehaviour:
       les monstres et les boss du monde choisi."
     m_Metadata:
       m_Items: []
+  - m_Id: 7209773391929344
+    m_Localized: Familiers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7209773404512256
+    m_Localized: "Recrutez les familiers dans l\u2019ordre avec des gemmes.\n\nUtilisez
+      les fl\xE8ches pour choisir l\u2019un de vos familiers. Il se battra \xE0 vos
+      c\xF4t\xE9s au prochain combat."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
