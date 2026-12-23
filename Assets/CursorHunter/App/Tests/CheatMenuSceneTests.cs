@@ -20,7 +20,11 @@ namespace CursorHunter.App.Tests
             {
                 var ui = scene.GetRootGameObjects().Single(root => root.name == "UICanvas");
                 var cheat = ui.transform.Find("Cheat_Canvas");
+                Assert.That(cheat.CompareTag("EditorOnly"), Is.True);
                 Assert.That(cheat.gameObject.activeSelf, Is.False);
+                var testPanel = ui.transform.Find("TestPanel");
+                Assert.That(testPanel.CompareTag("EditorOnly"), Is.True);
+                Assert.That(testPanel.gameObject.activeSelf, Is.False);
                 var group = cheat.Find("CheatViewport/Group");
                 Assert.That(group, Is.Not.Null);
                 Assert.That(group.GetComponent<ContentSizeFitter>(), Is.Not.Null);

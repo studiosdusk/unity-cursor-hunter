@@ -105,6 +105,7 @@ namespace CursorHunter.App.Tests
             yield return RestartWith(RetryButton());
             AssertBlocked(unsupported, ProgressionLoadStatus.Unsupported);
 
+#if UNITY_EDITOR
             Find<CheatMenuController>().Toggle();
             var reset = canvas.transform.Find("Cheat_Canvas/CheatViewport/Group/Cheat_reset_all_progress").GetComponent<Button>();
             yield return RestartWith(reset);
@@ -114,6 +115,10 @@ namespace CursorHunter.App.Tests
             Assert.That(progression.SelectedWorldStage.stableId, Is.EqualTo("forest"));
             Assert.That(Find<HuntManager>().NextBossStage, Is.EqualTo(1));
             Assert.That(PlayerPrefs.HasKey(BackupKey), Is.False);
+#else
+            Assert.That(canvas.transform.Find("Cheat_Canvas"), Is.Null);
+            Assert.That(canvas.transform.Find("TestPanel"), Is.Null);
+#endif
         }
 
         [UnityTest]

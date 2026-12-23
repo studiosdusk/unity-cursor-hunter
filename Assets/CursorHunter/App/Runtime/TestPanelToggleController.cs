@@ -1,17 +1,27 @@
 using UnityEngine;
+#if UNITY_EDITOR
 using UnityEngine.InputSystem;
+#endif
 
 namespace CursorHunter.App
 {
     /// <summary>
-    /// Toggles the prototype test panel with the Space key. It lives on an
-    /// always-active object such as UICanvas because TestPanel can be inactive.
+    /// Toggles the prototype test panel with Space only in Editor Play Mode.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class TestPanelToggleController : MonoBehaviour
     {
         [SerializeField] private GameObject testPanel;
 
+        public void HideTestPanel()
+        {
+            if (testPanel != null)
+            {
+                testPanel.SetActive(false);
+            }
+        }
+
+#if UNITY_EDITOR
         private void Awake()
         {
             if (testPanel == null)
@@ -48,14 +58,6 @@ namespace CursorHunter.App
             }
         }
 
-        public void HideTestPanel()
-        {
-            if (testPanel != null)
-            {
-                testPanel.SetActive(false);
-            }
-        }
-
         private GameObject FindSceneTestPanel()
         {
             Transform[] sceneTransforms = Resources.FindObjectsOfTypeAll<Transform>();
@@ -73,5 +75,12 @@ namespace CursorHunter.App
 
             return null;
         }
+#else
+        private void Awake()
+        {
+            HideTestPanel();
+            enabled = false;
+        }
+#endif
     }
 }
