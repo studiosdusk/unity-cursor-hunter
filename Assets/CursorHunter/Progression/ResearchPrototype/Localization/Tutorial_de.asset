@@ -23,10 +23,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795776
-    m_Localized: "Bewege den Cursor \xFCber Monster, um alle in Reichweite automatisch
-      anzugreifen.\n\nBesiege Monster f\xFCr Edelsteine und EP. Du erh\xE4ltst die
-      Belohnungen am Ende des Kampfes.\n\nBesiege im Raid den Boss, bevor die Zeit
-      abl\xE4uft."
+    m_Localized: "Bewege den Cursor \xFCber Monster,\num automatisch anzugreifen.\nSiege
+      bringen Edelsteine und EP."
     m_Metadata:
       m_Items: []
   - m_Id: 254795777
@@ -34,9 +32,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795778
-    m_Localized: "Im normalen Kampf lassen besiegte Monster mit geringer Chance ein
-      Relikt fallen.\n\nDu kannst h\xF6chstens ein Relikt pro Kampf erhalten.\n\nHier
-      siehst du deine Relikte. Sie wirken ab dem n\xE4chsten Kampf."
+    m_Localized: "Besiege Monster mit Relikten.\nDie Relikte wirken ab dem\nn\xE4chsten
+      Kampf."
     m_Metadata:
       m_Items: []
   - m_Id: 254795779
@@ -44,9 +41,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795780
-    m_Localized: "Nutze die im Kampf verdienten Edelsteine f\xFCr die Forschung.\n\nSchlie\xDFe
-      die verbundenen vorherigen Forschungen ab, um die n\xE4chsten Knoten freizuschalten.\n\nForschung
-      st\xE4rkt den Cursor und schaltet F\xE4higkeiten und Monster frei."
+    m_Localized: "Verst\xE4rke mit Edelsteinen den Cursor\nund schalte Fertigkeiten\nund
+      Monster frei."
     m_Metadata:
       m_Items: []
   - m_Id: 254795781
@@ -54,21 +50,17 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795782
-    m_Localized: "Sammle EP im Kampf. Mit jeder neuen Stufe erh\xE4ltst du einen
-      Talentpunkt und darfst einmal neu ziehen.\n\nDecke mit Punkten bis zu drei
-      Karten auf und w\xE4hle eine. Deine Talente bleiben dauerhaft erhalten.\n\nMit
-      \u201ENeu ziehen\u201C kannst du eine aufgedeckte Karte ersetzen."
+    m_Localized: "Beim Stufenaufstieg gibt es Talentpunkte.\nZiehe damit bis zu 3
+      Karten\nund w\xE4hle 1 aus."
     m_Metadata:
       m_Items: []
   - m_Id: 254795783
-    m_Localized: Stufe
+    m_Localized: Welt
     m_Metadata:
       m_Items: []
   - m_Id: 254795784
-    m_Localized: "F\xFCr den ersten Sieg \xFCber jeden Boss erh\xE4ltst du 1 Bosspunkt.\n\nSchalte
-      damit die Welten der Reihe nach frei. F\xFCr den Weltraum musst du auch den
-      Boss auf Stufe 17 besiegen.\n\nIn der gew\xE4hlten Welt k\xE4mpfst du gegen
-      Monster und Bosse."
+    m_Localized: "Jeder erste Sieg \xFCber einen Boss\nbringt 1 Bosspunkt.\nSchalte
+      damit neue Welten frei."
     m_Metadata:
       m_Items: []
   - m_Id: 7209773391929344
@@ -76,9 +68,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7209773404512256
-    m_Localized: "Wirb die Begleiter der Reihe nach mit Edelsteinen an.\n\nW\xE4hle
-      mit den Pfeilen einen deiner Begleiter aus. Er k\xE4mpft im n\xE4chsten Kampf
-      an deiner Seite."
+    m_Localized: "Wirb Begleiter mit Edelsteinen an.\nW\xE4hle mit den Pfeilen aus,\nwer
+      an deiner Seite k\xE4mpft."
     m_Metadata:
       m_Items: []
   references:

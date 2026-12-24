@@ -26,9 +26,9 @@ MonoBehaviour:
     statId: "damage"
     target: 0
     templateTier: 2
-    baselineValue: 17
+    baselineValue: 40
     ranks:
-    - levelDelta: 7
+    - levelDelta: 20
       cost:
         currencyId: gem.garnet
         amount: 0

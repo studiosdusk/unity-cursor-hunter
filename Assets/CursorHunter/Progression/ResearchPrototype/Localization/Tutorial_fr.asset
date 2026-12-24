@@ -23,10 +23,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795776
-    m_Localized: "Survolez les monstres avec le curseur pour attaquer automatiquement
-      ceux \xE0 port\xE9e.\n\nBattez les monstres pour gagner des gemmes et de l\u2019EXP.
-      Vous recevrez vos r\xE9compenses \xE0 la fin du combat.\n\nEn raid, battez
-      le boss avant la fin du temps imparti."
+    m_Localized: "Survolez les monstres pour attaquer.\nBattez-les pour gagner\ndes
+      gemmes et de l\u2019EXP."
     m_Metadata:
       m_Items: []
   - m_Id: 254795777
@@ -34,9 +32,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795778
-    m_Localized: "En combat normal, chaque monstre vaincu a une faible chance de
-      laisser une relique.\n\nVous pouvez obtenir une seule relique par combat.\n\nConsultez
-      ici vos reliques. Leurs effets s\u2019appliquent d\xE8s le combat suivant."
+    m_Localized: 'Battez les porteurs de reliques.
+
+      Les reliques prennent effet
+
+      au
+      prochain combat.'
     m_Metadata:
       m_Items: []
   - m_Id: 254795779
@@ -44,9 +45,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795780
-    m_Localized: "D\xE9pensez les gemmes gagn\xE9es au combat pour mener des recherches.\n\nTerminez
-      les recherches reli\xE9es au n\u0153ud suivant pour le d\xE9bloquer.\n\nLa
-      recherche renforce le curseur et d\xE9bloque des comp\xE9tences et des monstres."
+    m_Localized: "Utilisez vos gemmes pour am\xE9liorer\nle curseur et d\xE9bloquer\ndes
+      comp\xE9tences et des monstres."
     m_Metadata:
       m_Items: []
   - m_Id: 254795781
@@ -54,21 +54,21 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795782
-    m_Localized: "Gagnez de l\u2019EXP en combat. Chaque niveau vous rapporte un
-      point de talent et une relance.\n\nD\xE9pensez vos points pour r\xE9v\xE9ler
-      jusqu\u2019\xE0 trois cartes, puis choisissez-en une. Les talents acquis sont
-      permanents.\n\nUtilisez une relance pour remplacer une carte r\xE9v\xE9l\xE9e."
+    m_Localized: "Gagnez des points de talent par niveau.\nPiochez jusqu\u2019\xE0
+      3 cartes avec vos points\net choisissez-en 1."
     m_Metadata:
       m_Items: []
   - m_Id: 254795783
-    m_Localized: Niveau
+    m_Localized: Monde
     m_Metadata:
       m_Items: []
   - m_Id: 254795784
-    m_Localized: "Votre premi\xE8re victoire contre chaque boss rapporte 1 point
-      de boss.\n\nUtilisez ces points pour d\xE9bloquer les mondes dans l\u2019ordre.
-      Pour acc\xE9der \xE0 l\u2019espace, battez aussi le boss de niveau 17.\n\nAffrontez
-      les monstres et les boss du monde choisi."
+    m_Localized: 'Chaque nouveau boss vaincu
+
+      rapporte 1 point de boss.
+
+      Utilisez
+      vos points pour ouvrir un monde.'
     m_Metadata:
       m_Items: []
   - m_Id: 7209773391929344
@@ -76,9 +76,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7209773404512256
-    m_Localized: "Recrutez les familiers dans l\u2019ordre avec des gemmes.\n\nUtilisez
-      les fl\xE8ches pour choisir l\u2019un de vos familiers. Il se battra \xE0 vos
-      c\xF4t\xE9s au prochain combat."
+    m_Localized: "Recrutez des familiers avec des gemmes.\nAvec les fl\xE8ches, choisissez\nqui
+      combattra \xE0 vos c\xF4t\xE9s."
     m_Metadata:
       m_Items: []
   references:

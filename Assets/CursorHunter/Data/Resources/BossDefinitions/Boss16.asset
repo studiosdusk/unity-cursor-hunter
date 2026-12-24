@@ -37,7 +37,7 @@ MonoBehaviour:
   - locale: zh-hant
     text: "\u5CA9\u77F3\u880D"
   visualPrefab: {fileID: 6641928488224301989, guid: ddcca9ea8b52f4595b2dbcbac175782d, type: 3}
-  maxHealth: 86000
+  maxHealth: 205000
   moveSpeed: 0.6
   visualScale: 3.45
   hitArea: {x: 2.7, y: 3.15}
@@ -48,14 +48,14 @@ MonoBehaviour:
   abilityStrength: 0
   clearRewards:
   - currencyId: gem.garnet
-    amount: 380000
+    amount: 285000
   - currencyId: gem.topaz
-    amount: 180000
+    amount: 90000
   - currencyId: gem.amethyst
-    amount: 100000
+    amount: 50000
   - currencyId: gem.sapphire
-    amount: 8800
+    amount: 5720
   - currencyId: gem.diamond
-    amount: 3800
+    amount: 1900
   - currencyId: gem.dragon
-    amount: 175
+    amount: 88

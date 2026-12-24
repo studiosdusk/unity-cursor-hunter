@@ -527,7 +527,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 89600
+      value: 29867
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -539,19 +539,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 42000
+      value: 14000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 18200
+      value: 6067
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 13000
+      value: 1084
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 2100
+      value: 700
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -937,7 +937,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 29184
+      value: 9728
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -949,11 +949,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 7800
+      value: 2600
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 3600
+      value: 1200
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -1126,7 +1126,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 78080
+      value: 26027
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -1138,15 +1138,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 41100
+      value: 13700
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 14600
+      value: 4867
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 7800
+      value: 650
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -2391,7 +2391,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 30720
+      value: 10240
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -2403,11 +2403,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 19200
+      value: 6400
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 1820
+      value: 607
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -2867,7 +2867,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 54720
+      value: 18240
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -2879,19 +2879,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 19600
+      value: 6533
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 7000
+      value: 2333
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 5500
+      value: 459
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 1200
+      value: 400
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -5413,7 +5413,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 89600
+      value: 29867
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -5425,19 +5425,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 42000
+      value: 14000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 18200
+      value: 6067
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 13000
+      value: 1084
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 2100
+      value: 700
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -6695,7 +6695,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 22912
+      value: 7637
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -6707,15 +6707,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 9300
+      value: 3100
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 716
+      value: 239
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 2300
+      value: 192
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -10372,7 +10372,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 20736
+      value: 6912
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -10384,11 +10384,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 6950
+      value: 2317
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 1320
+      value: 440
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -10785,7 +10785,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 58240
+      value: 19413
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -10797,11 +10797,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 16800
+      value: 5600
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 6000
+      value: 2000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -12473,7 +12473,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1798059857830465361, guid: 13ee0960bc5d440dbbed0a7a9334f4e3, type: 3}
       propertyPath: m_Pivot.y
-      value: 0
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 1798059857830465361, guid: 13ee0960bc5d440dbbed0a7a9334f4e3, type: 3}
       propertyPath: m_AnchorMax.x
@@ -12481,7 +12481,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1798059857830465361, guid: 13ee0960bc5d440dbbed0a7a9334f4e3, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 1798059857830465361, guid: 13ee0960bc5d440dbbed0a7a9334f4e3, type: 3}
       propertyPath: m_AnchorMin.x
@@ -12489,7 +12489,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1798059857830465361, guid: 13ee0960bc5d440dbbed0a7a9334f4e3, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 0
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 1798059857830465361, guid: 13ee0960bc5d440dbbed0a7a9334f4e3, type: 3}
       propertyPath: m_SizeDelta.x
@@ -12533,7 +12533,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1798059857830465361, guid: 13ee0960bc5d440dbbed0a7a9334f4e3, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 103
+      value: -268
       objectReference: {fileID: 0}
     - target: {fileID: 1798059857830465361, guid: 13ee0960bc5d440dbbed0a7a9334f4e3, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -13270,7 +13270,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 238080
+      value: 79360
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -13282,23 +13282,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 144000
+      value: 48000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 52000
+      value: 17333
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 17000
+      value: 1417
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 9000
+      value: 3000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[4].amount
-      value: 1300
+      value: 433
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -15086,7 +15086,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 521600
+      value: 173867
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -15098,23 +15098,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 468000
+      value: 156000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 163000
+      value: 54333
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 50000
+      value: 4167
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 29000
+      value: 9667
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[4].amount
-      value: 5700
+      value: 1900
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -16329,7 +16329,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 238080
+      value: 79360
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -16341,23 +16341,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 144000
+      value: 48000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 52000
+      value: 17333
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 17000
+      value: 1417
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 9000
+      value: 3000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[4].amount
-      value: 1600
+      value: 533
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -16542,7 +16542,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 42240
+      value: 14080
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -16554,15 +16554,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 13250
+      value: 4417
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 3710
+      value: 1237
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 2900
+      value: 242
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -16739,15 +16739,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 199680
+      value: 66560
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[1].amount
-      value: 377600
+      value: 125867
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[2].amount
-      value: 521600
+      value: 173867
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -16775,63 +16775,63 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 120000
+      value: 40000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 44000
+      value: 14667
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 13000
+      value: 1084
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 8000
+      value: 2667
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[4].amount
-      value: 1300
+      value: 433
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[1].items.Array.data[0].amount
-      value: 228000
+      value: 76000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[1].items.Array.data[1].amount
-      value: 83000
+      value: 27667
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[1].items.Array.data[2].amount
-      value: 25000
+      value: 2084
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[1].items.Array.data[3].amount
-      value: 15000
+      value: 5000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[1].items.Array.data[4].amount
-      value: 2800
+      value: 933
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[2].items.Array.data[0].amount
-      value: 468000
+      value: 156000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[2].items.Array.data[1].amount
-      value: 163000
+      value: 54333
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[2].items.Array.data[2].amount
-      value: 50000
+      value: 4167
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[2].items.Array.data[3].amount
-      value: 29000
+      value: 9667
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[2].items.Array.data[4].amount
-      value: 5700
+      value: 1900
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -18547,7 +18547,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 4040
+      value: 1347
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -18559,11 +18559,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 2400
+      value: 800
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 168
+      value: 56
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -19945,7 +19945,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 42240
+      value: 14080
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -19957,15 +19957,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 13250
+      value: 4417
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 5300
+      value: 1767
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 3600
+      value: 300
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -20255,7 +20255,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 30720
+      value: 10240
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -20267,11 +20267,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 19200
+      value: 6400
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 1820
+      value: 607
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -21463,7 +21463,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 20736
+      value: 6912
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -21475,11 +21475,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 6950
+      value: 2317
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 1320
+      value: 440
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -21762,7 +21762,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 10560
+      value: 3520
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -21774,11 +21774,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 3480
+      value: 1160
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 288
+      value: 96
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -22179,7 +22179,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 55040
+      value: 18347
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -22191,15 +22191,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 18550
+      value: 6183
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 6620
+      value: 2207
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 4700
+      value: 392
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -24095,7 +24095,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 42240
+      value: 14080
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -24107,15 +24107,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 13250
+      value: 4417
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 3710
+      value: 1237
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 2900
+      value: 242
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -24935,7 +24935,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 16896
+      value: 5632
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -24947,11 +24947,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 9850
+      value: 3283
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 792
+      value: 264
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -25453,7 +25453,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 153600
+      value: 51200
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -25465,23 +25465,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 92500
+      value: 30833
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 28800
+      value: 9600
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 13000
+      value: 1084
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 5400
+      value: 1800
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[4].amount
-      value: 125
+      value: 42
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -26534,7 +26534,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 192000
+      value: 64000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -26546,23 +26546,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 120000
+      value: 40000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 36000
+      value: 12000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 17700
+      value: 1475
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 9000
+      value: 3000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[4].amount
-      value: 250
+      value: 83
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -26999,15 +26999,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 8448
+      value: 2816
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[1].amount
-      value: 10752
+      value: 3584
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[2].amount
-      value: 12288
+      value: 4096
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -27035,27 +27035,27 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 3240
+      value: 1080
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 648
+      value: 216
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[1].items.Array.data[0].amount
-      value: 3240
+      value: 1080
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[1].items.Array.data[1].amount
-      value: 1320
+      value: 440
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[2].items.Array.data[0].amount
-      value: 4680
+      value: 1560
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[2].items.Array.data[1].amount
-      value: 1970
+      value: 657
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -27649,7 +27649,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 192000
+      value: 64000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -27661,23 +27661,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 120000
+      value: 40000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 36000
+      value: 12000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 17700
+      value: 1475
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 9000
+      value: 3000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[4].amount
-      value: 550
+      value: 183
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -29658,7 +29658,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 54720
+      value: 18240
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -29670,19 +29670,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 19600
+      value: 6533
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 7000
+      value: 2333
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 5500
+      value: 459
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 1200
+      value: 400
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -29954,7 +29954,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 12288
+      value: 4096
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -29966,11 +29966,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 4680
+      value: 1560
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 384
+      value: 128
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -30176,7 +30176,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 125440
+      value: 41813
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -30188,19 +30188,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 64500
+      value: 21500
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 25800
+      value: 8600
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 13000
+      value: 1084
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 3600
+      value: 1200
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -30456,7 +30456,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 42240
+      value: 14080
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -30468,15 +30468,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 13250
+      value: 4417
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 5300
+      value: 1767
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 3800
+      value: 317
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -32056,7 +32056,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 138240
+      value: 46080
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -32068,23 +32068,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 86500
+      value: 28833
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 31200
+      value: 10400
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 17700
+      value: 1475
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 5500
+      value: 1833
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[4].amount
-      value: 50
+      value: 17
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -32594,7 +32594,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 138240
+      value: 46080
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -32606,23 +32606,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 86500
+      value: 28833
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 31200
+      value: 10400
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 17700
+      value: 1475
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 5500
+      value: 1833
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[4].amount
-      value: 50
+      value: 17
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -34073,7 +34073,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 42240
+      value: 14080
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -34085,15 +34085,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 13250
+      value: 4417
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 3710
+      value: 1237
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 1000
+      value: 84
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -36103,7 +36103,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 98560
+      value: 32853
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -36115,19 +36115,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 40600
+      value: 13533
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 17400
+      value: 5800
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 8600
+      value: 717
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 1300
+      value: 433
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -36980,7 +36980,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 10560
+      value: 3520
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -36992,11 +36992,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 3480
+      value: 1160
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 288
+      value: 96
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -37260,7 +37260,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 78080
+      value: 26027
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -37272,15 +37272,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 41100
+      value: 13700
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 14600
+      value: 4867
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 7800
+      value: 650
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -39057,7 +39057,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 197120
+      value: 65707
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -39069,19 +39069,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 95000
+      value: 31667
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 33600
+      value: 11200
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 16000
+      value: 1334
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 5000
+      value: 1667
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -39845,7 +39845,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 54720
+      value: 18240
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -39857,19 +39857,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 19600
+      value: 6533
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 7000
+      value: 2333
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 5500
+      value: 459
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 1200
+      value: 400
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -40050,7 +40050,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 16896
+      value: 5632
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -40062,11 +40062,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 5150
+      value: 1717
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 1320
+      value: 440
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -40239,7 +40239,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 42240
+      value: 14080
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -40251,15 +40251,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 13250
+      value: 4417
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 3710
+      value: 1237
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 1000
+      value: 84
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -40934,7 +40934,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 55040
+      value: 18347
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -40946,15 +40946,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 18550
+      value: 6183
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 6620
+      value: 2207
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 8600
+      value: 717
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -41520,7 +41520,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 42240
+      value: 14080
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -41532,15 +41532,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 13250
+      value: 4417
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 3710
+      value: 1237
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 1000
+      value: 84
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -42414,7 +42414,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 521600
+      value: 173867
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -42426,23 +42426,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 468000
+      value: 156000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 163000
+      value: 54333
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 50000
+      value: 4167
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 29000
+      value: 9667
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[4].amount
-      value: 5700
+      value: 1900
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -43246,7 +43246,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 84800
+      value: 28267
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -43258,15 +43258,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 39750
+      value: 13250
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 5300
+      value: 1767
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 11100
+      value: 925
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -43700,7 +43700,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 153600
+      value: 51200
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -43712,23 +43712,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 92500
+      value: 30833
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 28800
+      value: 9600
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 13000
+      value: 1084
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 5400
+      value: 1800
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[4].amount
-      value: 125
+      value: 42
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -43913,7 +43913,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 10560
+      value: 3520
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -43925,11 +43925,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 3480
+      value: 1160
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 288
+      value: 96
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -50038,7 +50038,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 12288
+      value: 4096
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -50050,11 +50050,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 3480
+      value: 1160
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 648
+      value: 216
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -51437,23 +51437,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 84800
+      value: 28267
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[1].amount
-      value: 65280
+      value: 21760
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[2].amount
-      value: 78080
+      value: 26027
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[3].amount
-      value: 93440
+      value: 31147
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[4].amount
-      value: 101760
+      value: 33920
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -51497,63 +51497,63 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 39750
+      value: 13250
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 5300
+      value: 1767
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 5700
+      value: 475
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[1].items.Array.data[0].amount
-      value: 29150
+      value: 9717
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[1].items.Array.data[1].amount
-      value: 3980
+      value: 1327
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[1].items.Array.data[2].amount
-      value: 6600
+      value: 550
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[2].items.Array.data[0].amount
-      value: 31800
+      value: 10600
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[2].items.Array.data[1].amount
-      value: 4770
+      value: 1590
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[2].items.Array.data[2].amount
-      value: 7400
+      value: 617
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[3].items.Array.data[0].amount
-      value: 38400
+      value: 12800
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[3].items.Array.data[1].amount
-      value: 5830
+      value: 1943
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[3].items.Array.data[2].amount
-      value: 8300
+      value: 692
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[4].items.Array.data[0].amount
-      value: 41100
+      value: 13700
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[4].items.Array.data[1].amount
-      value: 6360
+      value: 2120
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[4].items.Array.data[2].amount
-      value: 9100
+      value: 759
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -53265,7 +53265,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 125440
+      value: 41813
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -53277,19 +53277,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 64500
+      value: 21500
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 25800
+      value: 8600
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 13000
+      value: 1084
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 3600
+      value: 1200
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -53636,7 +53636,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 377600
+      value: 125867
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -53648,23 +53648,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 276000
+      value: 92000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 97000
+      value: 32333
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 30000
+      value: 2500
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 15000
+      value: 5000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[4].amount
-      value: 2300
+      value: 767
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -54656,7 +54656,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 192000
+      value: 64000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -54668,23 +54668,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 120000
+      value: 40000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 36000
+      value: 12000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 17700
+      value: 1475
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 9000
+      value: 3000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[4].amount
-      value: 550
+      value: 183
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -55638,7 +55638,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 238080
+      value: 79360
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -55650,23 +55650,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 144000
+      value: 48000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 52000
+      value: 17333
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 17000
+      value: 1417
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 9000
+      value: 3000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[4].amount
-      value: 1300
+      value: 433
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -56558,7 +56558,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 98560
+      value: 32853
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -56570,19 +56570,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 40600
+      value: 13533
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 17400
+      value: 5800
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 8600
+      value: 717
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 1300
+      value: 433
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -59129,7 +59129,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 12288
+      value: 4096
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -59141,11 +59141,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 4680
+      value: 1560
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 384
+      value: 128
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -61070,7 +61070,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 12288
+      value: 4096
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -61082,11 +61082,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 4680
+      value: 1560
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 384
+      value: 128
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -61259,7 +61259,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 98560
+      value: 32853
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -61271,19 +61271,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 40600
+      value: 13533
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 17400
+      value: 5800
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 8600
+      value: 717
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 1300
+      value: 433
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -61672,7 +61672,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 377600
+      value: 125867
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -61684,23 +61684,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 276000
+      value: 92000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 97000
+      value: 32333
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 30000
+      value: 2500
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 15000
+      value: 5000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[4].amount
-      value: 4000
+      value: 1333
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -62647,7 +62647,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 42240
+      value: 14080
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -62659,15 +62659,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 13250
+      value: 4417
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 3710
+      value: 1237
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 2900
+      value: 242
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -63147,7 +63147,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 4040
+      value: 1347
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -63159,11 +63159,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 2520
+      value: 840
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 168
+      value: 56
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -63616,7 +63616,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 51840
+      value: 17280
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -63628,15 +63628,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 39750
+      value: 13250
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 3980
+      value: 1327
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 3100
+      value: 259
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -64616,7 +64616,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 197120
+      value: 65707
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -64628,19 +64628,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 95000
+      value: 31667
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 33600
+      value: 11200
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 16000
+      value: 1334
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 5000
+      value: 1667
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -65508,7 +65508,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 18240
+      value: 6080
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -65520,11 +65520,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 4680
+      value: 1560
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 648
+      value: 216
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -66036,7 +66036,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 521600
+      value: 173867
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -66048,23 +66048,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 468000
+      value: 156000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 163000
+      value: 54333
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 50000
+      value: 4167
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 29000
+      value: 9667
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[4].amount
-      value: 5700
+      value: 1900
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -66340,7 +66340,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 4040
+      value: 1347
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -66352,11 +66352,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 2400
+      value: 800
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 168
+      value: 56
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -68886,7 +68886,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 8800
+      value: 2933
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -68898,7 +68898,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 1000
+      value: 333
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -69279,7 +69279,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 521600
+      value: 173867
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -69291,23 +69291,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 468000
+      value: 156000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 163000
+      value: 54333
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 50000
+      value: 4167
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 29000
+      value: 9667
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[4].amount
-      value: 5700
+      value: 1900
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -69500,7 +69500,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 22912
+      value: 7637
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -69512,15 +69512,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 9300
+      value: 3100
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 716
+      value: 239
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 2300
+      value: 192
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -70214,7 +70214,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 179200
+      value: 59733
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -70226,19 +70226,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 106500
+      value: 35500
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 30800
+      value: 10267
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 16000
+      value: 1334
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 10300
+      value: 3433
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -70941,23 +70941,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 4040
+      value: 1347
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[1].amount
-      value: 10560
+      value: 3520
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[2].amount
-      value: 13440
+      value: 4480
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[3].amount
-      value: 15360
+      value: 5120
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[4].amount
-      value: 18240
+      value: 6080
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -71001,43 +71001,43 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 2040
+      value: 680
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 168
+      value: 56
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[1].items.Array.data[0].amount
-      value: 5150
+      value: 1717
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[1].items.Array.data[1].amount
-      value: 384
+      value: 128
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[2].items.Array.data[0].amount
-      value: 3240
+      value: 1080
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[2].items.Array.data[1].amount
-      value: 480
+      value: 160
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[3].items.Array.data[0].amount
-      value: 3480
+      value: 1160
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[3].items.Array.data[1].amount
-      value: 504
+      value: 168
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[4].items.Array.data[0].amount
-      value: 4440
+      value: 1480
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[4].items.Array.data[1].amount
-      value: 648
+      value: 216
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -73798,7 +73798,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 42240
+      value: 14080
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -73810,15 +73810,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 13250
+      value: 4417
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 3710
+      value: 1237
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 1000
+      value: 84
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -74391,7 +74391,7 @@ MonoBehaviour:
   - {fileID: 760754763}
   - {fileID: 2076024286}
   - {fileID: 2109525791}
-  appliedSceneFingerprint: d8b25772433c254a21799b454b9de3ea
+  appliedSceneFingerprint: 881ceab2867ac291790ba99e9f1f62fa
   appliedVersion: {fileID: 11400000, guid: 4be1bdc8c135643d2993cd77a4c39bad, type: 2}
   legacyResearchLayoutFingerprint: 5481e3efbf194bd3e2759ba2118e6097
   title: {fileID: 1084876492}
@@ -75470,7 +75470,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 10560
+      value: 3520
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -75482,11 +75482,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 2500
+      value: 833
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 187
+      value: 62
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -76449,7 +76449,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 125440
+      value: 41813
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -76461,19 +76461,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 52000
+      value: 17333
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 25800
+      value: 8600
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 10600
+      value: 884
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 2800
+      value: 933
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -76729,7 +76729,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 55040
+      value: 18347
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -76741,15 +76741,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 18550
+      value: 6183
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 6620
+      value: 2207
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 4000
+      value: 334
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -77063,7 +77063,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 54720
+      value: 18240
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -77075,19 +77075,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 19600
+      value: 6533
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 7000
+      value: 2333
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 5500
+      value: 459
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 1200
+      value: 400
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -77268,7 +77268,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 153600
+      value: 51200
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -77280,23 +77280,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 92500
+      value: 30833
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 28800
+      value: 9600
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 13000
+      value: 1084
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 5400
+      value: 1800
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[4].amount
-      value: 125
+      value: 42
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -78923,7 +78923,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 12288
+      value: 4096
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -78935,11 +78935,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 4680
+      value: 1560
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 384
+      value: 128
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -79859,7 +79859,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 125440
+      value: 41813
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -79871,19 +79871,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 52000
+      value: 17333
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 25800
+      value: 8600
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 10600
+      value: 884
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 2800
+      value: 933
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -80817,7 +80817,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 22912
+      value: 7637
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -80829,15 +80829,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 9300
+      value: 3100
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 716
+      value: 239
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 3700
+      value: 309
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -82569,7 +82569,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 42240
+      value: 14080
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -82581,15 +82581,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 13250
+      value: 4417
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 5300
+      value: 1767
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 5600
+      value: 467
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -83104,7 +83104,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 53760
+      value: 17920
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -83116,11 +83116,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 26400
+      value: 8800
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 7440
+      value: 2480
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -84101,7 +84101,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 4040
+      value: 1347
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -84113,11 +84113,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 2400
+      value: 800
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 168
+      value: 56
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -84571,7 +84571,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 98560
+      value: 32853
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -84583,19 +84583,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 40600
+      value: 13533
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 17400
+      value: 5800
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 10600
+      value: 884
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 1300
+      value: 433
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -85285,7 +85285,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 22912
+      value: 7637
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -85297,15 +85297,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 9300
+      value: 3100
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 716
+      value: 239
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 3700
+      value: 309
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -86235,7 +86235,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 38400
+      value: 12800
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -86247,11 +86247,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 4560
+      value: 1520
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 1300
+      value: 433
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -86606,7 +86606,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 65280
+      value: 21760
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -86618,15 +86618,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 17200
+      value: 5733
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 5040
+      value: 1680
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 9100
+      value: 759
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -87776,15 +87776,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 29696
+      value: 9899
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[1].amount
-      value: 33920
+      value: 11307
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[2].amount
-      value: 40000
+      value: 13333
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -87812,39 +87812,39 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 4770
+      value: 1590
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 2650
+      value: 883
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 2000
+      value: 167
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[1].items.Array.data[0].amount
-      value: 7150
+      value: 2383
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[1].items.Array.data[1].amount
-      value: 3980
+      value: 1327
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[1].items.Array.data[2].amount
-      value: 3100
+      value: 259
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[2].items.Array.data[0].amount
-      value: 10050
+      value: 3350
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[2].items.Array.data[1].amount
-      value: 5300
+      value: 1767
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[2].items.Array.data[2].amount
-      value: 3600
+      value: 300
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -88821,7 +88821,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 51840
+      value: 17280
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -88833,15 +88833,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 11900
+      value: 3967
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 6620
+      value: 2207
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 6700
+      value: 559
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -89018,7 +89018,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 82560
+      value: 27520
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -89030,19 +89030,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 30800
+      value: 10267
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 15400
+      value: 5133
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 10600
+      value: 884
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 1300
+      value: 433
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -89813,7 +89813,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 58240
+      value: 19413
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -89825,11 +89825,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 16800
+      value: 5600
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 6000
+      value: 2000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -90318,7 +90318,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 238080
+      value: 79360
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -90330,23 +90330,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 144000
+      value: 48000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 52000
+      value: 17333
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 17000
+      value: 1417
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 9000
+      value: 3000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[4].amount
-      value: 1600
+      value: 533
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -92320,7 +92320,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 38400
+      value: 12800
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -92332,11 +92332,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 4560
+      value: 1520
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 1300
+      value: 433
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -96437,7 +96437,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 377600
+      value: 125867
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -96449,23 +96449,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 276000
+      value: 92000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 97000
+      value: 32333
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 30000
+      value: 2500
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 15000
+      value: 5000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[4].amount
-      value: 4000
+      value: 1333
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -97336,7 +97336,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 51840
+      value: 17280
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -97348,15 +97348,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 39750
+      value: 13250
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 3980
+      value: 1327
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 3100
+      value: 259
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -97699,7 +97699,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 42240
+      value: 14080
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -97711,15 +97711,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 13250
+      value: 4417
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 5300
+      value: 1767
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 5600
+      value: 467
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -98284,7 +98284,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 98560
+      value: 32853
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -98296,19 +98296,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 40600
+      value: 13533
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 17400
+      value: 5800
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 8600
+      value: 717
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 1300
+      value: 433
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -101460,7 +101460,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 18240
+      value: 6080
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -101472,11 +101472,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 4680
+      value: 1560
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 648
+      value: 216
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -105364,7 +105364,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 55040
+      value: 18347
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -105376,15 +105376,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 18550
+      value: 6183
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 6620
+      value: 2207
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 8600
+      value: 717
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -105870,7 +105870,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 13440
+      value: 4480
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -105882,11 +105882,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 3960
+      value: 1320
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 504
+      value: 168
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -106257,7 +106257,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 20736
+      value: 6912
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -106269,11 +106269,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 6950
+      value: 2317
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 1320
+      value: 440
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -106965,7 +106965,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 125440
+      value: 41813
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -106977,19 +106977,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 52000
+      value: 17333
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 25800
+      value: 8600
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 10600
+      value: 884
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 2800
+      value: 933
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -109852,7 +109852,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 65280
+      value: 21760
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -109864,15 +109864,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 17200
+      value: 5733
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 5040
+      value: 1680
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 9100
+      value: 759
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -110140,7 +110140,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 53760
+      value: 17920
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -110152,11 +110152,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 26400
+      value: 8800
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 7440
+      value: 2480
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -111370,7 +111370,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 125440
+      value: 41813
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -111382,19 +111382,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 64500
+      value: 21500
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 25800
+      value: 8600
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 13000
+      value: 1084
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 3600
+      value: 1200
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -112190,7 +112190,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 42240
+      value: 14080
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -112202,15 +112202,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 13250
+      value: 4417
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 3710
+      value: 1237
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 2900
+      value: 242
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -112994,7 +112994,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 377600
+      value: 125867
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -113006,23 +113006,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 276000
+      value: 92000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 97000
+      value: 32333
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 30000
+      value: 2500
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 15000
+      value: 5000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[4].amount
-      value: 2300
+      value: 767
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -113673,7 +113673,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 125440
+      value: 41813
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -113685,19 +113685,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 52000
+      value: 17333
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 25800
+      value: 8600
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 10600
+      value: 884
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 2800
+      value: 933
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -114358,7 +114358,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 8448
+      value: 2816
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -114370,11 +114370,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 3480
+      value: 1160
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 288
+      value: 96
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -114547,7 +114547,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 521600
+      value: 173867
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -114559,23 +114559,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 468000
+      value: 156000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 163000
+      value: 54333
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 50000
+      value: 4167
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 29000
+      value: 9667
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[4].amount
-      value: 5700
+      value: 1900
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -114851,23 +114851,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 238080
+      value: 79360
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[1].amount
-      value: 299520
+      value: 99840
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[2].amount
-      value: 377600
+      value: 125867
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[3].amount
-      value: 444800
+      value: 148267
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[4].amount
-      value: 521600
+      value: 173867
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -114911,103 +114911,103 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 240000
+      value: 80000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 34000
+      value: 11333
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 10000
+      value: 834
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 7000
+      value: 2333
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[4].amount
-      value: 1600
+      value: 533
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[1].items.Array.data[0].amount
-      value: 288000
+      value: 96000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[1].items.Array.data[1].amount
-      value: 65000
+      value: 21667
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[1].items.Array.data[2].amount
-      value: 20000
+      value: 1667
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[1].items.Array.data[3].amount
-      value: 15000
+      value: 5000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[1].items.Array.data[4].amount
-      value: 2300
+      value: 767
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[2].items.Array.data[0].amount
-      value: 348000
+      value: 116000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[2].items.Array.data[1].amount
-      value: 97000
+      value: 32333
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[2].items.Array.data[2].amount
-      value: 30000
+      value: 2500
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[2].items.Array.data[3].amount
-      value: 19000
+      value: 6333
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[2].items.Array.data[4].amount
-      value: 4000
+      value: 1333
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[3].items.Array.data[0].amount
-      value: 408000
+      value: 136000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[3].items.Array.data[1].amount
-      value: 131000
+      value: 43667
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[3].items.Array.data[2].amount
-      value: 40000
+      value: 3334
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[3].items.Array.data[3].amount
-      value: 25000
+      value: 8333
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[3].items.Array.data[4].amount
-      value: 4500
+      value: 1500
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[4].items.Array.data[0].amount
-      value: 468000
+      value: 156000
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[4].items.Array.data[1].amount
-      value: 163000
+      value: 54333
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[4].items.Array.data[2].amount
-      value: 50000
+      value: 4167
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[4].items.Array.data[3].amount
-      value: 29000
+      value: 9667
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[4].items.Array.data[4].amount
-      value: 5700
+      value: 1900
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -115587,7 +115587,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
-      value: 153600
+      value: 51200
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
@@ -115599,23 +115599,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 92500
+      value: 30833
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[1].amount
-      value: 28800
+      value: 9600
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[2].amount
-      value: 13000
+      value: 1084
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[3].amount
-      value: 5400
+      value: 1800
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[4].amount
-      value: 125
+      value: 42
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
@@ -118205,7 +118205,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 100002, guid: 6c0b154b29c24f6fb996f9d64d28c6b0, type: 3}
       propertyPath: baseStat.CooldownSeconds
-      value: 8
+      value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 100002, guid: 6c0b154b29c24f6fb996f9d64d28c6b0, type: 3}
       propertyPath: baseStat.DurationSeconds
@@ -118213,11 +118213,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 100002, guid: 6c0b154b29c24f6fb996f9d64d28c6b0, type: 3}
       propertyPath: baseStat.DamageMultiplier
-      value: 10
+      value: 25
       objectReference: {fileID: 0}
     - target: {fileID: 100002, guid: 6c0b154b29c24f6fb996f9d64d28c6b0, type: 3}
       propertyPath: baseStat.RadiusMultiplier
-      value: 1
+      value: 1.4
       objectReference: {fileID: 0}
     - target: {fileID: 100002, guid: 6c0b154b29c24f6fb996f9d64d28c6b0, type: 3}
       propertyPath: baseStat.ShrinkOutSeconds
@@ -128687,8 +128687,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 50}
-  m_SizeDelta: {x: 674.3, y: 649.5}
+  m_AnchoredPosition: {x: 0, y: 30}
+  m_SizeDelta: {x: 760, y: 390}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &6258687845378193073
 GameObject:
@@ -128827,8 +128827,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Move the <#ff9130>joystick</color> from side to side to move.\n\rIf you
-    move a little bit, the character moves slowly."
+  m_text: ""
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e0962d31f1f084fa3ba7147d76f5b6e8, type: 2}
   m_sharedMaterial: {fileID: 1653631458307283989, guid: e0962d31f1f084fa3ba7147d76f5b6e8, type: 2}
@@ -128872,7 +128871,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -128894,7 +128893,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 1
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 22.61737, y: 179.87286, z: 19.790283, w: 28.27179}
+  m_margin: {x: 36, y: 166, z: 36, w: 25}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0

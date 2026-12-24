@@ -93,6 +93,7 @@ namespace CursorHunter.App.Tests
             var totals = new Dictionary<string, long>();
             int garnetRanks = 0;
             int topazRanks = 0;
+            int sapphireRanks = 0;
             var stump = new Dictionary<string, (long garnet, long topaz)>();
             foreach (var node in map.nodes)
             for (int rank = 0; rank < node.definition.MaxRank; rank++)
@@ -105,28 +106,35 @@ namespace CursorHunter.App.Tests
                     totals[price[i].currencyId] = previous + price[i].amount;
                     if (price[i].currencyId == "gem.garnet") garnet += price[i].amount;
                     if (price[i].currencyId == "gem.topaz") topaz += price[i].amount;
+                    if (price[i].currencyId == "gem.sapphire")
+                    {
+                        ++sapphireRanks;
+                        if (node.definition.stableId == "template.cursor.radius.04")
+                            Assert.That(price[i].amount, Is.EqualTo(925L));
+                    }
                 }
                 if (topaz > 0) ++topazRanks;
                 if (garnet > 0) ++garnetRanks;
-                if (node.definition.stableId == "monster.04.unlock") Assert.That(garnet, Is.EqualTo(17600));
-                if (node.definition.stableId == "monster.05.unlock") Assert.That(garnet, Is.EqualTo(8800));
+                if (node.definition.stableId == "monster.04.unlock")
+                    Assert.That((garnet, topaz), Is.EqualTo((17600L, 1000L)));
+                if (node.definition.stableId == "monster.05.unlock")
+                    Assert.That((garnet, topaz), Is.EqualTo((2933L, 333L)));
                 if (node.definition.stableId == "template.skill.tornado.unlock")
-                    Assert.That((garnet, topaz), Is.EqualTo((10560L, 2500L)));
-                if (node.definition.stableId == "template.cursor.radius.03") Assert.That(garnet, Is.EqualTo(20736));
-                if (node.definition.stableId == "template.skill.thunder.unlock") Assert.That(garnet, Is.EqualTo(42240));
-                if (node.definition.stableId == "monster.04.unlock" || node.definition.stableId == "monster.05.unlock")
-                    Assert.That(topaz, Is.EqualTo(1000), node.definition.stableId);
+                    Assert.That((garnet, topaz), Is.EqualTo((3520L, 833L)));
+                if (node.definition.stableId == "template.cursor.radius.03") Assert.That(garnet, Is.EqualTo(6912));
+                if (node.definition.stableId == "template.skill.thunder.unlock") Assert.That(garnet, Is.EqualTo(14080));
                 if (node.definition.stableId.StartsWith("template.monster.01."))
                     stump.Add(node.definition.stableId, (garnet, topaz));
             }
             Assert.That(garnetRanks, Is.EqualTo(174));
-            Assert.That(totals["gem.garnet"], Is.EqualTo(14_674_649L));
+            Assert.That(totals["gem.garnet"], Is.EqualTo(4_952_451L));
             Assert.That(topazRanks, Is.EqualTo(157));
-            Assert.That(totals["gem.topaz"], Is.EqualTo(9_597_555L));
-            Assert.That(totals["gem.amethyst"], Is.EqualTo(3_154_799L));
-            Assert.That(totals["gem.sapphire"], Is.EqualTo(1_225_200L));
-            Assert.That(totals["gem.diamond"], Is.EqualTo(506_700L));
-            Assert.That(totals["gem.dragon"], Is.EqualTo(76_750L));
+            Assert.That(totals["gem.topaz"], Is.EqualTo(3_214_046L));
+            Assert.That(totals["gem.amethyst"], Is.EqualTo(1_051_828L));
+            Assert.That(sapphireRanks, Is.EqualTo(88));
+            Assert.That(totals["gem.sapphire"], Is.EqualTo(102_137L));
+            Assert.That(totals["gem.diamond"], Is.EqualTo(168_898L));
+            Assert.That(totals["gem.dragon"], Is.EqualTo(25_582L));
             Assert.That(stump["template.monster.01.spawn.01"], Is.EqualTo((120L, 0L)));
             Assert.That(stump["template.monster.01.value.01"], Is.EqualTo((120L, 0L)));
             Assert.That(stump["template.monster.01.spawn.02"], Is.EqualTo((200L, 0L)));
@@ -144,7 +152,7 @@ namespace CursorHunter.App.Tests
             var path = new Stack<ResearchTestNode>();
             var funds = new Dictionary<string, long>
             {
-                ["gem.garnet"] = 10559, ["gem.topaz"] = 2500, ["gem.amethyst"] = 187
+                ["gem.garnet"] = 3519, ["gem.topaz"] = 833, ["gem.amethyst"] = 62
             };
             for (var n = tornado; n.requiredPrerequisites > 0;)
             {
@@ -161,16 +169,16 @@ namespace CursorHunter.App.Tests
             Assert.That(tornado.IsUnlocked, Is.True);
             map.Purchase(tornado);
             Assert.That(tornado.rank, Is.Zero);
-            Assert.That(map.progression.GetResearchGemstoneBalance(0), Is.EqualTo(10559));
-            Assert.That(map.progression.GetResearchGemstoneBalance(1), Is.EqualTo(2500));
-            Assert.That(map.progression.GetResearchGemstoneBalance(2), Is.EqualTo(187));
+            Assert.That(map.progression.GetResearchGemstoneBalance(0), Is.EqualTo(3519));
+            Assert.That(map.progression.GetResearchGemstoneBalance(1), Is.EqualTo(833));
+            Assert.That(map.progression.GetResearchGemstoneBalance(2), Is.EqualTo(62));
             Assert.That(map.progression.GrantResourceRewards(
                 new[] { new ResourceRewardSnapshot("gem.garnet", 1) }), Is.True);
             map.Select(tornado);
             var labels = map.tooltipPanel.GetComponentsInChildren<TMPro.TextMeshProUGUI>()
                 .Where(t => t.name == "CostAmount").Select(t => t.text);
-            Assert.That(labels, Is.EquivalentTo(new[] { CompactAmount.Price(10560, 10560),
-                CompactAmount.Price(2500, 2500), CompactAmount.Price(187, 187) }));
+            Assert.That(labels, Is.EquivalentTo(new[] { CompactAmount.Price(3520, 3520),
+                CompactAmount.Price(833, 833), CompactAmount.Price(62, 62) }));
             map.Purchase(tornado);
             Assert.That(tornado.rank, Is.EqualTo(1));
             foreach (var gem in funds.Keys) Assert.That(map.progression.GetResearchGemstoneBalance(gem), Is.Zero, gem);

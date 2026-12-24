@@ -41,9 +41,9 @@ namespace CursorHunter.Combat
         {
             Count = 1,
             DurationSeconds = 5f,
-            DamageMultiplier = 10f,
-            RadiusMultiplier = 1f,
-            CooldownSeconds = 8f,
+            DamageMultiplier = 25f,
+            RadiusMultiplier = 1.4f,
+            CooldownSeconds = 6f,
             FirstCastDelaySeconds = 1f,
             HitIntervalSeconds = 1f,
             MoveSpeedWorldUnitsPerSecond = 1f,

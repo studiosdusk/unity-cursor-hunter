@@ -23,10 +23,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795776
-    m_Localized: "Mueve el cursor sobre los monstruos para atacar autom\xE1ticamente
-      a los que est\xE9n a su alcance.\n\nDerrota monstruos para ganar gemas y EXP.
-      Recibir\xE1s las recompensas al terminar el combate.\n\nEn las incursiones,
-      derrota al jefe antes de que se agote el tiempo."
+    m_Localized: "Pon el cursor sobre los monstruos\npara atacar autom\xE1ticamente.\nAl
+      vencerlos ganas gemas y EXP."
     m_Metadata:
       m_Items: []
   - m_Id: 254795777
@@ -34,10 +32,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795778
-    m_Localized: "Al derrotar monstruos en combates normales, tienes una peque\xF1a
-      probabilidad de descubrir una reliquia.\n\nPuedes obtener una sola reliquia
-      por combate.\n\nAqu\xED puedes ver tus reliquias. Sus efectos se activan a
-      partir del siguiente combate."
+    m_Localized: 'Derrota a los monstruos con reliquias.
+
+      Sus efectos se activan
+
+      en
+      el siguiente combate.'
     m_Metadata:
       m_Items: []
   - m_Id: 254795779
@@ -45,9 +45,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795780
-    m_Localized: "Usa las gemas obtenidas en combate para investigar.\n\nCompleta
-      las investigaciones previas conectadas para desbloquear los siguientes nodos.\n\nLa
-      investigaci\xF3n mejora el cursor y desbloquea habilidades y monstruos."
+    m_Localized: 'Usa gemas para mejorar el cursor
+
+      y desbloquear habilidades
+      y monstruos.'
     m_Metadata:
       m_Items: []
   - m_Id: 254795781
@@ -55,27 +56,21 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795782
-    m_Localized: 'Al subir de nivel con la EXP de combate, ganas 1 punto de talento
-      y 1 cambio de carta.
-
-
-      Gasta puntos para revelar cartas y elige una de
-      hasta tres. Los talentos obtenidos son permanentes.
-
-
-      Usa un cambio para
-      sustituir una carta revelada por otra.'
+    m_Localized: "Gana puntos de talento al subir de nivel.\n\xDAsalos para sacar
+      hasta 3 cartas\ny elige 1."
     m_Metadata:
       m_Items: []
   - m_Id: 254795783
-    m_Localized: Fase
+    m_Localized: Mundo
     m_Metadata:
       m_Items: []
   - m_Id: 254795784
-    m_Localized: "La primera vez que derrotes a cada jefe ganar\xE1s 1 punto de jefe.\n\nUsa
-      los puntos para desbloquear los mundos en orden. El espacio tambi\xE9n requiere
-      derrotar al jefe de la fase 17.\n\nEn el mundo elegido puedes luchar contra
-      monstruos y jefes."
+    m_Localized: 'La primera victoria contra cada jefe
+
+      te da 1 punto de jefe.
+
+      Usa
+      los puntos para abrir mundos.'
     m_Metadata:
       m_Items: []
   - m_Id: 7209773391929344
@@ -83,8 +78,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7209773404512256
-    m_Localized: "Usa gemas para reclutar mascotas en orden.\n\nUsa las flechas para
-      elegir una de tus mascotas. Luchar\xE1 a tu lado en la pr\xF3xima batalla."
+    m_Localized: "Recluta mascotas con gemas.\nUsa las flechas para elegir\ncu\xE1l
+      te acompa\xF1ar\xE1 al combate."
     m_Metadata:
       m_Items: []
   references:

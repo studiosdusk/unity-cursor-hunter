@@ -11,8 +11,9 @@ namespace CursorHunter.Contracts
             "monster.03" => Rate(30, 34) * 4m / 3m,
             "monster.04" => Rate(45, 52) * 1.30m,
             "monster.05" => Rate(68, 78) * 1.30m,
-            "monster.06" => Rate(90, 99) * 1.30m,
-            "monster.07" => Rate(128, 150) * 1.30m,
+            // Snow Fairy and Hive gain another 30% on both base and researched sapphire.
+            "monster.06" => Rate(90, 99) * 1.30m * 1.30m,
+            "monster.07" => Rate(128, 150) * 1.30m * 1.30m,
             "monster.08" => Rate(150, 165) * 1.30m,
             "monster.09" => Rate(180, 198) * 1.30m,
             "monster.10" => Rate(270, 297) * 1.30m,

@@ -521,9 +521,9 @@ namespace CursorHunter.App.Tests
             Set(_view, "holdSeconds", 0f);
             var request = new RunRequest(RunId.Create(), 1, 1, RunMode.Boss, "boss.20", 0, 30, 20);
             string[] ids = { "garnet", "topaz", "amethyst", "sapphire", "diamond", "dragon" };
-            var rewards = ids.Select(id => new ResourceRewardSnapshot("gem." + id, 999000)).ToArray();
+            var rewards = ids.Select(id => new ResourceRewardSnapshot("gem." + id, 499_500)).ToArray();
             _view.Show(new RunResult(request, RunEndReason.BossDefeated, RunSettlementPolicy.Eligible,
-                30, 1, 999000, 42, rewards));
+                30, 1, 499_500, 42, rewards));
             yield return WaitForReady();
             Canvas.ForceUpdateCanvases();
             Assert.That(VisibleGems(), Is.EqualTo(new[] { "Reward_boss_point" }.Concat(ids.Select(id => "Reward_" + id))));

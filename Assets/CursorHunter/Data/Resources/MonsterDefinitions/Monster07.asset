@@ -18,7 +18,7 @@ MonoBehaviour:
   visualPrefab: {fileID: 6217713971130817033, guid: 8964a952c0eb44cba7542eef3c7b908a, type: 3}
   baseStatsAreFinalValues: 1
   baseStats:
-    maxHealth: 225
+    maxHealth: 381
     spawnIntervalSeconds: 2
     packSize: 1
     moveSpeed: 0.45

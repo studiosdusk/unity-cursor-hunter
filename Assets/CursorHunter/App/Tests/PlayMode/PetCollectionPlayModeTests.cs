@@ -379,9 +379,11 @@ namespace CursorHunter.App.Tests
             var pets = PetDefinition.Catalog;
             Assert.That(pets.Count, Is.EqualTo(7));
             Assert.That(pets.Select(p => p.targetCount), Is.EqualTo(Enumerable.Range(1, 7)));
-            Assert.That(pets.Select(p => p.damage), Is.EqualTo(new[] {4, 9, 19, 34, 58, 96, 270000}));
-            Assert.That(pets.Select(p => p.moveSpeed), Is.EqualTo(new[] {4.5f, 6f, 8.4f, 11.2f, 14.8f, 19.5f, 48f}));
-            Assert.That(pets.Select(p => p.attackInterval), Is.EqualTo(new[] {1.6f, 1.45f, 1.35f, 1.2f, 1.05f, .9f, .4f}));
+            Assert.That(pets.Select(p => p.damage), Is.EqualTo(new[] {7, 15, 32, 58, 100, 165, 270000}));
+            Assert.That(pets.Select(p => p.moveSpeed), Is.EqualTo(new[] {6f, 8.5f, 11.5f, 15.5f, 20f, 26f, 48f}));
+            Assert.That(pets.Select(p => p.attackInterval), Is.EqualTo(new[] {1.25f, 1.1f, 1f, .9f, .8f, .7f, .4f}));
+            Assert.That(pets.Where(p => p.price.Length >= 4).Select(p => p.price[3]),
+                Is.EqualTo(new long[] { 25, 163, 450 }));
             for (int i = 1; i < 6; i++)
                 for (int tier = 0; tier < i; tier++)
                     Assert.That(pets[i].price[tier], Is.GreaterThan(pets[i - 1].price[tier]));
@@ -706,7 +708,7 @@ namespace CursorHunter.App.Tests
             yield return Load();
             var map = Find<ResearchTestMap>();
             Assert.That(map.TryGetLayoutFingerprint(out var layout), Is.True);
-            long[] costs = { 630614, 565812, 197067, 60450, 35061, 6891 };
+            long[] costs = { 210206, 188604, 65689, 5039, 11688, 2297 };
             var data = new TraitProgressionStore.SaveData
             {
                 version = 17, researchLayoutFingerprint = layout,
@@ -812,7 +814,7 @@ namespace CursorHunter.App.Tests
             eggNode.OnPointerEnter(new PointerEventData(Find<EventSystem>()));
             Assert.That(map.tooltipRoot.activeSelf, Is.True);
             Assert.That(map.tooltipRoot.GetComponentsInChildren<TMP_Text>().Count(t => t.name == "CostAmount"), Is.EqualTo(6));
-            long[] price = { 678080, 608400, 211900, 65000, 37700, 7410 };
+            long[] price = { 226028, 202800, 70633, 5418, 12568, 2470 };
             var balances = Enumerable.Range(0, 6).Select(i => state.GetResearchGemstoneBalance(i)).ToArray();
             ClickAt(eggButton, nodeRect);
             for (int i = 0; i < price.Length; i++)
