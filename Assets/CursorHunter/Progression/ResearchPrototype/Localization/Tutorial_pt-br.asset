@@ -23,10 +23,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795776
-    m_Localized: "Passe o cursor sobre os monstros para atacar automaticamente os
-      que estiverem ao alcance.\n\nDerrote monstros para ganhar gemas e EXP. Voc\xEA
-      recebe as recompensas no fim da batalha.\n\nNas incurs\xF5es, derrote o chefe
-      antes que o tempo acabe."
+    m_Localized: 'Passe o cursor sobre os monstros
+
+      para atacar automaticamente.
+
+      Derrote-os
+      para ganhar gemas e EXP.'
     m_Metadata:
       m_Items: []
   - m_Id: 254795777
@@ -34,10 +36,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795778
-    m_Localized: "Ao derrotar monstros em batalhas normais, h\xE1 uma pequena chance
-      de descobrir uma rel\xEDquia.\n\nVoc\xEA pode obter at\xE9 uma rel\xEDquia
-      por batalha.\n\nVeja aqui suas rel\xEDquias. Os efeitos valem a partir da pr\xF3xima
-      batalha."
+    m_Localized: "Derrote monstros que levam rel\xEDquias.\nOs efeitos das rel\xEDquias
+      come\xE7am\nna pr\xF3xima batalha."
     m_Metadata:
       m_Items: []
   - m_Id: 254795779
@@ -45,9 +45,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795780
-    m_Localized: "Use as gemas obtidas em batalha para pesquisar.\n\nConclua as pesquisas
-      anteriores conectadas para liberar os pr\xF3ximos n\xF3s.\n\nA pesquisa fortalece
-      o cursor e desbloqueia habilidades e monstros."
+    m_Localized: 'Use gemas para fortalecer o cursor
+
+      e desbloquear habilidades
+      e monstros.'
     m_Metadata:
       m_Items: []
   - m_Id: 254795781
@@ -55,20 +56,21 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795782
-    m_Localized: "Ao subir de n\xEDvel com a EXP de batalha, voc\xEA ganha 1 ponto
-      de talento e 1 troca de carta.\n\nGaste pontos para revelar cartas e escolha
-      uma entre at\xE9 tr\xEAs. Os talentos obtidos s\xE3o permanentes.\n\nUse uma
-      troca para substituir uma carta revelada por outra."
+    m_Localized: "Ganhe pontos de talento ao subir de n\xEDvel.\nUse os pontos para
+      tirar at\xE9 3 cartas\ne escolha 1."
     m_Metadata:
       m_Items: []
   - m_Id: 254795783
-    m_Localized: Fase
+    m_Localized: Mundo
     m_Metadata:
       m_Items: []
   - m_Id: 254795784
-    m_Localized: "Ganhe 1 ponto de chefe ao derrotar cada chefe pela primeira vez.\n\nUse
-      os pontos para liberar os mundos em ordem. O espa\xE7o tamb\xE9m exige derrotar
-      o chefe da fase 17.\n\nEnfrente monstros e chefes no mundo escolhido."
+    m_Localized: 'Cada chefe derrotado pela primeira vez
+
+      rende 1 ponto de
+      chefe.
+
+      Use os pontos para liberar mundos.'
     m_Metadata:
       m_Items: []
   - m_Id: 7209773391929344
@@ -76,9 +78,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7209773404512256
-    m_Localized: "Use gemas para recrutar mascotes na ordem indicada.\n\nUse as setas
-      para escolher um dos seus mascotes. Ele lutar\xE1 ao seu lado na pr\xF3xima
-      batalha."
+    m_Localized: 'Recrute mascotes com gemas.
+
+      Use as setas para escolher
+
+      quem
+      vai lutar ao seu lado.'
     m_Metadata:
       m_Items: []
   references:

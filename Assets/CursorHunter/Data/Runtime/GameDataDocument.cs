@@ -48,6 +48,18 @@ namespace CursorHunter.Data
             { "monster.08", 165 }, { "monster.09", 198 }, { "monster.10", 297 }
         };
 
+        private static readonly Dictionary<string, long> Version8MonsterHealth = new Dictionary<string, long>(StringComparer.Ordinal)
+        {
+            { "monster.06", 149 }, { "monster.07", 225 }, { "monster.08", 248 },
+            { "monster.09", 297 }, { "monster.10", 446 }
+        };
+
+        private static readonly Dictionary<string, long> Version9MonsterHealth = new Dictionary<string, long>(StringComparer.Ordinal)
+        {
+            { "monster.06", 149 }, { "monster.07", 293 }, { "monster.08", 323 },
+            { "monster.09", 387 }, { "monster.10", 580 }
+        };
+
         public static GameDataDocument Load()
         {
             var asset = Resources.Load<TextAsset>(RuntimeResourcePath);
@@ -62,7 +74,7 @@ namespace CursorHunter.Data
         public bool UpgradeResearchBalanceOverride(GameInformation saved)
         {
             const int tieredResearchVersion = 5;
-            const int monsterHealthVersion = 8;
+            const int monsterHealthVersion = 10;
             int targetVersion = Math.Min(information.balanceVersion, monsterHealthVersion);
             if (targetVersion < tieredResearchVersion || saved.balanceVersion >= targetVersion)
                 return false;
@@ -75,7 +87,9 @@ namespace CursorHunter.Data
                 {
                     5 => Version5MonsterHealth,
                     6 => Version6MonsterHealth,
-                    _ => Version7MonsterHealth
+                    7 => Version7MonsterHealth,
+                    8 => Version8MonsterHealth,
+                    _ => Version9MonsterHealth
                 };
                 foreach (var monster in saved.monsters)
                 {

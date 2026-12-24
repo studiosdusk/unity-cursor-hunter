@@ -328,6 +328,7 @@ namespace CursorHunter.App
             if (!TryCaptureCompanion(player != null ? progressionController.EquippedPet : null,
                 out var pet, out var petVisual)) return;
             WorldStageDefinition world = player != null ? progressionController.SelectedWorldStage : null;
+            if (!TryGetBossRewards(boss, player, world, out var clearRewards)) return;
             float testDuration = boss != null ? BossDefinition.DurationSeconds : player != null
                 ? GetRunDuration(RunMode.NormalField, player, durationSeconds, RelicCombatModifiers.From(player.Relics))
                 : settings.DurationSeconds;
@@ -335,7 +336,8 @@ namespace CursorHunter.App
                 boss == null ? RunMode.NormalField : RunMode.Boss,
                 boss == null ? string.Empty : boss.BossId, CreateRunSeed(),
                 testDuration,
-                boss == null ? 0 : boss.Stage, boss == null ? null : boss.CreateClearRewards(),
+                boss == null ? 0 : boss.Stage, clearRewards,
+                worldGemstoneMultiplier: boss != null && world != null ? world.gemstoneMultiplier : 1f,
                 worldPetDamageMultiplier: world != null ? world.petDamageMultiplier : 1f);
             _balanceRunId = request.RunId;
             bool started = player != null

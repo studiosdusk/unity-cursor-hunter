@@ -465,13 +465,13 @@ MonoBehaviour:
     position: {x: 750, y: 150}
     costs:
     - currencyId: gem.garnet
-      amount: 10560
+      amount: 3520
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 3480
+        amount: 1160
       - currencyId: gem.amethyst
-        amount: 288
+        amount: 96
     prerequisites:
     - node.70626466172d4c0d8dcc9ceaca190d1b
     requiredPrerequisites: 1
@@ -480,13 +480,13 @@ MonoBehaviour:
     position: {x: 750, y: -150}
     costs:
     - currencyId: gem.garnet
-      amount: 10560
+      amount: 3520
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 3480
+        amount: 1160
       - currencyId: gem.amethyst
-        amount: 288
+        amount: 96
     prerequisites:
     - node.70626466172d4c0d8dcc9ceaca190d1b
     requiredPrerequisites: 1
@@ -510,13 +510,13 @@ MonoBehaviour:
     position: {x: 750, y: 450}
     costs:
     - currencyId: gem.garnet
-      amount: 4040
+      amount: 1347
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 2400
+        amount: 800
       - currencyId: gem.amethyst
-        amount: 168
+        amount: 56
     prerequisites:
     - node.75efb1b0efcb46229f337981342c9f96
     requiredPrerequisites: 1
@@ -525,13 +525,13 @@ MonoBehaviour:
     position: {x: 750, y: -300}
     costs:
     - currencyId: gem.garnet
-      amount: 4040
+      amount: 1347
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 2400
+        amount: 800
       - currencyId: gem.amethyst
-        amount: 168
+        amount: 56
     prerequisites:
     - node.ce57c51971554a5c8b0d1ed3a1948e74
     requiredPrerequisites: 1
@@ -540,13 +540,13 @@ MonoBehaviour:
     position: {x: 900, y: -300}
     costs:
     - currencyId: gem.garnet
-      amount: 4040
+      amount: 1347
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 2400
+        amount: 800
       - currencyId: gem.amethyst
-        amount: 168
+        amount: 56
     prerequisites:
     - node.ce57c51971554a5c8b0d1ed3a1948e74
     requiredPrerequisites: 1
@@ -555,13 +555,13 @@ MonoBehaviour:
     position: {x: 900, y: 0}
     costs:
     - currencyId: gem.garnet
-      amount: 10560
+      amount: 3520
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 2500
+        amount: 833
       - currencyId: gem.amethyst
-        amount: 187
+        amount: 62
     prerequisites:
     - node.70626466172d4c0d8dcc9ceaca190d1b
     requiredPrerequisites: 1
@@ -570,13 +570,13 @@ MonoBehaviour:
     position: {x: 900, y: 150}
     costs:
     - currencyId: gem.garnet
-      amount: 13440
+      amount: 4480
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 3960
+        amount: 1320
       - currencyId: gem.amethyst
-        amount: 504
+        amount: 168
     prerequisites:
     - node.57da0c7d605745c0a15aeb0be7cab8ef
     requiredPrerequisites: 1
@@ -585,13 +585,13 @@ MonoBehaviour:
     position: {x: 900, y: 300}
     costs:
     - currencyId: gem.garnet
-      amount: 16896
+      amount: 5632
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 9850
+        amount: 3283
       - currencyId: gem.amethyst
-        amount: 792
+        amount: 264
     prerequisites:
     - node.5fa6feed8ad448d7803b0052c3620e1c
     requiredPrerequisites: 1
@@ -600,41 +600,41 @@ MonoBehaviour:
     position: {x: 1050, y: 0}
     costs:
     - currencyId: gem.garnet
-      amount: 4040
+      amount: 1347
     - currencyId: gem.garnet
-      amount: 10560
+      amount: 3520
     - currencyId: gem.garnet
-      amount: 13440
+      amount: 4480
     - currencyId: gem.garnet
-      amount: 15360
+      amount: 5120
     - currencyId: gem.garnet
-      amount: 18240
+      amount: 6080
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 2040
+        amount: 680
+      - currencyId: gem.amethyst
+        amount: 56
+    - items:
+      - currencyId: gem.topaz
+        amount: 1717
+      - currencyId: gem.amethyst
+        amount: 128
+    - items:
+      - currencyId: gem.topaz
+        amount: 1080
+      - currencyId: gem.amethyst
+        amount: 160
+    - items:
+      - currencyId: gem.topaz
+        amount: 1160
       - currencyId: gem.amethyst
         amount: 168
     - items:
       - currencyId: gem.topaz
-        amount: 5150
+        amount: 1480
       - currencyId: gem.amethyst
-        amount: 384
-    - items:
-      - currencyId: gem.topaz
-        amount: 3240
-      - currencyId: gem.amethyst
-        amount: 480
-    - items:
-      - currencyId: gem.topaz
-        amount: 3480
-      - currencyId: gem.amethyst
-        amount: 504
-    - items:
-      - currencyId: gem.topaz
-        amount: 4440
-      - currencyId: gem.amethyst
-        amount: 648
+        amount: 216
     prerequisites:
     - node.57da0c7d605745c0a15aeb0be7cab8ef
     requiredPrerequisites: 1
@@ -658,13 +658,13 @@ MonoBehaviour:
     position: {x: 300, y: -600}
     costs:
     - currencyId: gem.garnet
-      amount: 4040
+      amount: 1347
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 2520
+        amount: 840
       - currencyId: gem.amethyst
-        amount: 168
+        amount: 56
     prerequisites:
     - node.7588871609a54b9f9722ca9d444094a0
     requiredPrerequisites: 1
@@ -673,11 +673,11 @@ MonoBehaviour:
     position: {x: 600, y: -300}
     costs:
     - currencyId: gem.garnet
-      amount: 8800
+      amount: 2933
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 1000
+        amount: 333
     prerequisites:
     - node.e477c66ac503474da3a05e160f2053d0
     requiredPrerequisites: 1
@@ -686,13 +686,13 @@ MonoBehaviour:
     position: {x: 600, y: -450}
     costs:
     - currencyId: gem.garnet
-      amount: 10560
+      amount: 3520
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 3480
+        amount: 1160
       - currencyId: gem.amethyst
-        amount: 288
+        amount: 96
     prerequisites:
     - node.e7b02c4961204e38834f1131b1f14eb7
     requiredPrerequisites: 1
@@ -701,13 +701,13 @@ MonoBehaviour:
     position: {x: 600, y: -600}
     costs:
     - currencyId: gem.garnet
-      amount: 8448
+      amount: 2816
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 3480
+        amount: 1160
       - currencyId: gem.amethyst
-        amount: 288
+        amount: 96
     prerequisites:
     - node.5f4f52c2ee024cc9a2e40a020b3dc7fc
     requiredPrerequisites: 1
@@ -716,13 +716,13 @@ MonoBehaviour:
     position: {x: 1050, y: 150}
     costs:
     - currencyId: gem.garnet
-      amount: 20736
+      amount: 6912
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 6950
+        amount: 2317
       - currencyId: gem.amethyst
-        amount: 1320
+        amount: 440
     prerequisites:
     - node.cf68a2080dcf4323b05db9bb7b53340e
     requiredPrerequisites: 1
@@ -731,13 +731,13 @@ MonoBehaviour:
     position: {x: 1050, y: -150}
     costs:
     - currencyId: gem.garnet
-      amount: 12288
+      amount: 4096
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 3480
+        amount: 1160
       - currencyId: gem.amethyst
-        amount: 648
+        amount: 216
     prerequisites:
     - node.cf68a2080dcf4323b05db9bb7b53340e
     requiredPrerequisites: 1
@@ -746,13 +746,13 @@ MonoBehaviour:
     position: {x: 750, y: -750}
     costs:
     - currencyId: gem.garnet
-      amount: 20736
+      amount: 6912
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 6950
+        amount: 2317
       - currencyId: gem.amethyst
-        amount: 1320
+        amount: 440
     prerequisites:
     - node.74e298725d854f60afc1746985b3cf07
     requiredPrerequisites: 1
@@ -761,27 +761,27 @@ MonoBehaviour:
     position: {x: 600, y: -750}
     costs:
     - currencyId: gem.garnet
-      amount: 8448
+      amount: 2816
     - currencyId: gem.garnet
-      amount: 10752
+      amount: 3584
     - currencyId: gem.garnet
-      amount: 12288
+      amount: 4096
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 3240
+        amount: 1080
       - currencyId: gem.amethyst
-        amount: 648
+        amount: 216
     - items:
       - currencyId: gem.topaz
-        amount: 3240
+        amount: 1080
       - currencyId: gem.amethyst
-        amount: 1320
+        amount: 440
     - items:
       - currencyId: gem.topaz
-        amount: 4680
+        amount: 1560
       - currencyId: gem.amethyst
-        amount: 1970
+        amount: 657
     prerequisites:
     - node.02a7ccceeb41445f96fae13c7d3ba640
     requiredPrerequisites: 1
@@ -790,13 +790,13 @@ MonoBehaviour:
     position: {x: 450, y: -750}
     costs:
     - currencyId: gem.garnet
-      amount: 16896
+      amount: 5632
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 5150
+        amount: 1717
       - currencyId: gem.amethyst
-        amount: 1320
+        amount: 440
     prerequisites:
     - node.74e298725d854f60afc1746985b3cf07
     requiredPrerequisites: 1
@@ -805,13 +805,13 @@ MonoBehaviour:
     position: {x: 1200, y: -150}
     costs:
     - currencyId: gem.garnet
-      amount: 38400
+      amount: 12800
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 4560
+        amount: 1520
       - currencyId: gem.amethyst
-        amount: 1300
+        amount: 433
     prerequisites:
     - node.cf68a2080dcf4323b05db9bb7b53340e
     requiredPrerequisites: 1
@@ -820,13 +820,13 @@ MonoBehaviour:
     position: {x: 900, y: -150}
     costs:
     - currencyId: gem.garnet
-      amount: 20736
+      amount: 6912
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 6950
+        amount: 2317
       - currencyId: gem.amethyst
-        amount: 1320
+        amount: 440
     prerequisites:
     - node.5a18ec2b97694eeead03d5c17480ecc5
     requiredPrerequisites: 1
@@ -835,15 +835,15 @@ MonoBehaviour:
     position: {x: 1350, y: -150}
     costs:
     - currencyId: gem.garnet
-      amount: 42240
+      amount: 14080
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 13250
+        amount: 4417
       - currencyId: gem.amethyst
-        amount: 3710
+        amount: 1237
       - currencyId: gem.sapphire
-        amount: 1000
+        amount: 84
     prerequisites:
     - node.0a9fd8fc14894c1890d93c59b6ee2106
     requiredPrerequisites: 1
@@ -852,13 +852,13 @@ MonoBehaviour:
     position: {x: 1200, y: 150}
     costs:
     - currencyId: gem.garnet
-      amount: 38400
+      amount: 12800
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 4560
+        amount: 1520
       - currencyId: gem.amethyst
-        amount: 1300
+        amount: 433
     prerequisites:
     - node.79b0fbf6287244a2aa4bc81dd3ad88d0
     - node.cf68a2080dcf4323b05db9bb7b53340e
@@ -868,15 +868,15 @@ MonoBehaviour:
     position: {x: 1350, y: 150}
     costs:
     - currencyId: gem.garnet
-      amount: 42240
+      amount: 14080
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 13250
+        amount: 4417
       - currencyId: gem.amethyst
-        amount: 3710
+        amount: 1237
       - currencyId: gem.sapphire
-        amount: 1000
+        amount: 84
     prerequisites:
     - node.9f6d22115d1c4c86a978b7b7fd156c51
     requiredPrerequisites: 1
@@ -885,15 +885,15 @@ MonoBehaviour:
     position: {x: 1500, y: 150}
     costs:
     - currencyId: gem.garnet
-      amount: 42240
+      amount: 14080
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 13250
+        amount: 4417
       - currencyId: gem.amethyst
-        amount: 3710
+        amount: 1237
       - currencyId: gem.sapphire
-        amount: 1000
+        amount: 84
     prerequisites:
     - node.16c72559678e4451ac5f82e6d2fa0abd
     requiredPrerequisites: 1
@@ -902,13 +902,13 @@ MonoBehaviour:
     position: {x: 450, y: -450}
     costs:
     - currencyId: gem.garnet
-      amount: 12288
+      amount: 4096
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 4680
+        amount: 1560
       - currencyId: gem.amethyst
-        amount: 384
+        amount: 128
     prerequisites:
     - node.5f4f52c2ee024cc9a2e40a020b3dc7fc
     requiredPrerequisites: 1
@@ -917,13 +917,13 @@ MonoBehaviour:
     position: {x: 450, y: -600}
     costs:
     - currencyId: gem.garnet
-      amount: 12288
+      amount: 4096
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 4680
+        amount: 1560
       - currencyId: gem.amethyst
-        amount: 384
+        amount: 128
     prerequisites:
     - node.02a7ccceeb41445f96fae13c7d3ba640
     requiredPrerequisites: 1
@@ -932,13 +932,13 @@ MonoBehaviour:
     position: {x: 900, y: -450}
     costs:
     - currencyId: gem.garnet
-      amount: 12288
+      amount: 4096
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 4680
+        amount: 1560
       - currencyId: gem.amethyst
-        amount: 384
+        amount: 128
     prerequisites:
     - node.f4aa1235662249f28fe39970d4a38750
     requiredPrerequisites: 1
@@ -947,13 +947,13 @@ MonoBehaviour:
     position: {x: 750, y: -450}
     costs:
     - currencyId: gem.garnet
-      amount: 12288
+      amount: 4096
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 4680
+        amount: 1560
       - currencyId: gem.amethyst
-        amount: 384
+        amount: 128
     prerequisites:
     - node.22773056d0a746baa8804500cf3dfbda
     requiredPrerequisites: 1
@@ -962,15 +962,15 @@ MonoBehaviour:
     position: {x: 1500, y: -150}
     costs:
     - currencyId: gem.garnet
-      amount: 42240
+      amount: 14080
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 13250
+        amount: 4417
       - currencyId: gem.amethyst
-        amount: 3710
+        amount: 1237
       - currencyId: gem.sapphire
-        amount: 1000
+        amount: 84
     prerequisites:
     - node.a616d1d3102a42f8a44376951f31500a
     requiredPrerequisites: 1
@@ -979,13 +979,13 @@ MonoBehaviour:
     position: {x: 300, y: -750}
     costs:
     - currencyId: gem.garnet
-      amount: 18240
+      amount: 6080
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 4680
+        amount: 1560
       - currencyId: gem.amethyst
-        amount: 648
+        amount: 216
     prerequisites:
     - node.e0039c3073aa4ce0829f9f8d73778ae5
     requiredPrerequisites: 1
@@ -994,13 +994,13 @@ MonoBehaviour:
     position: {x: 150, y: -600}
     costs:
     - currencyId: gem.garnet
-      amount: 18240
+      amount: 6080
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 4680
+        amount: 1560
       - currencyId: gem.amethyst
-        amount: 648
+        amount: 216
     prerequisites:
     - node.e0039c3073aa4ce0829f9f8d73778ae5
     requiredPrerequisites: 1
@@ -1009,13 +1009,13 @@ MonoBehaviour:
     position: {x: 900, y: 450}
     costs:
     - currencyId: gem.garnet
-      amount: 30720
+      amount: 10240
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 19200
+        amount: 6400
       - currencyId: gem.amethyst
-        amount: 1820
+        amount: 607
     prerequisites:
     - node.5756692d1bf14c13b8b5e62af9c4e124
     requiredPrerequisites: 1
@@ -1024,13 +1024,13 @@ MonoBehaviour:
     position: {x: 1050, y: 300}
     costs:
     - currencyId: gem.garnet
-      amount: 30720
+      amount: 10240
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 19200
+        amount: 6400
       - currencyId: gem.amethyst
-        amount: 1820
+        amount: 607
     prerequisites:
     - node.5756692d1bf14c13b8b5e62af9c4e124
     requiredPrerequisites: 1
@@ -1039,13 +1039,13 @@ MonoBehaviour:
     position: {x: 1050, y: -300}
     costs:
     - currencyId: gem.garnet
-      amount: 29184
+      amount: 9728
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 7800
+        amount: 2600
       - currencyId: gem.amethyst
-        amount: 3600
+        amount: 1200
     prerequisites:
     - node.5a18ec2b97694eeead03d5c17480ecc5
     requiredPrerequisites: 1
@@ -1054,13 +1054,13 @@ MonoBehaviour:
     position: {x: 1200, y: -300}
     costs:
     - currencyId: gem.garnet
-      amount: 58240
+      amount: 19413
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 16800
+        amount: 5600
       - currencyId: gem.amethyst
-        amount: 6000
+        amount: 2000
     prerequisites:
     - node.94cbf5ef63314eb4a6bf9b5794b79be0
     requiredPrerequisites: 1
@@ -1069,13 +1069,13 @@ MonoBehaviour:
     position: {x: 1050, y: -450}
     costs:
     - currencyId: gem.garnet
-      amount: 58240
+      amount: 19413
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 16800
+        amount: 5600
       - currencyId: gem.amethyst
-        amount: 6000
+        amount: 2000
     prerequisites:
     - node.94cbf5ef63314eb4a6bf9b5794b79be0
     requiredPrerequisites: 1
@@ -1084,15 +1084,15 @@ MonoBehaviour:
     position: {x: 1200, y: 0}
     costs:
     - currencyId: gem.garnet
-      amount: 42240
+      amount: 14080
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 13250
+        amount: 4417
       - currencyId: gem.amethyst
-        amount: 5300
+        amount: 1767
       - currencyId: gem.sapphire
-        amount: 3600
+        amount: 300
     prerequisites:
     - node.cf68a2080dcf4323b05db9bb7b53340e
     requiredPrerequisites: 1
@@ -1101,15 +1101,15 @@ MonoBehaviour:
     position: {x: 1350, y: 0}
     costs:
     - currencyId: gem.garnet
-      amount: 55040
+      amount: 18347
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 18550
+        amount: 6183
       - currencyId: gem.amethyst
-        amount: 6620
+        amount: 2207
       - currencyId: gem.sapphire
-        amount: 4000
+        amount: 334
     prerequisites:
     - node.e6490e8ac00c4131a6c6ede15cba9e67
     requiredPrerequisites: 1
@@ -1118,15 +1118,15 @@ MonoBehaviour:
     position: {x: 1500, y: 0}
     costs:
     - currencyId: gem.garnet
-      amount: 55040
+      amount: 18347
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 18550
+        amount: 6183
       - currencyId: gem.amethyst
-        amount: 6620
+        amount: 2207
       - currencyId: gem.sapphire
-        amount: 4700
+        amount: 392
     prerequisites:
     - node.d2ebbb77a61441f98543590d9a053f4b
     requiredPrerequisites: 1
@@ -1135,15 +1135,15 @@ MonoBehaviour:
     position: {x: 1650, y: 150}
     costs:
     - currencyId: gem.garnet
-      amount: 65280
+      amount: 21760
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 17200
+        amount: 5733
       - currencyId: gem.amethyst
-        amount: 5040
+        amount: 1680
       - currencyId: gem.sapphire
-        amount: 9100
+        amount: 759
     prerequisites:
     - node.44ddb44f2aed48f1abf9f525fafc78cb
     requiredPrerequisites: 1
@@ -1152,15 +1152,15 @@ MonoBehaviour:
     position: {x: 1650, y: -150}
     costs:
     - currencyId: gem.garnet
-      amount: 65280
+      amount: 21760
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 17200
+        amount: 5733
       - currencyId: gem.amethyst
-        amount: 5040
+        amount: 1680
       - currencyId: gem.sapphire
-        amount: 9100
+        amount: 759
     prerequisites:
     - node.158f762acfc44fe09019c1dadb372cb7
     requiredPrerequisites: 1
@@ -1169,33 +1169,33 @@ MonoBehaviour:
     position: {x: 1350, y: 300}
     costs:
     - currencyId: gem.garnet
-      amount: 29696
+      amount: 9899
     - currencyId: gem.garnet
-      amount: 33920
+      amount: 11307
     - currencyId: gem.garnet
-      amount: 40000
+      amount: 13333
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 4770
+        amount: 1590
       - currencyId: gem.amethyst
-        amount: 2650
+        amount: 883
       - currencyId: gem.sapphire
-        amount: 2000
+        amount: 167
     - items:
       - currencyId: gem.topaz
-        amount: 7150
+        amount: 2383
       - currencyId: gem.amethyst
-        amount: 3980
+        amount: 1327
       - currencyId: gem.sapphire
-        amount: 3100
+        amount: 259
     - items:
       - currencyId: gem.topaz
-        amount: 10050
+        amount: 3350
       - currencyId: gem.amethyst
-        amount: 5300
+        amount: 1767
       - currencyId: gem.sapphire
-        amount: 3600
+        amount: 300
     prerequisites:
     - node.9f6d22115d1c4c86a978b7b7fd156c51
     requiredPrerequisites: 1
@@ -1204,15 +1204,15 @@ MonoBehaviour:
     position: {x: 1500, y: 300}
     costs:
     - currencyId: gem.garnet
-      amount: 42240
+      amount: 14080
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 13250
+        amount: 4417
       - currencyId: gem.amethyst
-        amount: 3710
+        amount: 1237
       - currencyId: gem.sapphire
-        amount: 2900
+        amount: 242
     prerequisites:
     - node.44ddb44f2aed48f1abf9f525fafc78cb
     requiredPrerequisites: 1
@@ -1221,15 +1221,15 @@ MonoBehaviour:
     position: {x: 1650, y: 300}
     costs:
     - currencyId: gem.garnet
-      amount: 42240
+      amount: 14080
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 13250
+        amount: 4417
       - currencyId: gem.amethyst
-        amount: 3710
+        amount: 1237
       - currencyId: gem.sapphire
-        amount: 2900
+        amount: 242
     prerequisites:
     - node.44ddb44f2aed48f1abf9f525fafc78cb
     requiredPrerequisites: 1
@@ -1238,15 +1238,15 @@ MonoBehaviour:
     position: {x: 1200, y: 300}
     costs:
     - currencyId: gem.garnet
-      amount: 42240
+      amount: 14080
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 13250
+        amount: 4417
       - currencyId: gem.amethyst
-        amount: 5300
+        amount: 1767
       - currencyId: gem.sapphire
-        amount: 3800
+        amount: 317
     prerequisites:
     - node.9f6d22115d1c4c86a978b7b7fd156c51
     requiredPrerequisites: 1
@@ -1255,13 +1255,13 @@ MonoBehaviour:
     position: {x: 1350, y: -300}
     costs:
     - currencyId: gem.garnet
-      amount: 53760
+      amount: 17920
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 26400
+        amount: 8800
       - currencyId: gem.amethyst
-        amount: 7440
+        amount: 2480
     prerequisites:
     - node.58fc87e50bc748d0b33fb12a438b3f01
     requiredPrerequisites: 1
@@ -1270,13 +1270,13 @@ MonoBehaviour:
     position: {x: 1200, y: -450}
     costs:
     - currencyId: gem.garnet
-      amount: 53760
+      amount: 17920
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 26400
+        amount: 8800
       - currencyId: gem.amethyst
-        amount: 7440
+        amount: 2480
     prerequisites:
     - node.575b7bf399ed44a7ae8a5fa06d990254
     requiredPrerequisites: 1
@@ -1285,15 +1285,15 @@ MonoBehaviour:
     position: {x: 1500, y: -300}
     costs:
     - currencyId: gem.garnet
-      amount: 42240
+      amount: 14080
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 13250
+        amount: 4417
       - currencyId: gem.amethyst
-        amount: 3710
+        amount: 1237
       - currencyId: gem.sapphire
-        amount: 2900
+        amount: 242
     prerequisites:
     - node.158f762acfc44fe09019c1dadb372cb7
     requiredPrerequisites: 1
@@ -1302,15 +1302,15 @@ MonoBehaviour:
     position: {x: 1650, y: -300}
     costs:
     - currencyId: gem.garnet
-      amount: 42240
+      amount: 14080
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 13250
+        amount: 4417
       - currencyId: gem.amethyst
-        amount: 3710
+        amount: 1237
       - currencyId: gem.sapphire
-        amount: 2900
+        amount: 242
     prerequisites:
     - node.158f762acfc44fe09019c1dadb372cb7
     requiredPrerequisites: 1
@@ -1319,15 +1319,15 @@ MonoBehaviour:
     position: {x: 1650, y: 0}
     costs:
     - currencyId: gem.garnet
-      amount: 84800
+      amount: 28267
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 39750
+        amount: 13250
       - currencyId: gem.amethyst
-        amount: 5300
+        amount: 1767
       - currencyId: gem.sapphire
-        amount: 11100
+        amount: 925
     prerequisites:
     - node.c9dc1b37c84c4f4aabc032b6578a0d6c
     requiredPrerequisites: 1
@@ -1336,15 +1336,15 @@ MonoBehaviour:
     position: {x: 900, y: 600}
     costs:
     - currencyId: gem.garnet
-      amount: 51840
+      amount: 17280
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 39750
+        amount: 13250
       - currencyId: gem.amethyst
-        amount: 3980
+        amount: 1327
       - currencyId: gem.sapphire
-        amount: 3100
+        amount: 259
     prerequisites:
     - node.f3287219b9e842dab24060fd08c1b90d
     requiredPrerequisites: 1
@@ -1353,15 +1353,15 @@ MonoBehaviour:
     position: {x: 1050, y: 450}
     costs:
     - currencyId: gem.garnet
-      amount: 51840
+      amount: 17280
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 39750
+        amount: 13250
       - currencyId: gem.amethyst
-        amount: 3980
+        amount: 1327
       - currencyId: gem.sapphire
-        amount: 3100
+        amount: 259
     prerequisites:
     - node.75035bab04344ee78dc9677b234a5ef8
     requiredPrerequisites: 1
@@ -1370,15 +1370,15 @@ MonoBehaviour:
     position: {x: 750, y: -900}
     costs:
     - currencyId: gem.garnet
-      amount: 22912
+      amount: 7637
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 9300
+        amount: 3100
       - currencyId: gem.amethyst
-        amount: 716
+        amount: 239
       - currencyId: gem.sapphire
-        amount: 3700
+        amount: 309
     prerequisites:
     - node.3c307033967443989ce83770b060e97a
     requiredPrerequisites: 1
@@ -1387,15 +1387,15 @@ MonoBehaviour:
     position: {x: 900, y: -750}
     costs:
     - currencyId: gem.garnet
-      amount: 22912
+      amount: 7637
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 9300
+        amount: 3100
       - currencyId: gem.amethyst
-        amount: 716
+        amount: 239
       - currencyId: gem.sapphire
-        amount: 3700
+        amount: 309
     prerequisites:
     - node.3c307033967443989ce83770b060e97a
     requiredPrerequisites: 1
@@ -1404,15 +1404,15 @@ MonoBehaviour:
     position: {x: 750, y: -600}
     costs:
     - currencyId: gem.garnet
-      amount: 22912
+      amount: 7637
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 9300
+        amount: 3100
       - currencyId: gem.amethyst
-        amount: 716
+        amount: 239
       - currencyId: gem.sapphire
-        amount: 2300
+        amount: 192
     prerequisites:
     - node.902b0a72b11941f1b5d94768cd7ada56
     requiredPrerequisites: 1
@@ -1421,15 +1421,15 @@ MonoBehaviour:
     position: {x: 900, y: -600}
     costs:
     - currencyId: gem.garnet
-      amount: 22912
+      amount: 7637
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 9300
+        amount: 3100
       - currencyId: gem.amethyst
-        amount: 716
+        amount: 239
       - currencyId: gem.sapphire
-        amount: 2300
+        amount: 192
     prerequisites:
     - node.24777f7db8ce497581ef849934a4394a
     requiredPrerequisites: 1
@@ -1438,51 +1438,51 @@ MonoBehaviour:
     position: {x: 1800, y: 0}
     costs:
     - currencyId: gem.garnet
-      amount: 84800
+      amount: 28267
     - currencyId: gem.garnet
-      amount: 65280
+      amount: 21760
     - currencyId: gem.garnet
-      amount: 78080
+      amount: 26027
     - currencyId: gem.garnet
-      amount: 93440
+      amount: 31147
     - currencyId: gem.garnet
-      amount: 101760
+      amount: 33920
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 39750
+        amount: 13250
       - currencyId: gem.amethyst
-        amount: 5300
+        amount: 1767
       - currencyId: gem.sapphire
-        amount: 5700
+        amount: 475
     - items:
       - currencyId: gem.topaz
-        amount: 29150
+        amount: 9717
       - currencyId: gem.amethyst
-        amount: 3980
+        amount: 1327
       - currencyId: gem.sapphire
-        amount: 6600
+        amount: 550
     - items:
       - currencyId: gem.topaz
-        amount: 31800
+        amount: 10600
       - currencyId: gem.amethyst
-        amount: 4770
+        amount: 1590
       - currencyId: gem.sapphire
-        amount: 7400
+        amount: 617
     - items:
       - currencyId: gem.topaz
-        amount: 38400
+        amount: 12800
       - currencyId: gem.amethyst
-        amount: 5830
+        amount: 1943
       - currencyId: gem.sapphire
-        amount: 8300
+        amount: 692
     - items:
       - currencyId: gem.topaz
-        amount: 41100
+        amount: 13700
       - currencyId: gem.amethyst
-        amount: 6360
+        amount: 2120
       - currencyId: gem.sapphire
-        amount: 9100
+        amount: 759
     prerequisites:
     - node.f21cbec509ff43f19863bdf8b97e63e0
     requiredPrerequisites: 1
@@ -1491,15 +1491,15 @@ MonoBehaviour:
     position: {x: 1200, y: -600}
     costs:
     - currencyId: gem.garnet
-      amount: 78080
+      amount: 26027
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 41100
+        amount: 13700
       - currencyId: gem.amethyst
-        amount: 14600
+        amount: 4867
       - currencyId: gem.sapphire
-        amount: 7800
+        amount: 650
     prerequisites:
     - node.8016d6b0bd2d44ad9a4c02b3d2785ee3
     requiredPrerequisites: 1
@@ -1508,15 +1508,15 @@ MonoBehaviour:
     position: {x: 1350, y: -450}
     costs:
     - currencyId: gem.garnet
-      amount: 78080
+      amount: 26027
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 41100
+        amount: 13700
       - currencyId: gem.amethyst
-        amount: 14600
+        amount: 4867
       - currencyId: gem.sapphire
-        amount: 7800
+        amount: 650
     prerequisites:
     - node.4b264c48daf243e697444ac1ff2dfb49
     requiredPrerequisites: 1
@@ -1525,17 +1525,17 @@ MonoBehaviour:
     position: {x: 1800, y: 150}
     costs:
     - currencyId: gem.garnet
-      amount: 98560
+      amount: 32853
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 40600
+        amount: 13533
       - currencyId: gem.amethyst
-        amount: 17400
+        amount: 5800
       - currencyId: gem.sapphire
-        amount: 8600
+        amount: 717
       - currencyId: gem.diamond
-        amount: 1300
+        amount: 433
     prerequisites:
     - node.554af09e382f48ec98c13ab868d34085
     requiredPrerequisites: 1
@@ -1544,17 +1544,17 @@ MonoBehaviour:
     position: {x: 1800, y: 300}
     costs:
     - currencyId: gem.garnet
-      amount: 98560
+      amount: 32853
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 40600
+        amount: 13533
       - currencyId: gem.amethyst
-        amount: 17400
+        amount: 5800
       - currencyId: gem.sapphire
-        amount: 8600
+        amount: 717
       - currencyId: gem.diamond
-        amount: 1300
+        amount: 433
     prerequisites:
     - node.554af09e382f48ec98c13ab868d34085
     requiredPrerequisites: 1
@@ -1563,17 +1563,17 @@ MonoBehaviour:
     position: {x: 1800, y: -150}
     costs:
     - currencyId: gem.garnet
-      amount: 98560
+      amount: 32853
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 40600
+        amount: 13533
       - currencyId: gem.amethyst
-        amount: 17400
+        amount: 5800
       - currencyId: gem.sapphire
-        amount: 8600
+        amount: 717
       - currencyId: gem.diamond
-        amount: 1300
+        amount: 433
     prerequisites:
     - node.fb48a94e247c4aeeb87b923468bca3e5
     requiredPrerequisites: 1
@@ -1582,17 +1582,17 @@ MonoBehaviour:
     position: {x: 1800, y: -300}
     costs:
     - currencyId: gem.garnet
-      amount: 98560
+      amount: 32853
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 40600
+        amount: 13533
       - currencyId: gem.amethyst
-        amount: 17400
+        amount: 5800
       - currencyId: gem.sapphire
-        amount: 8600
+        amount: 717
       - currencyId: gem.diamond
-        amount: 1300
+        amount: 433
     prerequisites:
     - node.fb48a94e247c4aeeb87b923468bca3e5
     requiredPrerequisites: 1
@@ -1601,15 +1601,15 @@ MonoBehaviour:
     position: {x: 1350, y: 450}
     costs:
     - currencyId: gem.garnet
-      amount: 42240
+      amount: 14080
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 13250
+        amount: 4417
       - currencyId: gem.amethyst
-        amount: 5300
+        amount: 1767
       - currencyId: gem.sapphire
-        amount: 5600
+        amount: 467
     prerequisites:
     - node.915714c08aea4a129206dd013f99a412
     requiredPrerequisites: 1
@@ -1618,15 +1618,15 @@ MonoBehaviour:
     position: {x: 1950, y: 150}
     costs:
     - currencyId: gem.garnet
-      amount: 55040
+      amount: 18347
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 18550
+        amount: 6183
       - currencyId: gem.amethyst
-        amount: 6620
+        amount: 2207
       - currencyId: gem.sapphire
-        amount: 8600
+        amount: 717
     prerequisites:
     - node.b7224c0ad6444268abc219ac57d6db54
     requiredPrerequisites: 1
@@ -1635,15 +1635,15 @@ MonoBehaviour:
     position: {x: 1950, y: -150}
     costs:
     - currencyId: gem.garnet
-      amount: 55040
+      amount: 18347
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 18550
+        amount: 6183
       - currencyId: gem.amethyst
-        amount: 6620
+        amount: 2207
       - currencyId: gem.sapphire
-        amount: 8600
+        amount: 717
     prerequisites:
     - node.b7224c0ad6444268abc219ac57d6db54
     requiredPrerequisites: 1
@@ -1652,17 +1652,17 @@ MonoBehaviour:
     position: {x: 1950, y: 0}
     costs:
     - currencyId: gem.garnet
-      amount: 82560
+      amount: 27520
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 30800
+        amount: 10267
       - currencyId: gem.amethyst
-        amount: 15400
+        amount: 5133
       - currencyId: gem.sapphire
-        amount: 10600
+        amount: 884
       - currencyId: gem.diamond
-        amount: 1300
+        amount: 433
     prerequisites:
     - node.b7224c0ad6444268abc219ac57d6db54
     requiredPrerequisites: 1
@@ -1671,17 +1671,17 @@ MonoBehaviour:
     position: {x: 1950, y: 300}
     costs:
     - currencyId: gem.garnet
-      amount: 89600
+      amount: 29867
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 42000
+        amount: 14000
       - currencyId: gem.amethyst
-        amount: 18200
+        amount: 6067
       - currencyId: gem.sapphire
-        amount: 13000
+        amount: 1084
       - currencyId: gem.diamond
-        amount: 2100
+        amount: 700
     prerequisites:
     - node.de7e848f12844df99bec1d200d3dc18e
     requiredPrerequisites: 1
@@ -1690,17 +1690,17 @@ MonoBehaviour:
     position: {x: 1950, y: -300}
     costs:
     - currencyId: gem.garnet
-      amount: 89600
+      amount: 29867
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 42000
+        amount: 14000
       - currencyId: gem.amethyst
-        amount: 18200
+        amount: 6067
       - currencyId: gem.sapphire
-        amount: 13000
+        amount: 1084
       - currencyId: gem.diamond
-        amount: 2100
+        amount: 700
     prerequisites:
     - node.575db3ef305b4b95af915f71cfc35109
     requiredPrerequisites: 1
@@ -1709,15 +1709,15 @@ MonoBehaviour:
     position: {x: 1200, y: 450}
     costs:
     - currencyId: gem.garnet
-      amount: 42240
+      amount: 14080
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 13250
+        amount: 4417
       - currencyId: gem.amethyst
-        amount: 5300
+        amount: 1767
       - currencyId: gem.sapphire
-        amount: 5600
+        amount: 467
     prerequisites:
     - node.9876d21cc35c44aea14a3e574e834ace
     requiredPrerequisites: 1
@@ -1726,15 +1726,15 @@ MonoBehaviour:
     position: {x: 1350, y: 600}
     costs:
     - currencyId: gem.garnet
-      amount: 51840
+      amount: 17280
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 11900
+        amount: 3967
       - currencyId: gem.amethyst
-        amount: 6620
+        amount: 2207
       - currencyId: gem.sapphire
-        amount: 6700
+        amount: 559
     prerequisites:
     - node.a57f52c431b44ff4a6c235420a79b7e1
     - node.3c8e414418964bfc89e4632e2e3076f0
@@ -1744,17 +1744,17 @@ MonoBehaviour:
     position: {x: 2100, y: 150}
     costs:
     - currencyId: gem.garnet
-      amount: 125440
+      amount: 41813
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 64500
+        amount: 21500
       - currencyId: gem.amethyst
-        amount: 25800
+        amount: 8600
       - currencyId: gem.sapphire
-        amount: 13000
+        amount: 1084
       - currencyId: gem.diamond
-        amount: 3600
+        amount: 1200
     prerequisites:
     - node.bb9f3f4774664872abb2d84386695590
     requiredPrerequisites: 1
@@ -1763,17 +1763,17 @@ MonoBehaviour:
     position: {x: 2100, y: -150}
     costs:
     - currencyId: gem.garnet
-      amount: 125440
+      amount: 41813
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 64500
+        amount: 21500
       - currencyId: gem.amethyst
-        amount: 25800
+        amount: 8600
       - currencyId: gem.sapphire
-        amount: 13000
+        amount: 1084
       - currencyId: gem.diamond
-        amount: 3600
+        amount: 1200
     prerequisites:
     - node.bb9f3f4774664872abb2d84386695590
     requiredPrerequisites: 1
@@ -1782,17 +1782,17 @@ MonoBehaviour:
     position: {x: 1500, y: -450}
     costs:
     - currencyId: gem.garnet
-      amount: 54720
+      amount: 18240
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 19600
+        amount: 6533
       - currencyId: gem.amethyst
-        amount: 7000
+        amount: 2333
       - currencyId: gem.sapphire
-        amount: 5500
+        amount: 459
       - currencyId: gem.diamond
-        amount: 1200
+        amount: 400
     prerequisites:
     - node.84fc90c36f50436c9b7d69f6fa314d8a
     requiredPrerequisites: 1
@@ -1801,17 +1801,17 @@ MonoBehaviour:
     position: {x: 1650, y: -450}
     costs:
     - currencyId: gem.garnet
-      amount: 54720
+      amount: 18240
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 19600
+        amount: 6533
       - currencyId: gem.amethyst
-        amount: 7000
+        amount: 2333
       - currencyId: gem.sapphire
-        amount: 5500
+        amount: 459
       - currencyId: gem.diamond
-        amount: 1200
+        amount: 400
     prerequisites:
     - node.e6d02f465a1442c19d30623a1bed1cc5
     requiredPrerequisites: 1
@@ -1820,17 +1820,17 @@ MonoBehaviour:
     position: {x: 1500, y: 450}
     costs:
     - currencyId: gem.garnet
-      amount: 54720
+      amount: 18240
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 19600
+        amount: 6533
       - currencyId: gem.amethyst
-        amount: 7000
+        amount: 2333
       - currencyId: gem.sapphire
-        amount: 5500
+        amount: 459
       - currencyId: gem.diamond
-        amount: 1200
+        amount: 400
     prerequisites:
     - node.f80feb03277b44c3b9cdd5c2f0a4ad41
     requiredPrerequisites: 1
@@ -1839,17 +1839,17 @@ MonoBehaviour:
     position: {x: 1650, y: 450}
     costs:
     - currencyId: gem.garnet
-      amount: 54720
+      amount: 18240
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 19600
+        amount: 6533
       - currencyId: gem.amethyst
-        amount: 7000
+        amount: 2333
       - currencyId: gem.sapphire
-        amount: 5500
+        amount: 459
       - currencyId: gem.diamond
-        amount: 1200
+        amount: 400
     prerequisites:
     - node.5515b41ab4c74e23a61221e776bbd61e
     requiredPrerequisites: 1
@@ -1858,17 +1858,17 @@ MonoBehaviour:
     position: {x: 1800, y: 450}
     costs:
     - currencyId: gem.garnet
-      amount: 125440
+      amount: 41813
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 52000
+        amount: 17333
       - currencyId: gem.amethyst
-        amount: 25800
+        amount: 8600
       - currencyId: gem.sapphire
-        amount: 10600
+        amount: 884
       - currencyId: gem.diamond
-        amount: 2800
+        amount: 933
     prerequisites:
     - node.9a68c30800cd47048de612c4874f36c3
     requiredPrerequisites: 1
@@ -1877,17 +1877,17 @@ MonoBehaviour:
     position: {x: 1950, y: 450}
     costs:
     - currencyId: gem.garnet
-      amount: 125440
+      amount: 41813
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 52000
+        amount: 17333
       - currencyId: gem.amethyst
-        amount: 25800
+        amount: 8600
       - currencyId: gem.sapphire
-        amount: 10600
+        amount: 884
       - currencyId: gem.diamond
-        amount: 2800
+        amount: 933
     prerequisites:
     - node.9a68c30800cd47048de612c4874f36c3
     requiredPrerequisites: 1
@@ -1896,17 +1896,17 @@ MonoBehaviour:
     position: {x: 1800, y: -450}
     costs:
     - currencyId: gem.garnet
-      amount: 125440
+      amount: 41813
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 52000
+        amount: 17333
       - currencyId: gem.amethyst
-        amount: 25800
+        amount: 8600
       - currencyId: gem.sapphire
-        amount: 10600
+        amount: 884
       - currencyId: gem.diamond
-        amount: 2800
+        amount: 933
     prerequisites:
     - node.972abbc6cb364781ac2d4bfd0bc5d1e5
     requiredPrerequisites: 1
@@ -1915,17 +1915,17 @@ MonoBehaviour:
     position: {x: 1950, y: -450}
     costs:
     - currencyId: gem.garnet
-      amount: 125440
+      amount: 41813
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 52000
+        amount: 17333
       - currencyId: gem.amethyst
-        amount: 25800
+        amount: 8600
       - currencyId: gem.sapphire
-        amount: 10600
+        amount: 884
       - currencyId: gem.diamond
-        amount: 2800
+        amount: 933
     prerequisites:
     - node.972abbc6cb364781ac2d4bfd0bc5d1e5
     requiredPrerequisites: 1
@@ -1934,17 +1934,17 @@ MonoBehaviour:
     position: {x: 2100, y: 0}
     costs:
     - currencyId: gem.garnet
-      amount: 125440
+      amount: 41813
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 64500
+        amount: 21500
       - currencyId: gem.amethyst
-        amount: 25800
+        amount: 8600
       - currencyId: gem.sapphire
-        amount: 13000
+        amount: 1084
       - currencyId: gem.diamond
-        amount: 3600
+        amount: 1200
     prerequisites:
     - node.bb9f3f4774664872abb2d84386695590
     requiredPrerequisites: 1
@@ -1953,17 +1953,17 @@ MonoBehaviour:
     position: {x: 2250, y: 0}
     costs:
     - currencyId: gem.garnet
-      amount: 179200
+      amount: 59733
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 106500
+        amount: 35500
       - currencyId: gem.amethyst
-        amount: 30800
+        amount: 10267
       - currencyId: gem.sapphire
-        amount: 16000
+        amount: 1334
       - currencyId: gem.diamond
-        amount: 10300
+        amount: 3433
     prerequisites:
     - node.4e4d1a0278704353a49bbe02073dcee1
     requiredPrerequisites: 1
@@ -1972,19 +1972,19 @@ MonoBehaviour:
     position: {x: 2250, y: -150}
     costs:
     - currencyId: gem.garnet
-      amount: 192000
+      amount: 64000
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 120000
+        amount: 40000
       - currencyId: gem.amethyst
-        amount: 36000
+        amount: 12000
       - currencyId: gem.sapphire
-        amount: 17700
+        amount: 1475
       - currencyId: gem.diamond
-        amount: 9000
+        amount: 3000
       - currencyId: gem.dragon
-        amount: 550
+        amount: 183
     prerequisites:
     - node.5e79a4e4d9904584be09096e37477bee
     requiredPrerequisites: 1
@@ -1993,19 +1993,19 @@ MonoBehaviour:
     position: {x: 2250, y: 150}
     costs:
     - currencyId: gem.garnet
-      amount: 192000
+      amount: 64000
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 120000
+        amount: 40000
       - currencyId: gem.amethyst
-        amount: 36000
+        amount: 12000
       - currencyId: gem.sapphire
-        amount: 17700
+        amount: 1475
       - currencyId: gem.diamond
-        amount: 9000
+        amount: 3000
       - currencyId: gem.dragon
-        amount: 550
+        amount: 183
     prerequisites:
     - node.5e79a4e4d9904584be09096e37477bee
     requiredPrerequisites: 1
@@ -2014,71 +2014,71 @@ MonoBehaviour:
     position: {x: 2550, y: 0}
     costs:
     - currencyId: gem.garnet
-      amount: 238080
+      amount: 79360
     - currencyId: gem.garnet
-      amount: 299520
+      amount: 99840
     - currencyId: gem.garnet
-      amount: 377600
+      amount: 125867
     - currencyId: gem.garnet
-      amount: 444800
+      amount: 148267
     - currencyId: gem.garnet
-      amount: 521600
+      amount: 173867
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 240000
+        amount: 80000
       - currencyId: gem.amethyst
-        amount: 34000
+        amount: 11333
       - currencyId: gem.sapphire
-        amount: 10000
+        amount: 834
       - currencyId: gem.diamond
-        amount: 7000
+        amount: 2333
       - currencyId: gem.dragon
-        amount: 1600
+        amount: 533
     - items:
       - currencyId: gem.topaz
-        amount: 288000
+        amount: 96000
       - currencyId: gem.amethyst
-        amount: 65000
+        amount: 21667
       - currencyId: gem.sapphire
-        amount: 20000
+        amount: 1667
       - currencyId: gem.diamond
-        amount: 15000
+        amount: 5000
       - currencyId: gem.dragon
-        amount: 2300
+        amount: 767
     - items:
       - currencyId: gem.topaz
-        amount: 348000
+        amount: 116000
       - currencyId: gem.amethyst
-        amount: 97000
+        amount: 32333
       - currencyId: gem.sapphire
-        amount: 30000
+        amount: 2500
       - currencyId: gem.diamond
-        amount: 19000
+        amount: 6333
       - currencyId: gem.dragon
-        amount: 4000
+        amount: 1333
     - items:
       - currencyId: gem.topaz
-        amount: 408000
+        amount: 136000
       - currencyId: gem.amethyst
-        amount: 131000
+        amount: 43667
       - currencyId: gem.sapphire
-        amount: 40000
+        amount: 3334
       - currencyId: gem.diamond
-        amount: 25000
+        amount: 8333
       - currencyId: gem.dragon
-        amount: 4500
+        amount: 1500
     - items:
       - currencyId: gem.topaz
-        amount: 468000
+        amount: 156000
       - currencyId: gem.amethyst
-        amount: 163000
+        amount: 54333
       - currencyId: gem.sapphire
-        amount: 50000
+        amount: 4167
       - currencyId: gem.diamond
-        amount: 29000
+        amount: 9667
       - currencyId: gem.dragon
-        amount: 5700
+        amount: 1900
     prerequisites:
     - node.03d1bad0a4aa48ffb6d3f9b377309ffc
     requiredPrerequisites: 1
@@ -2087,45 +2087,45 @@ MonoBehaviour:
     position: {x: 2550, y: -150}
     costs:
     - currencyId: gem.garnet
-      amount: 199680
+      amount: 66560
     - currencyId: gem.garnet
-      amount: 377600
+      amount: 125867
     - currencyId: gem.garnet
-      amount: 521600
+      amount: 173867
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 120000
+        amount: 40000
       - currencyId: gem.amethyst
-        amount: 44000
+        amount: 14667
       - currencyId: gem.sapphire
-        amount: 13000
+        amount: 1084
       - currencyId: gem.diamond
-        amount: 8000
+        amount: 2667
       - currencyId: gem.dragon
-        amount: 1300
+        amount: 433
     - items:
       - currencyId: gem.topaz
-        amount: 228000
+        amount: 76000
       - currencyId: gem.amethyst
-        amount: 83000
+        amount: 27667
       - currencyId: gem.sapphire
-        amount: 25000
+        amount: 2084
       - currencyId: gem.diamond
-        amount: 15000
+        amount: 5000
       - currencyId: gem.dragon
-        amount: 2800
+        amount: 933
     - items:
       - currencyId: gem.topaz
-        amount: 468000
+        amount: 156000
       - currencyId: gem.amethyst
-        amount: 163000
+        amount: 54333
       - currencyId: gem.sapphire
-        amount: 50000
+        amount: 4167
       - currencyId: gem.diamond
-        amount: 29000
+        amount: 9667
       - currencyId: gem.dragon
-        amount: 5700
+        amount: 1900
     prerequisites:
     - node.03d1bad0a4aa48ffb6d3f9b377309ffc
     requiredPrerequisites: 1
@@ -2134,19 +2134,19 @@ MonoBehaviour:
     position: {x: 2550, y: 150}
     costs:
     - currencyId: gem.garnet
-      amount: 521600
+      amount: 173867
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 468000
+        amount: 156000
       - currencyId: gem.amethyst
-        amount: 163000
+        amount: 54333
       - currencyId: gem.sapphire
-        amount: 50000
+        amount: 4167
       - currencyId: gem.diamond
-        amount: 29000
+        amount: 9667
       - currencyId: gem.dragon
-        amount: 5700
+        amount: 1900
     prerequisites:
     - node.03d1bad0a4aa48ffb6d3f9b377309ffc
     requiredPrerequisites: 1
@@ -2155,19 +2155,19 @@ MonoBehaviour:
     position: {x: 2550, y: -300}
     costs:
     - currencyId: gem.garnet
-      amount: 521600
+      amount: 173867
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 468000
+        amount: 156000
       - currencyId: gem.amethyst
-        amount: 163000
+        amount: 54333
       - currencyId: gem.sapphire
-        amount: 50000
+        amount: 4167
       - currencyId: gem.diamond
-        amount: 29000
+        amount: 9667
       - currencyId: gem.dragon
-        amount: 5700
+        amount: 1900
     prerequisites:
     - node.03d1bad0a4aa48ffb6d3f9b377309ffc
     requiredPrerequisites: 1
@@ -2176,17 +2176,17 @@ MonoBehaviour:
     position: {x: 1350, y: -600}
     costs:
     - currencyId: gem.garnet
-      amount: 98560
+      amount: 32853
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 40600
+        amount: 13533
       - currencyId: gem.amethyst
-        amount: 17400
+        amount: 5800
       - currencyId: gem.sapphire
-        amount: 10600
+        amount: 884
       - currencyId: gem.diamond
-        amount: 1300
+        amount: 433
     prerequisites:
     - node.3085d244685f43608e344f3381479e57
     - node.bfd6909c7868422a8533b4307166aaba
@@ -2196,19 +2196,19 @@ MonoBehaviour:
     position: {x: 2550, y: 300}
     costs:
     - currencyId: gem.garnet
-      amount: 521600
+      amount: 173867
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 468000
+        amount: 156000
       - currencyId: gem.amethyst
-        amount: 163000
+        amount: 54333
       - currencyId: gem.sapphire
-        amount: 50000
+        amount: 4167
       - currencyId: gem.diamond
-        amount: 29000
+        amount: 9667
       - currencyId: gem.dragon
-        amount: 5700
+        amount: 1900
     prerequisites:
     - node.03d1bad0a4aa48ffb6d3f9b377309ffc
     requiredPrerequisites: 1
@@ -2217,19 +2217,19 @@ MonoBehaviour:
     position: {x: 2250, y: 300}
     costs:
     - currencyId: gem.garnet
-      amount: 238080
+      amount: 79360
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 144000
+        amount: 48000
       - currencyId: gem.amethyst
-        amount: 52000
+        amount: 17333
       - currencyId: gem.sapphire
-        amount: 17000
+        amount: 1417
       - currencyId: gem.diamond
-        amount: 9000
+        amount: 3000
       - currencyId: gem.dragon
-        amount: 1600
+        amount: 533
     prerequisites:
     - node.7043e3951a4346e3b6d6251087daf6f9
     requiredPrerequisites: 1
@@ -2238,19 +2238,19 @@ MonoBehaviour:
     position: {x: 2250, y: -300}
     costs:
     - currencyId: gem.garnet
-      amount: 238080
+      amount: 79360
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 144000
+        amount: 48000
       - currencyId: gem.amethyst
-        amount: 52000
+        amount: 17333
       - currencyId: gem.sapphire
-        amount: 17000
+        amount: 1417
       - currencyId: gem.diamond
-        amount: 9000
+        amount: 3000
       - currencyId: gem.dragon
-        amount: 1600
+        amount: 533
     prerequisites:
     - node.fe4910d671684af88905d9c841c5b827
     requiredPrerequisites: 1
@@ -2259,19 +2259,19 @@ MonoBehaviour:
     position: {x: 2250, y: 450}
     costs:
     - currencyId: gem.garnet
-      amount: 377600
+      amount: 125867
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 276000
+        amount: 92000
       - currencyId: gem.amethyst
-        amount: 97000
+        amount: 32333
       - currencyId: gem.sapphire
-        amount: 30000
+        amount: 2500
       - currencyId: gem.diamond
-        amount: 15000
+        amount: 5000
       - currencyId: gem.dragon
-        amount: 4000
+        amount: 1333
     prerequisites:
     - node.9b3e659950e74495b4b4cf2818389989
     requiredPrerequisites: 1
@@ -2280,19 +2280,19 @@ MonoBehaviour:
     position: {x: 2250, y: -450}
     costs:
     - currencyId: gem.garnet
-      amount: 377600
+      amount: 125867
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 276000
+        amount: 92000
       - currencyId: gem.amethyst
-        amount: 97000
+        amount: 32333
       - currencyId: gem.sapphire
-        amount: 30000
+        amount: 2500
       - currencyId: gem.diamond
-        amount: 15000
+        amount: 5000
       - currencyId: gem.dragon
-        amount: 4000
+        amount: 1333
     prerequisites:
     - node.8d6029182bbd4ca988d377d4966b0bcc
     requiredPrerequisites: 1
@@ -2301,19 +2301,19 @@ MonoBehaviour:
     position: {x: 1800, y: 600}
     costs:
     - currencyId: gem.garnet
-      amount: 153600
+      amount: 51200
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 92500
+        amount: 30833
       - currencyId: gem.amethyst
-        amount: 28800
+        amount: 9600
       - currencyId: gem.sapphire
-        amount: 13000
+        amount: 1084
       - currencyId: gem.diamond
-        amount: 5400
+        amount: 1800
       - currencyId: gem.dragon
-        amount: 125
+        amount: 42
     prerequisites:
     - node.72dd2b6e843a421298870f59e16dfe0b
     requiredPrerequisites: 1
@@ -2322,19 +2322,19 @@ MonoBehaviour:
     position: {x: 1950, y: 600}
     costs:
     - currencyId: gem.garnet
-      amount: 153600
+      amount: 51200
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 92500
+        amount: 30833
       - currencyId: gem.amethyst
-        amount: 28800
+        amount: 9600
       - currencyId: gem.sapphire
-        amount: 13000
+        amount: 1084
       - currencyId: gem.diamond
-        amount: 5400
+        amount: 1800
       - currencyId: gem.dragon
-        amount: 125
+        amount: 42
     prerequisites:
     - node.546b0fb9a890466796bddacb8fb0ee46
     requiredPrerequisites: 1
@@ -2343,19 +2343,19 @@ MonoBehaviour:
     position: {x: 1800, y: -600}
     costs:
     - currencyId: gem.garnet
-      amount: 153600
+      amount: 51200
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 92500
+        amount: 30833
       - currencyId: gem.amethyst
-        amount: 28800
+        amount: 9600
       - currencyId: gem.sapphire
-        amount: 13000
+        amount: 1084
       - currencyId: gem.diamond
-        amount: 5400
+        amount: 1800
       - currencyId: gem.dragon
-        amount: 125
+        amount: 42
     prerequisites:
     - node.fd043769f5e94c5690c211f649f2ff62
     requiredPrerequisites: 1
@@ -2364,19 +2364,19 @@ MonoBehaviour:
     position: {x: 1950, y: -600}
     costs:
     - currencyId: gem.garnet
-      amount: 153600
+      amount: 51200
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 92500
+        amount: 30833
       - currencyId: gem.amethyst
-        amount: 28800
+        amount: 9600
       - currencyId: gem.sapphire
-        amount: 13000
+        amount: 1084
       - currencyId: gem.diamond
-        amount: 5400
+        amount: 1800
       - currencyId: gem.dragon
-        amount: 125
+        amount: 42
     prerequisites:
     - node.ed083ec441444ab8a0e96c6b4309ae10
     requiredPrerequisites: 1
@@ -2385,17 +2385,17 @@ MonoBehaviour:
     position: {x: 2100, y: -300}
     costs:
     - currencyId: gem.garnet
-      amount: 197120
+      amount: 65707
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 95000
+        amount: 31667
       - currencyId: gem.amethyst
-        amount: 33600
+        amount: 11200
       - currencyId: gem.sapphire
-        amount: 16000
+        amount: 1334
       - currencyId: gem.diamond
-        amount: 5000
+        amount: 1667
     prerequisites:
     - node.aeee8e74dafc4b76bcb9a4ba50c45608
     requiredPrerequisites: 1
@@ -2404,19 +2404,19 @@ MonoBehaviour:
     position: {x: 2100, y: -450}
     costs:
     - currencyId: gem.garnet
-      amount: 138240
+      amount: 46080
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 86500
+        amount: 28833
       - currencyId: gem.amethyst
-        amount: 31200
+        amount: 10400
       - currencyId: gem.sapphire
-        amount: 17700
+        amount: 1475
       - currencyId: gem.diamond
-        amount: 5500
+        amount: 1833
       - currencyId: gem.dragon
-        amount: 50
+        amount: 17
     prerequisites:
     - node.16fb71d863cc4b81b402947fdc84a86f
     requiredPrerequisites: 1
@@ -2425,17 +2425,17 @@ MonoBehaviour:
     position: {x: 2100, y: 300}
     costs:
     - currencyId: gem.garnet
-      amount: 197120
+      amount: 65707
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 95000
+        amount: 31667
       - currencyId: gem.amethyst
-        amount: 33600
+        amount: 11200
       - currencyId: gem.sapphire
-        amount: 16000
+        amount: 1334
       - currencyId: gem.diamond
-        amount: 5000
+        amount: 1667
     prerequisites:
     - node.46f8cfac60554e8d8aa1f4b9ed5a5f48
     requiredPrerequisites: 1
@@ -2444,19 +2444,19 @@ MonoBehaviour:
     position: {x: 2100, y: 450}
     costs:
     - currencyId: gem.garnet
-      amount: 138240
+      amount: 46080
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 86500
+        amount: 28833
       - currencyId: gem.amethyst
-        amount: 31200
+        amount: 10400
       - currencyId: gem.sapphire
-        amount: 17700
+        amount: 1475
       - currencyId: gem.diamond
-        amount: 5500
+        amount: 1833
       - currencyId: gem.dragon
-        amount: 50
+        amount: 17
     prerequisites:
     - node.d2b689f4d6974eff97ea263c514fb940
     requiredPrerequisites: 1
@@ -2465,19 +2465,19 @@ MonoBehaviour:
     position: {x: 2400, y: 0}
     costs:
     - currencyId: gem.garnet
-      amount: 192000
+      amount: 64000
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 120000
+        amount: 40000
       - currencyId: gem.amethyst
-        amount: 36000
+        amount: 12000
       - currencyId: gem.sapphire
-        amount: 17700
+        amount: 1475
       - currencyId: gem.diamond
-        amount: 9000
+        amount: 3000
       - currencyId: gem.dragon
-        amount: 250
+        amount: 83
     prerequisites:
     - node.5e79a4e4d9904584be09096e37477bee
     requiredPrerequisites: 1
@@ -2486,19 +2486,19 @@ MonoBehaviour:
     position: {x: 2400, y: 150}
     costs:
     - currencyId: gem.garnet
-      amount: 238080
+      amount: 79360
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 144000
+        amount: 48000
       - currencyId: gem.amethyst
-        amount: 52000
+        amount: 17333
       - currencyId: gem.sapphire
-        amount: 17000
+        amount: 1417
       - currencyId: gem.diamond
-        amount: 9000
+        amount: 3000
       - currencyId: gem.dragon
-        amount: 1300
+        amount: 433
     prerequisites:
     - node.03d1bad0a4aa48ffb6d3f9b377309ffc
     requiredPrerequisites: 1
@@ -2507,19 +2507,19 @@ MonoBehaviour:
     position: {x: 2400, y: -150}
     costs:
     - currencyId: gem.garnet
-      amount: 238080
+      amount: 79360
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 144000
+        amount: 48000
       - currencyId: gem.amethyst
-        amount: 52000
+        amount: 17333
       - currencyId: gem.sapphire
-        amount: 17000
+        amount: 1417
       - currencyId: gem.diamond
-        amount: 9000
+        amount: 3000
       - currencyId: gem.dragon
-        amount: 1300
+        amount: 433
     prerequisites:
     - node.03d1bad0a4aa48ffb6d3f9b377309ffc
     requiredPrerequisites: 1
@@ -2528,19 +2528,19 @@ MonoBehaviour:
     position: {x: 2400, y: -300}
     costs:
     - currencyId: gem.garnet
-      amount: 377600
+      amount: 125867
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 276000
+        amount: 92000
       - currencyId: gem.amethyst
-        amount: 97000
+        amount: 32333
       - currencyId: gem.sapphire
-        amount: 30000
+        amount: 2500
       - currencyId: gem.diamond
-        amount: 15000
+        amount: 5000
       - currencyId: gem.dragon
-        amount: 2300
+        amount: 767
     prerequisites:
     - node.8798c8d55fe44eaabd92e3e5a7adbb75
     requiredPrerequisites: 1
@@ -2549,19 +2549,19 @@ MonoBehaviour:
     position: {x: 2400, y: -450}
     costs:
     - currencyId: gem.garnet
-      amount: 521600
+      amount: 173867
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 468000
+        amount: 156000
       - currencyId: gem.amethyst
-        amount: 163000
+        amount: 54333
       - currencyId: gem.sapphire
-        amount: 50000
+        amount: 4167
       - currencyId: gem.diamond
-        amount: 29000
+        amount: 9667
       - currencyId: gem.dragon
-        amount: 5700
+        amount: 1900
     prerequisites:
     - node.1cc9b7bdc04c4eea8c3531c2cab4e386
     requiredPrerequisites: 1
@@ -2570,19 +2570,19 @@ MonoBehaviour:
     position: {x: 2400, y: 300}
     costs:
     - currencyId: gem.garnet
-      amount: 377600
+      amount: 125867
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 276000
+        amount: 92000
       - currencyId: gem.amethyst
-        amount: 97000
+        amount: 32333
       - currencyId: gem.sapphire
-        amount: 30000
+        amount: 2500
       - currencyId: gem.diamond
-        amount: 15000
+        amount: 5000
       - currencyId: gem.dragon
-        amount: 2300
+        amount: 767
     prerequisites:
     - node.aaed1bf401d2459f84aa37a00201f352
     requiredPrerequisites: 1
@@ -2591,19 +2591,19 @@ MonoBehaviour:
     position: {x: 2400, y: 450}
     costs:
     - currencyId: gem.garnet
-      amount: 521600
+      amount: 173867
     extraCosts:
     - items:
       - currencyId: gem.topaz
-        amount: 468000
+        amount: 156000
       - currencyId: gem.amethyst
-        amount: 163000
+        amount: 54333
       - currencyId: gem.sapphire
-        amount: 50000
+        amount: 4167
       - currencyId: gem.diamond
-        amount: 29000
+        amount: 9667
       - currencyId: gem.dragon
-        amount: 5700
+        amount: 1900
     prerequisites:
     - node.0465abc3af5a480784a8b857763c77da
     requiredPrerequisites: 1

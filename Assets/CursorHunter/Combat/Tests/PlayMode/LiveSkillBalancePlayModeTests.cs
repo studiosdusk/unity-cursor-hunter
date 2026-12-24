@@ -109,6 +109,8 @@ namespace CursorHunter.Combat.Tests
             foreach (TornadoObject candidate in controller.GetComponentsInChildren<TornadoObject>(true))
                 if (candidate.IsActive) { active = candidate; break; }
             Assert.That(active, Is.Not.Null);
+            Assert.That(GetField<long>(active, "_damage"), Is.EqualTo(25L));
+            Assert.That(active.transform.localScale.x, Is.EqualTo(1.4f).Within(.001f));
             MonsterCombatTarget target = sandbox.GetComponentInChildren<MonsterCombatTarget>();
             target.enabled = false;
             active.transform.position = target.transform.position;
@@ -117,6 +119,7 @@ namespace CursorHunter.Combat.Tests
             Assert.That(combat.PauseRun(), Is.True);
             float now = combat.ElapsedSeconds;
             float oldCast = GetField<float>(controller, "_nextCastAt");
+            float oldHit = GetField<float>(active, "_nextHitAt");
             Vector3 position = active.transform.position;
             object random = GetField<object>(controller, "_random");
             settings = controller.CaptureBalanceSettings();
@@ -147,7 +150,10 @@ namespace CursorHunter.Combat.Tests
                     applied = hit.EffectiveDamage;
             };
             Assert.That(combat.ResumeRun(), Is.True);
-            combat.AdvanceTime(0.6f);
+            // The spawn hit already started the one-second cooldown before the edit.
+            float nextHit = GetField<float>(active, "_nextHitAt");
+            Assert.That(nextHit, Is.EqualTo(oldHit).Within(.001f));
+            combat.AdvanceTime(nextHit - combat.ElapsedSeconds + .01f);
             yield return null;
             Assert.That(applied, Is.EqualTo(7L).Or.EqualTo(14L),
                 "The existing tornado must use the edited multiplier on its next hit.");
@@ -188,7 +194,7 @@ namespace CursorHunter.Combat.Tests
             hits[target] = combat.ElapsedSeconds - 0.25f;
             SkillBalanceSettings settings = controller.CaptureBalanceSettings();
             Assert.That(settings.Values.Find(value => value.Id == "damageMultiplier").Value,
-                Is.EqualTo(3f), "Capture must expose the existing final upgraded value.");
+                Is.EqualTo(5f + 2f), "Capture must include the magic ball's base damage and the saved upgrade.");
             Set(settings, "damageMultiplier", 4f);
             Set(settings, "sizeMultiplier", 1.5f);
             Set(settings, "moveSpeedWorldUnitsPerSecond", 10f);

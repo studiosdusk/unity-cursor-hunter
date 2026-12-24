@@ -19,6 +19,8 @@ BASE = json.loads((DATA / "GameData/game-data.en.json").read_text())
 GEMS = [item["id"] for item in BASE["gemstones"]]
 BOSS_SECONDS = int(re.search(r"BossFieldDurationSeconds = (\d+)f",
                              (ROOT / "App/Runtime/HuntManager.cs").read_text())[1])
+FIRST_CLEAR_MULTIPLIER = float(re.search(r"FirstClearHarvestMultiplier = ([\d.]+)m",
+                                         (ROOT / "App/Runtime/HuntManager.Boss.cs").read_text())[1])
 SAFETY = .74  # Reserve 26% of the timer for movement, missed casts and critical variance.
 
 
@@ -70,6 +72,10 @@ BOSS_DATA = catalog("BossDefinitions", "stage")
 BOSSES = [cost(p) for p in BOSS_DATA]
 HP = [int(field(b, "maxHealth")) for b in BOSS_DATA]
 WORLDS = catalog("WorldStages", "displayOrder")
+TORNADO = (ROOT / "Combat/Prefabs/Skills/TornadoSkillController.prefab").read_text()
+# Extrapolate contact frequency from the original 8 second cast cycle and path width.
+TORNADO_RATE = .08 * 8 / float(field(TORNADO, "CooldownSeconds")) * float(field(TORNADO, "RadiusMultiplier"))
+TORNADO_DAMAGE = float(field(TORNADO, "DamageMultiplier"))
 
 
 def boss_dps(ranks, pet, world, traits, relics, feather_levels):
@@ -99,7 +105,7 @@ def boss_dps(ranks, pet, world, traits, relics, feather_levels):
                     * float(field(WORLDS[world], "petDamageMultiplier")))
     # Single-target approximations. Extra headshots / bolts target distinct enemies.
     spells = 0
-    for key, base, rate, scales in (("magic_ball", 5, .08, True), ("tornado", 10, .08, True),
+    for key, base, rate, scales in (("magic_ball", 5, .08, True), ("tornado", TORNADO_DAMAGE, TORNADO_RATE, True),
                                     ("headshot", 15, .42, False), ("thunder", 30, .24, False),
                                     ("flame_exhaust", 55, .21, False), ("laser", 70, .27, False)):
         if "skill." + key + ".unlock" in bonus:
@@ -121,6 +127,7 @@ def boss_dps(ranks, pet, world, traits, relics, feather_levels):
 OLD_HP = [10, 23, 30, 45, 68, 90, 128, 150, 180, 270]
 V7_HP = [10, 26, 34, 52, 78, 99, 150, 165, 198, 297]
 RATE = [(1 + 2 * (hp - old) / old) * (1.3 if i >= 3 else 4 / 3 if i in (1, 2) else 1)
+        * (1.3 if i in (5, 6) else 1)  # Snow Fairy and Hive, same as MonsterEconomy.GemMultiplier
         for i, (hp, old) in enumerate(zip(V7_HP, OLD_HP))]
 XP = [int(field((DATA / f"MonsterDefinitions/Monster{i:02}.asset").read_text(), "experienceReward"))
       for i in range(1, 11)]
@@ -149,7 +156,7 @@ def level_cost(level):
 
 
 def model(pet_first, efficiency, downtime, profiles_path=None, report=None, bank="early", seed=11,
-          failures=0, no_buffs=False, boss_window=SAFETY, boss_power=1.):
+          failures=0, no_buffs=False, boss_window=SAFETY, boss_power=1., raid_checks=None):
     rng = random.Random(seed)
     pool = RELICS.copy()
     rng.shuffle(pool)
@@ -161,7 +168,7 @@ def model(pet_first, efficiency, downtime, profiles_path=None, report=None, bank
         draft.append("piggy_bank")
     relics, traits = set(), set()
     feather_level = 0
-    field_runs = xp = payments = 0
+    field_runs = last_raid_run = xp = payments = 0
     level = 1
     wait = longest = 0
     wallet = [item["amount"] for item in BASE["gemstones"]]
@@ -194,15 +201,33 @@ def model(pet_first, efficiency, downtime, profiles_path=None, report=None, bank
             points -= len(traits) + 1
             traits.add(card)
 
-    def boss_rewards(stage):
-        if stage == len(BOSSES) - 1:
-            return BOSSES[stage]
-        unlocked = {monsters[x][2] for x in owned if x in monsters}
-        multiplier = WORLD[world]["gemstone"]
-        return [int(amount * multiplier) if i in unlocked else 0 for i, amount in enumerate(BOSSES[stage])]
+    def field_seconds():
+        return min(30, duration + 5 * ("warrior_armor" in relics))
+
+    def normal_gems():
+        return (1 + .2 * ("treasure_chest" in relics)) * (1 + .1 * ("compass" in relics))
+
+    def production(seconds):
+        for i, (key, (size, period, k, value)) in enumerate(monsters.items()):
+            if key in owned:
+                waves = math.ceil(seconds / (period * (.9 if "megaphone" in relics else 1)) - 1e-6)
+                yield i, k, waves * size * WORLD[world]["monsterProduction"], value * RATE[i]
 
     def record_victory(stage, pet_count, dps, when):
-        rewards = boss_rewards(stage)
+        nonlocal last_raid_run
+        rewards = BOSSES[stage]
+        if stage < len(BOSSES) - 1:
+            # Entry snapshot: all ordinary waves, without random procs or one-off trait bonuses.
+            scale = WORLD[world]["gemstone"]
+            ceiling = [0.] * len(GEMS)
+            for _, k, count, value in production(field_seconds()):
+                ceiling[k] += math.ceil(count - 1e-6) * value * normal_gems()
+            rewards = [int(max(base, math.ceil(FIRST_CLEAR_MULTIPLIER * amount - 1e-6)) * scale + 1e-6) if amount else 0
+                       for base, amount in zip(rewards, ceiling)]
+            if raid_checks is not None:
+                raid_checks.append((stage + 1, sum(ranks.values()), world, rewards,
+                                    [int(amount * scale + 1e-6) for amount in ceiling], field_runs - last_raid_run))
+                last_raid_run = field_runs
         if profiles_path:
             profiles.append(f"{pet_count} {world} " + " ".join(f"{k}={v}" for k, v in ranks.items()))
         if report is not None:
@@ -286,10 +311,10 @@ def model(pet_first, efficiency, downtime, profiles_path=None, report=None, bank
                     world += 1
                     opened.append(elapsed)
             continue
-        if pet == len(PETS) and not remaining and affordable(discounted(EGG)):
+        # The timing target includes boss 19. A cheaper board can be finished
+        # before its clear, while XP and relics can still raise boss damage.
+        if clear == 19 and pet == len(PETS) and not remaining and affordable(discounted(EGG)):
             pay(discounted(EGG))
-            if clear != 19:
-                raise ValueError(f"Only {clear} bosses reachable at mastery")
             elapsed += 25 + downtime
             dragon_dps = boss_dps(ranks, pet + 1, world, traits, relics, level - feather_level + 1)
             record_victory(clear, pet + 1, dragon_dps, elapsed + downtime + HP[-1] / dragon_dps)
@@ -297,21 +322,17 @@ def model(pet_first, efficiency, downtime, profiles_path=None, report=None, bank
                 profiles_path.write_text("\n".join(profiles) + "\n")
             return [t / 60 for t in opened], elapsed / 60, (level, len(traits), len(relics), field_runs,
                                                            payments, bank_income[0], longest)
-        seconds = min(30, duration + 5 * ("warrior_armor" in relics))
-        gem = data["gemstone"] * (1 + .2 * ("treasure_chest" in relics))
-        gem *= (1 + .02 * ("four_leaf_clover" in relics)) * (1 + .10 * ("compass" in relics))
+        seconds = field_seconds()
+        gem = data["gemstone"] * normal_gems() * (1 + .02 * ("four_leaf_clover" in relics))
         fever = 1 + 5 / seconds if "fever_time" in traits else 1
         harvest = [0.0] * len(GEMS)
         kills = experience = spawned = 0
-        for i, (key, (size, period, k, value)) in enumerate(monsters.items()):
-            if key in owned:
-                waves = math.ceil(seconds / (period * (.9 if "megaphone" in relics else 1)) - 1e-6)
-                count = waves * size * data["monsterProduction"]
-                slain = count * rate[world]
-                spawned += count
-                kills += slain
-                experience += slain * XP[i]
-                harvest[k] += slain * gem * value * RATE[i]
+        for i, k, count, value in production(seconds):
+            slain = count * rate[world]
+            spawned += count
+            kills += slain
+            experience += slain * XP[i]
+            harvest[k] += slain * gem * value
         # For a uniform kill stream, approximate peak occupancy by survivors plus one wave.
         cap = int(field(WORLDS[world], "sharedMonsterAliveLimit")) if "sharedMonsterAliveLimit" in WORLDS[world] else 160
         ratio = min(1, (cap or 160) / max(1, spawned - kills + spawned / seconds))
@@ -378,6 +399,8 @@ if __name__ == "__main__":
     parser.add_argument("--matrix", action="store_true")
     parser.add_argument("--profiles", type=Path)
     parser.add_argument("--detail", action="store_true")
+    parser.add_argument("--check-raids", action="store_true",
+                        help="Check the first-clear reward floor and count raids without an intervening hunt")
     args = parser.parse_args()
     assert (len(NODES), len(PRICES), len(PETS), len(BOSSES), len(WORLDS), len(CARDS)) == (146, 176, 6, 20, 6, 14)
     if not (0 < args.efficiency <= 1 and args.downtime >= 0 and args.failures >= 0):
@@ -395,10 +418,11 @@ if __name__ == "__main__":
     for bank in (("early", "late", "never") if args.matrix else ("early",)):
         for first in (False, True):
             report = []
+            checks = [] if args.check_raids else None
             worlds, egg, stats = model(first, args.efficiency, args.downtime,
                                        args.profiles if not first and bank == "early" else None,
                                        report, bank, args.seed, args.failures, boss_window=args.boss_window,
-                                       boss_power=args.boss_power)
+                                       boss_power=args.boss_power, raid_checks=checks)
             policy = "Pets first" if first else "Research first"
             print(policy, bank, "worlds", [round(w, 1) for w in worlds],
                   f"egg {egg:.1f} min, space to break {egg-worlds[-1]:.1f} min",
@@ -408,7 +432,7 @@ if __name__ == "__main__":
                 for seed in range(args.seed + 1, args.seed + args.samples):
                     opened, end, _ = model(first, args.efficiency, args.downtime, bank=bank, seed=seed,
                                            failures=args.failures, boss_window=args.boss_window,
-                                           boss_power=args.boss_power)
+                                           boss_power=args.boss_power, raid_checks=checks)
                     times.append((opened[-1], end))
                 # Compute the interval for each playthrough before taking the median.
                 intervals = [end - start for start, end in times]
@@ -421,3 +445,16 @@ if __name__ == "__main__":
                 print("boss minute world pet hp required_dps estimated_dps fight_seconds level ranks", *GEMS)
                 for row in report:
                     print(*row)
+            if checks:
+                print("stage min_ranks max_ranks median_hunts consecutive_raids largest_single_hunt", *GEMS)
+                for stage in range(1, len(BOSSES)):
+                    rows = [r for r in checks if r[0] == stage]
+                    print(stage, min(r[1] for r in rows), max(r[1] for r in rows),
+                          median(r[5] for r in rows), sum(r[5] == 0 for r in rows),
+                          *map(max, zip(*(r[4] for r in rows))))
+                for stage, ranks, world, rewards, ceiling, _ in checks:
+                    for gem, amount, harvest in zip(GEMS, rewards, ceiling):
+                        # Settlement truncates the world-scaled reward to whole gemstones.
+                        if amount < math.floor(FIRST_CLEAR_MULTIPLIER * harvest):
+                            raise SystemExit(f"Stage {stage}, {ranks} ranks, world {world + 1}: "
+                                             f"{gem} pays {amount}, below {FIRST_CLEAR_MULTIPLIER} x {harvest}")

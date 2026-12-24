@@ -48,9 +48,9 @@ MonoBehaviour:
   baseStat:
     Count: 1
     DurationSeconds: 5
-    DamageMultiplier: 10
-    RadiusMultiplier: 1
-    CooldownSeconds: 8
+    DamageMultiplier: 25
+    RadiusMultiplier: 1.4
+    CooldownSeconds: 6
     FirstCastDelaySeconds: 1
     HitIntervalSeconds: 1
     MoveSpeedWorldUnitsPerSecond: 1

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using CursorHunter.Data;
 using CursorHunter.Contracts;
 using UnityEngine;
@@ -7,6 +8,8 @@ namespace CursorHunter.App
 {
     public sealed partial class HuntManager
     {
+        private const decimal FirstClearHarvestMultiplier = 1.5m;
+
         [Header("Boss challenge")]
         [SerializeField] private BossDefinition[] bosses = Array.Empty<BossDefinition>();
         [SerializeField] private BossHealthPresenter bossHealth;
@@ -20,6 +23,66 @@ namespace CursorHunter.App
         public bool AllBossesCleared => HighestBossStageCleared >= BossDefinition.StageCount;
         public int NextBossStage => Math.Min(BossDefinition.StageCount, HighestBossStageCleared + 1);
 
+        private bool TryGetBossRewards(BossDefinition boss, ProgressionCombatSnapshot player,
+            WorldStageDefinition world, out ResourceRewardSnapshot[] rewards)
+        {
+            rewards = null;
+            if (boss == null) return true;
+            try
+            {
+                rewards = player == null ? boss.CreateClearRewards()
+                    : CreateFirstClearRewards(boss, player, world, progressionController.CanHarvestGemstone);
+                return true;
+            }
+            catch (OverflowException)
+            {
+                Debug.LogError("Boss rewards exceed the supported range for " + boss.BossId, this);
+                return false;
+            }
+        }
+
+        // Quote once on entry. Combat applies the world's gem multiplier and any clover proc at settlement.
+        public static ResourceRewardSnapshot[] CreateFirstClearRewards(BossDefinition boss,
+            ProgressionCombatSnapshot player, WorldStageDefinition world, Predicate<string> canHarvest)
+        {
+            if (boss.Stage == BossDefinition.StageCount) return boss.CreateClearRewards();
+            var rewards = boss.CreateClearRewards(canHarvest);
+            var relics = RelicCombatModifiers.From(player.Relics);
+            decimal seconds = (decimal)GetRunDuration(RunMode.NormalField, player, relicModifiers: relics);
+            decimal production = world != null ? (decimal)world.monsterProductionMultiplier : 1m;
+            decimal multiplier = (1m + (decimal)relics.MonsterKillRewardPercent / 100m) *
+                                 (decimal)relics.FieldRewardMultiplier;
+            var harvest = new Dictionary<string, decimal>(StringComparer.Ordinal);
+            foreach (var monster in player.Monsters)
+            {
+                if (!monster.Unlocked) continue;
+                // The first wave arrives at t=0. The final instant belongs to the results screen.
+                decimal interval = (decimal)ResolveSpawnInterval(monster.SpawnIntervalSeconds, relics);
+                decimal waves = decimal.Ceiling(seconds / interval);
+                decimal count = decimal.Ceiling(waves * monster.ProductionCount * production);
+                decimal units = count * MonsterEconomy.GemMultiplier(monster.MonsterId) * multiplier;
+                Add("gem.garnet", monster.GarnetReward, units);
+                if (monster.BonusDropChancePercent > 0f)
+                    Add(monster.BonusDropCurrencyId, monster.BonusDropAmount, units);
+            }
+
+            for (int i = 0; i < rewards.Length; i++)
+            {
+                var reward = rewards[i];
+                if (!harvest.TryGetValue(reward.CurrencyId, out decimal amount)) continue;
+                long floor = (long)decimal.Ceiling(FirstClearHarvestMultiplier * amount);
+                if (floor > reward.Amount)
+                    rewards[i] = new ResourceRewardSnapshot(reward.CurrencyId, floor);
+            }
+            return rewards;
+
+            void Add(string id, long value, decimal units)
+            {
+                if (value <= 0) return;
+                harvest.TryGetValue(id, out decimal current);
+                harvest[id] = current + value * units;
+            }
+        }
 
         public void BeginBossRun()
         {
