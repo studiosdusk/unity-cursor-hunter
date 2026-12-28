@@ -400,10 +400,8 @@ namespace CursorHunter.App
             }
 
             bool claimed = boss != null && connectTraitScreenToCombat && progressionController.HasClaimedBossReward(boss.Stage);
-            ResourceRewardSnapshot[] clearRewards = null;
-            if (boss != null && !claimed)
-                clearRewards = connectTraitScreenToCombat && boss.Stage != BossDefinition.StageCount
-                    ? boss.CreateClearRewards(progressionController.CanHarvestGemstone) : boss.CreateClearRewards();
+            if (!TryGetBossRewards(claimed ? null : boss, connectTraitScreenToCombat ? progressionSnapshot : null,
+                    world, out var clearRewards)) return;
 
             RunRequest runRequest = new RunRequest(
                 RunId.Create(),
@@ -1104,11 +1102,14 @@ namespace CursorHunter.App
             if (progressionSnapshot == null) return snapshot;
             RelicCombatModifiers modifiers =
                 RelicCombatModifiers.From(progressionSnapshot.Relics);
+            return snapshot.WithSpawnInterval(ResolveSpawnInterval(snapshot.SpawnIntervalSeconds, modifiers));
+        }
+
+        private static float ResolveSpawnInterval(float interval, RelicCombatModifiers modifiers)
+        {
             float reduction = Mathf.Clamp(
                 modifiers.MonsterSpawnIntervalReductionPercent, 0f, 95f) / 100f;
-            if (reduction <= 0f) return snapshot;
-            return snapshot.WithSpawnInterval(Mathf.Max(
-                0.1f, snapshot.SpawnIntervalSeconds * (1f - reduction)));
+            return reduction > 0f ? Mathf.Max(0.1f, interval * (1f - reduction)) : interval;
         }
 
         private static SpawnPlan ApplyRelicSpawnInterval(

@@ -27,7 +27,7 @@ namespace CursorHunter.App.Tests
             {
                 var components = scene.GetRootGameObjects().SelectMany(obj => obj.GetComponentsInChildren<MonoBehaviour>(true))
                     .OfType<IRunSkillController>().ToDictionary(skill => skill.Id);
-                foreach (var entry in new[] { ("magic_ball", 5), ("tornado", 10), ("headshot", 15),
+                foreach (var entry in new[] { ("magic_ball", 5), ("tornado", 25), ("headshot", 15),
                     ("thunder", 30), ("flame_exhaust", 55), ("laser", 70) })
                 {
                     string id = "skill." + entry.Item1;
@@ -38,6 +38,11 @@ namespace CursorHunter.App.Tests
                     {
                         var serialized = new SerializedObject(source);
                         Assert.That(serialized.FindProperty("baseStat." + property).floatValue, Is.EqualTo(entry.Item2), id);
+                        if (id == "skill.tornado")
+                        {
+                            Assert.That(serialized.FindProperty("baseStat.RadiusMultiplier").floatValue, Is.EqualTo(1.4f));
+                            Assert.That(serialized.FindProperty("baseStat.CooldownSeconds").floatValue, Is.EqualTo(6f));
+                        }
                         if (id == "skill.headshot")
                             Assert.That(serialized.FindProperty("baseStat.BossDamageMultiplier").floatValue, Is.EqualTo(3));
                     }
@@ -147,7 +152,7 @@ namespace CursorHunter.App.Tests
             var orb = old.skills.Single(item => item.id == "skill.magic_ball");
             orb.upgrades = new[] { new SkillStatUpgradeInformation { statId = "radius", delta = 1 } };
             Assert.That(document.UpgradeResearchBalanceOverride(old), Is.True);
-            Assert.That(old.monsters[8].hitPoints, Is.EqualTo(297));
+            Assert.That(old.monsters[8].hitPoints, Is.EqualTo(504));
             Assert.That(old.monsters[8].gemstoneId, Is.EqualTo("gem.diamond"));
             Assert.That(old.stats.normalFieldDurationSeconds, Is.EqualTo(15));
             Assert.That(old.rules.bossFieldDurationSeconds, Is.EqualTo(41));
@@ -160,15 +165,22 @@ namespace CursorHunter.App.Tests
         [TestCase(5)]
         [TestCase(6)]
         [TestCase(7)]
+        [TestCase(8)]
+        [TestCase(9)]
         public void PreviousBalancePatchUpdatesOnlyUneditedMonsterHealthAndOnlyOnce(int version)
         {
             var document = GameDataDocument.Load();
             var saved = GameDataDocument.Load().information;
             saved.balanceVersion = version;
-            long[] previousHealth = version == 5
-                ? new long[] { 10, 15, 20, 30, 45, 60, 85, 100, 120, 180 }
-                : version == 6 ? new long[] { 10, 23, 30, 45, 68, 90, 128, 150, 180, 270 }
-                : new long[] { 10, 26, 34, 52, 78, 99, 150, 165, 198, 297 };
+            long[] previousHealth = version switch
+            {
+                5 => new long[] { 10, 15, 20, 30, 45, 60, 85, 100, 120, 180 },
+                6 => new long[] { 10, 23, 30, 45, 68, 90, 128, 150, 180, 270 },
+                7 => new long[] { 10, 26, 34, 52, 78, 99, 150, 165, 198, 297 },
+                8 => new long[] { 10, 26, 34, 78, 117, 149, 225, 248, 297, 446 },
+                9 => new long[] { 10, 26, 34, 78, 117, 149, 293, 323, 387, 580 },
+                _ => throw new ArgumentOutOfRangeException(nameof(version))
+            };
             for (int i = 0; i < saved.monsters.Length; i++)
                 saved.monsters[i].hitPoints = previousHealth[i];
             saved.monsters[0].hitPoints = 14;
@@ -176,11 +188,11 @@ namespace CursorHunter.App.Tests
             saved.monsters[1].spawnIntervalSeconds = 3;
 
             Assert.That(document.UpgradeResearchBalanceOverride(saved), Is.True);
-            Assert.That(saved.balanceVersion, Is.EqualTo(8));
+            Assert.That(saved.balanceVersion, Is.EqualTo(10));
             Assert.That(GameInformationJson.TryDeserialize(GameInformationJson.Serialize(saved), out var reloaded, out var error), Is.True, error);
             Assert.That(document.UpgradeResearchBalanceOverride(reloaded), Is.False);
             Assert.That(reloaded.monsters.Select(m => m.hitPoints),
-                Is.EqualTo(new long[] { 14, 26, 34, 78, 117, 149, 225, 207, 297, 446 }));
+                Is.EqualTo(new long[] { 14, 26, 34, 78, 117, 253, 381, 207, 504, 754 }));
             Assert.That(reloaded.monsters.Single(m => m.id == "monster.02").spawnIntervalSeconds, Is.EqualTo(3));
         }
 
@@ -189,7 +201,7 @@ namespace CursorHunter.App.Tests
         {
             string[] gems = { "garnet", "topaz", "topaz", "amethyst", "amethyst", "sapphire", "sapphire", "diamond", "diamond", "dragon" };
             int[] amounts = { 8, 6, 6, 4, 4, 2, 2, 2, 2, 1 };
-            int[] health = { 10, 26, 34, 78, 117, 149, 225, 248, 297, 446 };
+            int[] health = { 10, 26, 34, 78, 117, 253, 381, 420, 504, 754 };
             var snapshot = GameDataDocument.Load().information.ToCombatSnapshot("base");
             Assert.That(snapshot.Monsters.Count, Is.EqualTo(gems.Length));
             for (int i = 0; i < gems.Length; i++)
@@ -234,8 +246,8 @@ namespace CursorHunter.App.Tests
                 Assert.That(combat.TryCompleteRun(RunEndReason.TimeExpired, RunSettlementPolicy.Eligible, out var result), Is.True);
                 var earned = result.Rewards.ToDictionary(item => item.CurrencyId, item => item.Amount);
                 Assert.That(earned, Is.EqualTo(new Dictionary<string, long> {
-                    { "gem.garnet", 8 }, { "gem.topaz", 15 }, { "gem.amethyst", 13 },
-                    { "gem.sapphire", 6 }, { "gem.diamond", 6 }, { "gem.dragon", 1 }
+                    { "gem.garnet", 8 }, { "gem.topaz", 20 }, { "gem.amethyst", 13 },
+                    { "gem.sapphire", 8 }, { "gem.diamond", 6 }, { "gem.dragon", 1 }
                 }));
             }
             finally { UnityEngine.Object.DestroyImmediate(root); }

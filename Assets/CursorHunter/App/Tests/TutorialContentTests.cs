@@ -25,7 +25,7 @@ namespace CursorHunter.App.Tests
                 ("research", "연구", "Research", "Item_Book_03_Blue.png"),
                 ("trait", "특성", "Traits", "Item_Book_01_Purple.png"),
                 ("pet", "펫", "Pets", null),
-                ("stage", "스테이지", "Stage", "UI_Play_Map_01.png")
+                ("stage", "월드", "World", "UI_Play_Map_01.png")
             };
             var definitions = Resources.LoadAll<TutorialContentDefinition>(TutorialContentDefinition.ResourceFolder);
             Assert.That(definitions.Length, Is.EqualTo(expected.Length));
@@ -46,6 +46,9 @@ namespace CursorHunter.App.Tests
                     Assert.That(AssetDatabase.GetAssetPath(definition.icon), Is.EqualTo(iconFolder + iconName));
                 foreach (var locale in rows[definition.titleKey].Values.Keys)
                 {
+                    string[] lines = rows[definition.descriptionKey].Values[locale].Split('\n');
+                    Assert.That(lines.Length, Is.InRange(2, 3), id + " " + locale);
+                    Assert.That(lines.Any(string.IsNullOrWhiteSpace), Is.False, id + " " + locale);
                     var table = (StringTable)collection.GetTable(new LocaleIdentifier(locale));
                     foreach (var key in new[] { definition.titleKey, definition.descriptionKey })
                     {

@@ -418,10 +418,10 @@ namespace CursorHunter.App.Tests
             Get<RunCoordinator>(_hunt, "_runCoordinator").Completed += value => completed = value;
             KillBoss();
             Assert.That(completed.BossDefeated, Is.True);
-            Assert.That(completed.Rewards.Single().Amount, Is.EqualTo(1200));
+            Assert.That(completed.Rewards.Single().Amount, Is.EqualTo(900));
             Assert.That(completed.Rewards.Single().CurrencyId, Is.EqualTo("gem.garnet"));
             long[] balances = Get<long[]>(progression, "_gemstoneBalances");
-            Assert.That(balances[0], Is.EqualTo(previousBalances[0] + 1200));
+            Assert.That(balances[0], Is.EqualTo(previousBalances[0] + 900));
             Assert.That(balances.Skip(1), Is.EqualTo(previousBalances.Skip(1)));
             Assert.That(((TraitScreenController)progression).BossPoints, Is.EqualTo(1));
             Assert.That(_hunt.HighestBossStageCleared, Is.EqualTo(1));
@@ -492,7 +492,7 @@ namespace CursorHunter.App.Tests
                 Assert.That(_hunt.HighestBossStageCleared, Is.EqualTo(stage));
                 if (stage == 20)
                     foreach (string id in new[] { "garnet", "topaz", "amethyst", "sapphire", "diamond", "dragon" })
-                        Assert.That(_combat.GetResourceEarned("gem." + id), Is.EqualTo(999_000L));
+                        Assert.That(_combat.GetResourceEarned("gem." + id), Is.EqualTo(499_500L));
                 if (stage == 19)
                     Assert.That(Get<TraitScreenController>(_hunt, "progressionController").OwnsPet(PetDefinition.DragonId), Is.False);
                 if (stage < 20) _hunt.ContinueFromResult();
@@ -713,7 +713,7 @@ namespace CursorHunter.App.Tests
             Assert.That(_hunt.HighestBossStageCleared, Is.EqualTo(1));
             Assert.That(PlayerPrefs.GetString(ProfileKey), Does.Contain("\"unlockedBossTier\":1"));
             Assert.That(_spawner.BossTarget.MonsterId, Is.EqualTo("boss.02"));
-            Assert.That(PlayerPrefs.GetString(ProfileKey), Does.Contain("\"garnetBalance\":" + (initialGarnet + 1200)));
+            Assert.That(PlayerPrefs.GetString(ProfileKey), Does.Contain("\"garnetBalance\":" + (initialGarnet + 900)));
             yield return null;
         }
 
@@ -760,7 +760,8 @@ namespace CursorHunter.App.Tests
         private void KillBoss()
         {
             _combat.ResumeRun();
-            Assert.That(_combat.TryApplySkillDamage(_combat.CurrentRunId, _spawner.BossTarget, 1000000000), Is.True);
+            MonsterCombatTarget boss = _spawner.BossTarget;
+            Assert.That(_combat.TryApplySkillDamage(_combat.CurrentRunId, boss, boss.MaxHealth), Is.True);
         }
 
         [UnityTest]

@@ -101,7 +101,7 @@ namespace CursorHunter.App.Tests
                     (action: (System.Action)menu.ShowRelics, id: "relic", name: "유물"),
                     (action: (System.Action)menu.ShowTalents, id: "trait", name: "특성"),
                     (action: (System.Action)menu.ShowPets, id: "pet", name: "펫"),
-                    (action: (System.Action)menu.ShowWorld, id: "stage", name: "스테이지")
+                    (action: (System.Action)menu.ShowWorld, id: "stage", name: "월드")
                 };
                 foreach (var item in cases)
                 {
@@ -128,15 +128,17 @@ namespace CursorHunter.App.Tests
                     Assert.That(description.text, Is.Not.Empty);
                     Assert.That(title.color, Is.EqualTo(Color.white));
                     Assert.That(description.color, Is.EqualTo(Color.white));
-                    if (item.id == "trait" || item.id == "relic")
+                    description.ForceMeshUpdate();
+                    Assert.That(description.textInfo.lineCount, Is.InRange(2, 3), item.id);
+                    Assert.That(description.isTextOverflowing, Is.False, item.id);
+                    if (item.id == "trait" || item.id == "stage")
                         Assert.That(description.text, Does.Contain("<color=#8CE63C>"));
                     if (item.id == "trait")
                     {
-                        description.ForceMeshUpdate();
                         var characters = description.textInfo.characterInfo.Take(description.textInfo.characterCount).ToArray();
                         Assert.That(characters.First(character => character.character == '3').color,
                             Is.EqualTo(new Color32(140, 230, 60, 255)));
-                        Assert.That(characters.First(character => character.character == '전').color,
+                        Assert.That(characters.First(character => character.character == '특').color,
                             Is.EqualTo(new Color32(255, 255, 255, 255)));
                     }
                     close.onClick.Invoke();

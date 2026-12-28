@@ -71,16 +71,89 @@ namespace CursorHunter.App.Tests
             }
         }
 
-        [TestCase(15, 79000, 70000, 4500, 1900, 90)]
-        [TestCase(16, 86000, 100000, 8800, 3800, 175)]
-        [TestCase(17, 92000, 140000, 17000, 8000, 500)]
-        [TestCase(18, 335000, 175000, 25000, 12000, 1200)]
-        [TestCase(19, 385000, 205000, 40000, 20000, 2000)]
-        public void LateRaidsFundResearchOnlyWithAvailableCurrencies(int stage, int health, int amethyst,
+        [Test]
+        public void RaidFloorSumsUnlockedSpeciesAndDoesNotApplyWorldGemBonusTwice()
+        {
+            var bosses = Resources.LoadAll<BossDefinition>("BossDefinitions");
+            var boss = bosses.Single(b => b.Stage == 1);
+            var winter = WorldStageDefinition.LoadCatalog().Single(w => w.stableId == "winter");
+            var player = new ProgressionCombatSnapshot(default, null, new[]
+            {
+                new MonsterCombatSnapshot("monster.01", true, 10, .5f, 1f, 24, "", 0, 0, 2),
+                new MonsterCombatSnapshot("monster.06", true, 253, 1.25f, 1f, 0, "gem.sapphire", 6, 100),
+                new MonsterCombatSnapshot("monster.07", true, 381, 2f, 1f, 0, "gem.sapphire", 2, 100),
+                new MonsterCombatSnapshot("monster.08", false, 420, 1f, 1f, 0, "gem.sapphire", 600, 100)
+            }, 25f);
+            var result = HuntManager.CreateFirstClearRewards(boss, player, winter,
+                id => id == "gem.garnet" || id == "gem.sapphire");
+            Assert.That(result.Length, Is.EqualTo(2));
+            // 50 waves of two, 1.5x production. The 1.2x winter payout is applied later by Combat.
+            Assert.That(result.Single(x => x.CurrencyId == "gem.garnet").Amount, Is.EqualTo(5400));
+            // 20 and 13 waves. Each species carries fractional production independently.
+            decimal sapphire = 30 * 6 * 1.2m * 1.69m + 20 * 2 * 1.34375m * 1.69m;
+            Assert.That(result.Single(x => x.CurrencyId == "gem.sapphire").Amount,
+                Is.EqualTo((long)decimal.Ceiling(1.5m * sapphire)));
+            var last = HuntManager.CreateFirstClearRewards(bosses.Single(b => b.Stage == 20), player, winter, _ => false);
+            Assert.That(last.Length, Is.EqualTo(6));
+            Assert.That(last.All(x => x.Amount == 499_500L), Is.True);
+        }
+
+        [Test]
+        public void RaidFloorIncludesDurationSpawnAndRewardRelicsButNotRandomDoubling()
+        {
+            var player = new ProgressionCombatSnapshot(default, null,
+                new[] { new MonsterCombatSnapshot("monster.01", true, 10, .5f, 1f, 24, "", 0, 0, 2) },
+                25f, relics: new[]
+                {
+                    new RelicCombatSnapshot("relic.warrior_armor", true, .01f, "normalFieldDurationBonusSeconds", 5, 0),
+                    new RelicCombatSnapshot("relic.megaphone", true, .01f, "monsterSpawnIntervalReductionPercent", 10, 0),
+                    new RelicCombatSnapshot("relic.treasure_chest", true, .01f, "monsterKillRewardPercent", 20, 0),
+                    new RelicCombatSnapshot("relic.compass", true, .01f, "fieldRewardBonusPercent", 10, 0),
+                    new RelicCombatSnapshot("relic.four_leaf_clover", true, .01f, "doubleGemRewardChancePercent", 2, 0)
+                });
+            var boss = Resources.LoadAll<BossDefinition>("BossDefinitions").Single(b => b.Stage == 1);
+            var result = HuntManager.CreateFirstClearRewards(boss, player, null, id => id == "gem.garnet");
+            Assert.That(result.Single().Amount, Is.EqualTo((long)decimal.Ceiling(1.5m * 67 * 2 * 24 * 1.2m * 1.1m)));
+        }
+
+        [TestCase(39, 900)] // 585 garnets in 15 waves, below the first boss's base after scaling.
+        [TestCase(40, 900)]
+        [TestCase(41, 923)] // 615 x 1.5 = 922.5, rounded up once.
+        public void FirstClearPaysTheHigherOfTheAuthoredRewardAndTheHarvestFloor(int value, long expected)
+        {
+            var player = new ProgressionCombatSnapshot(default, null,
+                new[] { new MonsterCombatSnapshot("monster.01", true, 10, 1f, 1f, value, "", 0, 0, 1) }, 15f);
+            var boss = Resources.Load<BossDefinition>("BossDefinitions/Boss01");
+            var rewards = HuntManager.CreateFirstClearRewards(boss, player, null, id => id == "gem.garnet");
+            Assert.That(rewards.Single().Amount, Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void RaidHealthTracksWorldUnlocksAndTheFinalPet()
+        {
+            long[] expected =
+            {
+                650, 1_950,                                 // Forest
+                4_600, 7_350, 12_000,                       // Desert
+                17_800, 25_500, 35_000, 46_000,             // Winter
+                57_500, 73_500, 85_000, 98_000,             // Beach
+                145_000, 170_000, 205_000, 240_000,         // Construction
+                745_000, 885_000, 1_400_000_000             // Space
+            };
+            var health = Resources.LoadAll<BossDefinition>("BossDefinitions")
+                .OrderBy(boss => boss.Stage).Select(boss => boss.CreateSnapshot().MaxHealth);
+            Assert.That(health, Is.EqualTo(expected));
+        }
+
+        [TestCase(15, 35000, 2925, 950, 45)]
+        [TestCase(16, 50000, 5720, 1900, 88)]
+        [TestCase(17, 70000, 11050, 4000, 250)]
+        [TestCase(18, 87500, 16250, 6000, 600)]
+        [TestCase(19, 102500, 26000, 10000, 1000)]
+        public void LateRaidsFundResearchOnlyWithAvailableCurrencies(int stage, int amethyst,
             int sapphire, int diamond, int dragon)
         {
             var boss = Resources.LoadAll<BossDefinition>("BossDefinitions").Single(b => b.Stage == stage);
-            Assert.That(boss.CreateSnapshot().MaxHealth, Is.EqualTo(health));
             var rewards = boss.CreateClearRewards().ToDictionary(x => x.CurrencyId, x => x.Amount);
             Assert.That(rewards["gem.amethyst"], Is.EqualTo(amethyst));
             Assert.That(rewards["gem.sapphire"], Is.EqualTo(sapphire));
@@ -115,7 +188,7 @@ namespace CursorHunter.App.Tests
                 var rewards = boss.CreateClearRewards();
                 Assert.That(rewards.Length, Is.EqualTo(6));
                 if (boss.Stage == BossDefinition.StageCount)
-                    Assert.That(rewards.All(x => x.Amount == 999_000L), Is.True);
+                    Assert.That(rewards.All(x => x.Amount == 499_500L), Is.True);
                 Assert.That(rewards.Select(x => x.CurrencyId).Distinct().Count(), Is.EqualTo(rewards.Length));
                 Assert.That(rewards.All(x => x.IsValid), Is.True);
                 Assert.That(rewards.Single(x => x.CurrencyId == "gem.garnet").Amount, Is.GreaterThanOrEqualTo(400));

@@ -23,16 +23,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795776
-    m_Localized: 'Move the cursor over monsters to attack those within its range
-      automatically.
+    m_Localized: 'Hover over monsters to attack.
 
-
-      Defeat monsters to earn gemstones and EXP. Rewards are
-      granted when the battle ends.
-
-
-      In raids, defeat the boss before time
-      runs out.'
+      Defeat them for gems and
+      EXP.'
     m_Metadata:
       m_Items: []
   - m_Id: 254795777
@@ -40,15 +34,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795778
-    m_Localized: 'Defeating monsters in a normal battle has a chance to reveal a
-      relic.
+    m_Localized: 'Defeat monsters carrying relics.
 
-
-      You can obtain up to one relic per battle.
-
-
-      View collected
-      relics here. Their effects apply from your next battle.'
+      Relics take effect next
+      battle.'
     m_Metadata:
       m_Items: []
   - m_Id: 254795779
@@ -56,15 +45,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795780
-    m_Localized: 'Spend gemstones earned in battle on research.
+    m_Localized: 'Spend gems to power up your cursor
 
-
-      Complete
-      connected prerequisite research to unlock the next nodes.
-
-
-      Research
-      strengthens your cursor and unlocks skills and monsters.'
+      and unlock skills and
+      monsters.'
     m_Metadata:
       m_Items: []
   - m_Id: 254795781
@@ -72,31 +56,25 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795782
-    m_Localized: 'Level up with battle EXP to gain one trait point and one reroll.
+    m_Localized: 'Level up to earn trait points.
 
+      Spend points to draw up to
+      3 cards.
 
-      Spend
-      points to reveal cards, then choose one of up to three. Collected traits are
-      permanent.
-
-
-      Use a reroll to draw new revealed cards.'
+      Choose 1 to keep.'
     m_Metadata:
       m_Items: []
   - m_Id: 254795783
-    m_Localized: Stage
+    m_Localized: World
     m_Metadata:
       m_Items: []
   - m_Id: 254795784
-    m_Localized: 'Earn 1 boss point the first time you defeat each boss.
+    m_Localized: 'Each new boss you defeat
 
+      earns you 1 boss point.
 
-      Unlock
-      worlds in order. Space also requires clearing boss stage 17.
-
-
-      Fight
-      monsters and bosses in the world you select.'
+      Spend
+      points to unlock worlds.'
     m_Metadata:
       m_Items: []
   - m_Id: 7209773391929344
@@ -104,11 +82,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7209773404512256
-    m_Localized: 'Use gemstones to recruit pets in order.
+    m_Localized: 'Recruit pets in order with gems.
 
+      Use the arrows to choose
 
-      Use the arrows
-      to select a pet you own. It will fight by your side in the next battle.'
+      who
+      fights by your side.'
     m_Metadata:
       m_Items: []
   references:

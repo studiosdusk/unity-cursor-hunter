@@ -23,16 +23,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795776
-    m_Localized: 'Sposta il cursore sui mostri per attaccare automaticamente quelli
-      a portata.
+    m_Localized: 'Passa il cursore sui mostri
 
+      per attaccarli automaticamente.
 
-      Sconfiggi i mostri per guadagnare gemme ed ESP. Riceverai
-      le ricompense a fine battaglia.
-
-
-      Nelle incursioni, sconfiggi il boss
-      prima che scada il tempo.'
+      Sconfiggili
+      per ottenere gemme e ESP.'
     m_Metadata:
       m_Items: []
   - m_Id: 254795777
@@ -40,9 +36,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795778
-    m_Localized: "Sconfiggendo i mostri nelle battaglie normali hai una piccola probabilit\xE0
-      di scoprire una reliquia.\n\nPuoi ottenere al massimo una reliquia per battaglia.\n\nQui
-      puoi vedere le tue reliquie. I loro effetti si attivano dalla battaglia successiva."
+    m_Localized: 'Sconfiggi i mostri con le reliquie.
+
+      Le reliquie si attivano
+
+      dalla
+      prossima battaglia.'
     m_Metadata:
       m_Items: []
   - m_Id: 254795779
@@ -50,9 +49,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795780
-    m_Localized: "Usa le gemme ottenute in battaglia per la ricerca.\n\nCompleta
-      le ricerche collegate richieste per sbloccare i nodi successivi.\n\nLa ricerca
-      potenzia il cursore e sblocca abilit\xE0 e mostri."
+    m_Localized: "Usa le gemme per potenziare il cursore\ne sbloccare abilit\xE0
+      e mostri."
     m_Metadata:
       m_Items: []
   - m_Id: 254795781
@@ -60,26 +58,25 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795782
-    m_Localized: "Salendo di livello con l\u2019ESP di battaglia, ottieni 1 punto
-      talento e 1 cambio carta.\n\nSpendi punti per rivelare fino a tre carte e scegline
-      una. I talenti ottenuti sono permanenti.\n\nUsa un cambio per sostituire una
-      carta rivelata con un\u2019altra."
+    m_Localized: 'Sali di livello e ottieni punti talento.
+
+      Usali per pescare
+      fino a 3 carte
+
+      e sceglierne 1.'
     m_Metadata:
       m_Items: []
   - m_Id: 254795783
-    m_Localized: Fase
+    m_Localized: Mondo
     m_Metadata:
       m_Items: []
   - m_Id: 254795784
-    m_Localized: 'La prima volta che sconfiggi ogni boss ottieni 1 punto boss.
+    m_Localized: 'La prima vittoria su ogni boss
 
+      vale 1 punto boss.
 
       Usa
-      i punti per sbloccare i mondi in ordine. Per lo spazio devi anche sconfiggere
-      il boss della fase 17.
-
-
-      Affronta mostri e boss nel mondo scelto.'
+      i punti per sbloccare i mondi.'
     m_Metadata:
       m_Items: []
   - m_Id: 7209773391929344
@@ -87,9 +84,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7209773404512256
-    m_Localized: "Usa le gemme per reclutare i compagni in ordine.\n\nUsa le frecce
-      per scegliere uno dei tuoi compagni. Combatter\xE0 al tuo fianco nella prossima
-      battaglia."
+    m_Localized: "Recluta compagni con le gemme.\nUsa le frecce per scegliere\nchi
+      combatter\xE0 al tuo fianco."
     m_Metadata:
       m_Items: []
   references:

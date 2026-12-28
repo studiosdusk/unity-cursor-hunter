@@ -19,10 +19,10 @@ MonoBehaviour:
   portrait: {fileID: 21300000, guid: a969dfc83298f324d81206d06ed5bd2f, type: 3}
   skeleton: {fileID: 11400000, guid: 411a94dbd5a95b94b84106c1101fe03c, type: 2}
   combatVisualPrefab: {fileID: 100000, guid: e761d8ca35f54f0a90feeeb0423348be, type: 3}
-  damage: 4
-  attackInterval: 1.6
+  damage: 7
+  attackInterval: 1.25
   targetCount: 1
-  moveSpeed: 4.5
+  moveSpeed: 6
   attackRange: 1.5
   detectionRadius: 24
   hitRangeMultiplier: 1.3

@@ -107,7 +107,7 @@ def main():
         check(root.get("currencyId") == currency_id and
               root.get("prerequisiteNodeId") == prerequisite_id,
               f"Wrong phase prerequisite or currency: {skill_id}")
-    expected_health = [10, 23, 30, 45, 68, 90, 128, 150, 180, 270]
+    expected_health = [10, 26, 34, 78, 117, 253, 381, 420, 504, 754]
     check({monster["id"]: monster["hitPoints"] for monster in example["monsters"]} ==
           {f"monster.{i:02d}": hp for i, hp in enumerate(expected_health, 1)},
           "Normal monster base HP must match the ten species in the combat roster")
