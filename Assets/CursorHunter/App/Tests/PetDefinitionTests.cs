@@ -62,6 +62,28 @@ namespace CursorHunter.App.Tests
             finally { Object.DestroyImmediate(copy); }
         }
 
+        [Test]
+        public void DragonAcceleratesOnlyOnNormalFields()
+        {
+            foreach (var pet in PetDefinition.Catalog)
+            {
+                var normal = pet.CreateCombatSnapshot(normalField: true);
+                if (!pet.IsDragon)
+                {
+                    AssertMatches(pet, normal);
+                    continue;
+                }
+                var raid = pet.CreateCombatSnapshot();
+                Assert.That(normal.IsValid && raid.IsValid, Is.True);
+                Assert.That(normal.AttackInterval, Is.EqualTo(.1f));
+                Assert.That(normal.AttackInterval, Is.EqualTo(pet.NormalFieldAttackInterval));
+                Assert.That(raid.AttackInterval, Is.EqualTo(.4f));
+                Assert.That(normal.ImpactDelay, Is.EqualTo(raid.ImpactDelay / 4));
+                Assert.That(normal.AttackRange, Is.EqualTo(2.4f).Within(.001f));
+                Assert.That(raid.AttackRange, Is.EqualTo(1.5f));
+            }
+        }
+
         [TestCase(.39f, .1f, .3f)]
         [TestCase(.4f, -.01f, .3f)]
         [TestCase(.4f, .4f, .5f)]

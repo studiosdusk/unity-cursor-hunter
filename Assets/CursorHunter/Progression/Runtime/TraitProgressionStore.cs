@@ -75,10 +75,13 @@ namespace CursorHunter.Progression
             public List<string> spentCurrencyIds = new List<string>();
             public List<SpentCostEntry> spentCostEntries = new List<SpentCostEntry>();
             public int highestBossStageCleared;
+            // Older profiles retain access to their current raid until their next clear.
+            public bool requiresFieldBeforeBoss;
             public long bossPoints;
             public int highestBossRewarded;
             // -1 is an older save without an explicit field counter.
             public int completedIntroFields = -1;
+            public bool introRelicAppeared;
             public List<string> settledBossRunIds = new List<string>();
             public int unlockedBossTier;
             public PiggyBankSaveData piggyBank;
@@ -275,6 +278,7 @@ namespace CursorHunter.Progression
                 loaded.spentCostEntries = loaded.spentCostEntries ??
                     new List<SpentCostEntry>();
                 loaded.highestBossStageCleared = Math.Max(0, Math.Min(20, loaded.highestBossStageCleared));
+                loaded.requiresFieldBeforeBoss &= BossDefinition.RequiresFieldAfterClear(loaded.highestBossStageCleared);
                 if (loaded.version < 17)
                 {
                     loaded.highestBossRewarded = loaded.highestBossStageCleared;
@@ -290,6 +294,10 @@ namespace CursorHunter.Progression
                     ? loaded.settledBossRunIds.Count - loaded.highestBossRewarded - (loaded.ownedPets?.Contains(PetDefinition.DragonId) == true ? 1 : 0)
                     : loaded.completedIntroFields;
                 loaded.completedIntroFields = Math.Max(0, Math.Min(3, fields));
+                // Older profiles tracked awards, but not unclaimed carriers.
+                if (loaded.completedIntroFields is 1 or 2 && loaded.ownedRelicIds.Count > 0 &&
+                    !json.Contains("\"introRelicAppeared\""))
+                    loaded.introRelicAppeared = true;
                 if (loaded.piggyBank != null)
                 {
                     var savings = loaded.piggyBank.savings ?? new List<PiggyBankSavedReward>();
@@ -380,6 +388,9 @@ namespace CursorHunter.Progression
             if (TryLoad(out var previous))
             {
                 data.completedIntroFields = previous.completedIntroFields;
+                data.introRelicAppeared = previous.introRelicAppeared;
+                if (data.highestBossStageCleared == previous.highestBossStageCleared)
+                    data.requiresFieldBeforeBoss = previous.requiresFieldBeforeBoss;
                 if (!bossPoints.HasValue) data.bossPoints = previous.bossPoints;
                 data.highestBossRewarded = Math.Max(previous.highestBossRewarded, data.highestBossRewarded);
             }

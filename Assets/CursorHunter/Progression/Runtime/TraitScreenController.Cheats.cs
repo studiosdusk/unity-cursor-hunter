@@ -81,16 +81,19 @@ namespace CursorHunter.Progression
             EnsureProgressionState();
             if (!CanPersistProfile()) return false;
             int previousStage = _highestBossStageCleared;
+            bool previousRequirement = _requiresFieldBeforeBoss;
             int previousRewarded = _highestBossRewarded;
             int previousTier = unlockedBossTier;
             long previousPoints = _bossPoints;
             // Stage reset retains the reward watermark. Spending points on worlds must also stick.
             _bossPoints = AddSaturating(previousPoints, RunRequest.FinalBossStage - previousRewarded);
             _highestBossStageCleared = _highestBossRewarded = RunRequest.FinalBossStage;
+            _requiresFieldBeforeBoss = false;
             unlockedBossTier = 5;
             if (!SaveProgressionState())
             {
                 _highestBossStageCleared = previousStage;
+                _requiresFieldBeforeBoss = previousRequirement;
                 _highestBossRewarded = previousRewarded;
                 unlockedBossTier = previousTier;
                 _bossPoints = previousPoints;

@@ -98,10 +98,6 @@ MonoBehaviour:
     m_Localized: Zu wenig Bosspunkte
     m_Metadata:
       m_Items: []
-  - m_Id: 430956562
-    m_Localized: Erst die vorige Welt freischalten
-    m_Metadata:
-      m_Items: []
   - m_Id: 430956563
     m_Localized: Bosspunkte  {0}
     m_Metadata:
@@ -120,12 +116,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 430956566
     m_Localized: Hilfe
-    m_Metadata:
-      m_Items: []
-  - m_Id: 430956567
-    m_Localized: "Der erste Sieg \xFCber jeden Boss bringt 1 Bosspunkt. Schalte damit
-      die Welten der Reihe nach frei. F\xFCr den Weltraum musst du auch den Boss
-      auf Stufe 17 besiegen."
     m_Metadata:
       m_Items: []
   - m_Id: 430956568
@@ -152,12 +142,8 @@ MonoBehaviour:
     m_Localized: "F\xE4higkeitsschaden  \xD7{0}"
     m_Metadata:
       m_Items: []
-  - m_Id: 5382585352970244
-    m_Localized: "20 \xB7 Drache muss schl\xFCpfen"
-    m_Metadata:
-      m_Items: []
   - m_Id: 11913256506482688
-    m_Localized: "Keine Effekte"
+    m_Localized: Keine Effekte
     m_Metadata:
       m_Items: []
   references:

@@ -20,6 +20,34 @@ namespace CursorHunter.App.Tests
     public class ResearchTextWorkbookTests
     {
         static readonly XNamespace Ns = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+
+        [Test]
+        public void MonsterDescriptionsNameTheirSubjectAndMatchSpawnTiers()
+        {
+            var rows = ResearchTextWorkbook.ReadRows(ResearchTextWorkbook.Path).ToDictionary(row => row.Key);
+            var table = LocalizationEditorSettings.GetStringTableCollection("Research").GetTable(new LocaleIdentifier("ko")) as StringTable;
+            Assert.That(table, Is.Not.Null);
+            string[] subjects =
+            {
+                "그루터기가", "여왕벌이", "독버섯이", "가면유령이", "갑옷병사가",
+                "눈요정이", "벌집이", "골렘이", "봉오리가", "판도라 상자가"
+            };
+            void Expect(string key, string expected)
+            {
+                Assert.That(rows[key].Values["ko"], Is.EqualTo(expected), key);
+                Assert.That(table.GetEntry(key)?.Value, Is.EqualTo(expected), key);
+            }
+            for (int i = 0; i < subjects.Length; i++)
+            {
+                string monster = $"monster.{i + 1:00}";
+                if (i != 0) Expect($"research.{monster}.unlock.description", subjects[i] + " 출현합니다!");
+                string spawn = subjects[i] + " 더 자주 등장합니다.";
+                Expect($"research.{monster}.spawn_interval_reduction.description", spawn);
+                for (int tier = 1; tier <= 3; tier++)
+                    Expect($"research.template.{monster}.spawn.{tier:00}.description", spawn);
+            }
+        }
+
         [UnityTest]
         public IEnumerator WorkbookUpdatesTableAndRejectsDuplicateWithoutPartialChanges()
         {

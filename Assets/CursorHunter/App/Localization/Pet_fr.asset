@@ -70,14 +70,6 @@ MonoBehaviour:
     m_Localized: Toutes les {0} s
     m_Metadata:
       m_Items: []
-  - m_Id: 166715405
-    m_Localized: "Brisez l\u2019\u0153uf en combat normal"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 166715406
-    m_Localized: Terminez les recherches normales
-    m_Metadata:
-      m_Items: []
   - m_Id: 166715407
     m_Localized: "Voir la recherche sur l\u2019\u0153uf"
     m_Metadata:
@@ -103,8 +95,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 686907301289987
-    m_Localized: "Brisez l\u2019\u0153uf au prochain combat normal pour faire \xE9clore
-      le dragonnet."
+    m_Localized: "Un \u0153uf de dragon appara\u00eetra au prochain combat normal !"
     m_Metadata:
       m_Items: []
   - m_Id: 686907301289988
@@ -112,15 +103,67 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 686907301289989
-    m_Localized: Un jeu de
+    m_Localized: "D\xE9veloppement et \xE9dition"
     m_Metadata:
       m_Items: []
   - m_Id: 686907301289990
-    m_Localized: "Merci d\u2019avoir partag\xE9 cette aventure avec nous !"
+    m_Localized: "Merci de nous avoir accompagn\xE9s"
     m_Metadata:
       m_Items: []
   - m_Id: 686907301289991
     m_Localized: "\u0152uf de dragon"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341847407812608
+    m_Localized: Conception du jeu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659904
+    m_Localized: Direction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659905
+    m_Localized: Programmation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659906
+    m_Localized: Graphismes et interface
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659907
+    m_Localized: Musique et effets sonores
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659908
+    m_Localized: Tests
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659909
+    m_Localized: Traduction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659910
+    m_Localized: "Outils de d\xE9veloppement"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659911
+    m_Localized: "Personnages, d\xE9cors et interface"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659912
+    m_Localized: Effets visuels
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659913
+    m_Localized: Ressources audio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659914
+    m_Localized: Polices
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5355819972419584
+    m_Localized: "\xA9 {0} {1}. Tous droits r\xE9serv\xE9s."
     m_Metadata:
       m_Items: []
   references:

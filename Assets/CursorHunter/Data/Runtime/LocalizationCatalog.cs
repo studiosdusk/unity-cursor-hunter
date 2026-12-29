@@ -25,6 +25,8 @@ namespace CursorHunter.Data
         private static string[] supported;
         public static string Language { get; private set; } = "ko";
         public static event Action Changed;
+        // A synchronous canvas rebuild must wait for both the localized text and its font.
+        public static event Action AfterLanguageChanged;
 
         internal static void Reset()
         {
@@ -35,6 +37,7 @@ namespace CursorHunter.Data
             supported = null;
             Language = GameLanguages.Default;
             Changed = null;
+            AfterLanguageChanged = null;
         }
 
         private static readonly string[] NativeTables = { "Settings", "Research", "WorldStage", "Tutorial" };
@@ -127,6 +130,7 @@ namespace CursorHunter.Data
             current = Resolve(GameLanguages.Resolve(language, supported));
             Language = language;
             Changed?.Invoke();
+            AfterLanguageChanged?.Invoke();
         }
 
         public static string Get(string key, string fallback)

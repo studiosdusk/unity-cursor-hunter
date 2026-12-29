@@ -19,7 +19,7 @@ MonoBehaviour:
     icon: {fileID: 21300000, guid: b991d264a57c52c4b96f3b8f7954f035, type: 3}
     valueDisplay: 5
     authoredTitle: "골렘 스폰 시간 단축 Ⅰ"
-    authoredDescription: "몬스터의 등장 간격이 짧아집니다."
+    authoredDescription: "골렘이 더 자주 등장합니다."
   gameplay:
     kind: 6
     targetId: "monster.08"

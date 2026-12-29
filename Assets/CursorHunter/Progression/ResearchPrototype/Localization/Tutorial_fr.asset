@@ -32,12 +32,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795778
-    m_Localized: 'Battez les porteurs de reliques.
-
-      Les reliques prennent effet
-
-      au
-      prochain combat.'
+    m_Localized: "Battez un monstre pour obtenir la relique qu\u2019il porte.\n\nCollectionnez les reliques pour gagner en puissance !"
     m_Metadata:
       m_Items: []
   - m_Id: 254795779
@@ -54,8 +49,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795782
-    m_Localized: "Gagnez des points de talent par niveau.\nPiochez jusqu\u2019\xE0
-      3 cartes avec vos points\net choisissez-en 1."
+    m_Localized: "Gagnez des points de talent \xE0 chaque niveau.\nUtilisez-les pour
+      piocher 3 cartes et en choisir 1.\nVous pouvez relancer chaque carte s\xE9par\xE9ment.\nGagnez
+      en puissance avec les cartes Or et Diamant !"
     m_Metadata:
       m_Items: []
   - m_Id: 254795783
@@ -63,12 +59,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795784
-    m_Localized: 'Chaque nouveau boss vaincu
-
-      rapporte 1 point de boss.
-
-      Utilisez
-      vos points pour ouvrir un monde.'
+    m_Localized: "Battez des boss pour gagner des points de boss.\nD\xE9pensez-les
+      pour d\xE9bloquer le monde suivant.\nChaque monde a ses propres effets."
     m_Metadata:
       m_Items: []
   - m_Id: 7209773391929344
@@ -76,8 +68,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7209773404512256
-    m_Localized: "Recrutez des familiers avec des gemmes.\nAvec les fl\xE8ches, choisissez\nqui
-      combattra \xE0 vos c\xF4t\xE9s."
+    m_Localized: "Recrutez des familiers avec des gemmes.\nTrouvez un compagnon qui
+      se battra\n\xE0 vos c\xF4t\xE9s."
     m_Metadata:
       m_Items: []
   references:

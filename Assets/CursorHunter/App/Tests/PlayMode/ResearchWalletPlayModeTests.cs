@@ -85,6 +85,22 @@ namespace CursorHunter.App.Tests
             }
         }
 
+        private static void AssertMoreExpensive(ResearchTestNode previous, int rank, ResearchPrice next, string id)
+        {
+            Assert.That(previous.TryGetPrice(rank, out var price), Is.True);
+            var difference = new Dictionary<string, long>();
+            for (int i = 0; i < next.Count; i++)
+                difference.Add(next[i].currencyId, next[i].amount);
+            for (int i = 0; i < price.Count; i++)
+            {
+                string gem = price[i].currencyId;
+                Assert.That(difference.ContainsKey(gem), Is.True, id + " " + gem);
+                difference[gem] -= price[i].amount;
+            }
+            Assert.That(difference.Values, Is.All.GreaterThanOrEqualTo(0L), id);
+            Assert.That(difference.Values.Sum(), Is.Positive, id);
+        }
+
         [UnityTest]
         public IEnumerator LiveBoardUsesAllSixRebalancedCurrenciesIncludingSecondaryCosts()
         {
@@ -99,6 +115,11 @@ namespace CursorHunter.App.Tests
             for (int rank = 0; rank < node.definition.MaxRank; rank++)
             {
                 Assert.That(node.TryGetPrice(rank, out var price), Is.True, node.placementId);
+                if (rank > 0)
+                    AssertMoreExpensive(node, rank - 1, price, node.placementId);
+                else
+                    foreach (var parent in node.prerequisites)
+                        AssertMoreExpensive(parent, parent.definition.MaxRank - 1, price, node.placementId);
                 long garnet = 0, topaz = 0;
                 for (int i = 0; i < price.Count; ++i)
                 {
@@ -110,37 +131,37 @@ namespace CursorHunter.App.Tests
                     {
                         ++sapphireRanks;
                         if (node.definition.stableId == "template.cursor.radius.04")
-                            Assert.That(price[i].amount, Is.EqualTo(925L));
+                            Assert.That(price[i].amount, Is.EqualTo(1150L));
                     }
                 }
                 if (topaz > 0) ++topazRanks;
                 if (garnet > 0) ++garnetRanks;
                 if (node.definition.stableId == "monster.04.unlock")
-                    Assert.That((garnet, topaz), Is.EqualTo((17600L, 1000L)));
+                    Assert.That((garnet, topaz), Is.EqualTo((3600L, 750L)));
                 if (node.definition.stableId == "monster.05.unlock")
-                    Assert.That((garnet, topaz), Is.EqualTo((2933L, 333L)));
+                    Assert.That((garnet, topaz), Is.EqualTo((4000L, 850L)));
                 if (node.definition.stableId == "template.skill.tornado.unlock")
-                    Assert.That((garnet, topaz), Is.EqualTo((3520L, 833L)));
-                if (node.definition.stableId == "template.cursor.radius.03") Assert.That(garnet, Is.EqualTo(6912));
-                if (node.definition.stableId == "template.skill.thunder.unlock") Assert.That(garnet, Is.EqualTo(14080));
+                    Assert.That((garnet, topaz), Is.EqualTo((4200L, 950L)));
+                if (node.definition.stableId == "template.cursor.radius.03") Assert.That((garnet, topaz), Is.EqualTo((6500L, 2700L)));
+                if (node.definition.stableId == "template.skill.thunder.unlock") Assert.That((garnet, topaz), Is.EqualTo((12500L, 6600L)));
                 if (node.definition.stableId.StartsWith("template.monster.01."))
                     stump.Add(node.definition.stableId, (garnet, topaz));
             }
-            Assert.That(garnetRanks, Is.EqualTo(174));
-            Assert.That(totals["gem.garnet"], Is.EqualTo(4_952_451L));
+            Assert.That(garnetRanks, Is.EqualTo(176));
+            Assert.That(totals["gem.garnet"], Is.EqualTo(6_372_785L));
             Assert.That(topazRanks, Is.EqualTo(157));
-            Assert.That(totals["gem.topaz"], Is.EqualTo(3_214_046L));
-            Assert.That(totals["gem.amethyst"], Is.EqualTo(1_051_828L));
+            Assert.That(totals["gem.topaz"], Is.EqualTo(4_663_978L));
+            Assert.That(totals["gem.amethyst"], Is.EqualTo(1_491_740L));
             Assert.That(sapphireRanks, Is.EqualTo(88));
-            Assert.That(totals["gem.sapphire"], Is.EqualTo(102_137L));
-            Assert.That(totals["gem.diamond"], Is.EqualTo(168_898L));
-            Assert.That(totals["gem.dragon"], Is.EqualTo(25_582L));
+            Assert.That(totals["gem.sapphire"], Is.EqualTo(956_800L));
+            Assert.That(totals["gem.diamond"], Is.EqualTo(416_830L));
+            Assert.That(totals["gem.dragon"], Is.EqualTo(119_235L));
             Assert.That(stump["template.monster.01.spawn.01"], Is.EqualTo((120L, 0L)));
-            Assert.That(stump["template.monster.01.value.01"], Is.EqualTo((120L, 0L)));
+            Assert.That(stump["template.monster.01.value.01"], Is.EqualTo((150L, 0L)));
             Assert.That(stump["template.monster.01.spawn.02"], Is.EqualTo((200L, 0L)));
-            Assert.That(stump["template.monster.01.value.02"], Is.EqualTo((200L, 0L)));
-            Assert.That(stump["template.monster.01.spawn.03"], Is.EqualTo((120L, 50L)));
-            Assert.That(stump["template.monster.01.value.03"], Is.EqualTo((120L, 80L)));
+            Assert.That(stump["template.monster.01.value.02"], Is.EqualTo((240L, 0L)));
+            Assert.That(stump["template.monster.01.spawn.03"], Is.EqualTo((540L, 100L)));
+            Assert.That(stump["template.monster.01.value.03"], Is.EqualTo((600L, 140L)));
         }
 
         [UnityTest]
@@ -152,7 +173,7 @@ namespace CursorHunter.App.Tests
             var path = new Stack<ResearchTestNode>();
             var funds = new Dictionary<string, long>
             {
-                ["gem.garnet"] = 3519, ["gem.topaz"] = 833, ["gem.amethyst"] = 62
+                ["gem.garnet"] = 4199, ["gem.topaz"] = 950, ["gem.amethyst"] = 80
             };
             for (var n = tornado; n.requiredPrerequisites > 0;)
             {
@@ -169,16 +190,16 @@ namespace CursorHunter.App.Tests
             Assert.That(tornado.IsUnlocked, Is.True);
             map.Purchase(tornado);
             Assert.That(tornado.rank, Is.Zero);
-            Assert.That(map.progression.GetResearchGemstoneBalance(0), Is.EqualTo(3519));
-            Assert.That(map.progression.GetResearchGemstoneBalance(1), Is.EqualTo(833));
-            Assert.That(map.progression.GetResearchGemstoneBalance(2), Is.EqualTo(62));
+            Assert.That(map.progression.GetResearchGemstoneBalance(0), Is.EqualTo(4199));
+            Assert.That(map.progression.GetResearchGemstoneBalance(1), Is.EqualTo(950));
+            Assert.That(map.progression.GetResearchGemstoneBalance(2), Is.EqualTo(80));
             Assert.That(map.progression.GrantResourceRewards(
                 new[] { new ResourceRewardSnapshot("gem.garnet", 1) }), Is.True);
             map.Select(tornado);
             var labels = map.tooltipPanel.GetComponentsInChildren<TMPro.TextMeshProUGUI>()
                 .Where(t => t.name == "CostAmount").Select(t => t.text);
-            Assert.That(labels, Is.EquivalentTo(new[] { CompactAmount.Price(3520, 3520),
-                CompactAmount.Price(833, 833), CompactAmount.Price(62, 62) }));
+            Assert.That(labels, Is.EquivalentTo(new[] { CompactAmount.Price(4200, 4200),
+                CompactAmount.Price(950, 950), CompactAmount.Price(80, 80) }));
             map.Purchase(tornado);
             Assert.That(tornado.rank, Is.EqualTo(1));
             foreach (var gem in funds.Keys) Assert.That(map.progression.GetResearchGemstoneBalance(gem), Is.Zero, gem);
@@ -233,6 +254,41 @@ namespace CursorHunter.App.Tests
         }
 
         [UnityTest]
+        public IEnumerator RangeLevelsOnlyChangePresentationWhileCombatUsesTheOriginalRadii()
+        {
+            yield return LoadMain();
+            ResearchTestMap Board() => scene.GetRootGameObjects()
+                .SelectMany(root => root.GetComponentsInChildren<ResearchTestMap>(true)).Single();
+            var map = Board();
+            Assert.That(map.TryGetLayoutFingerprint(out var layout), Is.True);
+            var otherRanks = map.nodes.Where(n => !n.definition.gameplay.IsRangeTier)
+                .ToDictionary(n => n.placementId, n => n.definition.MaxRank);
+            yield return SceneManager.UnloadSceneAsync(scene);
+            var funds = Enumerable.Repeat(10000000L, 6).ToArray();
+            Assert.That(TraitProgressionStore.Save(funds[0], funds, null, null, null,
+                researchRanks: otherRanks, researchLayoutFingerprint: layout), Is.True);
+            yield return LoadMain();
+            map = Board();
+            var tiers = map.nodes.Where(n => n.definition.gameplay.IsRangeTier)
+                .OrderBy(n => n.definition.gameplay.templateTier).ToArray();
+            float[] radii = { 1.7f, 2f, 2.5f, 3f, 3.5f, 4f };
+            Assert.That(tiers.Length, Is.EqualTo(radii.Length - 1));
+            float WorldRadius() => map.progression.CreateCombatSnapshot().Combat.RangeMultiplier *
+                GameInformation.BaseAttackRadiusWorldUnits;
+            Assert.That(WorldRadius(), Is.EqualTo(radii[0]).Within(.0001f));
+            for (int i = 0; i < tiers.Length; i++)
+            {
+                map.Select(tiers[i]);
+                map.beforeValue.ForceMeshUpdate();
+                Assert.That(map.beforeValue.GetParsedText(), Is.EqualTo($"{i + 1} → {i + 2}"));
+                map.Purchase(tiers[i]);
+                map.beforeValue.ForceMeshUpdate();
+                Assert.That(map.beforeValue.GetParsedText(), Is.EqualTo((i + 2).ToString()));
+                Assert.That(WorldRadius(), Is.EqualTo(radii[i + 1]).Within(.0001f));
+            }
+        }
+
+        [UnityTest]
         public IEnumerator SavedLiveResearchChangesOnlyThePurchasedCombatStats()
         {
 #if UNITY_EDITOR
@@ -253,6 +309,9 @@ namespace CursorHunter.App.Tests
             Assert.That(radiusDelta, Is.GreaterThan(0));
             map.Purchase(attack);
             map.Purchase(attack);
+            map.Select(radius);
+            map.beforeValue.ForceMeshUpdate();
+            Assert.That(map.beforeValue.GetParsedText(), Is.EqualTo("1 → 2"));
             map.Purchase(radius);
             Assert.That(attack.rank, Is.EqualTo(2));
             Assert.That(radius.rank, Is.EqualTo(1));
@@ -278,6 +337,8 @@ namespace CursorHunter.App.Tests
             yield return null;
             Assert.That(combatStats.HasRunSnapshot, Is.True);
             Assert.That(combatStats.AttackPower, Is.EqualTo(defaults.AttackPower + attackDelta));
+            Assert.That(defaults.AttackRadiusWorldUnits, Is.EqualTo(1.7f));
+            Assert.That(combatStats.AttackRadiusWorldUnits, Is.EqualTo(2f));
             Assert.That(combatStats.AttackRadiusWorldUnits, Is.EqualTo(defaults.AttackRadiusWorldUnits + radiusDelta).Within(.0001f));
             Assert.That(combatStats.AttackCooldownSeconds, Is.EqualTo(defaults.AttackCooldownSeconds).Within(.0001f));
             Assert.That(combatStats.CriticalChancePercent, Is.EqualTo(defaults.CriticalChancePercent).Within(.0001f));

@@ -283,7 +283,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818354
-    m_Localized: "Permite que apare\xE7am abelhas-rainhas."
+    m_Localized: As abelhas-rainhas agora aparecem!
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818355
@@ -299,7 +299,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818358
-    m_Localized: "Permite que apare\xE7am cogumelos venenosos."
+    m_Localized: Os cogumelos venenosos agora aparecem!
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818359
@@ -315,7 +315,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818362
-    m_Localized: "Permite que apare\xE7am fantasmas mascarados."
+    m_Localized: Os fantasmas mascarados agora aparecem!
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818363
@@ -331,7 +331,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818366
-    m_Localized: "Permite que apare\xE7am soldados blindados."
+    m_Localized: Os soldados blindados agora aparecem!
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818367
@@ -347,7 +347,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818370
-    m_Localized: "Permite que apare\xE7am fadas da neve."
+    m_Localized: As fadas da neve agora aparecem!
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818371
@@ -363,7 +363,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818374
-    m_Localized: "Permite que apare\xE7am colmeias."
+    m_Localized: As colmeias agora aparecem!
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818375
@@ -379,7 +379,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818378
-    m_Localized: "Permite que apare\xE7am golems."
+    m_Localized: Os golems agora aparecem!
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818379
@@ -395,7 +395,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818382
-    m_Localized: "Permite que apare\xE7am bot\xF5es de flor."
+    m_Localized: "Os bot\xF5es de flor agora aparecem!"
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818383
@@ -411,7 +411,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818386
-    m_Localized: "Permite que apare\xE7am caixas de Pandora."
+    m_Localized: As caixas de Pandora agora aparecem!
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818387
@@ -479,7 +479,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837828
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "As abelhas-rainhas aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837829
@@ -495,7 +495,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837832
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "Os cogumelos venenosos aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837833
@@ -511,7 +511,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837836
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "Os fantasmas mascarados aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837837
@@ -527,7 +527,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837840
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "Os soldados blindados aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837841
@@ -543,7 +543,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837844
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "As fadas da neve aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837845
@@ -559,7 +559,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837848
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "As colmeias aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837849
@@ -575,7 +575,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837852
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "Os golems aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837853
@@ -591,7 +591,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837856
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "Os bot\xF5es de flor aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837857
@@ -607,7 +607,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837860
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "As caixas de Pandora aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837861
@@ -999,7 +999,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961810
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "As abelhas-rainhas aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961811
@@ -1007,7 +1007,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961812
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "As abelhas-rainhas aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961813
@@ -1015,7 +1015,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961814
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "As abelhas-rainhas aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961815
@@ -1047,7 +1047,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961822
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "Os cogumelos venenosos aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961823
@@ -1055,7 +1055,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961824
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "Os cogumelos venenosos aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961825
@@ -1063,7 +1063,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961826
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "Os cogumelos venenosos aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961827
@@ -1095,7 +1095,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961834
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "Os fantasmas mascarados aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961835
@@ -1103,7 +1103,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961836
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "Os fantasmas mascarados aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961837
@@ -1111,7 +1111,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961838
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "Os fantasmas mascarados aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961839
@@ -1143,7 +1143,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961846
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "Os soldados blindados aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961847
@@ -1151,7 +1151,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961848
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "Os soldados blindados aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156032
@@ -1159,7 +1159,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156033
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "Os soldados blindados aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156034
@@ -1191,7 +1191,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156041
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "As fadas da neve aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156042
@@ -1199,7 +1199,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156043
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "As fadas da neve aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156044
@@ -1207,7 +1207,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156045
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "As fadas da neve aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156046
@@ -1239,7 +1239,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156053
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "As colmeias aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156054
@@ -1247,7 +1247,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156055
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "As colmeias aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156056
@@ -1255,7 +1255,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156057
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "As colmeias aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156058
@@ -1287,7 +1287,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156065
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "Os golems aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156066
@@ -1295,7 +1295,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156067
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "Os golems aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156068
@@ -1303,7 +1303,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156069
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "Os golems aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156070
@@ -1335,7 +1335,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156077
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "Os bot\xF5es de flor aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156078
@@ -1343,7 +1343,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156079
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "Os bot\xF5es de flor aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156080
@@ -1351,7 +1351,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156081
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "Os bot\xF5es de flor aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156082
@@ -1383,7 +1383,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156089
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "As caixas de Pandora aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156090
@@ -1391,7 +1391,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156091
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "As caixas de Pandora aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156092
@@ -1399,7 +1399,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156093
-    m_Localized: "Reduz o intervalo entre apari\xE7\xF5es."
+    m_Localized: "As caixas de Pandora aparecem com mais frequ\xEAncia."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156094

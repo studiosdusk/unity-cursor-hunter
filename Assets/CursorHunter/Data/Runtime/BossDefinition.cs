@@ -11,6 +11,11 @@ namespace CursorHunter.Data
         public const int StageCount = RunRequest.FinalBossStage;
         public const float DurationSeconds = 30f;
 
+        public static bool RequiresFieldAfterClear(int clearedStage) => clearedStage == 16;
+
+        public static bool CanChainNextStage(int clearedStage) =>
+            clearedStage < StageCount && !RequiresFieldAfterClear(clearedStage);
+
         [SerializeField, Range(1, StageCount)] private int stage = 1;
         [SerializeField] private string bossId = "boss.01";
         [SerializeField] private string displayName = "보스";

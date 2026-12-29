@@ -288,6 +288,33 @@ namespace CursorHunter.Progression.ResearchPrototype
             RefreshNodes();
             if (hoveredNode != null) Select(hoveredNode);
         }
+        // Tiered range research is shown as a level. Combat still sums the authored world-unit deltas.
+        internal int CursorRangeLevel
+        {
+            get
+            {
+                int level = 1;
+                foreach (var node in nodes)
+                {
+                    if (node == null || node.definition == null || !node.definition.gameplay.IsRangeTier) continue;
+                    int rank = progression != null ? progression.GetResearchRank(node.placementId) : node.rank;
+                    level += Mathf.Clamp(rank, 0, node.definition.MaxRank);
+                }
+                return level;
+            }
+        }
+
+        private (float current, float next) PreviewValues(ResearchTestNode node)
+        {
+            if (node.definition.gameplay.IsRangeTier)
+            {
+                int level = CursorRangeLevel;
+                return (level, node.rank >= node.definition.MaxRank ? level : level + 1);
+            }
+            return progression != null ? progression.PreviewResearch(nodes, node) :
+                ResearchEffectCalculator.Preview(nodes, node, baseInformation ??= GameDataDocument.Load().information);
+        }
+
         public void Select(ResearchTestNode node)
         {
             if (node == null || !node.IsUnlocked || node.definition == null || !node.definition.TryValidate(out _)) return;
@@ -304,8 +331,7 @@ namespace CursorHunter.Progression.ResearchPrototype
             beforeValue.text = string.Empty;
             if (!descriptionOnly)
             {
-                var values = progression != null ? progression.PreviewResearch(nodes, node) :
-                    ResearchEffectCalculator.Preview(nodes, node, baseInformation ??= GameDataDocument.Load().information);
+                var values = PreviewValues(node);
                 string current = Format(d.presentation.valueDisplay, values.current);
                 beforeValue.text = max ? current :
                     $"{current} <color=#21A6F2>→</color> <color=#A6E8BF>{Format(d.presentation.valueDisplay, values.next)}</color>";
@@ -338,7 +364,7 @@ namespace CursorHunter.Progression.ResearchPrototype
         private void RefreshEggText()
         {
             title.text = LocalizationCatalog.Get("ui.pets.egg_node", "용의 알 연구");
-            effectDescription.text = LocalizationCatalog.Get("ui.pets.egg_description", "다음 일반 전투에서 알을 깨면 베이비 드래곤이 부화합니다.");
+            effectDescription.text = LocalizationCatalog.Get("ui.pets.egg_description", "다음 일반 전투에 용의 알이 등장합니다!");
             costLabel.text = LocalizationCatalog.Get("ui.pets.egg_price", "가격");
             ResizeCostLayout(false);
             PositionTooltip(dragonEggNode);

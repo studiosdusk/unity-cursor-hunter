@@ -129,7 +129,7 @@ namespace CursorHunter.App.Tests
                 Assert.That(migrated.balanceVersion, Is.EqualTo(defaults.balanceVersion));
                 Assert.That(migrated.monsters.Select(m => m.hitPoints), Is.EqualTo(defaults.monsters.Select(m => m.hitPoints)));
 
-                float[] relicRates = { .80f, .72f, .472f, .272f, .112f, .052f };
+                float[] relicRates = { .60f, .54f, .354f, .204f, .084f, .039f };
                 int worldIndex = 0;
                 foreach (var stage in catalog)
                 {
@@ -286,7 +286,7 @@ namespace CursorHunter.App.Tests
                 progress = Find<TraitScreenController>(scene);
                 Assert.That(progress.SelectedWorldStage.stableId, Is.EqualTo("space"));
                 Assert.That(progress.IsStageUnlocked(progress.WorldStages.Single(s => s.stableId == "construction")), Is.False);
-                Assert.That(progress.RelicDropMultiplier, Is.EqualTo(.052f));
+                Assert.That(progress.RelicDropMultiplier, Is.EqualTo(.039f));
                 yield return CheckFullyResearchedSpace(scene);
             }
             finally

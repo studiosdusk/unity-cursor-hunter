@@ -665,30 +665,45 @@ namespace CursorHunter.App.Tests
                 long health = (long)Math.Round(combat.PlayerCombatStatsRuntime.AttackPower *
                     (double)field.healthAttackMultiplier, MidpointRounding.AwayFromZero);
                 Assert.That(first.MaxHealth, Is.EqualTo(health));
-                Assert.That(combat.TryApplyPetDamage(runId, first, health), Is.False);
-                Assert.That(first.CurrentHealth, Is.EqualTo(health));
 
                 var feedback = first.GetComponentInChildren<TraitBombFeedback>(true);
                 Assert.That(feedback, Is.Not.Null);
                 Assert.That(first.CanBeAttackedByPets, Is.False);
                 Assert.That(combat.TryApplyPetDamage(runId, first, health), Is.False);
+                Assert.That(combat.TryApplySkillDamage(runId, first, health), Is.False);
                 Assert.That(first.CurrentHealth, Is.EqualTo(health));
                 Assert.That(feedback.IsFuseLit, Is.False);
-                Assert.That(combat.TryApplySkillDamage(runId, first, 1), Is.True);
-                Assert.That(feedback.IsDangerous, Is.False);
-                Assert.That(feedback.IsFuseLit, Is.False);
+
+                // Only the cursor can light the fuse. Keep the other actors outside the test cursor.
+                first.transform.position = combat.Battlefield.transform.position;
+                foreach (var other in targets)
+                    if (other != first) other.transform.position = first.transform.position + Vector3.right * 5f;
+                Physics2D.SyncTransforms();
+                var cursor = new GameObject("Bomb test cursor").AddComponent<CircleCollider2D>();
+                cursor.transform.SetParent(combat.transform);
+                cursor.transform.position = first.transform.Find("HitArea").GetComponent<BoxCollider2D>().bounds.center;
+                cursor.radius = .05f;
+                cursor.isTrigger = true;
+                for (int i = 0; i < 4; i++)
+                {
+                    if (i > 0) combat.AdvanceTime(combat.PlayerCombatStatsRuntime.AutoAttackIntervalSeconds + .01f);
+                    Assert.That(combat.TryAttack(cursor, false), Is.True);
+                    Assert.That(first.CurrentHealth, Is.EqualTo(health - (i + 1) * combat.PlayerCombatStatsRuntime.AttackPower));
+                    Assert.That(feedback.IsFuseLit, Is.EqualTo(i == 3));
+                }
+                cursor.enabled = false;
 
                 // One ordinary monster and the other bomb stand inside the blast.
                 var victim = targets.First(t => !t.IsTraitObject);
                 Assert.That(victim.CanBeAttackedByPets, Is.True);
                 victim.transform.position = first.transform.position;
                 second.transform.position = first.transform.position;
+                Physics2D.SyncTransforms();
                 long victimHealth = victim.CurrentHealth;
                 long secondHealth = second.CurrentHealth;
                 int defeated = combat.DefeatedCount;
                 long garnet = combat.GarnetEarned, experience = combat.ExperienceEarned;
 
-                Assert.That(combat.TryApplySkillDamage(runId, first, first.CurrentHealth - health / 5), Is.True);
                 Assert.That(feedback.IsDangerous, Is.True, "A fifth of the health is left.");
                 Assert.That(feedback.IsFuseLit, Is.True, "A red bomb explodes without another hit.");
                 Assert.That(first.CurrentHealth, Is.GreaterThan(0));

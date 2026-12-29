@@ -166,11 +166,11 @@ namespace CursorHunter.App
         }
         public void StartBoss()
         {
-            if (huntManager == null || huntManager.AllBossesCleared) return;
+            if (huntManager == null || huntManager.AllBossesCleared || huntManager.RequiresFieldBeforeBoss) return;
             app.Navigate(huntManager.BeginBossRun);
         }
 
-        private void ShowContentsInfo()
+        internal void ShowContentsInfo()
         {
             if (contentsPopup == null || (app != null && app.CurrentScreen != UiScreenId.Trait)) return;
             string content = selected switch
@@ -195,8 +195,12 @@ namespace CursorHunter.App
         private void RefreshBattleDestinations()
         {
             if (bottomMenu == null || !bottomMenu.activeInHierarchy) return;
+            bool requiresField = huntManager != null && huntManager.RequiresFieldBeforeBoss;
             if (bossButton != null && huntManager != null)
+            {
+                bossButton.interactable = !requiresField;
                 bossButton.gameObject.SetActive(!huntManager.AllBossesCleared);
+            }
             if (raidStageLabel != null && huntManager != null && !huntManager.AllBossesCleared)
             {
                 var text = raidStageLabel.GetComponent<TMP_Text>();
@@ -207,8 +211,8 @@ namespace CursorHunter.App
                     text.enableAutoSizing = true;
                     text.textWrappingMode = TextWrappingModes.NoWrap;
                 }
-                raidStageLabel.SetEntry("stage.ui.raid_stage");
                 raidStageLabel.StringReference.Arguments = new object[] { huntManager.NextBossStage };
+                raidStageLabel.SetEntry("stage.ui.raid_stage");
                 raidStageLabel.RefreshString();
             }
             if (battleWorldLabel != null && progression != null)

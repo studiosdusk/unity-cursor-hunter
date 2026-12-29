@@ -21,6 +21,8 @@ MonoBehaviour:
   combatVisualPrefab: {fileID: 100000, guid: b934a5d338de4458b9daf650ff3d6f14, type: 3}
   damage: 270000
   attackInterval: 0.4
+  normalFieldSpeedMultiplier: 4
+  normalFieldRangeMultiplier: 1.6
   targetCount: 7
   moveSpeed: 48.0
   attackRange: 1.5

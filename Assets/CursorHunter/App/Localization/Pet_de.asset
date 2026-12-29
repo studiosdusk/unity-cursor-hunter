@@ -70,14 +70,6 @@ MonoBehaviour:
     m_Localized: Alle {0} s
     m_Metadata:
       m_Items: []
-  - m_Id: 166715405
-    m_Localized: Zerbrich das Ei im normalen Kampf
-    m_Metadata:
-      m_Items: []
-  - m_Id: 166715406
-    m_Localized: "Schlie\xDFe alle normalen Forschungen ab"
-    m_Metadata:
-      m_Items: []
   - m_Id: 166715407
     m_Localized: Eiforschung anzeigen
     m_Metadata:
@@ -103,8 +95,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 686907301289987
-    m_Localized: "Zerbrich das Ei im n\xE4chsten normalen Kampf, damit das Drachenbaby
-      schl\xFCpft."
+    m_Localized: "Im n\u00e4chsten normalen Kampf erscheint ein Drachenei!"
     m_Metadata:
       m_Items: []
   - m_Id: 686907301289988
@@ -112,15 +103,67 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 686907301289989
-    m_Localized: Ein Spiel von
+    m_Localized: Entwicklung und Vertrieb
     m_Metadata:
       m_Items: []
   - m_Id: 686907301289990
-    m_Localized: Danke, dass du mit uns auf Abenteuer gegangen bist!
+    m_Localized: Danke, dass du dabei warst
     m_Metadata:
       m_Items: []
   - m_Id: 686907301289991
     m_Localized: Drachenei
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341847407812608
+    m_Localized: Spieldesign
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659904
+    m_Localized: Spielleitung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659905
+    m_Localized: Programmierung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659906
+    m_Localized: "Grafik und Benutzeroberfl\xE4che"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659907
+    m_Localized: Musik und Soundeffekte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659908
+    m_Localized: "Qualit\xE4tssicherung"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659909
+    m_Localized: "\xDCbersetzung"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659910
+    m_Localized: Entwicklungswerkzeuge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659911
+    m_Localized: Figuren, Umgebungen und UI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659912
+    m_Localized: Visuelle Effekte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659913
+    m_Localized: Audiomaterial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659914
+    m_Localized: Schriftarten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5355819972419584
+    m_Localized: "\xA9 {0} {1}. Alle Rechte vorbehalten."
     m_Metadata:
       m_Items: []
   references:

@@ -335,6 +335,7 @@ namespace CursorHunter.App.Tests
                     }
                     Assert.That(boss == null, Is.True, $"Stage {stage}: remove after the clip, not the normal revival grace period.");
                     Assert.That(_hunt.IsBossDeathPlaying, Is.False);
+                    if (stage == 16) CompleteInterveningField();
                 }
                 yield return Ready();
                 LogAssert.NoUnexpectedReceived();
@@ -490,6 +491,21 @@ namespace CursorHunter.App.Tests
                 Assert.That(_spawner.ActiveSpawnedCount, Is.EqualTo(1));
                 KillBoss();
                 Assert.That(_hunt.HighestBossStageCleared, Is.EqualTo(stage));
+                bool needsField = stage == 16;
+                Assert.That(_hunt.RequiresFieldBeforeBoss, Is.EqualTo(needsField), $"After raid {stage}");
+                if (needsField)
+                {
+                    _hunt.BeginBossStage(stage + 1);
+                    Assert.That(_combat.IsRunActive, Is.False);
+                    yield return Ready();
+                    var retry = Get<Button>(_result, "retryButton");
+                    Assert.That(retry.GetComponentInChildren<TMP_Text>(true).text,
+                        Is.EqualTo(LocalizationCatalog.Get("ui.result.action.boss.field", "일반 전투")));
+                    retry.onClick.Invoke();
+                    FinishField();
+                    _hunt.BeginBossRun();
+                    continue;
+                }
                 if (stage == 20)
                     foreach (string id in new[] { "garnet", "topaz", "amethyst", "sapphire", "diamond", "dragon" })
                         Assert.That(_combat.GetResourceEarned("gem." + id), Is.EqualTo(499_500L));
@@ -506,7 +522,8 @@ namespace CursorHunter.App.Tests
             var collection = Object.FindFirstObjectByType<GemstoneCollectionController>();
             foreach (string id in new[] { "garnet", "topaz", "amethyst", "sapphire", "diamond", "dragon" })
                 Assert.That(collection.Shown("gem." + id), Is.EqualTo(_combat.GetResourceEarned("gem." + id)));
-            Assert.That(Get<Button>(_result, "retryButton").GetComponentInChildren<TMP_Text>(true).text, Is.EqualTo("일반 전투"));
+            Assert.That(Get<Button>(_result, "retryButton").GetComponentInChildren<TMP_Text>(true).text,
+                Is.EqualTo(LocalizationCatalog.Get("ui.result.action.boss.field", "일반 전투")));
             _hunt.BeginBossRun();
             Assert.That(_combat.IsRunActive, Is.False, "The last boss cannot be repeated.");
             _hunt.ContinueFromResult();
@@ -762,6 +779,30 @@ namespace CursorHunter.App.Tests
             _combat.ResumeRun();
             MonsterCombatTarget boss = _spawner.BossTarget;
             Assert.That(_combat.TryApplySkillDamage(_combat.CurrentRunId, boss, boss.MaxHealth), Is.True);
+        }
+
+        private void CompleteInterveningField()
+        {
+            Assert.That(_hunt.RequiresFieldBeforeBoss, Is.True);
+#if UNITY_EDITOR
+            // These visual tests disconnect the player roster. Supply an authored field instead.
+            var stage = UnityEditor.AssetDatabase.LoadAssetAtPath<CombatStageDefinition>(
+                "Assets/CursorHunter/App/Stages/Stage01.asset");
+            Assert.That(stage, Is.Not.Null);
+            Set(_hunt, "defaultStage", stage);
+#endif
+            _hunt.ContinueFromResult();
+            FinishField();
+        }
+
+        private void FinishField()
+        {
+            Assert.That(_combat.IsRunActive, Is.True);
+            Assert.That(_combat.IsBossRun, Is.False);
+            _combat.ResumeRun();
+            _combat.AdvanceTime(30f);
+            Assert.That(_combat.IsRunActive, Is.False);
+            Assert.That(_hunt.RequiresFieldBeforeBoss, Is.False);
         }
 
         [UnityTest]
@@ -1047,6 +1088,7 @@ namespace CursorHunter.App.Tests
                 KillBoss();
                 Assert.That(_hunt.HighestBossStageCleared, Is.EqualTo(stage));
                 Assert.That(_combat.IsRunActive, Is.False);
+                if (stage == 16) CompleteInterveningField();
             }
             yield return Ready();
             LogAssert.NoUnexpectedReceived();

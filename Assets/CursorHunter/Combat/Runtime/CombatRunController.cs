@@ -65,6 +65,7 @@ namespace CursorHunter.Combat
         private Func<string, Sprite> _resolveRelicIcon;
         private Func<string, bool> _profileOwnsRelic;
         private MonsterCombatTarget _relicCarrier;
+        private bool _relicCarrierSpawned;
         private SeededRandom _cloverRandom;
         private TraitCombatEffects _traitEffects;
         private SeededRandom _random;
@@ -344,6 +345,7 @@ namespace CursorHunter.Combat
             _fractionalExperience = 0m;
             _relicAwards.Clear();
             _relicCarrier = null;
+            _relicCarrierSpawned = false;
             _resolveRelicIcon = null;
             _profileOwnsRelic = null;
             RolledLuckyDiceEffect = LuckyDiceEffect.None;
@@ -410,6 +412,7 @@ namespace CursorHunter.Combat
             _relicDropRules = default;
             _relicModifiers = default;
             _relicCarrier = null;
+            _relicCarrierSpawned = false;
             _resolveRelicIcon = null;
             _profileOwnsRelic = null;
             RolledLuckyDiceEffect = LuckyDiceEffect.None;
@@ -902,6 +905,10 @@ namespace CursorHunter.Combat
         public bool TryApplySkillDamage(RunId runId, ICombatTarget target, long rawDamage)
             => TryApplyAbilityDamage(runId, target, rawDamage, petAttack: false);
 
+        internal bool TryApplyHeadshotPrimary(RunId runId, MonsterCombatTarget target, long bossDamage)
+            => target != null && TryApplyAbilityDamage(runId, target,
+                IsBossRun ? bossDamage : target.CurrentHealth, petAttack: false, fieldHeadshot: !IsBossRun);
+
         public bool TryApplyPetDamage(RunId runId, ICombatTarget target, long rawDamage)
             => TryApplyAbilityDamage(runId, target, rawDamage, petAttack: true);
 
@@ -912,14 +919,14 @@ namespace CursorHunter.Combat
             => TryApplyAbilityDamage(runId, target, rawDamage, petAttack: true, hitSound: cue);
 
         private bool TryApplyAbilityDamage(RunId runId, ICombatTarget target, long rawDamage,
-            bool petAttack, SoundCue? hitSound = null)
+            bool petAttack, SoundCue? hitSound = null, bool fieldHeadshot = false)
         {
             return IsRunning && _elapsedSeconds < _durationSeconds &&
                    runId == _runRequest.RunId && target != null &&
                    target.RunId == runId && target.IsActive && target.IsRegistered &&
-                   !(petAttack && target is MonsterCombatTarget monster && monster.IsTraitBomb) &&
                    rawDamage > 0L &&
-                   ApplyBundleWithHitSound(target, rawDamage, CombatDamageSource.Skill, petAttack, true, hitSound);
+                   ApplyBundleWithHitSound(target, rawDamage, CombatDamageSource.Skill, petAttack, true,
+                       hitSound, fieldHeadshot);
         }
 
         public bool TryCompleteRun(
@@ -1040,7 +1047,8 @@ namespace CursorHunter.Combat
                 _relicAwards,
                 _experienceEarned,
                 _piggyBankPayout,
-                luckyDiceRoll, settlementPolicy == RunSettlementPolicy.Eligible && luckyDiceSucceeded, luckyDiceMultiplier);
+                luckyDiceRoll, settlementPolicy == RunSettlementPolicy.Eligible && luckyDiceSucceeded, luckyDiceMultiplier,
+                relicCarrierSpawned: _relicCarrierSpawned);
         }
 
         private bool ApplyBundle(ICombatTarget target, long skillDamage = 0L,
@@ -1050,8 +1058,13 @@ namespace CursorHunter.Combat
             => ApplyBundleWithHitSound(target, skillDamage, source, isPetDamage, canTriggerKillExplosion, null);
 
         private bool ApplyBundleWithHitSound(ICombatTarget target, long skillDamage,
-            CombatDamageSource source, bool isPetDamage, bool canTriggerKillExplosion, SoundCue? hitSound)
+            CombatDamageSource source, bool isPetDamage, bool canTriggerKillExplosion, SoundCue? hitSound,
+            bool fieldHeadshot = false)
         {
+            // Area effects can reach a bomb without going through skill target selection.
+            // Reject them before consuming critical/execute rolls or lighting the fuse.
+            if (source != CombatDamageSource.CursorAttack && target is MonsterCombatTarget { IsTraitBomb: true })
+                return false;
             if (isPetDamage && target is not MonsterCombatTarget { CanBeAttackedByPets: true })
                 return false;
             if (_runRequest.IsDragonEggRun &&
@@ -1143,6 +1156,9 @@ namespace CursorHunter.Combat
 
             if (effectiveDamage > 0L)
             {
+                // A field headshot starts from the remaining HP. Show what it removed, even
+                // when world and critical multipliers raised the raw value above that HP.
+                if (fieldHeadshot) displayDamage = effectiveDamage;
                 DamageApplied?.Invoke(new CombatDamageApplied(
                     _runRequest.RunId, target, effectiveDamage, wasCritical,
                     hitPosition, anchor != null, source, hitBounds.center, hasHitBounds,
@@ -1387,7 +1403,7 @@ namespace CursorHunter.Combat
         internal void AssignSpawnRelic(MonsterCombatTarget target)
         {
             if ((!_isPrepared && !_isRunning) || target == null || !target.IsActive ||
-                target.RunId != _runRequest.RunId || target.IsTraitChest ||
+                target.RunId != _runRequest.RunId || target.IsTraitObject ||
                 _relicAwards.Count > 0 ||
                 (_relicCarrier != null && _relicCarrier.IsActive && !string.IsNullOrEmpty(_relicCarrier.CarriedRelicId)) ||
                 _relicRandom == null ||
@@ -1406,11 +1422,7 @@ namespace CursorHunter.Combat
                     if (entry.Owned || _profileOwnsRelic?.Invoke(entry.RelicId) == true) continue;
                     if (_relicRandom.NextFloat(0f, ++candidates) < 1f) selected = entry.RelicId;
                 }
-                if (selected != null)
-                {
-                    _relicCarrier = target;
-                    target.CarryRelic(selected, _resolveRelicIcon?.Invoke(selected), _runRequest.Mode == RunMode.NormalField);
-                }
+                if (selected != null) AssignCarrier(target, selected);
                 return;
             }
 
@@ -1421,6 +1433,12 @@ namespace CursorHunter.Combat
             string relic = SelectRelicDropCandidate(_relicSnapshots, _relicRandom.NextFloat(0f, totalChance), bonus);
             // A profile change during this run must not redistribute a removed relic's chance to the others.
             if (string.IsNullOrEmpty(relic) || _profileOwnsRelic?.Invoke(relic) == true) return;
+            AssignCarrier(target, relic);
+        }
+
+        private void AssignCarrier(MonsterCombatTarget target, string relic)
+        {
+            _relicCarrierSpawned = true;
             _relicCarrier = target;
             target.CarryRelic(relic, _resolveRelicIcon?.Invoke(relic), _runRequest.Mode == RunMode.NormalField);
         }
@@ -1500,15 +1518,17 @@ namespace CursorHunter.Combat
 
             if (target is MonsterCombatTarget monster && !monster.IsTraitChest)
             {
-                if (execute) scaled = monster.MaxHealth;
-                else
+                // Kraken bypasses shields and consumes exactly the health still present.
+                if (execute)
                 {
-                    if (monster.MaxHealth < _relicModifiers.LowMaxHealthThreshold)
-                        scaled *= 1d + _relicModifiers.LowMaxHealthDamagePercent / 100d;
-                    if (_runRequest.Mode == RunMode.NormalField && !monster.HasTakenDamage &&
-                        monster.CurrentHealth == monster.MaxHealth)
-                        scaled *= 1d + _relicModifiers.FullHealthFirstHitDamagePercent / 100d;
+                    damage = monster.CurrentHealth;
+                    return damage > 0L;
                 }
+                if (monster.MaxHealth < _relicModifiers.LowMaxHealthThreshold)
+                    scaled *= 1d + _relicModifiers.LowMaxHealthDamagePercent / 100d;
+                if (_runRequest.Mode == RunMode.NormalField && !monster.HasTakenDamage &&
+                    monster.CurrentHealth == monster.MaxHealth)
+                    scaled *= 1d + _relicModifiers.FullHealthFirstHitDamagePercent / 100d;
             }
 
             if (_runRequest.Mode == RunMode.Boss)
@@ -1542,9 +1562,9 @@ namespace CursorHunter.Combat
 
         private bool TryRollLowHealthExecute(ICombatTarget target)
         {
-            if (_runRequest.Mode != RunMode.NormalField ||
+            if (_runRequest.Mode != RunMode.NormalField || _runRequest.IsDragonEggRun ||
                 !(target is MonsterCombatTarget monster) ||
-                monster.IsTraitChest ||
+                monster.IsTraitObject ||
                 monster.MaxHealth <= 0L ||
                 monster.CurrentHealth <= 0L ||
                 _relicModifiers.LowHealthExecuteChancePercent <= 0f ||

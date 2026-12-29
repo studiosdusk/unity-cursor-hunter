@@ -137,7 +137,7 @@ namespace CursorHunter.App.Tests
                 4_600, 7_350, 12_000,                       // Desert
                 17_800, 25_500, 35_000, 46_000,             // Winter
                 57_500, 73_500, 85_000, 98_000,             // Beach
-                145_000, 170_000, 205_000, 240_000,         // Construction
+                145_000, 160_000, 195_000, 240_000,         // Construction
                 745_000, 885_000, 1_400_000_000             // Space
             };
             var health = Resources.LoadAll<BossDefinition>("BossDefinitions")

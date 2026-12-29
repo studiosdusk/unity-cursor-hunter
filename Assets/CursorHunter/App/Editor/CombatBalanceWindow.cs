@@ -545,17 +545,9 @@ namespace CursorHunter.App.Editor
 
         private void DrawCursor()
         {
-            const float baseRadius = CursorHunter.Contracts.GameInformation.BaseAttackRadiusWorldUnits;
-            float rangeMultiplier = DrawingDraft.AttackRadiusWorldUnits / baseRadius;
-            float? actualMultiplier = DrawingActual == null
-                ? (float?)null : DrawingActual.AttackRadiusWorldUnits / baseRadius;
-            float nextMultiplier = FloatRow("커서 범위 (배)", rangeMultiplier, actualMultiplier,
-                0.01f, step: 0.1f);
-            // Keep the fixed reference even after Save changes the authored defaults.
-            // Avoid round-trip drift when only repainting or editing another field.
-            if (!nextMultiplier.Equals(rangeMultiplier))
-                DrawingDraft.AttackRadiusWorldUnits = nextMultiplier * baseRadius;
-            EditorGUILayout.LabelField("1 = 기본 크기 · 2 = 2배 · − / + 버튼으로 0.1배씩 조절", EditorStyles.wordWrappedMiniLabel);
+            DrawingDraft.AttackRadiusWorldUnits = FloatRow("커서 공격 반경", DrawingDraft.AttackRadiusWorldUnits,
+                DrawingActual?.AttackRadiusWorldUnits, GameInformation.BaseAttackRadiusWorldUnits * 0.01f, step: 0.1f);
+            EditorGUILayout.LabelField("월드 단위 · 기본 반경 1.7 · − / + 버튼으로 0.1씩 조절", EditorStyles.wordWrappedMiniLabel);
             DrawingDraft.AttackCooldownSeconds = FloatRow("같은 대상 재타격 간격 (초)", DrawingDraft.AttackCooldownSeconds, DrawingActual?.AttackCooldownSeconds, 0.05f);
             DrawingDraft.AutoAttackEnabled = BoolRow("자동 공격 사용", DrawingDraft.AutoAttackEnabled, DrawingActual?.AutoAttackEnabled);
         }

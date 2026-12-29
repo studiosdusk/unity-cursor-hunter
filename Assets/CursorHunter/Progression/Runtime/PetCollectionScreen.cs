@@ -202,34 +202,12 @@ namespace CursorHunter.Progression
         {
             if (purchase != null) return;
             gallery.gameObject.SetActive(false);
-            purchase = new DiscoveryCelebration((RectTransform)transform.parent, "Ending", progression, font);
-            var panel = purchase.Panel;
-            var size = panel.sizeDelta;
-            var roll = Area("Credits", panel, .04f, .21f, .96f, 1f);
-            roll.gameObject.AddComponent<RectMask2D>();
-            var content = Area("Scroll", roll, 0, 0, 1, 1);
-            Text("Game", content, 0, .72f, 1, .94f, 76, Color.white).text = "Cursor Hunter";
-            LocalizedTmpLabel.Attach(Text("By", content, 0, .51f, 1, .61f, 31, Muted), "ui.pets.created_by", "제작");
-            Text("Studio", content, 0, .34f, 1, .51f, 52, Color.white).text = "Dusk Studios";
-            LocalizedTmpLabel.Attach(Text("Thanks", content, 0, .08f, 1, .24f, 38, Color.white),
-                "ui.pets.thanks", "함께 모험해 주셔서 감사합니다");
-            var confirm = purchase.AddConfirm("EndingConfirm", discoveryConfirmFrame, string.Empty, () =>
+            purchase = new DiscoveryCelebration((RectTransform)transform.parent, "Ending", null, font,
+                reduceMotion: true, awardCenterY: 0f);
+            EndingCreditsRoll.Show(purchase, discoveryConfirmFrame, actionFrame, () =>
             {
                 if (progression.TryCompleteDragonCredits()) ClosePurchase();
             });
-            confirm.GetComponentInChildren<TMP_Text>().gameObject.AddComponent<LocalizedTmpLabel>().Bind("ui.result.confirm", "확인");
-            confirm.Select();
-            StartCoroutine(ScrollCredits(purchase, content, size.y * .79f));
-        }
-
-        private System.Collections.IEnumerator ScrollCredits(DiscoveryCelebration ending, RectTransform content, float height)
-        {
-            for (float time = 0; time < 4.5f && purchase == ending; time += Time.unscaledDeltaTime)
-            {
-                content.anchoredPosition = Vector2.down * (height * (1f - Mathf.SmoothStep(0, 1, time / 4.5f)));
-                yield return null;
-            }
-            if (purchase == ending) content.anchoredPosition = Vector2.zero;
         }
 
         private void ClosePurchase()
@@ -294,7 +272,7 @@ namespace CursorHunter.Progression
             atkLabel.text = L("attack", "공격력");
             speedLabel.text = L("speed", "공격 속도");
             atk.text = CompactAmount.Format(pet.damage);
-            speed.text = string.Format(L("interval", "{0}초마다"), pet.attackInterval.ToString("0.##", CultureInfo.InvariantCulture));
+            speed.text = string.Format(L("interval", "{0}초마다"), pet.NormalFieldAttackInterval.ToString("0.##", CultureInfo.InvariantCulture));
             targetsLabel.text = L("targets", "공격 대상");
             targets.text = pet.targetCount.ToString();
             movementLabel.text = L("movement", "이동 속도");

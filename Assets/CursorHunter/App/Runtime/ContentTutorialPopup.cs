@@ -23,40 +23,53 @@ namespace CursorHunter.App
         private Button close;
         private TutorialContentDefinition current;
         private Coroutine textLoad;
-        private Transform panel;
+        private RectTransform panel;
         private Vector3 panelScale, closeScale;
         private Sequence openTween;
 
         public void Configure(GameObject root)
         {
             popup = root;
-            panel = root.transform.Find("Popup");
+            panel = root.transform.Find("Popup") as RectTransform;
             icon = root.transform.Find("Popup/TopFrame02/Icon_PopupTitle")?.GetComponent<Image>();
             title = root.transform.Find("Popup/TopFrame02/Text_Title")?.GetComponent<TMP_Text>();
             description = root.transform.Find("Popup/Text_Info")?.GetComponent<TMP_Text>();
-            var font = LocalizedTypography.GetDefaultUiFont();
-            if (title != null)
+            close = root.transform.Find("Button_OK")?.GetComponent<Button>();
+            StyleLabel(title, 54f);
+            StyleLabel(description, 32f);
+            if (close != null) StyleLabel(close.GetComponentInChildren<TMP_Text>(true), 42f);
+            if (panel != null && title != null && description != null)
             {
-                title.color = Color.white;
-                if (font != null) title.font = font;
-                LocalizedUiFont.Bind(title);
-            }
-            if (description != null)
-            {
-                description.color = Color.white;
-                if (font != null) description.font = font;
-                LocalizedUiFont.Bind(description);
-                LocalizedTypography.ApplyLineBreaks(description);
+                // Reserve the header and center the whole paragraph in the remaining space.
+                // Every guide uses the same type scale and the workbook's explicit line breaks.
+                panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 1160f);
+                var body = description.rectTransform;
+                var header = (RectTransform)title.transform.parent;
+                body.offsetMin = new Vector2(44f, 18f);
+                body.offsetMax = new Vector2(-44f, -header.rect.height - 18f);
                 description.richText = true;
                 description.overrideColorTags = false;
             }
-            close = root.transform.Find("Button_OK")?.GetComponent<Button>();
             if (panel != null) panelScale = panel.localScale;
             if (close != null) closeScale = close.transform.localScale;
             var previous = root.transform.Find("Button_Prev");
             if (previous != null) previous.gameObject.SetActive(false);
             if (close != null) close.onClick.AddListener(Hide);
             popup.SetActive(false);
+        }
+
+        private static void StyleLabel(TMP_Text label, float size)
+        {
+            if (label == null) return;
+            LocalizedTypography.ApplyKoreanTheme(label);
+            LocalizedUiFont.Bind(label);
+            LocalizedTypography.ApplyLineBreaks(label);
+            label.color = Color.white;
+            label.enableAutoSizing = false;
+            label.fontSize = size;
+            label.alignment = TextAlignmentOptions.Center;
+            label.margin = Vector4.zero;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
         }
 
         public bool TryShow(TutorialContentDefinition content)

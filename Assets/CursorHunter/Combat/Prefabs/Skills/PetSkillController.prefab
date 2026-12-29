@@ -68,6 +68,7 @@ MonoBehaviour:
     instance: {fileID: 730000007000031392}
   impactPool: {fileID: 120001}
   blinkRoot: {fileID: 130001}
+  blinkSheet: {fileID: 2800000, guid: f6eeab55b16623f4a97a186926f96677, type: 3}
   baseStat:
     SimultaneousHits: 1
     DamageMultiplier: 3

@@ -12,19 +12,42 @@ namespace CursorHunter.Combat.Tests
             new RelicDropRulesCombatSnapshot(1, "unownedOnly", "sumFixedChanceThenWeightedPick", true);
 
         [Test]
-        public void TelescopeBoostsEachUnownedRelicByTwentyPercentBeforeWorldScaling()
+        public void TelescopeBoostsEachUnownedRelicByTenPercentBeforeWorldScaling()
         {
             var relics = new[] { Relic("first", false), Relic("second", false), Relic("owned", true) };
             float baseChance = CombatRunController.SumEligibleRelicDropChance(relics);
-            const float bonus = .002f;
+            const float bonus = .001f;
             float withTelescope = CombatRunController.SumEligibleRelicDropChance(relics, bonus);
             Assert.That(baseChance, Is.EqualTo(.02f).Within(.00001f));
-            Assert.That(withTelescope, Is.EqualTo(1.2f * baseChance).Within(.00001f));
+            Assert.That(withTelescope, Is.EqualTo(1.1f * baseChance).Within(.00001f));
             Assert.That(CombatRunController.PassesRelicDropRoll(withTelescope, withTelescope), Is.False);
-            Assert.That(CombatRunController.SelectRelicDropCandidate(relics, .0119f, bonus), Is.EqualTo("first"));
-            Assert.That(CombatRunController.SelectRelicDropCandidate(relics, .0121f, bonus), Is.EqualTo("second"));
+            Assert.That(CombatRunController.SelectRelicDropCandidate(relics, .0109f, bonus), Is.EqualTo("first"));
+            Assert.That(CombatRunController.SelectRelicDropCandidate(relics, .0111f, bonus), Is.EqualTo("second"));
             relics[0] = Relic("first", true);
-            Assert.That(CombatRunController.SumEligibleRelicDropChance(relics, bonus), Is.EqualTo(.012f).Within(.00001f));
+            Assert.That(CombatRunController.SumEligibleRelicDropChance(relics, bonus), Is.EqualTo(.011f).Within(.00001f));
+        }
+
+        [Test]
+        public void SurvivingCarrierCountsAsAnAppearanceWithoutGrantingOwnership()
+        {
+            var root = new GameObject("Unclaimed carrier test");
+            try
+            {
+                var combat = root.AddComponent<CombatRunController>();
+                var request = Request(RunMode.NormalField);
+                Assert.That(combat.PrepareRun(request, new CombatSnapshot(10L, 1f, 0f, 1)), Is.True);
+                Assert.That(combat.ConfigureRelics(GuaranteedRelics(), Rules), Is.True);
+                Spawn(combat, root.transform, request.RunId, "monster.survivor");
+                Assert.That(combat.CommitStart(), Is.True);
+                Assert.That(combat.TryCompleteRun(RunEndReason.TimeExpired, RunSettlementPolicy.Eligible, out var result), Is.True);
+                Assert.That(result.RelicCarrierSpawned, Is.True);
+                Assert.That(result.RelicAwards, Is.Empty);
+                Assert.That(combat.PrepareRun(Request(RunMode.NormalField), new CombatSnapshot(10L, 1f, 0f, 1)), Is.True);
+                Assert.That(combat.CommitStart(), Is.True);
+                Assert.That(combat.TryCompleteRun(RunEndReason.TimeExpired, RunSettlementPolicy.Eligible, out result), Is.True);
+                Assert.That(result.RelicCarrierSpawned, Is.False);
+            }
+            finally { Object.DestroyImmediate(root); }
         }
 
         [TestCase(RunMode.NormalField)]

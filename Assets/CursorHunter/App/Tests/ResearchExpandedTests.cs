@@ -18,6 +18,24 @@ namespace CursorHunter.App.Tests
         const string Path = "Assets/CursorHunter/Progression/ResearchPrototype/Maps/ResearchMap_AllNodes_Test.asset";
 
         [Test]
+        public void MainScenePricesAndLinksMatchTheAppliedResearchMap()
+        {
+            var scene = UnityEngine.SceneManagement.SceneManager.GetSceneByPath(ResearchMapEditorService.MainScene);
+            bool openedHere = !scene.isLoaded;
+            if (openedHere) scene = EditorSceneManager.OpenScene(ResearchMapEditorService.MainScene, OpenSceneMode.Additive);
+            try
+            {
+                var map = ResearchMapEditorService.FindMap();
+                Assert.That(map.appliedVersion, Is.Not.Null);
+                Assert.That(ResearchMapEditorService.Validate(map.appliedVersion), Is.Empty);
+                var hash = ResearchMapEditorService.Fingerprint(map);
+                Assert.That(hash, Is.EqualTo(map.appliedSceneFingerprint));
+                Assert.That(hash, Is.EqualTo(ResearchMapEditorService.FingerprintDefinition(map.appliedVersion)));
+            }
+            finally { if (openedHere) EditorSceneManager.CloseScene(scene, true); }
+        }
+
+        [Test]
         public void TierTemplatesMatchTheCombatSkillBasesInMainAndThePrefabs()
         {
             var scene = UnityEngine.SceneManagement.SceneManager.GetSceneByPath(ResearchMapEditorService.MainScene);
@@ -50,6 +68,7 @@ namespace CursorHunter.App.Tests
                 var player = scene.GetRootGameObjects().SelectMany(obj => obj.GetComponentsInChildren<PlayerCombatStatsDefaults>(true)).Single().Snapshot;
                 Assert.That(player.AttackPower, Is.EqualTo(2));
                 Assert.That(player.AttackRadiusWorldUnits, Is.EqualTo(1.7f));
+                Assert.That(player.AttackRadiusWorldUnits, Is.EqualTo(GameInformation.DefaultAttackRadiusWorldUnits));
                 Assert.That(player.AttackCooldownSeconds, Is.EqualTo(.8f));
                 Assert.That(player.CriticalChancePercent, Is.EqualTo(5));
                 Assert.That(player.CriticalDamageMultiplier, Is.EqualTo(1.5f));
@@ -101,7 +120,12 @@ namespace CursorHunter.App.Tests
                     var stats = ResearchEffectCalculator.Calculate(nodes, Rank);
                     int i = tier - 1;
                     Assert.That(basis.stats.attackPower + stats.AttackPowerDelta, Is.EqualTo(new[] { 7,16,31,50,75 }[i]));
-                    Assert.That(basis.stats.attackRadiusWorldUnits + stats.AttackRadiusWorldUnitsDelta, Is.EqualTo(new[] { 2f,2.5f,3f,3.5f,4f }[i]).Within(.0001));
+                    var radius = byId["template.cursor.radius." + tier.ToString("00")].definition;
+                    float[] radii = { 1.7f, 2f, 2.5f, 3f, 3.5f, 4f };
+                    Assert.That(radius.gameplay.baselineValue, Is.EqualTo(radii[i]));
+                    Assert.That(radius.TierTargetAtRank(1), Is.EqualTo(radii[tier]).Within(.0001f));
+                    Assert.That(basis.stats.attackRadiusWorldUnits + stats.AttackRadiusWorldUnitsDelta,
+                        Is.EqualTo(radii[tier]).Within(.0001f));
                     Assert.That(basis.stats.attackCooldownSeconds + stats.AttackCooldownSecondsDelta, Is.EqualTo(new[] { .7f,.6f,.5f,.4f,.3f }[i]).Within(.0001));
                     Assert.That(basis.stats.criticalChancePercent + stats.CriticalChancePercentDelta, Is.EqualTo(new[] { 20,35,50,65,80 }[i]));
                     Assert.That(basis.rules.criticalDamageMultiplier + stats.CriticalDamageMultiplierDelta, Is.EqualTo(new[] { 1.6f,1.8f,2f,2.2f,2.5f }[i]).Within(.0001));
@@ -188,12 +212,35 @@ namespace CursorHunter.App.Tests
             saved.monsters[1].spawnIntervalSeconds = 3;
 
             Assert.That(document.UpgradeResearchBalanceOverride(saved), Is.True);
-            Assert.That(saved.balanceVersion, Is.EqualTo(10));
+            Assert.That(saved.balanceVersion, Is.EqualTo(document.information.balanceVersion));
             Assert.That(GameInformationJson.TryDeserialize(GameInformationJson.Serialize(saved), out var reloaded, out var error), Is.True, error);
             Assert.That(document.UpgradeResearchBalanceOverride(reloaded), Is.False);
             Assert.That(reloaded.monsters.Select(m => m.hitPoints),
                 Is.EqualTo(new long[] { 14, 26, 34, 78, 117, 253, 381, 207, 504, 754 }));
             Assert.That(reloaded.monsters.Single(m => m.id == "monster.02").spawnIntervalSeconds, Is.EqualTo(3));
+        }
+
+        [TestCase(5, 1.7f, 1.7f)]
+        [TestCase(9, 2.2f, 2.2f)]
+        [TestCase(10, 1.7f, 1.7f)]
+        [TestCase(10, 1f, 1f)]
+        [TestCase(11, 1f, 1.7f)]
+        [TestCase(11, 2.2f, 2.2f)]
+        [TestCase(10, 3f, 3f)]
+        public void CursorBalanceMigrationUpdatesOnlyThePreviousDefault(int version, float oldRadius, float expected)
+        {
+            var document = GameDataDocument.Load();
+            var saved = GameDataDocument.Load().information;
+            saved.balanceVersion = version;
+            saved.stats.attackRadiusWorldUnits = oldRadius;
+            // v10 users can intentionally tune a monster back to the v9 default.
+            if (version == 10) saved.monsters[5].hitPoints = 149;
+            Assert.That(document.UpgradeResearchBalanceOverride(saved), Is.True);
+            Assert.That(saved.stats.attackRadiusWorldUnits, Is.EqualTo(expected));
+            if (version == 10) Assert.That(saved.monsters[5].hitPoints, Is.EqualTo(149));
+            saved.stats.attackRadiusWorldUnits = 1f;
+            Assert.That(document.UpgradeResearchBalanceOverride(saved), Is.False);
+            Assert.That(saved.stats.attackRadiusWorldUnits, Is.EqualTo(1f));
         }
 
         [Test]
