@@ -47,6 +47,17 @@ namespace CursorHunter.App.Tests
         }
 
         [Test]
+        public void LateRaidFieldRequirementPreservesOpenRaidsAndIgnoresStaleFlags()
+        {
+            PlayerPrefs.SetString(Key, "{\"version\":20,\"highestBossStageCleared\":17}");
+            Assert.That(TraitProgressionStore.TryLoad(out var old), Is.True);
+            Assert.That(old.requiresFieldBeforeBoss, Is.False);
+            PlayerPrefs.SetString(Key, "{\"version\":20,\"highestBossStageCleared\":17,\"requiresFieldBeforeBoss\":true}");
+            Assert.That(TraitProgressionStore.TryLoad(out var otherStage), Is.True);
+            Assert.That(otherStage.requiresFieldBeforeBoss, Is.False);
+        }
+
+        [Test]
         public void ExistingReceiptsCountOnlyFieldsUntilAnExplicitCounterIsStored()
         {
             // The egg was researched, but no hatching run has been settled yet.

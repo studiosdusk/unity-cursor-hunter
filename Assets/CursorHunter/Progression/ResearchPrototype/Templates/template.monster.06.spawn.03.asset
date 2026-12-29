@@ -19,7 +19,7 @@ MonoBehaviour:
     icon: {fileID: 21300000, guid: 0760c09a431bc7243a8a3895187b7ea1, type: 3}
     valueDisplay: 5
     authoredTitle: "눈요정 스폰 시간 단축 Ⅲ"
-    authoredDescription: "몬스터의 등장 간격이 짧아집니다."
+    authoredDescription: "눈요정이 더 자주 등장합니다."
   gameplay:
     kind: 6
     targetId: "monster.06"

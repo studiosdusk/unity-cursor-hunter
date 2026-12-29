@@ -145,6 +145,7 @@ namespace CursorHunter.Progression.ResearchPrototype
             }
         }
 
+        public bool IsRangeTier => kind == ResearchEffectKind.CursorStat && target == ResearchStat.Radius && templateTier > 0;
         public bool IsMonster => kind == ResearchEffectKind.MonsterSpawnIntervalReduction || kind == ResearchEffectKind.MonsterUnlock ||
             kind == ResearchEffectKind.MonsterProduction || kind == ResearchEffectKind.MonsterValue;
         public bool IsDedicatedMonsterUnlock => kind == ResearchEffectKind.MonsterUnlock;

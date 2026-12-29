@@ -70,14 +70,6 @@ MonoBehaviour:
     m_Localized: Every {0}s
     m_Metadata:
       m_Items: []
-  - m_Id: 166715405
-    m_Localized: Break the egg in a field
-    m_Metadata:
-      m_Items: []
-  - m_Id: 166715406
-    m_Localized: Complete all regular research
-    m_Metadata:
-      m_Items: []
   - m_Id: 166715407
     m_Localized: View egg research
     m_Metadata:
@@ -103,7 +95,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 686907301289987
-    m_Localized: Break the egg in your next field battle to hatch Baby Dragon.
+    m_Localized: "A Dragon Egg appears in your next normal battle!"
     m_Metadata:
       m_Items: []
   - m_Id: 686907301289988
@@ -111,15 +103,67 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 686907301289989
-    m_Localized: Created by
+    m_Localized: Developed and published by
     m_Metadata:
       m_Items: []
   - m_Id: 686907301289990
-    m_Localized: Thank you for adventuring with us
+    m_Localized: Thank you for joining us
     m_Metadata:
       m_Items: []
   - m_Id: 686907301289991
     m_Localized: Dragon Egg
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341847407812608
+    m_Localized: Game Design
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659904
+    m_Localized: Direction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659905
+    m_Localized: Programming
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659906
+    m_Localized: Art & UI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659907
+    m_Localized: Music & Sound Effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659908
+    m_Localized: Testing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659909
+    m_Localized: Translation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659910
+    m_Localized: Development Tools
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659911
+    m_Localized: Characters, Environments & UI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659912
+    m_Localized: Visual Effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659913
+    m_Localized: Audio Resources
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659914
+    m_Localized: Fonts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5355819972419584
+    m_Localized: "\xA9 {0} {1}. All rights reserved."
     m_Metadata:
       m_Items: []
   references:

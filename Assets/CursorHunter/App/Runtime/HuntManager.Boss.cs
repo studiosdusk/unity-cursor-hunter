@@ -15,12 +15,15 @@ namespace CursorHunter.App
         [SerializeField] private BossHealthPresenter bossHealth;
         private bool _lastRunWasBoss, _lastBossSucceeded;
         private int _lastBossStage, _sessionHighestBossStage;
+        private bool _sessionRequiresFieldBeforeBoss;
         public bool IsBossCombatActive => combatRunController != null &&
             combatRunController.IsRunActive && combatRunController.IsBossRun;
         public bool IsBossDeathPlaying => monsterSpawner != null && monsterSpawner.IsBossDeathPlaying;
         public int HighestBossStageCleared => connectTraitScreenToCombat && progressionController != null
             ? progressionController.HighestBossStageCleared : _sessionHighestBossStage;
         public bool AllBossesCleared => HighestBossStageCleared >= BossDefinition.StageCount;
+        public bool RequiresFieldBeforeBoss => connectTraitScreenToCombat && progressionController != null
+            ? progressionController.RequiresFieldBeforeBoss : _sessionRequiresFieldBeforeBoss;
         public int NextBossStage => Math.Min(BossDefinition.StageCount, HighestBossStageCleared + 1);
 
         private bool TryGetBossRewards(BossDefinition boss, ProgressionCombatSnapshot player,
@@ -113,6 +116,7 @@ namespace CursorHunter.App
                     uiRootController.ShowMainMenu();
             }
             _sessionHighestBossStage = 0;
+            _sessionRequiresFieldBeforeBoss = false;
             _lastBossStage = 0;
             _lastRunWasBoss = false;
             _lastBossSucceeded = false;
@@ -128,7 +132,7 @@ namespace CursorHunter.App
             if (!HasCombatBalanceSettings)
 #endif
             {
-                if (stage != HighestBossStageCleared + 1) return;
+                if (!TrySavePendingRunRewards() || RequiresFieldBeforeBoss || stage != HighestBossStageCleared + 1) return;
             }
             if (bosses == null || bosses.Length == 0) bosses = Resources.LoadAll<BossDefinition>("BossDefinitions");
             foreach (BossDefinition boss in bosses)
@@ -144,7 +148,7 @@ namespace CursorHunter.App
         {
             if (!TrySavePendingRunRewards()) return;
             if (!_lastRunWasBoss || !_lastBossSucceeded) { ReplayLastRun(); return; }
-            if (_lastBossStage < BossDefinition.StageCount) BeginBossStage(_lastBossStage + 1);
+            if (BossDefinition.CanChainNextStage(_lastBossStage)) BeginBossStage(_lastBossStage + 1);
             else BeginPrototypeRun();
         }
 

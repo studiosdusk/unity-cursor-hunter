@@ -289,6 +289,33 @@ namespace CursorHunter.App.Tests
         }
 
         [UnityTest]
+        public IEnumerator EarlyCarriersCancelThirdFieldGuaranteeEvenWhenUnclaimed()
+        {
+            for (int appeared = 1; appeared <= 2; appeared++)
+            {
+                PlayerPrefs.DeleteKey(Key);
+                yield return Load();
+                var state = Find<TraitScreenController>();
+                for (int field = 1; field <= 2; field++)
+                {
+                    var result = new RunResult(
+                        new RunRequest(RunId.Create(), 1, 1, RunMode.NormalField, "", 42, 15),
+                        RunEndReason.TimeExpired, RunSettlementPolicy.Eligible, 15, 0, 0, 0, null,
+                        field == appeared && appeared == 2 ? new[] { RelicInformation.RainbowFeatherId } : null,
+                        relicCarrierSpawned: field == appeared);
+                    Assert.That(state.GrantSettledRun(result), Is.True);
+                }
+                yield return Close();
+                yield return Load();
+                state = Find<TraitScreenController>();
+                Assert.That(state.IsThirdFieldRun, Is.True);
+                Assert.That(state.ShouldGuaranteeIntroRelic, Is.False);
+                Assert.That(state.OwnsRelic(RelicInformation.RainbowFeatherId), Is.EqualTo(appeared == 2));
+                yield return Close();
+            }
+        }
+
+        [UnityTest]
         public IEnumerator EmptyFieldResultsCountButFullRelicCollectionHasNoCarrier()
         {
             yield return Load();
@@ -612,6 +639,58 @@ namespace CursorHunter.App.Tests
         }
 
         [UnityTest]
+        public IEnumerator DragonBlinkLeavesTwoAnimatedPortalsAndClearsThemOnExit()
+        {
+            PlayerPrefs.SetString(Key, JsonUtility.ToJson(new TraitProgressionStore.SaveData
+            {
+                version = 20, eggBroken = true, eggResearched = true, equippedPet = PetDefinition.DragonId,
+                ownedPets = PetDefinition.Catalog.Select(p => p.stableId).ToList()
+            }));
+            yield return Load();
+            var hunt = Find<HuntManager>();
+            var combat = Find<CombatRunController>();
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            typeof(HuntManager).GetField("playEntranceSequence", flags).SetValue(hunt, false);
+            hunt.BeginPrototypeRun();
+            var pet = Find<PetSkillController>();
+            var blink = pet.transform.Find("Blink");
+            var portals = blink.GetComponentsInChildren<SpriteRenderer>(true);
+            var anchor = pet.transform.Find("PetRoot");
+            var tick = typeof(PetSkillController).GetMethod("LateUpdate", flags);
+            var target = new GameObject("Blink target");
+            try
+            {
+                target.AddComponent<CircleCollider2D>().radius = .1f;
+                var monster = target.AddComponent<MonsterCombatTarget>();
+                monster.EnsureCombatCollider();
+                monster.Initialize(new SpawnSnapshot("test.blink", "test.blink", 50, 1, 1, 1, 0), combat.CurrentRunId);
+                var start = new Vector3(40, 40, 0);
+                typeof(PetSkillController).GetField("_spawnPosition", flags).SetValue(pet, start);
+                tick.Invoke(pet, null);
+                var active = portals.Where(p => p.enabled && p.gameObject.activeInHierarchy).ToArray();
+                Assert.That(active.Length, Is.EqualTo(2));
+                Assert.That(active[0].transform.position, Is.EqualTo(start));
+                Assert.That((Vector2)active[1].transform.position, Is.EqualTo((Vector2)anchor.position));
+                Assert.That(active[0].sprite.texture.name, Is.EqualTo("Teleport_blue_SpriteSheet"));
+                var original = active[0].sprite;
+                combat.AdvanceTime(.04f);
+                tick.Invoke(pet, null);
+                Assert.That(active[0].sprite, Is.Not.SameAs(original));
+                Assert.That(combat.PauseRun(), Is.True);
+                var paused = active[0].sprite;
+                yield return null;
+                Assert.That(active[0].sprite, Is.SameAs(paused));
+                combat.ResumeRun();
+                hunt.ResetPrototypeRun();
+                Assert.That(blink.gameObject.activeSelf, Is.False);
+            }
+            finally
+            {
+                Object.Destroy(target);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator CompanionHitsDistinctTargetsInRangeAndUsesPlayerCriticalChance()
         {
             var catalog = PetDefinition.Catalog;
@@ -641,6 +720,8 @@ namespace CursorHunter.App.Tests
                 Assert.That(typeof(PetSkillController).GetField("_teleports", flags).GetValue(pet),
                     Is.EqualTo(definition.teleports));
                 var runtime = typeof(PetSkillController).GetField("_runtime", flags).GetValue(pet);
+                float interval = (float)runtime.GetType().GetProperty("AttackIntervalSeconds", flags).GetValue(runtime);
+                Assert.That(interval, Is.EqualTo(definition.NormalFieldAttackInterval));
                 float speed = (float)runtime.GetType().GetProperty("MoveSpeedWorldUnitsPerSecond", flags).GetValue(runtime);
                 Assert.That(speed, Is.EqualTo(definition.moveSpeed * 1.3f).Within(.001f));
                 var root = (Transform)typeof(PetSkillController).GetField("petRoot", flags).GetValue(pet);
@@ -683,7 +764,7 @@ namespace CursorHunter.App.Tests
                     impact.Invoke(pet, new object[] { targets[0], 1f });
                     Assert.That(remaining - targets[0].CurrentHealth, Is.EqualTo(criticalDamage));
                     // A larger model must not increase the primary hit radius.
-                    float reach = definition.attackRange * combat.SpatialSkillScale * definition.hitRangeMultiplier;
+                    float reach = definition.CreateCombatSnapshot(normalField: true).AttackRange * combat.SpatialSkillScale * definition.hitRangeMultiplier;
                     targets[0].transform.position = root.position + Vector3.right * (reach * 1.2f);
                     remaining = targets[0].CurrentHealth;
                     impact.Invoke(pet, new object[] { targets[0], 2f });
@@ -708,7 +789,7 @@ namespace CursorHunter.App.Tests
             yield return Load();
             var map = Find<ResearchTestMap>();
             Assert.That(map.TryGetLayoutFingerprint(out var layout), Is.True);
-            long[] costs = { 210206, 188604, 65689, 5039, 11688, 2297 };
+            long[] costs = { 677040, 664950, 211575, 193440, 82212, 30225 };
             var data = new TraitProgressionStore.SaveData
             {
                 version = 17, researchLayoutFingerprint = layout,
@@ -741,6 +822,106 @@ namespace CursorHunter.App.Tests
                 }
                 yield return Close();
             }
+        }
+
+        [UnityTest]
+        public IEnumerator PendingDragonCreditsAccelerateWhileHeldAndCloseOnlyAfterSaving()
+        {
+            var profile = new TraitProgressionStore.SaveData
+            {
+                version = 20, ownedPets = PetDefinition.Catalog.Select(pet => pet.stableId).ToList(),
+                equippedPet = PetDefinition.DragonId, dragonCreditsPending = true,
+                unlockedTabs = ProgressionTab.Pets, seenTabGuides = ProgressionTab.Pets
+            };
+            PlayerPrefs.SetString(Key, JsonUtility.ToJson(profile));
+            yield return Load();
+            var menu = Find<ProgressionTopMenu>();
+            var state = Find<TraitScreenController>();
+            menu.ShowPets();
+            yield return null;
+            var ending = menu.transform.Find("EndingCelebration");
+            var viewport = (RectTransform)ending.Find("EndingPanel/Credits");
+            Assert.That(ending.GetComponent<Image>().color.a, Is.EqualTo(1f));
+            Assert.That(ending.Find("EndingPanel/HoldHint"), Is.Null);
+            Assert.That(((RectTransform)viewport.parent).rect.size, Is.EqualTo(((RectTransform)menu.transform).rect.size));
+            var scroll = (RectTransform)viewport.Find("Scroll");
+            var close = ending.Find("EndingClose").GetComponent<Button>();
+            var corner = (RectTransform)close.transform;
+            Assert.That(corner.anchorMax, Is.EqualTo(Vector2.one));
+            Assert.That(scroll.rect.height, Is.GreaterThan(viewport.rect.height));
+            var lines = scroll.GetComponentsInChildren<TMP_Text>().Select(label => label.text).ToArray();
+            Assert.That(lines, Does.Contain("Cursor Hunter"));
+            Assert.That(lines, Does.Contain("Dusk Studios"));
+            Assert.That(lines.Count(text => text == "DongJunYoung\nKimSeonggi"), Is.EqualTo(7));
+            Assert.That(lines, Does.Contain(LocalizationCatalog.Format("ui.pets.credits_copyright", "", 2026, "Dusk Studios")));
+            Assert.That(lines.Last(), Is.EqualTo(LocalizationCatalog.Get("ui.pets.thanks", "")));
+            float bottom = 0f;
+            foreach (RectTransform line in scroll)
+            {
+                Assert.That(-line.anchoredPosition.y, Is.GreaterThanOrEqualTo(bottom));
+                Assert.That(line.rect.height, Is.Positive);
+                bottom = -line.anchoredPosition.y + line.rect.height;
+            }
+
+            var target = HitAt(viewport);
+            var pointer = new PointerEventData(Find<EventSystem>()) { pointerId = 7 };
+            var speeds = new float[3];
+            for (int i = 0; i < speeds.Length; i++)
+            {
+                if (i == 1) ExecuteEvents.ExecuteHierarchy(target, pointer, ExecuteEvents.pointerDownHandler);
+                if (i == 2) ExecuteEvents.ExecuteHierarchy(target, pointer, ExecuteEvents.pointerUpHandler);
+                float y = scroll.anchoredPosition.y;
+                float seconds = 0f;
+                while (seconds < .15f)
+                {
+                    seconds += Mathf.Min(Time.unscaledDeltaTime, .1f);
+                    yield return null;
+                }
+                speeds[i] = (scroll.anchoredPosition.y - y) / seconds;
+            }
+            Assert.That(speeds[0], Is.Positive);
+            Assert.That(speeds[1] / speeds[0], Is.EqualTo(4f).Within(.1f));
+            Assert.That(speeds[2] / speeds[0], Is.EqualTo(1f).Within(.1f));
+
+            var language = LocalizationCatalog.Language;
+            try
+            {
+                foreach (var (code, thanks, design, copyright) in new[]
+                {
+                    ("ko", "함께해 주셔서 감사합니다", "게임 기획", "모든 권리 보유."),
+                    ("en", "Thank you for joining us", "Game Design", "All rights reserved."),
+                    ("ja", "一緒に遊んでくれてありがとう", "ゲームデザイン", "すべての権利を留保します。")
+                })
+                {
+                    LocalizationCatalog.SetLanguage(code);
+                    var translated = viewport.GetComponentsInChildren<TMP_Text>();
+                    var thanksLabel = translated.Single(label => label.name == "Thanks");
+                    Assert.That(thanksLabel.text, Is.EqualTo(thanks), code);
+                    if (code == "ja") Assert.That(thanksLabel.font, Is.SameAs(LocalizedTypography.GetFont(null)));
+                    var rendered = translated.Select(label => label.text);
+                    Assert.That(rendered, Does.Contain(design), code);
+                    Assert.That(rendered, Does.Contain("© 2026 Dusk Studios. " + copyright), code);
+                    yield return null;
+                }
+            }
+            finally { LocalizationCatalog.SetLanguage(language); }
+            yield return null;
+
+            string snapshot = PlayerPrefs.GetString(Key);
+            PlayerPrefs.SetString(Key, "{\"version\":999}");
+            LogAssert.Expect(LogType.Warning, "Trait progression changed in memory but could not be saved.");
+            ClickAt(close, corner);
+            Assert.That(state.DragonCreditsPending && ending.gameObject.activeInHierarchy, Is.True);
+            PlayerPrefs.SetString(Key, snapshot);
+            ClickAt(close, corner);
+            Assert.That(ending.gameObject.activeSelf, Is.False);
+            Assert.That(state.DragonCreditsPending, Is.False);
+            yield return Close();
+            yield return Load();
+            Find<ProgressionTopMenu>().ShowPets();
+            yield return null;
+            Assert.That(Find<ProgressionTopMenu>().transform.Find("EndingCelebration"), Is.Null);
+            Assert.That(Find<TraitScreenController>().EquippedPet.stableId, Is.EqualTo(PetDefinition.DragonId));
         }
 
         [UnityTest]
@@ -814,7 +995,7 @@ namespace CursorHunter.App.Tests
             eggNode.OnPointerEnter(new PointerEventData(Find<EventSystem>()));
             Assert.That(map.tooltipRoot.activeSelf, Is.True);
             Assert.That(map.tooltipRoot.GetComponentsInChildren<TMP_Text>().Count(t => t.name == "CostAmount"), Is.EqualTo(6));
-            long[] price = { 226028, 202800, 70633, 5418, 12568, 2470 };
+            long[] price = { 728000, 715000, 227500, 208000, 88400, 32500 };
             var balances = Enumerable.Range(0, 6).Select(i => state.GetResearchGemstoneBalance(i)).ToArray();
             ClickAt(eggButton, nodeRect);
             for (int i = 0; i < price.Length; i++)

@@ -46,7 +46,8 @@ namespace CursorHunter.Progression
                 tabs |= ProgressionTab.Traits;
             if (_garnetBalance >= PetTabGarnetThreshold || ownedPets.Count > 0)
                 tabs |= ProgressionTab.Pets;
-            if (cards.purchasedStageIds.Count > 0 || (_bossPoints > 0 && CanUnlockAnyStage()))
+            // First-clear history survives spending and raid-only resets. Affordability controls the bulb.
+            if (_highestBossRewarded > 0 || cards.purchasedStageIds.Count > 0)
                 tabs |= ProgressionTab.World;
             return tabs;
         }

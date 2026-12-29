@@ -193,7 +193,7 @@ namespace CursorHunter.Combat
             for (int i = 0; i < RegisteredInstances.Count; i++)
             {
                 MonsterCombatTarget target = RegisteredInstances[i];
-                if (target != null && (!petTargetsOnly || target.CanBeAttackedByPets) &&
+                if (target != null && !target.IsTraitBomb && (!petTargetsOnly || target.CanBeAttackedByPets) &&
                     target.gameObject.activeInHierarchy &&
                     target.RunId == runId && target.IsActive && target.IsVulnerable)
                     results.Add(target);

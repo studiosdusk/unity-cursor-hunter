@@ -75,13 +75,14 @@ namespace CursorHunter.Data
         {
             const int tieredResearchVersion = 5;
             const int monsterHealthVersion = 10;
-            int targetVersion = Math.Min(information.balanceVersion, monsterHealthVersion);
+            const int restoredRadiusVersion = 12;
+            int targetVersion = Math.Min(information.balanceVersion, restoredRadiusVersion);
             if (targetVersion < tieredResearchVersion || saved.balanceVersion >= targetVersion)
                 return false;
 
             if (saved.balanceVersion < tieredResearchVersion)
                 ApplyTieredResearchDefaults(saved);
-            else
+            else if (saved.balanceVersion < monsterHealthVersion)
             {
                 var defaults = saved.balanceVersion switch
                 {
@@ -100,6 +101,10 @@ namespace CursorHunter.Data
                 }
             }
 
+            // Only v11 wrote the display level into the combat default.
+            if (targetVersion >= restoredRadiusVersion && saved.balanceVersion == 11 &&
+                saved.stats.attackRadiusWorldUnits == 1f)
+                saved.stats.attackRadiusWorldUnits = information.stats.attackRadiusWorldUnits;
             saved.balanceVersion = targetVersion;
             return true;
         }

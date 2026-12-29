@@ -392,7 +392,7 @@ namespace CursorHunter.App.Tests
                 Assert.That(lockedPrice.gameObject.activeInHierarchy, Is.True);
                 Assert.That(lockedPrice.interactable, Is.False);
                 Assert.That(lockedPrice.GetComponentInChildren<TMP_Text>().text, Is.EqualTo(winter.Stage.pointCost.ToString()));
-                Assert.That(winter.transform.Find("Requirement").gameObject.activeSelf, Is.True);
+                Assert.That(winter.transform.Find("Requirement").gameObject.activeSelf, Is.False);
                 desert.transform.Find("Map").GetComponent<Button>().onClick.Invoke();
 
                 var scroll = screen.GetComponentInChildren<WorldStageScroll>();
@@ -450,7 +450,13 @@ namespace CursorHunter.App.Tests
                     var request = new RunRequest(RunId.Create(), 1, 1, RunMode.Boss, "boss." + stage.ToString("00"), 42, 30, stage);
                     var result = new RunResult(request, RunEndReason.BossDefeated, RunSettlementPolicy.Eligible, 10, 1, 0, 1);
                     Assert.That(progression.GrantBossClear(result), Is.True);
-                    if (stage == 16) Assert.That(progression.CanUnlockStage(space), Is.False);
+                    if (stage == 16)
+                    {
+                        Assert.That(progression.CanUnlockStage(space), Is.False);
+                        var field = new RunRequest(RunId.Create(), 1, 1, RunMode.NormalField, "", 42, 15);
+                        Assert.That(progression.GrantSettledRun(new RunResult(field, RunEndReason.TimeExpired,
+                            RunSettlementPolicy.Eligible, 15, 0, 0, 0)), Is.True);
+                    }
                 }
                 Assert.That(progression.TryChooseStage(space, true), Is.True);
                 screen.Find("Home").GetComponent<Button>().onClick.Invoke();

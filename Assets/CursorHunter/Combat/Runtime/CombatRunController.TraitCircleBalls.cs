@@ -171,7 +171,7 @@ namespace CursorHunter.Combat
                     foreach (Collider2D hit in _circleBallOverlaps)
                     {
                         MonsterCombatTarget target = hit == null ? null : hit.GetComponentInParent<MonsterCombatTarget>();
-                        if (target != null && !_circleBallTargets.Contains(target))
+                        if (target != null && !target.IsTraitBomb && !_circleBallTargets.Contains(target))
                         {
                             _circleBallTargets.Add(target);
                             _circleBallTargetBalls.Add(ball);

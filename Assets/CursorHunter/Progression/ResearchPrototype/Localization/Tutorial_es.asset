@@ -32,12 +32,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795778
-    m_Localized: 'Derrota a los monstruos con reliquias.
-
-      Sus efectos se activan
-
-      en
-      el siguiente combate.'
+    m_Localized: "Derrota al monstruo que lleva la reliquia para obtenerla.\n\n\u00A1Colecciona reliquias para ganar poder!"
     m_Metadata:
       m_Items: []
   - m_Id: 254795779
@@ -57,7 +52,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 254795782
     m_Localized: "Gana puntos de talento al subir de nivel.\n\xDAsalos para sacar
-      hasta 3 cartas\ny elige 1."
+      3 cartas y elegir 1.\nPuedes cambiar cada carta por separado.\n\xA1Gana poder
+      con cartas de oro y diamante!"
     m_Metadata:
       m_Items: []
   - m_Id: 254795783
@@ -65,12 +61,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795784
-    m_Localized: 'La primera victoria contra cada jefe
-
-      te da 1 punto de jefe.
-
-      Usa
-      los puntos para abrir mundos.'
+    m_Localized: "Derrota a los jefes para ganar puntos de jefe.\n\xDAsalos para
+      desbloquear el siguiente mundo.\nCada mundo tiene sus propios efectos."
     m_Metadata:
       m_Items: []
   - m_Id: 7209773391929344
@@ -78,8 +70,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7209773404512256
-    m_Localized: "Recluta mascotas con gemas.\nUsa las flechas para elegir\ncu\xE1l
-      te acompa\xF1ar\xE1 al combate."
+    m_Localized: "Recluta mascotas con gemas.\nEncuentra una compa\xF1era\nque luche
+      a tu lado."
     m_Metadata:
       m_Items: []
   references:

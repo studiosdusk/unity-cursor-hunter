@@ -198,9 +198,7 @@ namespace CursorHunter.Combat
                 primary.RunId == runId &&
                 primary.IsActive && primary.IsRegistered)
             {
-                long damage = _combat.IsBossRun
-                    ? _runtime.BossDamage : primary.CurrentHealth;
-                _combat.TryApplySkillDamage(runId, primary, damage);
+                _combat.TryApplyHeadshotPrimary(runId, primary, _runtime.BossDamage);
             }
 
             if (!IsCurrentRun(runId)) return;

@@ -32,8 +32,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795778
-    m_Localized: "Besiege Monster mit Relikten.\nDie Relikte wirken ab dem\nn\xE4chsten
-      Kampf."
+    m_Localized: "Besiege ein Monster, um sein Relikt zu erhalten.\n\nSammle Relikte und werde st\u00E4rker!"
     m_Metadata:
       m_Items: []
   - m_Id: 254795779
@@ -50,8 +49,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795782
-    m_Localized: "Beim Stufenaufstieg gibt es Talentpunkte.\nZiehe damit bis zu 3
-      Karten\nund w\xE4hle 1 aus."
+    m_Localized: "Beim Stufenaufstieg erh\xE4ltst du Talentpunkte.\nZiehe damit 3
+      Karten und w\xE4hle 1 aus.\nDu kannst jede Karte einzeln neu ziehen.\nWerde
+      mit Gold- und Diamantkarten st\xE4rker!"
     m_Metadata:
       m_Items: []
   - m_Id: 254795783
@@ -59,8 +59,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795784
-    m_Localized: "Jeder erste Sieg \xFCber einen Boss\nbringt 1 Bosspunkt.\nSchalte
-      damit neue Welten frei."
+    m_Localized: "Besiege Bosse, um Bosspunkte zu erhalten.\nSchalte damit die n\xE4chste
+      Welt frei.\nJede Welt hat eigene Effekte."
     m_Metadata:
       m_Items: []
   - m_Id: 7209773391929344
@@ -68,8 +68,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7209773404512256
-    m_Localized: "Wirb Begleiter mit Edelsteinen an.\nW\xE4hle mit den Pfeilen aus,\nwer
-      an deiner Seite k\xE4mpft."
+    m_Localized: "Wirb mit Edelsteinen Begleiter an.\nFinde einen Gef\xE4hrten, der\nan
+      deiner Seite k\xE4mpft."
     m_Metadata:
       m_Items: []
   references:

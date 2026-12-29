@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "balanceVersion": 10,
+  "balanceVersion": 12,
   "stats": {
     "attackPower": 2,
     "attackRadiusWorldUnits": 1.7,
@@ -321,7 +321,7 @@
       "owned": false,
       "dropChancePercent": 0.01,
       "effectId": "relicDropChanceBonusPercent",
-      "effectValue": 0.002,
+      "effectValue": 0.001,
       "effectValue2": 0
     },
     {

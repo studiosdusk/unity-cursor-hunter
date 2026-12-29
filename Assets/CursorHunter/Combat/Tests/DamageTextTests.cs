@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Reflection;
 using CursorHunter.Contracts;
 using NUnit.Framework;
@@ -61,6 +62,86 @@ namespace CursorHunter.Combat.Tests
             Assert.That(ActiveText().GetParsedText(), Is.EqualTo("46"));
             Show(a, 10, true); Show(new FakeTarget());
             Assert.That(_manager.ActiveCount, Is.EqualTo(3));
+        }
+
+        [Test]
+        public void ConcurrentCursorAndSkillHitsShowSeparateNumbersWithoutChangingTotalDamage()
+        {
+            _combat.TryAbortRun(RunEndReason.UserExit, default, out _);
+            Assert.That(_combat.StartRun(new RunRequest("concurrent", 30f),
+                new CombatSnapshot(40L, 1f, .1f, 1, 0f, 1f, true, .1f)), Is.True);
+            var target = new FakeTarget { RunId = _combat.CurrentRunId, Health = 1000 };
+            ApplyHit.Invoke(_combat, new object[] { target, 0L, CombatDamageSource.CursorAttack, false, true });
+            Assert.That(_combat.TryApplySkillDamage(target.RunId, target, 270L), Is.True);
+            Assert.That(_combat.EffectiveDamage, Is.EqualTo(310L));
+            Assert.That(target.Health, Is.EqualTo(690L));
+            var numbers = _root.GetComponentsInChildren<TMP_Text>();
+            CollectionAssert.AreEquivalent(new[] { "40", "270" }, System.Array.ConvertAll(numbers, n => n.GetParsedText()));
+            Assert.That(numbers[0].transform.position, Is.Not.EqualTo(numbers[1].transform.position));
+            Assert.That(_combat.TryApplySkillDamage(target.RunId, target, 40L), Is.True);
+            Assert.That(_manager.ActiveCount, Is.EqualTo(3));
+            Assert.That(_manager.MergedCount, Is.Zero);
+        }
+
+        [Test]
+        public void BombIsExcludedFromSkillTargetsAndImmuneToAreaDamageButChestIsNot()
+        {
+            var bomb = CreateTarget("monster.bomb", 100);
+            var chest = CreateTarget("monster.chest", 100);
+            bomb.MarkAsTraitBomb();
+            chest.MarkAsTraitChest();
+            var candidates = new List<MonsterCombatTarget>();
+            MonsterCombatTarget.CollectActiveForRun(_combat.CurrentRunId, candidates);
+            CollectionAssert.Contains(candidates, chest);
+            CollectionAssert.DoesNotContain(candidates, bomb);
+            Assert.That(_combat.TryApplySkillDamage(bomb.RunId, bomb, 100), Is.False);
+            Assert.That(_combat.TryApplyPetDamage(bomb.RunId, bomb, 100), Is.False);
+            Assert.That(_combat.TryApplyHeadshotPrimary(bomb.RunId, bomb, 135), Is.False);
+            Assert.That(ApplyHit.Invoke(_combat, new object[] { bomb, 100L, CombatDamageSource.Skill, false, false }), Is.False);
+            Assert.That(bomb.CurrentHealth, Is.EqualTo(100));
+            Assert.That(_manager.ActiveCount, Is.Zero);
+            Assert.That(_combat.TryApplySkillDamage(chest.RunId, chest, 10), Is.True);
+            Assert.That(chest.CurrentHealth, Is.EqualTo(90));
+            Assert.That(ApplyHit.Invoke(_combat, new object[] { bomb, 0L, CombatDamageSource.CursorAttack, false, true }), Is.True);
+            Assert.That(bomb.CurrentHealth, Is.EqualTo(90));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ExecutionShowsRemainingHealthEvenWithCriticalAndWorldBonuses(bool kraken)
+        {
+            _combat.TryAbortRun(RunEndReason.UserExit, default, out _);
+            var request = new RunRequest(RunId.Create(), 1, 1, RunMode.NormalField, null, 7, 30f,
+                worldSkillDamageMultiplier: 4f);
+            Assert.That(_combat.PrepareRun(request, new CombatSnapshot(40L, 1f, .1f, 1, 100f, 1f, true, .1f)), Is.True);
+            if (kraken)
+            {
+                var relics = new RelicCombatSnapshot[20];
+                relics[0] = new RelicCombatSnapshot("kraken", true, .01f, "lowHealthExecuteChancePercent", 100f, 30f);
+                for (int i = 1; i < relics.Length; i++)
+                    relics[i] = new RelicCombatSnapshot("other." + i, false, .01f, "cursorAttackDamagePercent", 0f, 0f);
+                Assert.That(_combat.ConfigureRelics(relics, new RelicDropRulesCombatSnapshot(
+                    1, "unownedOnly", "sumFixedChanceThenWeightedPick", true)), Is.True);
+            }
+            Assert.That(_combat.CommitStart(), Is.True);
+            var target = CreateTarget("monster.01", 310);
+            Assert.That(target.ApplyDamage(request.RunId, 240, out _, out _), Is.True);
+            if (kraken)
+                ApplyHit.Invoke(_combat, new object[] { target, 0L, CombatDamageSource.CursorAttack, false, true });
+            else
+                Assert.That(_combat.TryApplyHeadshotPrimary(request.RunId, target, 135), Is.True);
+            Assert.That(target.IsDead, Is.True);
+            Assert.That(_combat.EffectiveDamage, Is.EqualTo(70));
+            Assert.That(ActiveText().GetParsedText(), Is.EqualTo("70"));
+        }
+
+        private MonsterCombatTarget CreateTarget(string id, long health)
+        {
+            var body = new GameObject(id);
+            body.transform.SetParent(_root.transform);
+            var target = body.AddComponent<MonsterCombatTarget>();
+            target.Initialize(new SpawnSnapshot(id, "test", health, 1f, 1, 1, 0L), _combat.CurrentRunId);
+            return target;
         }
 
         [TestCase(false)]

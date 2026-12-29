@@ -70,14 +70,6 @@ MonoBehaviour:
     m_Localized: Cada {0} s
     m_Metadata:
       m_Items: []
-  - m_Id: 166715405
-    m_Localized: Rompe el huevo en el campo
-    m_Metadata:
-      m_Items: []
-  - m_Id: 166715406
-    m_Localized: "Completa toda la investigaci\xF3n normal"
-    m_Metadata:
-      m_Items: []
   - m_Id: 166715407
     m_Localized: "Ver investigaci\xF3n del huevo"
     m_Metadata:
@@ -103,8 +95,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 686907301289987
-    m_Localized: "Rompe el huevo en el pr\xF3ximo combate normal para que nazca el
-      dragoncito."
+    m_Localized: "\u00a1Aparecer\u00e1 un huevo de drag\u00f3n en el pr\u00f3ximo combate normal!"
     m_Metadata:
       m_Items: []
   - m_Id: 686907301289988
@@ -112,15 +103,67 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 686907301289989
-    m_Localized: Creado por
+    m_Localized: "Desarrollo y publicaci\xF3n"
     m_Metadata:
       m_Items: []
   - m_Id: 686907301289990
-    m_Localized: Gracias por compartir esta aventura
+    m_Localized: "Gracias por acompa\xF1arnos"
     m_Metadata:
       m_Items: []
   - m_Id: 686907301289991
     m_Localized: "Huevo de drag\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341847407812608
+    m_Localized: "Dise\xF1o de juego"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659904
+    m_Localized: "Direcci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659905
+    m_Localized: "Programaci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659906
+    m_Localized: Arte e interfaz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659907
+    m_Localized: "M\xFAsica y efectos de sonido"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659908
+    m_Localized: Pruebas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659909
+    m_Localized: "Traducci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659910
+    m_Localized: Herramientas de desarrollo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659911
+    m_Localized: Personajes, escenarios e interfaz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659912
+    m_Localized: Efectos visuales
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659913
+    m_Localized: Recursos de audio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659914
+    m_Localized: Fuentes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5355819972419584
+    m_Localized: "\xA9 {0} {1}. Todos los derechos reservados."
     m_Metadata:
       m_Items: []
   references:

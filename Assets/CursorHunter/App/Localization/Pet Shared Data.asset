@@ -67,14 +67,6 @@ MonoBehaviour:
     m_Key: ui.pets.interval
     m_Metadata:
       m_Items: []
-  - m_Id: 166715405
-    m_Key: ui.pets.egg_in_field
-    m_Metadata:
-      m_Items: []
-  - m_Id: 166715406
-    m_Key: ui.pets.egg_condition
-    m_Metadata:
-      m_Items: []
   - m_Id: 166715407
     m_Key: ui.pets.egg_research
     m_Metadata:
@@ -117,6 +109,58 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 686907301289991
     m_Key: ui.egg.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341847407812608
+    m_Key: ui.pets.credits_design
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659904
+    m_Key: ui.pets.credits_direction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659905
+    m_Key: ui.pets.credits_programming
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659906
+    m_Key: ui.pets.credits_art
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659907
+    m_Key: ui.pets.credits_audio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659908
+    m_Key: ui.pets.credits_testing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659909
+    m_Key: ui.pets.credits_translation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659910
+    m_Key: ui.pets.credits_tools
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659911
+    m_Key: ui.pets.credits_visuals
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659912
+    m_Key: ui.pets.credits_effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659913
+    m_Key: ui.pets.credits_sounds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659914
+    m_Key: ui.pets.credits_fonts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5355819972419584
+    m_Key: ui.pets.credits_copyright
     m_Metadata:
       m_Items: []
   m_Metadata:

@@ -165,7 +165,8 @@ namespace CursorHunter.App.Tests
             void Check(TMP_Text text)
             {
                 Assert.That(text.font, Is.SameAs(font), text.name);
-                Assert.That(text.fontSharedMaterial, Is.SameAs(material), text.name);
+                // Opening a preview scene can create a second managed wrapper for the same native asset.
+                Assert.That(text.fontSharedMaterial.GetInstanceID(), Is.EqualTo(material.GetInstanceID()), text.name);
                 Assert.That(text.fontStyle, Is.EqualTo(FontStyles.Normal), text.name);
                 Assert.That(text.fontWeight, Is.EqualTo(FontWeight.Regular), text.name);
                 Assert.That(text.extraPadding, Is.False, text.name);

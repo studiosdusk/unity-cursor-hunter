@@ -98,10 +98,6 @@ MonoBehaviour:
     m_Localized: Punti boss insufficienti
     m_Metadata:
       m_Items: []
-  - m_Id: 430956562
-    m_Localized: Sblocca prima il mondo precedente
-    m_Metadata:
-      m_Items: []
   - m_Id: 430956563
     m_Localized: Punti boss  {0}
     m_Metadata:
@@ -120,12 +116,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 430956566
     m_Localized: Aiuto
-    m_Metadata:
-      m_Items: []
-  - m_Id: 430956567
-    m_Localized: La prima vittoria contro ogni boss vale 1 punto boss. Usa i punti
-      per sbloccare i mondi in ordine. Per accedere allo spazio, sconfiggi anche
-      il boss della fase 17.
     m_Metadata:
       m_Items: []
   - m_Id: 430956568
@@ -152,12 +142,8 @@ MonoBehaviour:
     m_Localized: "Danni abilit\xE0  \xD7{0}"
     m_Metadata:
       m_Items: []
-  - m_Id: 5382585352970244
-    m_Localized: "20 \xB7 Fai schiudere l\u2019uovo"
-    m_Metadata:
-      m_Items: []
   - m_Id: 11913256506482688
-    m_Localized: "Nessun effetto"
+    m_Localized: Nessun effetto
     m_Metadata:
       m_Items: []
   references:

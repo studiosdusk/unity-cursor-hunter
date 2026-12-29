@@ -115,64 +115,86 @@ namespace CursorHunter.Combat
                 _activeEffects[i].SetPaused(paused);
         }
 
-        // Two reusable mint starbursts, driven by the combat clock (also freezes
-        // on pause). Repeated teleports restart them without spawning objects.
+        // Reuse the scene renderers in pairs. A new jump must not erase a portal
+        // still playing at the previous target, even at ten attacks per second.
         private sealed class BlinkFlash
         {
-            private const float Lifetime = .23f;
-            private const int Spokes = 6;
-            internal const int SparkCount = Spokes * 2;
+            private const float Lifetime = .24f;
             private readonly Transform root;
-            private readonly SpriteRenderer[] sparks = new SpriteRenderer[SparkCount];
-            private readonly Vector3[] origins = new Vector3[2];
-            private float startedAt;
-            private float size;
-            private bool playing;
+            private readonly Sprite[] frames = new Sprite[12];
+            private readonly SpriteRenderer[] portals;
+            private readonly float[] startedAt;
+            private int nextPair;
 
-            internal BlinkFlash(Transform parent)
+            internal BlinkFlash(Transform parent, Texture2D sheet)
             {
                 root = parent;
-                for (int i = 0; i < sparks.Length; i++)
+                startedAt = new float[root.childCount / 2];
+                portals = new SpriteRenderer[startedAt.Length * 2];
+                for (int i = 0; i < portals.Length; i++)
+                    portals[i] = root.GetChild(i).GetComponent<SpriteRenderer>();
+                // Teleport_blue: three rows of a 4x4 sheet, starting at the top left.
+                // The ring lies close to the bottom of each cell, at ground level.
+                float cell = sheet.width / 4f;
+                for (int i = 0; i < frames.Length; i++)
                 {
-                    var spark = root.GetChild(i).GetComponent<SpriteRenderer>();
-                    spark.transform.localRotation = Quaternion.Euler(0f, 0f, i * 360f / Spokes);
-                    spark.sprite = TraitCircleBallSprites.Glow;
-                    sparks[i] = spark;
+                    var rect = new Rect(i % 4 * cell, (3 - i / 4) * cell, cell, cell);
+                    frames[i] = Sprite.Create(sheet, rect, new Vector2(.5f, .11f), cell, 0, SpriteMeshType.FullRect);
+                    frames[i].hideFlags = HideFlags.HideAndDontSave;
                 }
+                Hide();
             }
 
             internal void Play(Vector2 from, Vector2 to, float now, float scale)
             {
-                startedAt = now;
-                size = scale;
-                playing = true;
-                Vector2 lift = Vector2.up * (.55f * size);
-                origins[0] = root.InverseTransformPoint(from + lift);
-                origins[1] = root.InverseTransformPoint(to + lift);
-                Tick(now);
+                int slot = nextPair;
+                nextPair = (slot + 1) % startedAt.Length;
+                startedAt[slot] = now;
+                var departure = portals[slot * 2];
+                var arrival = portals[slot * 2 + 1];
+                departure.transform.position = from;
+                arrival.transform.position = to;
+                departure.transform.localScale = Vector3.one * (3.5f * scale);
+                arrival.transform.localScale = Vector3.one * (4.2f * scale);
                 root.gameObject.SetActive(true);
+                Tick(now);
             }
 
             internal void Tick(float now)
             {
-                if (!playing) return;
-                float t = (now - startedAt) / Lifetime;
-                if (t >= 1f) { Hide(); return; }
-                for (int i = 0; i < sparks.Length; i++)
+                if (!root.gameObject.activeSelf) return;
+                bool active = false;
+                for (int i = 0; i < startedAt.Length; i++)
                 {
-                    var spark = sparks[i];
-                    float length = (i < Spokes ? 1f - t : 1f - (1f - t) * (1f - t));
-                    spark.transform.localScale = new Vector3(.35f, 1.35f, 1f) * (size * (1f - .4f * t));
-                    spark.color = new Color(.49f, 1f, .94f, 1f - t);
-                    spark.transform.localPosition = origins[i < Spokes ? 0 : 1] +
-                        spark.transform.localRotation * Vector3.up * (size * (.33f + length));
+                    var departure = portals[i * 2];
+                    var arrival = portals[i * 2 + 1];
+                    float t = (now - startedAt[i]) / Lifetime;
+                    if (t >= 1f)
+                    {
+                        departure.enabled = arrival.enabled = false;
+                        continue;
+                    }
+                    active = true;
+                    departure.enabled = arrival.enabled = true;
+                    // A rising burst marks departure. The brighter landing ring
+                    // opens immediately, then contracts around the new target.
+                    departure.sprite = frames[3 + (int)(t * 8f)];
+                    arrival.sprite = frames[7 - (int)(t * 7f)];
+                    departure.color = new Color(.8f, 1f, 1f, .85f * (1f - t));
+                    arrival.color = new Color(1f, 1f, 1f, 1f - t * t);
                 }
+                if (!active) root.gameObject.SetActive(false);
             }
 
             internal void Hide()
             {
-                playing = false;
+                for (int i = 0; i < startedAt.Length; i++) startedAt[i] = float.NegativeInfinity;
                 root.gameObject.SetActive(false);
+            }
+
+            internal void Release()
+            {
+                foreach (Sprite frame in frames) Object.Destroy(frame);
             }
         }
 

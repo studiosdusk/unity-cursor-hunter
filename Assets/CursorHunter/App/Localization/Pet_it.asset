@@ -70,14 +70,6 @@ MonoBehaviour:
     m_Localized: Ogni {0} s
     m_Metadata:
       m_Items: []
-  - m_Id: 166715405
-    m_Localized: "Rompi l\u2019uovo sul campo"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 166715406
-    m_Localized: Completa tutte le ricerche normali
-    m_Metadata:
-      m_Items: []
   - m_Id: 166715407
     m_Localized: "Vedi ricerca dell\u2019uovo"
     m_Metadata:
@@ -103,8 +95,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 686907301289987
-    m_Localized: "Rompi l\u2019uovo nella prossima battaglia normale per far nascere
-      il draghetto."
+    m_Localized: "Nella prossima battaglia normale apparir\u00e0 un uovo di drago!"
     m_Metadata:
       m_Items: []
   - m_Id: 686907301289988
@@ -112,15 +103,67 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 686907301289989
-    m_Localized: Creato da
+    m_Localized: Sviluppo e pubblicazione
     m_Metadata:
       m_Items: []
   - m_Id: 686907301289990
-    m_Localized: Grazie per aver vissuto questa avventura con noi
+    m_Localized: Grazie per averci accompagnato
     m_Metadata:
       m_Items: []
   - m_Id: 686907301289991
     m_Localized: Uovo di drago
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341847407812608
+    m_Localized: Game design
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659904
+    m_Localized: Direzione
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659905
+    m_Localized: Programmazione
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659906
+    m_Localized: Grafica e interfaccia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659907
+    m_Localized: Musica ed effetti sonori
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659908
+    m_Localized: Test
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659909
+    m_Localized: Traduzione
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659910
+    m_Localized: Strumenti di sviluppo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659911
+    m_Localized: Personaggi, scenari e interfaccia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659912
+    m_Localized: Effetti visivi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659913
+    m_Localized: Risorse audio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659914
+    m_Localized: Caratteri
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5355819972419584
+    m_Localized: "\xA9 {0} {1}. Tutti i diritti riservati."
     m_Metadata:
       m_Items: []
   references:

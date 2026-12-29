@@ -19,7 +19,7 @@ MonoBehaviour:
     icon: {fileID: 21300000, guid: 58ecdefa4b1d13344a5d2d437e661188, type: 3}
     valueDisplay: 5
     authoredTitle: "갑옷병사 스폰 시간 단축 Ⅰ"
-    authoredDescription: "몬스터의 등장 간격이 짧아집니다."
+    authoredDescription: "갑옷병사가 더 자주 등장합니다."
   gameplay:
     kind: 6
     targetId: "monster.05"

@@ -34,10 +34,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795778
-    m_Localized: 'Defeat monsters carrying relics.
-
-      Relics take effect next
-      battle.'
+    m_Localized: "Defeat a monster carrying a relic to claim it.\n\nCollect relics to grow stronger!"
     m_Metadata:
       m_Items: []
   - m_Id: 254795779
@@ -58,10 +55,13 @@ MonoBehaviour:
   - m_Id: 254795782
     m_Localized: 'Level up to earn trait points.
 
-      Spend points to draw up to
-      3 cards.
+      Spend points to draw 3 cards
+      and choose 1.
 
-      Choose 1 to keep.'
+      You can reroll each card separately.
+
+      Draw Gold
+      and Diamond cards to grow stronger!'
     m_Metadata:
       m_Items: []
   - m_Id: 254795783
@@ -69,12 +69,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795784
-    m_Localized: 'Each new boss you defeat
+    m_Localized: 'Defeat bosses to earn boss points.
 
-      earns you 1 boss point.
+      Use them to unlock the
+      next world.
 
-      Spend
-      points to unlock worlds.'
+      Each world has its own effects.'
     m_Metadata:
       m_Items: []
   - m_Id: 7209773391929344
@@ -82,12 +82,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7209773404512256
-    m_Localized: 'Recruit pets in order with gems.
+    m_Localized: 'Use gems to recruit pets.
 
-      Use the arrows to choose
+      Find a companion to fight
 
-      who
-      fights by your side.'
+      by
+      your side.'
     m_Metadata:
       m_Items: []
   references:

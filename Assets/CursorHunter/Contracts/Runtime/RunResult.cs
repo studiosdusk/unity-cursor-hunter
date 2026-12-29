@@ -56,7 +56,8 @@ namespace CursorHunter.Contracts
             IReadOnlyList<string> relicAwards,
             long experienceEarned = 0L,
             PiggyBankPayout piggyBank = null,
-            int luckyDiceRoll = 0, bool luckyDiceSucceeded = false, float luckyDiceMultiplier = 1f)
+            int luckyDiceRoll = 0, bool luckyDiceSucceeded = false, float luckyDiceMultiplier = 1f,
+            bool relicCarrierSpawned = false)
         {
             if (!request.IsValid)
             {
@@ -121,6 +122,7 @@ namespace CursorHunter.Contracts
             RelicAwards = relicAwards == null
                 ? Array.Empty<string>()
                 : CopyRelicAwards(relicAwards);
+            RelicCarrierSpawned = relicCarrierSpawned || RelicAwards.Count > 0;
         }
 
         public RunId RunId { get; }
@@ -147,6 +149,8 @@ namespace CursorHunter.Contracts
         public PiggyBankPayout PiggyBank { get; }
         public long PiggyBankBonus(ResourceRewardSnapshot reward) => PiggyBank?.BonusFor(reward.CurrencyId) ?? 0L;
         public IReadOnlyList<ResourceRewardSnapshot> Rewards { get; }
+        /// <summary>Includes carriers that survived the field. Does not grant an award.</summary>
+        public bool RelicCarrierSpawned { get; }
         public IReadOnlyList<string> RelicAwards { get; }
 
         private static ResourceRewardSnapshot[] CopyRewards(
