@@ -1,29 +1,35 @@
+using UnityEngine;
+#if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
 using CursorHunter.Progression;
 using CursorHunter.Progression.ResearchPrototype;
 using TMPro;
-using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+#endif
 
 namespace CursorHunter.App
 {
+#if UNITY_EDITOR
     [Serializable]
     public sealed class CheatButtonBinding
     {
         [Tooltip("CheatTable의 ID와 일치해야 합니다.")] public string id;
         public Button button;
     }
+#endif
 
-    /// <summary>Always-active listener and action bindings for the scene-authored cheat menu.</summary>
+    /// <summary>Handles the scene-authored cheat menu only in Editor Play Mode.</summary>
     [DisallowMultipleComponent]
     public sealed class CheatMenuController : MonoBehaviour
     {
         [SerializeField] private GameObject cheatRoot;
+
+#if UNITY_EDITOR
         [SerializeField] private CheatTable table;
         [SerializeField] private List<CheatButtonBinding> buttonBindings = new List<CheatButtonBinding>();
         [SerializeField] private GameObject idleStatus, successStatus, failureStatus, maximumLevelStatus, noDiamondStatus;
@@ -218,5 +224,13 @@ namespace CursorHunter.App
             if (maximumLevelStatus != null) maximumLevelStatus.SetActive(maximumLevel);
             if (noDiamondStatus != null) noDiamondStatus.SetActive(noDiamond);
         }
+#else
+        private void Awake()
+        {
+            // Keep the menu closed even if a scene loses its EditorOnly tag.
+            if (cheatRoot != null) cheatRoot.SetActive(false);
+            enabled = false;
+        }
+#endif
     }
 }

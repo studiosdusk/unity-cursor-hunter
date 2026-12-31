@@ -50186,7 +50186,7 @@ GameObject:
   - component: {fileID: 924751546}
   m_Layer: 5
   m_Name: Cheat_Canvas
-  m_TagString: Untagged
+  m_TagString: EditorOnly
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -55295,7 +55295,7 @@ GameObject:
   - component: {fileID: 1006955489}
   m_Layer: 5
   m_Name: TestPanel
-  m_TagString: Untagged
+  m_TagString: EditorOnly
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0

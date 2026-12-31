@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -84,6 +85,18 @@ namespace CursorHunter.App.Tests
             for (int i = 0; i < keys.Length; i++)
                 if (previous[i] == null) PlayerPrefs.DeleteKey(keys[i]); else PlayerPrefs.SetString(keys[i], previous[i]);
             PlayerPrefs.Save();
+        }
+
+        [UnityTest]
+        public IEnumerator SpaceTogglesOnlyTheTestPanel()
+        {
+            var panel = root.transform.parent.Find("TestPanel").gameObject;
+            Assert.That(panel.activeSelf, Is.False);
+            yield return PressKey(UnityEngine.InputSystem.Key.Space);
+            Assert.That(panel.activeSelf, Is.True);
+            Assert.That(root.activeSelf, Is.False);
+            yield return PressKey(UnityEngine.InputSystem.Key.Space);
+            Assert.That(panel.activeSelf, Is.False);
         }
 
         [UnityTest]
@@ -718,9 +731,11 @@ namespace CursorHunter.App.Tests
             button.onClick.Invoke();
         }
 
-        private IEnumerator PressEquals()
+        private IEnumerator PressEquals() => PressKey(UnityEngine.InputSystem.Key.Equals);
+
+        private IEnumerator PressKey(UnityEngine.InputSystem.Key key)
         {
-            InputSystem.QueueStateEvent(keyboard, new KeyboardState(UnityEngine.InputSystem.Key.Equals));
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(key));
             yield return null;
             InputSystem.QueueStateEvent(keyboard, new KeyboardState());
             yield return null;
@@ -728,10 +743,8 @@ namespace CursorHunter.App.Tests
 
         private IEnumerator LoadMain()
         {
-#if UNITY_EDITOR
             scene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
                 "Assets/CursorHunter/App/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
-#endif
             yield return BindMain();
         }
 
@@ -750,3 +763,4 @@ namespace CursorHunter.App.Tests
             .SelectMany(obj => obj.GetComponentsInChildren<T>(true)).Single();
     }
 }
+#endif

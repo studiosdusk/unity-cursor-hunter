@@ -1,7 +1,6 @@
 using CursorHunter.Contracts;
 using CursorHunter.Combat;
 using CursorHunter.Progression;
-using System;
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
@@ -57,16 +56,6 @@ namespace CursorHunter.App
         private int _bagEffectPoints;
         private int _shownBagLevel;
         private bool _hoveringBag;
-#if UNITY_EDITOR
-        private AppUiRootController _editorUi;
-        private TextMeshProUGUI _editorPlaytimeText;
-        private double _editorPlaytimeElapsed;
-        private double _editorStageElapsed;
-        private int _editorObservedBossTier = -1;
-        private LocalizedTmpLabel _editorClockLabel;
-        private long _editorPlaytimeLastSecond = -1;
-        private bool _editorApplicationPaused;
-#endif
 
         private void OnEnable() => LocalizationCatalog.Changed += RefreshHudLanguage;
         private void OnDisable() => LocalizationCatalog.Changed -= RefreshHudLanguage;
@@ -81,166 +70,13 @@ namespace CursorHunter.App
                 DisplayResult(_pendingResult);
         }
 
-        private void Start()
-        {
-#if UNITY_EDITOR
-            _editorUi = GetComponent<AppUiRootController>();
-            _editorPlaytimeElapsed = 0d;
-            _editorStageElapsed = 0d;
-            _editorObservedBossTier = progressionController != null
-                ? progressionController.HighestBossStageCleared
-                : 0;
-#endif
-        }
-
-#if UNITY_EDITOR
-        private void OnApplicationPause(bool paused) => _editorApplicationPaused = paused;
-
-        private static bool IsEditorPlaytimePaused(
-            bool applicationPaused, bool applicationFocused, float timeScale, bool combatPaused) =>
-            applicationPaused || !applicationFocused || timeScale <= 0.001f || combatPaused;
-#endif
-
         private void Update()
         {
-#if UNITY_EDITOR
-            UpdateEditorPlaytimeClock();
-#endif
             if (_hoveringBag && _observedCombat != null) RefreshBagTooltip();
             if (!_waitingForCollection || gemstoneList != null && gemstoneList.IsFinishingCollection) return;
             _waitingForCollection = false;
             DisplayResult(_pendingResult);
         }
-
-#if UNITY_EDITOR
-        private void UpdateEditorPlaytimeClock()
-        {
-            // Start measuring play only once the player has left the title, including its settings overlay.
-            if (_editorUi != null && _editorUi.IsVisible(UiScreenId.Title))
-            {
-                if (_editorPlaytimeText != null) _editorPlaytimeText.transform.parent.gameObject.SetActive(false);
-                return;
-            }
-
-            if (_editorPlaytimeText == null)
-            {
-                if (canvas == null)
-                {
-                    canvas = GameObject.Find("UICanvas")?.GetComponent<Canvas>();
-                }
-                if (canvas == null)
-                {
-                    canvas = FindFirstObjectByType<Canvas>(FindObjectsInactive.Include);
-                }
-                if (canvas == null)
-                {
-                    return;
-                }
-
-                if (_runtimeFont == null)
-                {
-                    _runtimeFont = LocalizedTypography.GetDefaultUiFont() ?? LocalizedTypography.GetFont(uiFont);
-                }
-
-                GameObject clockObject = new GameObject(
-                    "EditorPlaytimeClock",
-                    typeof(RectTransform),
-                    typeof(Image));
-                clockObject.transform.SetParent(canvas.transform, false);
-                RectTransform clockRect = clockObject.GetComponent<RectTransform>();
-                // Keep this editor-only timer in the gutter above the menu, including on 4:3.
-                clockRect.anchorMin = new Vector2(.02f, .97f);
-                clockRect.anchorMax = new Vector2(.32f, 1f);
-                clockRect.offsetMin = clockRect.offsetMax = Vector2.zero;
-
-                Image clockBackground = clockObject.GetComponent<Image>();
-                clockBackground.color = new Color(0.025f, 0.06f, 0.11f, 0.82f);
-                clockBackground.raycastTarget = false;
-
-                Canvas foreground = clockObject.AddComponent<Canvas>();
-                foreground.overrideSorting = true;
-                foreground.sortingLayerID = canvas.sortingLayerID;
-                foreground.sortingOrder = canvas.sortingOrder + 30;
-
-                _editorPlaytimeText = CreateText(
-                    "Label",
-                    clockObject.transform,
-                    Vector2.zero,
-                    Vector2.one,
-                    new Vector2(0.5f, 0.5f),
-                    Vector2.zero,
-                    new Vector2(-16f, -8f),
-                    14,
-                    TextAnchor.MiddleCenter);
-                _editorPlaytimeText.color = new Color(0.84f, 0.91f, 1f, 1f);
-                _editorPlaytimeText.fontStyle = FontStyles.Bold;
-                _editorPlaytimeText.enableAutoSizing = true;
-                _editorPlaytimeText.fontSizeMin = 9f;
-                _editorPlaytimeText.fontSizeMax = 16f;
-                _editorPlaytimeText.textWrappingMode = TextWrappingModes.NoWrap;
-                // Change font and caption in one callback, even if another screen forces a canvas rebuild.
-                LocalizedTypography.ApplyKoreanTheme(_editorPlaytimeText);
-                _editorClockLabel = _editorPlaytimeText.gameObject.AddComponent<LocalizedTmpLabel>();
-                _editorPlaytimeLastSecond = -1;
-            }
-            else if (!_editorPlaytimeText.transform.parent.gameObject.activeSelf)
-                _editorPlaytimeText.transform.parent.gameObject.SetActive(true);
-
-            if (progressionController == null)
-            {
-                progressionController = FindFirstObjectByType<TraitScreenController>(
-                    FindObjectsInactive.Include);
-            }
-
-            int bossTier = progressionController != null
-                ? progressionController.HighestBossStageCleared
-                : 0;
-            if (_editorObservedBossTier < 0)
-            {
-                _editorObservedBossTier = bossTier;
-            }
-            else if (bossTier != _editorObservedBossTier)
-            {
-                _editorObservedBossTier = bossTier;
-                _editorPlaytimeLastSecond = -1;
-                _editorStageElapsed = 0d;
-            }
-
-            bool paused = IsEditorPlaytimePaused(
-                _editorApplicationPaused,
-                Application.isFocused,
-                Time.timeScale,
-                _observedCombat != null && _observedCombat.IsPaused);
-            if (!paused)
-            {
-                double delta = Math.Max(0d, Time.unscaledDeltaTime);
-                _editorPlaytimeElapsed += delta;
-                _editorStageElapsed += delta;
-            }
-
-            long elapsedSeconds = Math.Max(0L, (long)_editorPlaytimeElapsed);
-            if (elapsedSeconds == _editorPlaytimeLastSecond)
-            {
-                return;
-            }
-
-            _editorPlaytimeLastSecond = elapsedSeconds;
-            long hours = elapsedSeconds / 3600;
-            int minutes = (int)(elapsedSeconds / 60 % 60);
-            int seconds = (int)(elapsedSeconds % 60);
-            long stageSeconds = Math.Max(0L, (long)_editorStageElapsed);
-            int stageMinutes = (int)(stageSeconds / 60 % 60);
-            int stageRemainder = (int)(stageSeconds % 60);
-            int displayedBoss = Mathf.Clamp(bossTier + 1, 1, 20);
-            long stageHours = stageSeconds / 3600;
-            _editorClockLabel.BindFormat(
-                "ui.timer.total.and.stage",
-                "전체 {0}   보스 {1}단계 {2}",
-                $"{hours:00}:{minutes:00}:{seconds:00}",
-                displayedBoss,
-                $"{stageHours:00}:{stageMinutes:00}:{stageRemainder:00}");
-        }
-#endif
 
         public void SetTraitConnectionEnabled(bool enabled)
         {

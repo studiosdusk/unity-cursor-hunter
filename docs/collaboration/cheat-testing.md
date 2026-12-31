@@ -1,6 +1,8 @@
 # 테스트 치트 메뉴
 
-Main 실행 중 `=` 키를 눌러 `Cheat_Canvas`를 열거나 닫는다. 텍스트를 입력 중일 때는 단축키를 처리하지 않는다. 버튼, 한국어 문구와 실행 결과 표시는 모두 Main 씬에 미리 배치되어 있다. `Cheat_Canvas/CheatViewport/Group`의 Grid Layout을 사용하며 영역이 넘치면 세로 스크롤한다.
+Unity 에디터의 Main 플레이 모드에서 `=`로 `Cheat_Canvas`를, 스페이스바로 `TestPanel`을 열거나 닫는다. 텍스트를 입력 중일 때는 `=` 입력을 무시한다. 버튼, 한국어 문구와 실행 결과 표시는 모두 Main 씬에 미리 배치되어 있다. `Cheat_Canvas/CheatViewport/Group`의 Grid Layout을 사용하며 영역이 넘치면 세로 스크롤한다.
+
+두 패널의 루트에만 `EditorOnly` 태그를 유지한다. 공용 `UICanvas`와 `UIManager`는 플레이어에서도 필요하다. 단축키 처리와 패널 열기, 치트 실행 코드는 `UNITY_EDITOR`에서만 컴파일한다. Development Build를 포함한 모든 플레이어에서 두 패널을 제외하고 설정창의 스페이스바 선택은 유지한다.
 
 ## 치트 테이블 관리
 
