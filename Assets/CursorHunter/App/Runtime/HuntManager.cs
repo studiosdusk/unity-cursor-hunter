@@ -370,7 +370,9 @@ namespace CursorHunter.App
             RelicCombatModifiers relicModifiers = progressionSnapshot == null
                 ? default
                 : RelicCombatModifiers.From(progressionSnapshot.Relics);
-            bool eggEncounter = boss == null && connectTraitScreenToCombat && progressionController.HasFieldEgg;
+            // A pending egg cannot replace the ordinary field required between late raids.
+            bool eggEncounter = boss == null && connectTraitScreenToCombat &&
+                                !RequiresFieldBeforeBoss && progressionController.HasFieldEgg;
             float runDurationSeconds = eggEncounter ? 30f : GetRunDuration(
                 boss == null ? RunMode.NormalField : RunMode.Boss,
                 progressionSnapshot,
@@ -424,7 +426,7 @@ namespace CursorHunter.App
                 shareMonsterCapacity: world != null && world.sharedMonsterAliveLimit > 0,
                 isDragonEggRun: eggEncounter,
                 guaranteeUnownedRelic: boss == null && !eggEncounter && connectTraitScreenToCombat &&
-                    progressionController.IsThirdFieldRun,
+                    progressionController.ShouldGuaranteeIntroRelic,
                 bossRewardsClaimed: claimed,
                 relicDropMultiplier: connectTraitScreenToCombat ? progressionController.RelicDropMultiplier : 1f);
 
@@ -439,7 +441,7 @@ namespace CursorHunter.App
                 }
             }
             if (!TryCaptureCompanion(connectTraitScreenToCombat ? progressionController.EquippedPet : null,
-                out var pet, out var petVisual)) return;
+                boss == null && !eggEncounter, out var pet, out var petVisual)) return;
             if (worldArea != null)
             {
                 combatRunController.SetBattlefield(worldArea);
@@ -781,11 +783,21 @@ namespace CursorHunter.App
             RefreshRetireButton();
             var discoveries = SettleRunRewards(result);
             _lastBossSucceeded = result.BossDefeated;
-            if (result.BossDefeated
+            if (result.SettlementPolicy == RunSettlementPolicy.Eligible
 #if UNITY_EDITOR
                 && !IsBalanceResult(result)
 #endif
-                ) _sessionHighestBossStage = Math.Max(_sessionHighestBossStage, result.BossStage);
+                )
+            {
+                if (result.BossDefeated && result.BossStage > _sessionHighestBossStage)
+                {
+                    _sessionHighestBossStage = result.BossStage;
+                    _sessionRequiresFieldBeforeBoss = BossDefinition.RequiresFieldAfterClear(result.BossStage);
+                }
+                else if (result.Mode == RunMode.NormalField && !result.IsDragonEggRun &&
+                         result.EndReason == RunEndReason.TimeExpired)
+                    _sessionRequiresFieldBeforeBoss = false;
+            }
             bossHealth?.Hide();
 
             if (cursorController != null)

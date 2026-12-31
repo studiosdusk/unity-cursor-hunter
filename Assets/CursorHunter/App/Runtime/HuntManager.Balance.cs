@@ -326,7 +326,7 @@ namespace CursorHunter.App
                 enabled.Add(monsterDefinition.MonsterId);
 
             if (!TryCaptureCompanion(player != null ? progressionController.EquippedPet : null,
-                out var pet, out var petVisual)) return;
+                boss == null, out var pet, out var petVisual)) return;
             WorldStageDefinition world = player != null ? progressionController.SelectedWorldStage : null;
             if (!TryGetBossRewards(boss, player, world, out var clearRewards)) return;
             float testDuration = boss != null ? BossDefinition.DurationSeconds : player != null

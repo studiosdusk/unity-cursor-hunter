@@ -140,13 +140,25 @@ namespace CursorHunter.Progression
             if (result.PiggyBank != null && !TraitCards.OwnedIds.Contains(result.PiggyBank.Trait.CardId))
                 return false;
             int previousCount = _completedIntroFields;
-            if (result.Mode == RunMode.NormalField && result.EndReason == RunEndReason.TimeExpired && previousCount < 3)
-                _completedIntroFields++;
+            bool previousAppearance = _introRelicAppeared;
+            bool previousRequirement = _requiresFieldBeforeBoss;
+            if (result.Mode == RunMode.NormalField && result.EndReason == RunEndReason.TimeExpired)
+            {
+                if (previousCount < 2 && result.RelicCarrierSpawned) _introRelicAppeared = true;
+                if (previousCount < 3) _completedIntroFields++;
+                _requiresFieldBeforeBoss = false;
+            }
             _settledBossRunIds.Add(result.RunId.Value);
             if (GrantRunRewards(result.Rewards, result.RelicAwards, result.ExperienceEarned,
-                    result.Mode == RunMode.Boss, discoveries)) return true;
+                    result.Mode == RunMode.Boss, discoveries))
+            {
+                if (previousRequirement != _requiresFieldBeforeBoss) BossProgressChanged?.Invoke();
+                return true;
+            }
             _settledBossRunIds.Remove(result.RunId.Value);
             _completedIntroFields = previousCount;
+            _introRelicAppeared = previousAppearance;
+            _requiresFieldBeforeBoss = previousRequirement;
             return false;
         }
     }

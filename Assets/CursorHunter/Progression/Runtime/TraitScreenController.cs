@@ -695,8 +695,8 @@ namespace CursorHunter.Progression
         private void OnEnable()
         {
             if (IsProfileLoadBlocked) return;
-            LocalizationCatalog.Changed -= RefreshLocalizedContent;
-            LocalizationCatalog.Changed += RefreshLocalizedContent;
+            LocalizationCatalog.AfterLanguageChanged -= RefreshLocalizedContent;
+            LocalizationCatalog.AfterLanguageChanged += RefreshLocalizedContent;
             if (!_isBuilt)
             {
                 BuildUi();
@@ -723,7 +723,7 @@ namespace CursorHunter.Progression
 
         private void OnDisable()
         {
-            LocalizationCatalog.Changed -= RefreshLocalizedContent;
+            LocalizationCatalog.AfterLanguageChanged -= RefreshLocalizedContent;
             if (_fitGraphRoutine != null)
             {
                 StopCoroutine(_fitGraphRoutine);
@@ -1090,8 +1090,12 @@ namespace CursorHunter.Progression
         }
 
         private int _highestBossStageCleared;
+        private bool _requiresFieldBeforeBoss;
+        public bool RequiresFieldBeforeBoss { get { EnsureProgressionState(); return _requiresFieldBeforeBoss; } }
         private int _highestBossRewarded;
         private int _completedIntroFields;
+        private bool _introRelicAppeared;
+        public bool ShouldGuaranteeIntroRelic => IsThirdFieldRun && !_introRelicAppeared;
         public bool IsThirdFieldRun { get { EnsureProgressionState(); return _completedIntroFields == 2; } }
         private long _bossPoints;
         public long BossPoints { get { EnsureProgressionState(); return _bossPoints; } }
@@ -1114,13 +1118,16 @@ namespace CursorHunter.Progression
         {
             EnsureProgressionState();
             int previousStage = _highestBossStageCleared;
+            bool previousRequirement = _requiresFieldBeforeBoss;
             _highestBossStageCleared = 0;
+            _requiresFieldBeforeBoss = false;
             if (SaveProgressionState())
             {
                 if (previousStage != 0) BossProgressChanged?.Invoke();
                 return true;
             }
             _highestBossStageCleared = previousStage;
+            _requiresFieldBeforeBoss = previousRequirement;
             return false;
         }
 
@@ -1134,11 +1141,13 @@ namespace CursorHunter.Progression
                 !result.RunId.IsValid || result.BossStage < 1 || result.BossStage > 20 ||
                 result.Mode != RunMode.Boss) return false;
             if (_settledBossRunIds.Contains(result.RunId.Value)) return true;
-            if (result.BossStage != _highestBossStageCleared + 1 || _bossPoints == long.MaxValue) return false;
+            if (_requiresFieldBeforeBoss || result.BossStage != _highestBossStageCleared + 1 ||
+                _bossPoints == long.MaxValue) return false;
             int previousStage = _highestBossStageCleared;
             int previousTier = unlockedBossTier;
             int previousRewarded = _highestBossRewarded;
             _highestBossStageCleared = Math.Max(previousStage, result.BossStage);
+            _requiresFieldBeforeBoss = BossDefinition.RequiresFieldAfterClear(result.BossStage);
             _highestBossRewarded = Math.Max(_highestBossRewarded, result.BossStage);
             // A development-only boss reset preserves claimed medals.
             bool firstClear = result.BossStage > previousRewarded;
@@ -1153,6 +1162,7 @@ namespace CursorHunter.Progression
                 return true;
             }
             _highestBossStageCleared = previousStage;
+            _requiresFieldBeforeBoss = false;
             _highestBossRewarded = previousRewarded;
             if (firstClear) _bossPoints--;
             unlockedBossTier = previousTier;
@@ -1529,7 +1539,9 @@ namespace CursorHunter.Progression
             _experiencePoints = 0L;
             _bossPoints = 0;
             _highestBossRewarded = 0;
+            _requiresFieldBeforeBoss = false;
             _completedIntroFields = 0;
+            _introRelicAppeared = false;
             _newTraitCardData = new TraitCardProgressData();
             _newTraitCards = null;
             _selectedFieldTier = 1;
@@ -1590,9 +1602,11 @@ namespace CursorHunter.Progression
                 foreach (string id in data.ownedTraitCardIds)
                     if (!string.IsNullOrWhiteSpace(id)) _ownedTalentIds.Add(id);
             _highestBossStageCleared = data.highestBossStageCleared;
+            _requiresFieldBeforeBoss = data.requiresFieldBeforeBoss;
             _bossPoints = data.bossPoints;
             _highestBossRewarded = data.highestBossRewarded;
             _completedIntroFields = data.completedIntroFields;
+            _introRelicAppeared = data.introRelicAppeared;
             _settledBossRunIds.Clear();
             foreach (string id in data.settledBossRunIds) _settledBossRunIds.Add(id);
             EnsureGemstoneBalanceCapacity();
@@ -1787,7 +1801,9 @@ namespace CursorHunter.Progression
             var snapshot = new TraitProgressionStore.SaveData();
             snapshot.bossPoints = _bossPoints;
             snapshot.highestBossRewarded = _highestBossRewarded;
+            snapshot.requiresFieldBeforeBoss = _requiresFieldBeforeBoss;
             snapshot.completedIntroFields = _completedIntroFields;
+            snapshot.introRelicAppeared = _introRelicAppeared;
             snapshot.ownedPets = new List<string>(ownedPets);
             snapshot.equippedPet = equippedPetId;
             snapshot.eggResearched = eggResearched;
@@ -3958,6 +3974,11 @@ namespace CursorHunter.Progression
                 _gemstonePanel.anchoredPosition.y - _gemstonePanel.sizeDelta.y - 12f);
         }
 
+        private string DisplayCursorRange(GameInformation information) =>
+            useNewResearchSystem && researchMap != null
+                ? researchMap.CursorRangeLevel.ToString(CultureInfo.InvariantCulture)
+                : FormatCompactNumber(information.stats.attackRadiusWorldUnits);
+
         private void RefreshCombatStatsPanel()
         {
             if (_combatStatValues.Count < 6 || _document == null)
@@ -3967,8 +3988,7 @@ namespace CursorHunter.Progression
 
             GameInformation information = CreateGameInformation();
             _combatStatValues[0].text = CompactAmount.Format((long)information.stats.attackPower);
-            _combatStatValues[1].text = FormatCompactNumber(
-                information.stats.attackRadiusWorldUnits);
+            _combatStatValues[1].text = DisplayCursorRange(information);
             _combatStatValues[2].text = FormatCompactNumber(
                 information.stats.attackCooldownSeconds) + "초";
             _combatStatValues[3].text = FormatCompactNumber(
@@ -6344,7 +6364,7 @@ namespace CursorHunter.Progression
                         new Vector2(0.10f, 0.29f), new Vector2(0.90f, 0.29f),
                         Vector2.zero, new Vector2(0f, Mathf.Clamp(cardHeight * 0.18f, 32f, 48f)), new Vector2(0.5f, 0.5f)),
                     unlocked ? descriptions[index]
-                        : (tier * 5).ToString(CultureInfo.InvariantCulture) + "레벨에 열립니다.",
+                        : string.Empty,
                     cardWidth < 210f ? 12 : 14, TextAnchor.MiddleCenter, mutedInkColor, false);
 
                 CreateText(CreateRect("FieldBonuses", card,
@@ -9803,14 +9823,9 @@ namespace CursorHunter.Progression
             NodePurchaseState state = GetNodePurchaseState(node);
             TraitTab tab = GetNodeTab(node);
             bool purchased = state == NodePurchaseState.Purchased;
-            bool concealed = false;
             bool finalUpgrade = IsFinalUpgradeNode(node);
             string actionKind = GetTooltipActionKind(node);
-            if (concealed)
-            {
-                SetLocalizedText(_tooltipType, "잠긴 항목");
-            }
-            else if (finalUpgrade)
+            if (finalUpgrade)
             {
                 SetLocalizedFormat(
                     _tooltipType,
@@ -9822,21 +9837,15 @@ namespace CursorHunter.Progression
             {
                 SetLocalizedText(_tooltipType, actionKind);
             }
-            _tooltipType.color = concealed
-                ? new Color(0.88f, 0.89f, 0.94f, 1f)
-                : finalUpgrade
-                    ? new Color(1f, 0.78f, 0.28f, 1f)
-                    : GetCategoryAccent(tab);
-            SetLocalizedText(_tooltipTitle, concealed ? "???" : GetLocalizedNodeTitle(node));
-            _tooltipTitle.color = concealed
-                ? new Color(0.88f, 0.89f, 0.94f, 1f)
-                : GetNodeFrameColor(node, tab);
-            SetLocalizedText(_tooltipDescription, concealed
-                ? "잠긴 연구입니다.\n해금 조건을 충족하면 상세 정보가 공개됩니다."
-                : BuildNodeDescription(node));
+            _tooltipType.color = finalUpgrade
+                ? new Color(1f, 0.78f, 0.28f, 1f)
+                : GetCategoryAccent(tab);
+            SetLocalizedText(_tooltipTitle, GetLocalizedNodeTitle(node));
+            _tooltipTitle.color = GetNodeFrameColor(node, tab);
+            SetLocalizedText(_tooltipDescription, BuildNodeDescription(node));
 
             List<TraitGemstoneCost> requirements = GetNodeCostRequirements(node);
-            bool showCostGrid = !concealed && !node.AcquisitionOnly && requirements.Count > 1 && !testModeFreeUpgrades;
+            bool showCostGrid = !node.AcquisitionOnly && requirements.Count > 1 && !testModeFreeUpgrades;
             _tooltipCost.gameObject.SetActive(!showCostGrid);
             for (int i = 0; i < _tooltipCostIcons.Length; i++)
             {
@@ -9854,7 +9863,7 @@ namespace CursorHunter.Progression
                 _tooltipCostAmounts[i].color = owned >= requirement.Amount ? inkColor : new Color(1f, 0.56f, 0.50f);
             }
             Sprite currencySprite = null;
-            if (!concealed && !node.AcquisitionOnly && requirements.Count == 1)
+            if (!node.AcquisitionOnly && requirements.Count == 1)
                 currencySprite = GetGemstoneIcon(
                     GetGemstoneIndexById(requirements[0].GemstoneId));
             if (_tooltipCurrencyIcon != null)
@@ -9870,14 +9879,7 @@ namespace CursorHunter.Progression
                 costRect.offsetMin = costOffsetMin;
             }
 
-            if (concealed)
-            {
-                SetLocalizedText(_tooltipCost, "비용 · 해금 후 공개");
-            }
-            else
-            {
-                SetLocalizedText(_tooltipCost, GetNodeCostText(node));
-            }
+            SetLocalizedText(_tooltipCost, GetNodeCostText(node));
 
             bool canBuy = state == NodePurchaseState.Available && !node.AcquisitionOnly;
             bool showAction = canBuy || state == NodePurchaseState.Unaffordable;
@@ -9950,7 +9952,7 @@ namespace CursorHunter.Progression
 
             if (state == NodePurchaseState.Locked)
             {
-                return "선행 조건 필요";
+                return LocalizationCatalog.Get("ui.status.locked", "잠김");
             }
 
             if (IsRootEntityNode(node.Id, "skill."))
@@ -10350,17 +10352,10 @@ namespace CursorHunter.Progression
                         : new Color(0.13f, 0.085f, 0.20f, 0.97f);
                 _selectedHeaderBackground.color = categoryTint;
             }
-            bool concealed = false;
-            SetLocalizedText(_selectedTitle, concealed ? "???" : GetLocalizedNodeTitle(node));
-            _selectedTitle.color = concealed
-                ? new Color(0.88f, 0.89f, 0.94f, 1f)
-                : GetNodeFrameColor(node, selectedTab);
-            SetLocalizedText(_selectedDescription, concealed
-                ? "잠긴 연구입니다. 해금 후 효과를 확인할 수 있습니다."
-                : BuildNodeDescription(node));
-            SetLocalizedText(
-                _selectedCost,
-                concealed ? "해금 조건을 먼저 충족하세요" : GetNodeCostText(node));
+            SetLocalizedText(_selectedTitle, GetLocalizedNodeTitle(node));
+            _selectedTitle.color = GetNodeFrameColor(node, selectedTab);
+            SetLocalizedText(_selectedDescription, BuildNodeDescription(node));
+            SetLocalizedText(_selectedCost, GetNodeCostText(node));
             SetLocalizedText(_selectedRequirement, GetNodeRequirementText(node));
 
             bool purchased = IsPurchased(node);
@@ -10405,7 +10400,7 @@ namespace CursorHunter.Progression
             }
             else if (lockedByPrerequisite)
             {
-                SetLocalizedText(_statusMessage, "선행 특성을 먼저 해금하세요");
+                SetLocalizedText(_statusMessage, LocalizationCatalog.Get("ui.status.locked", "잠김"));
             }
             else if (node.AcquisitionOnly)
             {
@@ -10687,7 +10682,7 @@ namespace CursorHunter.Progression
             if (_summaryValues.Count >= 5)
             {
                 _summaryValues[0].text = info.stats.attackPower.ToString();
-                _summaryValues[1].text = info.stats.attackRadiusWorldUnits.ToString("0.##");
+                _summaryValues[1].text = DisplayCursorRange(info);
                 _summaryValues[2].text = info.stats.attackCooldownSeconds.ToString("0.##") + "s";
                 _summaryValues[3].text = info.stats.criticalChancePercent.ToString("0.#") + "%";
                 _summaryValues[4].text = info.stats.bossDamageMultiplier.ToString("0.##") + "×";
@@ -10881,21 +10876,9 @@ namespace CursorHunter.Progression
 
         private string GetNodeRequirementText(TraitNodeDefinition node)
         {
-            if (node == null)
+            if (node == null || !IsPrerequisiteMet(node))
             {
                 return string.Empty;
-            }
-
-            if (!IsPrerequisiteMet(node))
-            {
-                TraitNodeDefinition prerequisite = FindNode(node.PrerequisiteNodeId);
-                string title = prerequisite == null
-                    ? node.PrerequisiteNodeId
-                    : GetLocalizedNodeTitle(prerequisite);
-                return LocalizationCatalog.Format(
-                    "ui.requirement.prerequisite",
-                    "먼저 {0} 해금 필요",
-                    title);
             }
 
             if (node.AcquisitionOnly)
@@ -10926,9 +10909,7 @@ namespace CursorHunter.Progression
 
             if (string.Equals(id, ResearchCoreNodeId, StringComparison.Ordinal))
             {
-                return LocalizationCatalog.Get(
-                    "ui.node.description.research.core",
-                    "가운데 시작점을 배우면 네 방향의 첫 연구가 나타납니다. 다음 연구는 선행 연구와 재화로 선택할 수 있습니다.");
+                return string.Empty;
             }
 
             if (id.StartsWith("stat.", StringComparison.Ordinal))

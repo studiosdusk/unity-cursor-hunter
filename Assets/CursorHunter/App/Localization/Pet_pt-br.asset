@@ -70,14 +70,6 @@ MonoBehaviour:
     m_Localized: A cada {0} s
     m_Metadata:
       m_Items: []
-  - m_Id: 166715405
-    m_Localized: Quebre o ovo no campo
-    m_Metadata:
-      m_Items: []
-  - m_Id: 166715406
-    m_Localized: Conclua todas as pesquisas normais
-    m_Metadata:
-      m_Items: []
   - m_Id: 166715407
     m_Localized: Ver pesquisa do ovo
     m_Metadata:
@@ -103,8 +95,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 686907301289987
-    m_Localized: "Quebre o ovo na pr\xF3xima batalha normal para o drag\xE3o beb\xEA
-      nascer."
+    m_Localized: "Um ovo de drag\u00e3o aparecer\u00e1 na pr\u00f3xima batalha normal!"
     m_Metadata:
       m_Items: []
   - m_Id: 686907301289988
@@ -112,15 +103,67 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 686907301289989
-    m_Localized: Criado por
+    m_Localized: "Desenvolvimento e publica\xE7\xE3o"
     m_Metadata:
       m_Items: []
   - m_Id: 686907301289990
-    m_Localized: Agradecemos por se aventurar conosco
+    m_Localized: Obrigado por nos acompanhar
     m_Metadata:
       m_Items: []
   - m_Id: 686907301289991
     m_Localized: "Ovo de drag\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341847407812608
+    m_Localized: Design de jogo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659904
+    m_Localized: "Dire\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659905
+    m_Localized: "Programa\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659906
+    m_Localized: Arte e interface
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659907
+    m_Localized: "M\xFAsica e efeitos sonoros"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659908
+    m_Localized: Testes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659909
+    m_Localized: "Tradu\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659910
+    m_Localized: Ferramentas de desenvolvimento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659911
+    m_Localized: "Personagens, cen\xE1rios e interface"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659912
+    m_Localized: Efeitos visuais
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659913
+    m_Localized: "Recursos de \xE1udio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5341856945659914
+    m_Localized: Fontes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5355819972419584
+    m_Localized: "\xA9 {0} {1}. Todos os direitos reservados."
     m_Metadata:
       m_Items: []
   references:

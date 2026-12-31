@@ -285,13 +285,14 @@ namespace CursorHunter.App
                     connected ? "강화하기" : "로비로");
             }
             TMP_Text retryLabel = retryButton.GetComponentInChildren<TMP_Text>(true);
+            bool nextBoss = BossDefinition.CanChainNextStage(result.BossStage);
             string retryFallback = boss && result.BossDefeated
-                ? result.BossStage < 20 ? "다음 단계 도전" : "일반 전투"
+                ? nextBoss ? "다음 단계 도전" : "일반 전투"
                 : retired && boss ? "같은 단계 재도전" : "다시 도전";
             SetLocalizedText(
                 retryLabel,
                 boss && result.BossDefeated
-                    ? result.BossStage < 20 ? "ui.result.action.boss.next" : "ui.result.action.boss.field"
+                    ? nextBoss ? "ui.result.action.boss.next" : "ui.result.action.boss.field"
                     : retired && boss ? "ui.result.action.boss.retry" : "ui.result.action.retry",
                 retryFallback);
             // The skip buttons cover the backdrop/result panel, not dedicated labels.

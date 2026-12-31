@@ -36,12 +36,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795778
-    m_Localized: 'Sconfiggi i mostri con le reliquie.
-
-      Le reliquie si attivano
-
-      dalla
-      prossima battaglia.'
+    m_Localized: "Sconfiggi un mostro per ottenere la reliquia che porta.\n\nRaccogli le reliquie per diventare pi\u00F9 forte!"
     m_Metadata:
       m_Items: []
   - m_Id: 254795779
@@ -58,12 +53,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795782
-    m_Localized: 'Sali di livello e ottieni punti talento.
-
-      Usali per pescare
-      fino a 3 carte
-
-      e sceglierne 1.'
+    m_Localized: "Guadagni punti talento a ogni nuovo livello.\nUsali per pescare
+      3 carte e sceglierne 1.\nPuoi cambiare ogni carta singolarmente.\nDiventa pi\xF9
+      forte con le carte oro e diamante!"
     m_Metadata:
       m_Items: []
   - m_Id: 254795783
@@ -71,12 +63,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795784
-    m_Localized: 'La prima vittoria su ogni boss
+    m_Localized: 'Sconfiggi i boss per ottenere punti boss.
 
-      vale 1 punto boss.
+      Usali per sbloccare
+      il mondo successivo.
 
-      Usa
-      i punti per sbloccare i mondi.'
+      Ogni mondo ha effetti diversi.'
     m_Metadata:
       m_Items: []
   - m_Id: 7209773391929344
@@ -84,8 +76,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7209773404512256
-    m_Localized: "Recluta compagni con le gemme.\nUsa le frecce per scegliere\nchi
-      combatter\xE0 al tuo fianco."
+    m_Localized: 'Recluta compagni con le gemme.
+
+      Trova un alleato che combatta
+
+      al
+      tuo fianco.'
     m_Metadata:
       m_Items: []
   references:

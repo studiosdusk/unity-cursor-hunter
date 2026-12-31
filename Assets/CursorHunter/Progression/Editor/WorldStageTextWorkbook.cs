@@ -72,7 +72,7 @@ namespace CursorHunter.Progression.Editor
                 Require(stage.textKey + ".description");
             }
             foreach (var key in new[] { "title", "locked_title", "insufficient_points", "no_effect",
-                "hunt", "boss", "home", "help", "instructions", "save_failed", "dragon_required" })
+                "hunt", "boss", "home", "help", "save_failed" })
                 Require("stage.ui." + key);
             foreach (var key in new[] { "selected", "points", "monster_xp", "monster_production",
                 "gemstones", "monster_hp", "pet_damage", "skill_damage", "raid_stage" })

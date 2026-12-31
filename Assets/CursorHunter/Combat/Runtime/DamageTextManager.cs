@@ -44,6 +44,8 @@ namespace CursorHunter.Combat
             public ICombatTarget Target;
             public Vector3 Origin;
             public MotionVariant Motion;
+            public CombatDamageSource Source;
+            public long SingleHitDamage;
             public long Damage;
             public long Order;
             public float Age;
@@ -134,12 +136,18 @@ namespace CursorHunter.Combat
             if (_runId != hit.RunId) ResetPresentation();
 
             // Bounded scan (default 256); no growing dictionary retaining dead targets.
+            int concurrentNumbers = 0;
             for (int i = activeCount - 1; i >= 0; i--)
             {
                 Slot existing = _slots[_active[i]];
-                if (mergeWindowSeconds > 0f && ReferenceEquals(existing.Target, hit.Target) &&
+                if (mergeWindowSeconds <= 0f || existing.Age > mergeWindowSeconds ||
+                    !ReferenceEquals(existing.Target, hit.Target)) continue;
+                concurrentNumbers++;
+                // Pet, trait and auto-skill hits share the Skill channel. Don't add a different
+                // damage amount to the number that just appeared over the same monster.
+                if (existing.Source == hit.Source &&
+                    (hit.Source != CombatDamageSource.Skill || existing.SingleHitDamage == hit.DisplayDamage) &&
                     existing.Critical == hit.IsCritical && existing.Scale == hit.DamageTextScale &&
-                    existing.Age <= mergeWindowSeconds &&
                     long.MaxValue - existing.Damage >= hit.DisplayDamage)
                 {
                     existing.Damage += hit.DisplayDamage;
@@ -169,8 +177,16 @@ namespace CursorHunter.Combat
             slot.Target = hit.Target;
             slot.Origin = hit.WorldPosition + spawnOffset * (combatRunController.Battlefield != null
                 ? combatRunController.Battlefield.SkillScale : 1f);
+            if (concurrentNumbers > 0)
+            {
+                float lineHeight = 0.68f * (combatRunController.Battlefield != null
+                    ? combatRunController.Battlefield.DamageTextScale : 1f);
+                slot.Origin += Vector3.up * (Mathf.Min(3, concurrentNumbers) * lineHeight);
+            }
             slot.Critical = hit.IsCritical;
             slot.Scale = hit.DamageTextScale;
+            slot.Source = hit.Source;
+            slot.SingleHitDamage = hit.DisplayDamage;
             slot.Damage = hit.DisplayDamage;
             slot.Age = 0f;
             slot.Order = _spawnSequence++;

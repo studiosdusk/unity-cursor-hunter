@@ -56,7 +56,7 @@ namespace CursorHunter.Combat
         public ICombatTarget Target { get; }
         /// <summary>Health actually removed, capped by the target's remaining health.</summary>
         public long EffectiveDamage { get; }
-        /// <summary>Damage after mitigation, before the remaining-health cap.</summary>
+        /// <summary>Damage after mitigation, before the remaining-health cap. Executions show HP removed.</summary>
         public long DisplayDamage { get; }
         public bool IsCritical { get; }
         /// <summary>Extra size of this hit's damage number; 1 for ordinary hits.</summary>

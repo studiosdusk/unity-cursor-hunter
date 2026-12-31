@@ -47,7 +47,7 @@ namespace CursorHunter.Contracts
         public bool IsValid =>
             !string.IsNullOrWhiteSpace(PetId) &&
             Damage > 0 && TargetCount > 0 &&
-            IsFinite(AttackInterval) && AttackInterval >= .4f &&
+            IsFinite(AttackInterval) && AttackInterval >= (Teleports ? .1f : .4f) &&
             IsFinite(MoveSpeed) && MoveSpeed > 0f &&
             IsFinite(AttackRange) && AttackRange > 0f &&
             IsFinite(DetectionRadius) && DetectionRadius > 0f &&

@@ -45,6 +45,7 @@ namespace CursorHunter.Combat
         [SerializeField] private CompanionModel[] companionModels;
         [SerializeField] private Transform impactPool;
         [SerializeField] private Transform blinkRoot;
+        [SerializeField] private Texture2D blinkSheet;
 
         [Header("Spawn area (viewport)")]
         [SerializeField] private Vector2 spawnViewportMin = new Vector2(0.08f, 0.15f);
@@ -145,7 +146,7 @@ namespace CursorHunter.Combat
         {
             GameObject model = FindCompanionModel(visualPrefab);
             return pet.IsValid && petRoot != null && impactPool != null && impactPool.childCount > 0 &&
-                (!pet.Teleports || blinkRoot != null && blinkRoot.childCount == BlinkFlash.SparkCount) &&
+                (!pet.Teleports || blinkRoot != null && blinkSheet != null && blinkRoot.childCount >= 2) &&
                 model != null && model.transform.parent == petRoot &&
                 model.TryGetComponent<SkeletonAnimation>(out var animation) && animation.enabled &&
                 model.TryGetComponent<SkeletonRenderer>(out var renderer) && renderer.SkeletonDataAsset != null;
@@ -167,7 +168,7 @@ namespace CursorHunter.Combat
             impactDelaySeconds = pet.ImpactDelay;
             attackAnimationSeconds = pet.AttackDuration;
             _teleports = pet.Teleports;
-            if (_teleports) _blink ??= new BlinkFlash(blinkRoot);
+            if (_teleports) _blink ??= new BlinkFlash(blinkRoot, blinkSheet);
             InitializeRun(combat, run, seed);
             return true;
         }
@@ -457,5 +458,6 @@ namespace CursorHunter.Combat
         }
 
         private void OnDisable() => StopSkill();
+        private void OnDestroy() => _blink?.Release();
     }
 }

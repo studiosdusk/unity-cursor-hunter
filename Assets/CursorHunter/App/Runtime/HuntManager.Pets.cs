@@ -9,13 +9,13 @@ namespace CursorHunter.App
     {
         [SerializeField] private PetSkillController companion;
 
-        private bool TryCaptureCompanion(PetDefinition definition, out PetCombatSnapshot pet, out GameObject visual)
+        private bool TryCaptureCompanion(PetDefinition definition, bool normalField, out PetCombatSnapshot pet, out GameObject visual)
         {
             pet = default;
             visual = null;
             if (definition == null) return true;
 
-            pet = definition.CreateCombatSnapshot();
+            pet = definition.CreateCombatSnapshot(normalField);
             visual = definition.combatVisualPrefab;
             if (companion != null && companion.CanStartCompanion(pet, visual)) return true;
 

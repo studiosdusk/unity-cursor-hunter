@@ -36,7 +36,7 @@ namespace CursorHunter.App
         private Tween tooltipSway;
         private const float HoverResumeDelay = .08f;
         private float resumeHoverAt, lastContentX;
-        private bool restoreHover;
+        private bool restoreHover, centerOnOpen;
         internal bool DeferMouseHover()
         {
             // At a clamped end inertia may block pointer-enter without changing the content position.
@@ -55,7 +55,7 @@ namespace CursorHunter.App
         {
             back.onClick.AddListener(() => menu.LeaveWorld());
             home.onClick.AddListener(() => menu.ShowResearch());
-            help.onClick.AddListener(() => ShowMessage(messageKey == "instructions" ? null : "instructions"));
+            help.onClick.AddListener(() => menu.ShowContentsInfo());
             // Only the badge in the world wallet handles hover, not other CurrencyList instances.
             var badge = points.transform.parent.Find("Icon").GetComponent<Image>();
             badge.raycastTarget = true;
@@ -97,7 +97,14 @@ namespace CursorHunter.App
             LocalizationCatalog.Changed += ChangeLanguage;
             LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
             ChangeLanguage();
-            Canvas.ForceUpdateCanvases();
+            // ScrollRect's position setter forces a canvas rebuild. Wait until every
+            // child has applied the current locale's font in OnEnable.
+            centerOnOpen = true;
+        }
+
+        private void CenterSelectedStage()
+        {
+            LayoutRebuilder.ForceRebuildLayoutImmediate(scroll.content);
             var current = cards.Find(c => c.Stage == progression.SelectedWorldStage);
             if (current != null && scroll.content.rect.width > scroll.viewport.rect.width)
             {
@@ -200,8 +207,8 @@ namespace CursorHunter.App
         private void RefreshPurchase(WorldStageCard card)
         {
             var stage = card.Stage;
-            string notice = !progression.IsStageUnlocked(stage.prerequisite) ? Ui("prerequisite_required")
-                : progression.BossPoints < stage.pointCost ? Ui("insufficient_points") : string.Empty;
+            string notice = progression.IsStageUnlocked(stage.prerequisite) && progression.BossPoints < stage.pointCost
+                ? Ui("insufficient_points") : string.Empty;
             card.ShowPurchase(stage.pointCost, progression.CanUnlockStage(stage), notice);
         }
 
@@ -285,6 +292,11 @@ namespace CursorHunter.App
 
         private void LateUpdate()
         {
+            if (centerOnOpen)
+            {
+                centerOnOpen = false;
+                CenterSelectedStage();
+            }
             if (!restoreHover || scroll.Moving || Time.unscaledTime < resumeHoverAt) return;
             restoreHover = false;
             // uGUI keeps pointer enter/exit state current while content moves beneath a stationary mouse.

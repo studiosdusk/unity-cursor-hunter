@@ -1,6 +1,6 @@
 {
   "schemaVersion(스냅샷 스키마 버전)": 4,
-  "balanceVersion(밸런스 버전)": 10,
+  "balanceVersion(밸런스 버전)": 12,
   "stats(스탯)": {
     "attackPower(공격력)": 2,
     "attackRadiusWorldUnits(자동 공격 반경)": 1.7,
@@ -321,7 +321,7 @@
       "owned(획득 여부)": false,
       "dropChancePercent(생성 시 개별 소지 확률(%))": 0.01,
       "effectId(전투 효과 ID)": "relicDropChanceBonusPercent",
-      "effectValue(효과 수치)": 0.002,
+      "effectValue(효과 수치)": 0.001,
       "effectValue2(보조 효과 수치)": 0
     },
     {

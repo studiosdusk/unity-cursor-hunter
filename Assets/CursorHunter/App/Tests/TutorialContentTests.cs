@@ -31,6 +31,14 @@ namespace CursorHunter.App.Tests
             Assert.That(definitions.Length, Is.EqualTo(expected.Length));
             var rows = TutorialTextWorkbook.ReadValidated(TutorialTextWorkbook.Path).ToDictionary(row => row.Key);
             Assert.That(rows.Count, Is.EqualTo(expected.Length * 2));
+            Assert.That(rows["tutorial.relic.description"].Values["ko"],
+                Is.EqualTo("유물을 들고 있는 몬스터를 처치하면 해당 유물을 획득합니다.\n\n유물을 모아 강해지세요!"));
+            Assert.That(rows["tutorial.trait.description"].Values["ko"],
+                Is.EqualTo("레벨업하면 특성 포인트를 얻습니다.\n포인트로 카드를 개봉하여 3장 중 한장을 선택하세요.\n각 카드별로 리롤 가능합니다.\n황금,다이아 카드를 뽑아 강력해지세요!"));
+            Assert.That(rows["tutorial.pet.description"].Values["ko"],
+                Is.EqualTo("젬스톤으로 펫을 영입할 수 있습니다.\n함께 싸울 펫을 영입하여\n동료를 만들어보세요."));
+            Assert.That(rows["tutorial.stage.description"].Values["ko"],
+                Is.EqualTo("보스를 처치하면 보스 포인트를 얻습니다.\n포인트로 다음 월드를 개방할 수 있습니다.\n월드별로 효과가 적용됩니다."));
             TutorialTextWorkbook.Apply();
             var collection = LocalizationEditorSettings.GetStringTableCollection(TutorialContentDefinition.TextTable);
             Assert.That(collection, Is.Not.Null);
@@ -47,8 +55,16 @@ namespace CursorHunter.App.Tests
                 foreach (var locale in rows[definition.titleKey].Values.Keys)
                 {
                     string[] lines = rows[definition.descriptionKey].Values[locale].Split('\n');
-                    Assert.That(lines.Length, Is.InRange(2, 3), id + " " + locale);
-                    Assert.That(lines.Any(string.IsNullOrWhiteSpace), Is.False, id + " " + locale);
+                    if (id == "trait" || id == "pet" || id == "stage")
+                        Assert.That(lines.Length, Is.EqualTo(id == "trait" ? 4 : 3), id + " " + locale);
+                    else Assert.That(lines.Length, Is.InRange(2, 3), id + " " + locale);
+                    if (id == "relic")
+                    {
+                        Assert.That(lines.Length, Is.EqualTo(3), locale);
+                        Assert.That(lines[1], Is.Empty, locale);
+                        Assert.That(lines.Count(string.IsNullOrWhiteSpace), Is.EqualTo(1), locale);
+                    }
+                    else Assert.That(lines.Any(string.IsNullOrWhiteSpace), Is.False, id + " " + locale);
                     var table = (StringTable)collection.GetTable(new LocaleIdentifier(locale));
                     foreach (var key in new[] { definition.titleKey, definition.descriptionKey })
                     {

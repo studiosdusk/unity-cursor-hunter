@@ -283,7 +283,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818354
-    m_Localized: "Permet aux reines des abeilles d\u2019appara\xEEtre."
+    m_Localized: "Les reines des abeilles apparaissent d\xE9sormais !"
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818355
@@ -299,7 +299,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818358
-    m_Localized: "Permet aux champignons v\xE9n\xE9neux d\u2019appara\xEEtre."
+    m_Localized: "Les champignons v\xE9n\xE9neux apparaissent d\xE9sormais !"
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818359
@@ -315,7 +315,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818362
-    m_Localized: "Permet aux fant\xF4mes masqu\xE9s d\u2019appara\xEEtre."
+    m_Localized: "Les fant\xF4mes masqu\xE9s apparaissent d\xE9sormais !"
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818363
@@ -331,7 +331,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818366
-    m_Localized: "Permet aux soldats en armure d\u2019appara\xEEtre."
+    m_Localized: "Les soldats en armure apparaissent d\xE9sormais !"
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818367
@@ -347,7 +347,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818370
-    m_Localized: "Permet aux f\xE9es des neiges d\u2019appara\xEEtre."
+    m_Localized: "Les f\xE9es des neiges apparaissent d\xE9sormais !"
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818371
@@ -363,7 +363,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818374
-    m_Localized: "Permet aux ruches d\u2019appara\xEEtre."
+    m_Localized: "Les ruches apparaissent d\xE9sormais !"
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818375
@@ -379,7 +379,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818378
-    m_Localized: "Permet aux golems d\u2019appara\xEEtre."
+    m_Localized: "Les golems apparaissent d\xE9sormais !"
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818379
@@ -395,7 +395,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818382
-    m_Localized: "Permet aux bourgeons d\u2019appara\xEEtre."
+    m_Localized: "Les bourgeons apparaissent d\xE9sormais !"
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818383
@@ -411,7 +411,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818386
-    m_Localized: "Permet aux bo\xEEtes de Pandore d\u2019appara\xEEtre."
+    m_Localized: "Les bo\xEEtes de Pandore apparaissent d\xE9sormais !"
     m_Metadata:
       m_Items: []
   - m_Id: 14373534818387
@@ -480,7 +480,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837828
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: Les reines des abeilles apparaissent plus souvent.
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837829
@@ -496,7 +496,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837832
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: "Les champignons v\xE9n\xE9neux apparaissent plus souvent."
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837833
@@ -512,7 +512,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837836
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: "Les fant\xF4mes masqu\xE9s apparaissent plus souvent."
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837837
@@ -528,7 +528,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837840
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: Les soldats en armure apparaissent plus souvent.
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837841
@@ -544,7 +544,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837844
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: "Les f\xE9es des neiges apparaissent plus souvent."
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837845
@@ -560,7 +560,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837848
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: Les ruches apparaissent plus souvent.
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837849
@@ -576,7 +576,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837852
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: Les golems apparaissent plus souvent.
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837853
@@ -592,7 +592,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837856
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: Les bourgeons apparaissent plus souvent.
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837857
@@ -608,7 +608,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837860
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: "Les bo\xEEtes de Pandore apparaissent plus souvent."
     m_Metadata:
       m_Items: []
   - m_Id: 6140296629837861
@@ -1000,7 +1000,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961810
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: Les reines des abeilles apparaissent plus souvent.
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961811
@@ -1008,7 +1008,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961812
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: Les reines des abeilles apparaissent plus souvent.
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961813
@@ -1016,7 +1016,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961814
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: Les reines des abeilles apparaissent plus souvent.
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961815
@@ -1048,7 +1048,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961822
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: "Les champignons v\xE9n\xE9neux apparaissent plus souvent."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961823
@@ -1056,7 +1056,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961824
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: "Les champignons v\xE9n\xE9neux apparaissent plus souvent."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961825
@@ -1064,7 +1064,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961826
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: "Les champignons v\xE9n\xE9neux apparaissent plus souvent."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961827
@@ -1096,7 +1096,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961834
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: "Les fant\xF4mes masqu\xE9s apparaissent plus souvent."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961835
@@ -1104,7 +1104,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961836
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: "Les fant\xF4mes masqu\xE9s apparaissent plus souvent."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961837
@@ -1112,7 +1112,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961838
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: "Les fant\xF4mes masqu\xE9s apparaissent plus souvent."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961839
@@ -1144,7 +1144,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961846
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: Les soldats en armure apparaissent plus souvent.
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961847
@@ -1152,7 +1152,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633701961848
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: Les soldats en armure apparaissent plus souvent.
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156032
@@ -1160,7 +1160,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156033
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: Les soldats en armure apparaissent plus souvent.
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156034
@@ -1192,7 +1192,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156041
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: "Les f\xE9es des neiges apparaissent plus souvent."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156042
@@ -1200,7 +1200,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156043
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: "Les f\xE9es des neiges apparaissent plus souvent."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156044
@@ -1208,7 +1208,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156045
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: "Les f\xE9es des neiges apparaissent plus souvent."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156046
@@ -1240,7 +1240,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156053
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: Les ruches apparaissent plus souvent.
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156054
@@ -1248,7 +1248,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156055
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: Les ruches apparaissent plus souvent.
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156056
@@ -1256,7 +1256,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156057
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: Les ruches apparaissent plus souvent.
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156058
@@ -1288,7 +1288,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156065
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: Les golems apparaissent plus souvent.
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156066
@@ -1296,7 +1296,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156067
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: Les golems apparaissent plus souvent.
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156068
@@ -1304,7 +1304,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156069
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: Les golems apparaissent plus souvent.
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156070
@@ -1336,7 +1336,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156077
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: Les bourgeons apparaissent plus souvent.
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156078
@@ -1344,7 +1344,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156079
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: Les bourgeons apparaissent plus souvent.
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156080
@@ -1352,7 +1352,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156081
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: Les bourgeons apparaissent plus souvent.
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156082
@@ -1384,7 +1384,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156089
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: "Les bo\xEEtes de Pandore apparaissent plus souvent."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156090
@@ -1392,7 +1392,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156091
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: "Les bo\xEEtes de Pandore apparaissent plus souvent."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156092
@@ -1400,7 +1400,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156093
-    m_Localized: "R\xE9duit le d\xE9lai entre les apparitions."
+    m_Localized: "Les bo\xEEtes de Pandore apparaissent plus souvent."
     m_Metadata:
       m_Items: []
   - m_Id: 6181633706156094

@@ -36,8 +36,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795778
-    m_Localized: "Derrote monstros que levam rel\xEDquias.\nOs efeitos das rel\xEDquias
-      come\xE7am\nna pr\xF3xima batalha."
+    m_Localized: "Derrote um monstro para obter a rel\u00EDquia que ele carrega.\n\nColete rel\u00EDquias para ficar mais forte!"
     m_Metadata:
       m_Items: []
   - m_Id: 254795779
@@ -57,7 +56,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 254795782
     m_Localized: "Ganhe pontos de talento ao subir de n\xEDvel.\nUse os pontos para
-      tirar at\xE9 3 cartas\ne escolha 1."
+      tirar 3 cartas e escolher 1.\nVoc\xEA pode trocar cada carta separadamente.\nFique
+      mais forte com cartas de ouro e diamante!"
     m_Metadata:
       m_Items: []
   - m_Id: 254795783
@@ -65,12 +65,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 254795784
-    m_Localized: 'Cada chefe derrotado pela primeira vez
-
-      rende 1 ponto de
-      chefe.
-
-      Use os pontos para liberar mundos.'
+    m_Localized: "Derrote chefes para ganhar pontos de chefe.\nUse os pontos para
+      liberar o pr\xF3ximo mundo.\nCada mundo tem seus pr\xF3prios efeitos."
     m_Metadata:
       m_Items: []
   - m_Id: 7209773391929344
@@ -80,10 +76,10 @@ MonoBehaviour:
   - m_Id: 7209773404512256
     m_Localized: 'Recrute mascotes com gemas.
 
-      Use as setas para escolher
+      Encontre um companheiro
 
-      quem
-      vai lutar ao seu lado.'
+      para
+      lutar ao seu lado.'
     m_Metadata:
       m_Items: []
   references:

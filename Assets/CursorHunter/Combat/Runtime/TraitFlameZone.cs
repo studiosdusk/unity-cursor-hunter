@@ -40,7 +40,7 @@ namespace CursorHunter.Combat
         {
             if ((_targetLayers.value & (1 << other.gameObject.layer)) == 0) return;
             MonsterCombatTarget target = other.GetComponentInParent<MonsterCombatTarget>();
-            if (target != null) _contacts[other] = target;
+            if (target != null && !target.IsTraitBomb) _contacts[other] = target;
         }
 
         private void OnTriggerExit2D(Collider2D other) => _contacts.Remove(other);

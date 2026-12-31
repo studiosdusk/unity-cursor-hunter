@@ -129,12 +129,12 @@ namespace CursorHunter.App.Tests
                     Assert.That(title.color, Is.EqualTo(Color.white));
                     Assert.That(description.color, Is.EqualTo(Color.white));
                     description.ForceMeshUpdate();
-                    Assert.That(description.textInfo.lineCount, Is.InRange(2, 3), item.id);
+                    Assert.That(description.textInfo.lineCount, Is.EqualTo(description.text.Split('\n').Length), item.id);
+                    Assert.That(description.isTextTruncated, Is.False, item.id);
                     Assert.That(description.isTextOverflowing, Is.False, item.id);
-                    if (item.id == "trait" || item.id == "stage")
-                        Assert.That(description.text, Does.Contain("<color=#8CE63C>"));
                     if (item.id == "trait")
                     {
+                        Assert.That(description.text, Does.Contain("<color=#8CE63C>"));
                         var characters = description.textInfo.characterInfo.Take(description.textInfo.characterCount).ToArray();
                         Assert.That(characters.First(character => character.character == '3').color,
                             Is.EqualTo(new Color32(140, 230, 60, 255)));

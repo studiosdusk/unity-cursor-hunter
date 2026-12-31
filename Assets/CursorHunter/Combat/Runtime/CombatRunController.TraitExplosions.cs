@@ -210,9 +210,8 @@ namespace CursorHunter.Combat
             {
                 Collider2D hit = _explosionOverlaps[i];
                 MonsterCombatTarget target = hit == null ? null : hit.GetComponentInParent<MonsterCombatTarget>();
-                // Bombs never set each other off.
                 if (target != null && target.RunId == _runRequest.RunId && target.IsActive &&
-                    target.IsRegistered && (lane.BombMonsterId == null || !target.IsTraitBomb) &&
+                    target.IsRegistered && !target.IsTraitBomb &&
                     _uniqueExplosionTargets.Add(target))
                     _explosionTargets.Add(target);
             }

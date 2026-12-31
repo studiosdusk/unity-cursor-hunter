@@ -22,6 +22,7 @@ BOSS_SECONDS = int(re.search(r"BossFieldDurationSeconds = (\d+)f",
 FIRST_CLEAR_MULTIPLIER = float(re.search(r"FirstClearHarvestMultiplier = ([\d.]+)m",
                                          (ROOT / "App/Runtime/HuntManager.Boss.cs").read_text())[1])
 SAFETY = .74  # Reserve 26% of the timer for movement, missed casts and critical variance.
+FIELD_AFTER_CLEAR = (16,)  # BossDefinition.RequiresFieldAfterClear
 
 
 @lru_cache(maxsize=256)
@@ -145,7 +146,7 @@ FEATHER_CAP = next(r["effectValue2"] for r in BASE["relics"] if r["id"] == "reli
 RELIC_CHANCE, = {r["dropChancePercent"] / 100 for r in BASE["relics"]}
 TELESCOPE_BONUS = next(r["effectValue"] for r in BASE["relics"] if r["id"] == "relic.telescope") / 100
 RELICS = sorted(p.stem.split(".")[1] for p in (DATA / "RelicDefinitions").glob("*.asset"))
-DROP = [.8, .72, .472, .272, .112, .052]
+DROP = [.60, .54, .354, .204, .084, .039]
 WORLD = [{k: float(field(w, k + "Multiplier")) for k in
           ("monsterExperience", "monsterProduction", "gemstone", "petDamage", "skillDamage")} for w in WORLDS]
 
@@ -156,7 +157,8 @@ def level_cost(level):
 
 
 def model(pet_first, efficiency, downtime, profiles_path=None, report=None, bank="early", seed=11,
-          failures=0, no_buffs=False, boss_window=SAFETY, boss_power=1., raid_checks=None):
+          failures=0, no_buffs=False, boss_window=SAFETY, boss_power=1., raid_checks=None, events=None,
+          research_checks=None):
     rng = random.Random(seed)
     pool = RELICS.copy()
     rng.shuffle(pool)
@@ -169,6 +171,7 @@ def model(pet_first, efficiency, downtime, profiles_path=None, report=None, bank
     relics, traits = set(), set()
     feather_level = 0
     field_runs = last_raid_run = xp = payments = 0
+    intro_carrier_seen = False
     level = 1
     wait = longest = 0
     wallet = [item["amount"] for item in BASE["gemstones"]]
@@ -184,6 +187,10 @@ def model(pet_first, efficiency, downtime, profiles_path=None, report=None, bank
     profiles = []
     bank_income = [0] * 6
     rate = [efficiency] * 6 if isinstance(efficiency, (float, int)) else efficiency
+
+    def milestone(kind, name):
+        if events is not None:
+            events.append((elapsed / 60, world, field_runs, kind, name))
 
     def earn_xp(value):
         nonlocal xp, level, points
@@ -227,7 +234,7 @@ def model(pet_first, efficiency, downtime, profiles_path=None, report=None, bank
             if raid_checks is not None:
                 raid_checks.append((stage + 1, sum(ranks.values()), world, rewards,
                                     [int(amount * scale + 1e-6) for amount in ceiling], field_runs - last_raid_run))
-                last_raid_run = field_runs
+            last_raid_run = field_runs
         if profiles_path:
             profiles.append(f"{pet_count} {world} " + " ".join(f"{k}={v}" for k, v in ranks.items()))
         if report is not None:
@@ -256,8 +263,9 @@ def model(pet_first, efficiency, downtime, profiles_path=None, report=None, bank
         while pet < len(PETS) and affordable(PETS[pet]):
             pay(PETS[pet])
             pet += 1
+            milestone("pet", pet)
 
-    def available():
+    def eligible_prices():
         for node, (name, rows, deps, required, _) in remaining.items():
             rank = ranks[node]
             if required and sum(ranks[d] > 0 for d in deps) < required:
@@ -265,7 +273,10 @@ def model(pet_first, efficiency, downtime, profiles_path=None, report=None, bank
             target = ".".join(name.split(".")[:2])
             if name.startswith(("skill.", "monster.")) and not name.endswith(".unlock") and target not in owned:
                 continue
-            row = discounted(rows[rank])
+            yield node, discounted(rows[rank])
+
+    def available():
+        for node, row in eligible_prices():
             if affordable(row):
                 yield max((k for k, x in enumerate(row) if x), default=0), sum(row), node
 
@@ -282,6 +293,7 @@ def model(pet_first, efficiency, downtime, profiles_path=None, report=None, bank
             pay(discounted(rows[ranks[node]]))
             delta = effects[ranks[node]]
             ranks[node] += 1
+            milestone("research", name)
             if ranks[node] == len(rows):
                 del remaining[node]
             key = ".".join(name.split(".")[:2])
@@ -298,11 +310,16 @@ def model(pet_first, efficiency, downtime, profiles_path=None, report=None, bank
         data = WORLD[world]
         # Use the expected critical multiplier and only feather levels gained since acquisition.
         dps = boss_dps(ranks, pet, world, traits, relics, level - feather_level + 1) * boss_power
-        if clear < len(BOSSES) - 1 and HP[clear] <= dps * BOSS_SECONDS * boss_window:
+        needs_field = clear in FIELD_AFTER_CLEAR and field_runs == last_raid_run
+        # After the last upgrade, a late Rainbow Feather can leave even a fully equipped
+        # player outside the conservative threshold. Try the actual timer before waiting.
+        window = 1. if not remaining and pet == len(PETS) else boss_window
+        if not needs_field and clear < len(BOSSES) - 1 and HP[clear] <= dps * BOSS_SECONDS * window:
             elapsed += HP[clear] / dps + downtime + failures * (BOSS_SECONDS + downtime)
             for k, value in enumerate(record_victory(clear, pet, dps, elapsed)):
                 wallet[k] += value
             clear += 1
+            milestone("boss", clear)
             earn_xp((40 + 10 * clear) * (1 + .2 * ("monster_meat" in relics)))
             if world + 1 < len(WORLDS):
                 target = WORLDS[world + 1]
@@ -315,6 +332,7 @@ def model(pet_first, efficiency, downtime, profiles_path=None, report=None, bank
         # before its clear, while XP and relics can still raise boss damage.
         if clear == 19 and pet == len(PETS) and not remaining and affordable(discounted(EGG)):
             pay(discounted(EGG))
+            milestone("egg", "egg")
             elapsed += 25 + downtime
             dragon_dps = boss_dps(ranks, pet + 1, world, traits, relics, level - feather_level + 1)
             record_victory(clear, pet + 1, dragon_dps, elapsed + downtime + HP[-1] / dragon_dps)
@@ -350,12 +368,35 @@ def model(pet_first, efficiency, downtime, profiles_path=None, report=None, bank
             bonuses = [value * PIGGY_BONUS // 100 for value in saved]
         if any(bonuses):
             payments += 1
+        if research_checks is not None and remaining:
+            # With this field's yield, which gem delays the nearest eligible research?
+            # Exclude purchases that need an as-yet undiscovered gem.
+            gains = [a + b for a, b in zip(income, bonuses)]
+            options = []
+            for node, row in eligible_prices():
+                waits = [0 if cost <= have else (cost - have) / gain if gain else math.inf
+                         for cost, have, gain in zip(row, wallet, gains)]
+                longest_wait = max(waits)
+                if math.isfinite(longest_wait):
+                    options.append((longest_wait, sum(row), node, waits.index(longest_wait)))
+            if options:
+                tier = max(k for k, gain in enumerate(gains) if gain)
+                research_checks.append((tier, min(options)[-1], wallet[1]))
         for k, value in enumerate(income):
             bank_income[k] += bonuses[k]
             wallet[k] += value + bonuses[k]
         field_runs += 1
         chance = len(pool) * (RELIC_CHANCE + (TELESCOPE_BONUS if "telescope" in relics else 0)) * DROP[world]
-        found = pool and not no_buffs and (field_runs == 3 or rng.random() < 1 - (1 - chance) ** kills)
+        found = False
+        if pool and not no_buffs:
+            if field_runs == 3 and not intro_carrier_seen:
+                found = kills > 0  # The guaranteed carrier is the first spawn.
+            else:
+                roll = rng.random()
+                found = roll < 1 - (1 - chance) ** kills
+                if field_runs <= 2:
+                    # Include surviving monsters in the appearance check, without awarding their relics.
+                    intro_carrier_seen |= roll < 1 - (1 - chance) ** max(kills, int(spawned * ratio))
         earn_xp(experience * data["monsterExperience"] * fever * ratio *
                 (1 + .2 * ("monster_meat" in relics)) * (1 + .1 * ("hunting_wisdom" in traits)))
         if found:

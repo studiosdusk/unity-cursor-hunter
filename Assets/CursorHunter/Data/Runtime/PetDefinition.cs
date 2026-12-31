@@ -30,6 +30,10 @@ namespace CursorHunter.Data
         public int damage;
         [Min(.4f), Tooltip("공격을 시작한 뒤 다음 공격을 시작할 수 있을 때까지의 시간입니다. 단위는 초입니다.")]
         public float attackInterval;
+        [Min(1f), Tooltip("일반 전투 전용 공격 속도 배율입니다. 보스전과 알에는 적용되지 않습니다.")]
+        public float normalFieldSpeedMultiplier = 1f;
+        [Min(1f), Tooltip("일반 전투 전용 공격 반경 배율입니다.")]
+        public float normalFieldRangeMultiplier = 1f;
         [Min(1), Tooltip("한 번의 공격으로 타격할 수 있는 서로 다른 대상의 최대 수입니다.")]
         public int targetCount = 1;
         [Min(.01f), Tooltip("보정 전 초당 이동 거리입니다. 순간이동하는 펫은 이동 속도로 접근하지 않습니다.")]
@@ -62,10 +66,16 @@ namespace CursorHunter.Data
         public string DisplayName => LocalizationCatalog.Get(nameKey ??= stableId + ".name", koreanName);
         public bool IsDragon => stableId == DragonId;
 
-        public PetCombatSnapshot CreateCombatSnapshot() =>
-            new PetCombatSnapshot(stableId, damage, attackInterval, targetCount, moveSpeed,
-                attackRange, detectionRadius, hitRangeMultiplier, approachRatio,
-                impactDelay, attackDuration, teleports);
+        public float NormalFieldAttackInterval => attackInterval / normalFieldSpeedMultiplier;
+
+        public PetCombatSnapshot CreateCombatSnapshot(bool normalField = false)
+        {
+            float speed = normalField ? normalFieldSpeedMultiplier : 1f;
+            float range = normalField ? attackRange * normalFieldRangeMultiplier : attackRange;
+            return new PetCombatSnapshot(stableId, damage, attackInterval / speed, targetCount, moveSpeed,
+                range, detectionRadius, hitRangeMultiplier, approachRatio,
+                impactDelay / speed, attackDuration / speed, teleports);
+        }
 
         private static PetDefinition[] catalog;
         public static IReadOnlyList<PetDefinition> Catalog

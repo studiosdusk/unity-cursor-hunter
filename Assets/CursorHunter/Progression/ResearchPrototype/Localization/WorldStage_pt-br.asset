@@ -98,10 +98,6 @@ MonoBehaviour:
     m_Localized: Faltam pontos de chefe
     m_Metadata:
       m_Items: []
-  - m_Id: 430956562
-    m_Localized: Desbloqueie o mundo anterior primeiro
-    m_Metadata:
-      m_Items: []
   - m_Id: 430956563
     m_Localized: Pontos de chefe  {0}
     m_Metadata:
@@ -120,12 +116,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 430956566
     m_Localized: Ajuda
-    m_Metadata:
-      m_Items: []
-  - m_Id: 430956567
-    m_Localized: "Ganhe 1 ponto de chefe na primeira vit\xF3ria contra cada chefe.
-      Use os pontos para liberar os mundos em ordem. Para acessar o espa\xE7o, derrote
-      tamb\xE9m o chefe da fase 17."
     m_Metadata:
       m_Items: []
   - m_Id: 430956568
@@ -152,12 +142,8 @@ MonoBehaviour:
     m_Localized: "Dano das habilidades  \xD7{0}"
     m_Metadata:
       m_Items: []
-  - m_Id: 5382585352970244
-    m_Localized: "20 \xB7 Requer eclos\xE3o"
-    m_Metadata:
-      m_Items: []
   - m_Id: 11913256506482688
-    m_Localized: "Sem efeitos"
+    m_Localized: Sem efeitos
     m_Metadata:
       m_Items: []
   references:

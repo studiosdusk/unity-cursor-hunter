@@ -16,8 +16,8 @@ namespace CursorHunter.Progression
             {
                 for (int i = WorldStages.Count - 1; i > 0; --i)
                     if (IsStageUnlocked(WorldStages[i]))
-                        return i switch { 1 => .72f, 2 => .472f, 3 => .272f, 4 => .112f, _ => .052f };
-                return .80f;
+                        return i switch { 1 => .54f, 2 => .354f, 3 => .204f, 4 => .084f, _ => .039f };
+                return .60f;
             }
         }
 
