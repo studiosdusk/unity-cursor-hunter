@@ -5,6 +5,34 @@ using UnityEngine;
 
 namespace CursorHunter.Combat
 {
+    [Serializable]
+    internal sealed class ThunderVisualSettings
+    {
+        [Header("번개 줄기")]
+        [Range(0.5f, 3f), InspectorName("가로 두께 배율")] public float boltWidth = 1.8f;
+        [Range(0f, 20f), InspectorName("동시 낙뢰 최대 기울기 (도)")] public float boltSpread = 9f;
+        [Min(0.01f), InspectorName("줄기 지속 시간 (초)"), Tooltip("발동부터 계산하며 최소 타격 시점까지 표시합니다.")]
+        public float boltSeconds = 0.45f;
+        [InspectorName("중심색")] public Color coreColor = Color.white;
+        [InspectorName("외곽색")] public Color edgeColor = new Color(0.04f, 0.68f, 1f);
+
+        [Header("타격 섬광")]
+        [Range(0f, 2f), InspectorName("섬광 크기 배율")] public float flashScale = 1.15f;
+        [Min(0.01f), InspectorName("섬광 지속 시간 (초)")] public float flashSeconds = 0.25f;
+
+        [Header("지면 충격파")]
+        [Range(0f, 2f), InspectorName("충격파 반경 배율"), Tooltip("1이면 실제 광역 피해 반경까지 퍼집니다. 피해 판정에는 영향을 주지 않습니다.")]
+        public float waveScale = 1f;
+        [Min(0.01f), InspectorName("확산 시간 (초)")] public float waveSeconds = 0.3f;
+        [InspectorName("충격파 색상")] public Color waveColor = new Color(0.22f, 0.78f, 1f, 0.9f);
+
+        [Header("잔류 전류")]
+        [Range(0f, 2f), InspectorName("전류 크기 배율")] public float arcScale = 1f;
+        [Min(0f), InspectorName("타격 후 지연 (초)")] public float arcDelay = 0.3f;
+        [Min(0.01f), InspectorName("전류 지속 시간 (초)")] public float arcSeconds = 0.35f;
+        [InspectorName("전류 색상")] public Color arcColor = new Color(0.42f, 0.85f, 1f);
+    }
+
     [DefaultExecutionOrder(1000)]
     [DisallowMultipleComponent]
     public sealed class ThunderSkillController : MonoBehaviour, IRunSkillController, ISkillBalanceController
@@ -26,6 +54,8 @@ namespace CursorHunter.Combat
 
         [Header("Effect")]
         [SerializeField] private ThunderEffect effectPrefab;
+        [SerializeField, InspectorName("벼락 연출"), Tooltip("다음 발동부터 적용됩니다. 전체 재생 시간은 Base Stat의 Effect Duration Seconds로 제한됩니다.")]
+        private ThunderVisualSettings visuals = new ThunderVisualSettings();
 
         [Header("Base balance")]
         [SerializeField] private ThunderBaseStat baseStat = new ThunderBaseStat
@@ -33,7 +63,7 @@ namespace CursorHunter.Combat
             CooldownSeconds = 2f,
             FirstCastDelaySeconds = 0f,
             ImpactDelaySeconds = 0.1f,
-            EffectDurationSeconds = 0.5f,
+            EffectDurationSeconds = 0.75f,
             DamageMultiplier = 30f,
             RadiusWorldUnits = 1.5f,
             RadiusMultiplier = 1f
@@ -51,6 +81,7 @@ namespace CursorHunter.Combat
 
         private CombatRunController _combat;
         internal float SpatialScale => _combat != null ? _combat.SpatialSkillScale : 1f;
+        internal float ImpactRadius => _runtime.RadiusWorldUnits * SpatialScale * _combat.AreaSkillRadiusMultiplier;
 
         private SeededRandom _random;
         private RunId _runId;
@@ -169,9 +200,11 @@ namespace CursorHunter.Combat
                 MonsterCombatTarget target = _eligibleTargets[index];
                 _eligibleTargets.RemoveAt(index);
                 ThunderEffect next = _free.Pop();
+                // Vary simultaneous bolts around their own hit points without consuming combat RNG.
+                float tilt = (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * visuals.boltSpread * 0.5f;
                 next.Activate(this, _runId, target, now,
                     _runtime.ImpactDelaySeconds,
-                    _runtime.EffectDurationSeconds);
+                    _runtime.EffectDurationSeconds, visuals, tilt);
                 _active.Add(next);
             }
             _nextCastAt = now + _combat.ResolveAutoSkillCooldown(
@@ -195,7 +228,7 @@ namespace CursorHunter.Combat
             if (_runtime.RadiusWorldUnits <= 0f || !IsCurrentRun(runId)) return;
 
             Vector2 center = target.transform.position;
-            float radius = _runtime.RadiusWorldUnits * SpatialScale * _combat.AreaSkillRadiusMultiplier;
+            float radius = ImpactRadius;
             float radiusSquared = radius * radius;
             MonsterCombatTarget.CollectActiveForRun(_runId, _eligibleTargets);
             _uniqueSplashTargets.Clear();

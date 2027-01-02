@@ -216,6 +216,111 @@ namespace CursorHunter.Combat.Tests
         }
 
 #if UNITY_EDITOR
+        [UnityTest]
+        public IEnumerator FiveBoltsSeparateImpactAndAfterglowAndResetOnReuse()
+        {
+            yield return LoadSandbox();
+            var sandbox = Object.FindFirstObjectByType<CursorHitEffectSandbox>();
+            var combat = sandbox.GetComponent<CombatRunController>();
+            var controller = sandbox.GetComponentInChildren<ThunderSkillController>(true);
+            sandbox.enabled = false;
+            combat.enabled = false;
+            Assert.That(combat.ConfigureSkills(new[]
+            {
+                new SkillCombatSnapshot(ThunderSkillController.SkillId, true, new[]
+                {
+                    new SkillStatUpgrade("count", 4f), new SkillStatUpgrade("radius", 0.5f)
+                })
+            }), Is.True);
+
+            // Advance the real controller without tying assertions to the editor's frame rate.
+            var tick = typeof(ThunderSkillController).GetMethod("LateUpdate",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            void Step(float seconds)
+            {
+                combat.AdvanceTime(seconds);
+                tick.Invoke(controller, null);
+            }
+            Step(0.01f);
+            int poolCount = controller.PooledEffectCount;
+            var effects = controller.GetComponentsInChildren<ThunderEffect>();
+            Assert.That(effects.Length, Is.EqualTo(5));
+            foreach (var effect in effects)
+            {
+                var bolt = Emitter(effect, "bolt");
+                Assert.That(bolt.isPlaying, Is.True);
+                Assert.That(bolt.main.startSizeXMultiplier, Is.EqualTo(11.35f * 1.8f).Within(0.001f));
+                Assert.That(bolt.main.startLifetime.constant, Is.EqualTo(0.45f).Within(0.001f));
+                var renderer = bolt.GetComponent<ParticleSystemRenderer>();
+                Assert.That(renderer.sharedMaterial.shader.name, Is.EqualTo("CursorHunter/ThunderBolt"));
+                Assert.That(renderer.sharedMaterial.mainTexture.name, Is.EqualTo("Electricity_Cycle_2_SpriteSheet"));
+                Assert.That(renderer.mesh.name, Is.EqualTo("Quad"));
+                Assert.That(bolt.textureSheetAnimation.enabled, Is.False);
+                var properties = new MaterialPropertyBlock();
+                renderer.GetPropertyBlock(properties);
+                Assert.That(properties.GetFloat("_ImpactFraction"), Is.EqualTo(0.1f / 0.45f).Within(0.001f));
+                Assert.That(Emitter(effect, "wave").isPlaying, Is.False);
+                Assert.That(Emitter(effect, "flare").isPlaying, Is.False);
+                Assert.That(Emitter(effect, "arcs").isPlaying, Is.False);
+            }
+
+            var ground = TargetOf(effects[0]).transform.position;
+            var wave = Emitter(effects[0], "wave");
+            var arcs = Emitter(effects[0], "arcs");
+            Step(0.11f);
+            Assert.That(wave.isPlaying, Is.True);
+            Assert.That(Vector3.Distance(wave.transform.position, ground), Is.LessThan(0.001f));
+            Assert.That(wave.main.startSize.constant * wave.transform.lossyScale.x * 0.75f,
+                Is.EqualTo(2f * 1.5f * 1.5f * combat.SpatialSkillScale).Within(0.001f));
+            Assert.That(Emitter(effects[0], "flare").isPlaying, Is.True);
+            Assert.That(combat.PauseRun(), Is.True);
+            Step(2f);
+            Assert.That(wave.isPaused, Is.True);
+            Assert.That(arcs.isPlaying, Is.False);
+            Assert.That(combat.ResumeRun(), Is.True);
+            Step(0.28f);
+            Assert.That(wave.isPlaying, Is.True);
+            Assert.That(arcs.isPlaying, Is.False);
+            Step(0.02f);
+            Assert.That(arcs.isPlaying, Is.True);
+            Step(0.35f);
+            Assert.That(controller.ActiveEffectCount, Is.Zero);
+            Assert.That(arcs.particleCount, Is.Zero);
+
+            using (var settings = new UnityEditor.SerializedObject(controller))
+            {
+                settings.FindProperty("visuals.boltWidth").floatValue = 1.25f;
+                settings.FindProperty("visuals.boltSeconds").floatValue = 0.6f;
+                settings.FindProperty("visuals.edgeColor").colorValue = Color.cyan;
+                settings.FindProperty("visuals.waveScale").floatValue = 0f;
+                settings.FindProperty("visuals.flashScale").floatValue = 0f;
+                settings.ApplyModifiedPropertiesWithoutUndo();
+            }
+            Step(1.25f);
+            Assert.That(controller.ActiveEffectCount, Is.EqualTo(5));
+            Assert.That(controller.PooledEffectCount, Is.EqualTo(poolCount));
+            var reused = Emitter(effects[0], "bolt");
+            Assert.That(reused.main.startSizeXMultiplier, Is.EqualTo(11.35f * 1.25f).Within(0.001f));
+            var updated = new MaterialPropertyBlock();
+            reused.GetComponent<ParticleSystemRenderer>().GetPropertyBlock(updated);
+            Assert.That(updated.GetFloat("_ImpactFraction"), Is.EqualTo(0.1f / 0.6f).Within(0.001f));
+            Assert.That(updated.GetColor("_EdgeColor"), Is.EqualTo(Color.cyan));
+            Assert.That(arcs.isPlaying, Is.False);
+            Step(0.11f);
+            Assert.That(wave.isPlaying, Is.False);
+            Assert.That(Emitter(effects[0], "flare").isPlaying, Is.False);
+            Assert.That(combat.TryAbortRun(RunEndReason.UserExit, default, out _), Is.True);
+            Assert.That(controller.ActiveEffectCount, Is.Zero);
+        }
+
+        private static ParticleSystem Emitter(ThunderEffect effect, string field)
+        {
+            var particle = (ParticleSystem)typeof(ThunderEffect).GetField(field,
+                BindingFlags.Instance | BindingFlags.NonPublic).GetValue(effect);
+            Assert.That(particle, Is.Not.Null, field);
+            return particle;
+        }
+
         private IEnumerator LoadSandbox()
         {
             _sandboxScene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(

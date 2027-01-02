@@ -41,11 +41,26 @@ MonoBehaviour:
   m_EditorClassIdentifier: CursorHunter.Combat::CursorHunter.Combat.ThunderSkillController
   editorSkillAcquired: 0
   effectPrefab: {fileID: 100002, guid: c0e0aaefa3144389b2ec4b2f3fb11471, type: 3}
+  visuals:
+    boltWidth: 1.8
+    boltSpread: 9
+    boltSeconds: 0.45
+    coreColor: {r: 1, g: 1, b: 1, a: 1}
+    edgeColor: {r: 0.04, g: 0.68, b: 1, a: 1}
+    flashScale: 1.15
+    flashSeconds: 0.25
+    waveScale: 1
+    waveSeconds: 0.3
+    waveColor: {r: 0.22, g: 0.78, b: 1, a: 0.9}
+    arcScale: 1
+    arcDelay: 0.3
+    arcSeconds: 0.35
+    arcColor: {r: 0.42, g: 0.85, b: 1, a: 1}
   baseStat:
     CooldownSeconds: 2
     FirstCastDelaySeconds: 0
     ImpactDelaySeconds: 0.1
-    EffectDurationSeconds: 0.5
+    EffectDurationSeconds: 0.75
     DamageMultiplier: 30
     RadiusWorldUnits: 1.5
     RadiusMultiplier: 1

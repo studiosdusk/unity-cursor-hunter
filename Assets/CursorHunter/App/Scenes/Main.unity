@@ -70044,24 +70044,24 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
-      propertyPath: placementExtraCosts.Array.data[0].items.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
-      propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
-      value: gem.topaz
-      objectReference: {fileID: 0}
-    - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
-      propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 260
-      objectReference: {fileID: 0}
-    - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
       value: 800
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
       value: gem.garnet
+      objectReference: {fileID: 0}
+    - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
+      propertyPath: placementExtraCosts.Array.data[0].items.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
+      propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
+      value: 260
+      objectReference: {fileID: 0}
+    - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
+      propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
+      value: gem.topaz
       objectReference: {fileID: 0}
     - target: {fileID: 5965232930457683409, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: m_Name
@@ -81693,24 +81693,24 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
-      propertyPath: placementExtraCosts.Array.data[0].items.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
-      propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
-      value: gem.topaz
-      objectReference: {fileID: 0}
-    - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
-      propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
-      value: 260
-      objectReference: {fileID: 0}
-    - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].amount
       value: 800
       objectReference: {fileID: 0}
     - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: placementCosts.Array.data[0].currencyId
       value: gem.garnet
+      objectReference: {fileID: 0}
+    - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
+      propertyPath: placementExtraCosts.Array.data[0].items.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
+      propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].amount
+      value: 260
+      objectReference: {fileID: 0}
+    - target: {fileID: 405932071180946262, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
+      propertyPath: placementExtraCosts.Array.data[0].items.Array.data[0].currencyId
+      value: gem.topaz
       objectReference: {fileID: 0}
     - target: {fileID: 5965232930457683409, guid: 4c116fbc2ad07409ea9031306a6f3365, type: 3}
       propertyPath: m_Name
@@ -117513,6 +117513,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   overlapBufferCapacity: 256
+  cursorAttackWindupSeconds: 0.12
   playerCombatStatsRuntime: {fileID: 2188000122}
   battlefield: {fileID: 2188999001}
 --- !u!114 &2188000011
@@ -118390,7 +118391,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 100002, guid: e02fac92204840f3b67d812feb1ae407, type: 3}
       propertyPath: baseStat.EffectDurationSeconds
-      value: 0.5
+      value: 0.75
       objectReference: {fileID: 0}
     - target: {fileID: 100002, guid: e02fac92204840f3b67d812feb1ae407, type: 3}
       propertyPath: baseStat.FirstCastDelaySeconds
@@ -128860,7 +128861,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: ""
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e0962d31f1f084fa3ba7147d76f5b6e8, type: 2}
   m_sharedMaterial: {fileID: 1653631458307283989, guid: e0962d31f1f084fa3ba7147d76f5b6e8, type: 2}
