@@ -80,7 +80,7 @@ namespace CursorHunter.Combat
 
         private void LateUpdate()
         {
-            if (_autoHit && _combat != null) _combat.TryAttack(_attack, false);
+            if (_autoHit && _combat != null) _combat.TryAttack(_attack);
         }
 
         private void OnGUI()
@@ -113,7 +113,7 @@ namespace CursorHunter.Combat
                 _laserEnabled = laserEnabled;
                 ConfigureSkills();
             }
-            if (GUILayout.Button("Hit once")) _combat.TryAttack(_attack, false);
+            if (GUILayout.Button("Hit once")) _combat.TryTestAttack(_attack);
             if (GUILayout.Button(_combat.IsPaused ? "Resume" : "Pause"))
             {
                 if (_combat.IsPaused) _combat.ResumeRun();

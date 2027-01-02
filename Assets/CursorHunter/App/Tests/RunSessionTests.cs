@@ -558,162 +558,164 @@ namespace CursorHunter.App.Tests
         }
 
         [Test]
-        public void CursorSweepHitsEveryMonsterBetweenSamples()
+        public void CrossingBetweenTicksMissesAndAnEmptyTickCannotBeReused()
         {
-            GameObject combatObject = new GameObject("SweepCombat");
-            GameObject cursorObject = new GameObject("SweepCursor");
-            MonsterCombatTarget first = null;
-            MonsterCombatTarget second = null;
-            try
-            {
-                RunRequest request = CreateRequest("run-sweep");
-                CombatRunController combat =
-                    combatObject.AddComponent<CombatRunController>();
-                CircleCollider2D cursor = cursorObject.AddComponent<CircleCollider2D>();
-                cursor.isTrigger = true;
-                cursor.radius = 0.15f;
-                cursorObject.transform.position = new Vector3(-3f, 0f, 0f);
-                first = CreateAttackTestTarget("First", -1f, request.RunId);
-                second = CreateAttackTestTarget("Second", 1f, request.RunId);
+            using var scene = new CursorAttackScene();
+            var combat = scene.Start(out var cursor);
+            var target = scene.CreateTarget("Middle", 0f);
 
-                Assert.That(combat.StartRun(request, CreateAttackTestSnapshot()), Is.True);
-                Assert.That(combat.TryAttack(cursor), Is.True);
-                Assert.That(first.CurrentHealth, Is.EqualTo(100L));
+            cursor.transform.position = Vector3.left * 3f;
+            combat.AdvanceTime(1f);
+            Assert.That(combat.TryAttack(cursor), Is.True);
 
-                cursorObject.transform.position = new Vector3(3f, 0f, 0f);
-                Assert.That(combat.TryAttack(cursor), Is.True);
-                Assert.That(first.CurrentHealth, Is.EqualTo(90L));
-                Assert.That(second.CurrentHealth, Is.EqualTo(90L));
+            cursor.transform.position = Vector3.zero;
+            combat.AdvanceTime(0.5f);
+            Assert.That(combat.TryAttack(cursor), Is.False);
 
-                cursorObject.transform.position = new Vector3(-3f, 0f, 0f);
-                combat.TryAttack(cursor);
-                Assert.That(first.CurrentHealth, Is.EqualTo(90L));
-                Assert.That(second.CurrentHealth, Is.EqualTo(90L));
-            }
-            finally
-            {
-                if (first != null) UnityEngine.Object.DestroyImmediate(first.gameObject);
-                if (second != null) UnityEngine.Object.DestroyImmediate(second.gameObject);
-                UnityEngine.Object.DestroyImmediate(cursorObject);
-                UnityEngine.Object.DestroyImmediate(combatObject);
-            }
+            cursor.transform.position = Vector3.right * 3f;
+            combat.AdvanceTime(0.5f);
+            Assert.That(combat.TryAttack(cursor), Is.True);
+            cursor.transform.position = Vector3.zero;
+            Assert.That(combat.TryAttack(cursor), Is.False);
+
+            combat.AdvanceTime(0.125f);
+            Assert.That(target.CurrentHealth, Is.EqualTo(100L));
         }
 
         [Test]
-        public void BasicAttackCooldownIsIndependentForEachMonster()
+        public void FirstTickLocksTargetsAndSwitchingDoesNotChangeTheAttackClock()
         {
-            GameObject combatObject = new GameObject("IndependentCooldownCombat");
-            GameObject cursorObject = new GameObject("IndependentCooldownCursor");
-            MonsterCombatTarget first = null;
-            MonsterCombatTarget second = null;
-            try
-            {
-                RunRequest request = CreateRequest("run-independent-cooldown");
-                CombatRunController combat =
-                    combatObject.AddComponent<CombatRunController>();
-                CircleCollider2D cursor = cursorObject.AddComponent<CircleCollider2D>();
-                cursor.isTrigger = true;
-                cursor.radius = 0.15f;
-                cursorObject.transform.position = new Vector3(-2f, 0f, 0f);
-                first = CreateAttackTestTarget("First", -2f, request.RunId);
-                second = CreateAttackTestTarget("Second", 2f, request.RunId);
+            using var scene = new CursorAttackScene();
+            var combat = scene.Start(out var cursor);
+            var first = scene.CreateTarget("First", -2f);
+            var second = scene.CreateTarget("Second", 2f);
 
-                Assert.That(combat.StartRun(request, CreateAttackTestSnapshot()), Is.True);
-                combat.TryAttack(cursor);
-                Assert.That(first.CurrentHealth, Is.EqualTo(90L));
+            cursor.transform.position = first.transform.position;
+            Assert.That(combat.TryAttack(cursor), Is.False);
+            combat.AdvanceTime(0.875f);
+            Assert.That(combat.TryAttack(cursor), Is.False);
+            combat.AdvanceTime(0.125f);
+            Assert.That(combat.TryAttack(cursor), Is.True);
+            Assert.That(first.CurrentHealth, Is.EqualTo(100L));
 
-                combat.AdvanceTime(0.2f);
-                cursorObject.transform.position = new Vector3(2f, 0f, 0f);
-                combat.TryAttack(cursor);
-                Assert.That(first.CurrentHealth, Is.EqualTo(90L));
-                Assert.That(second.CurrentHealth, Is.EqualTo(90L));
+            cursor.transform.position = second.transform.position;
+            Assert.That(combat.TryAttack(cursor), Is.False);
+            combat.AdvanceTime(0.11f);
+            Assert.That(first.CurrentHealth, Is.EqualTo(100L));
+            combat.AdvanceTime(0.015f);
+            Assert.That(first.CurrentHealth, Is.EqualTo(90L));
+            Assert.That(second.CurrentHealth, Is.EqualTo(100L));
 
-                combat.AdvanceTime(0.8f);
-                cursorObject.transform.position = new Vector3(-2f, 0f, 0f);
-                combat.TryAttack(cursor);
-                Assert.That(first.CurrentHealth, Is.EqualTo(80L));
-                Assert.That(second.CurrentHealth, Is.EqualTo(90L));
-
-                combat.AdvanceTime(0.2f);
-                cursorObject.transform.position = new Vector3(2f, 0f, 0f);
-                combat.TryAttack(cursor);
-                Assert.That(first.CurrentHealth, Is.EqualTo(80L));
-                Assert.That(second.CurrentHealth, Is.EqualTo(80L));
-            }
-            finally
-            {
-                if (first != null) UnityEngine.Object.DestroyImmediate(first.gameObject);
-                if (second != null) UnityEngine.Object.DestroyImmediate(second.gameObject);
-                UnityEngine.Object.DestroyImmediate(cursorObject);
-                UnityEngine.Object.DestroyImmediate(combatObject);
-            }
+            // Tick two is due at 2s, independently of the first impact at 1.12s.
+            combat.AdvanceTime(0.75f);
+            Assert.That(combat.TryAttack(cursor), Is.False);
+            combat.AdvanceTime(0.125f);
+            Assert.That(combat.TryAttack(cursor), Is.True);
+            combat.AdvanceTime(0.125f);
+            Assert.That(first.CurrentHealth, Is.EqualTo(90L));
+            Assert.That(second.CurrentHealth, Is.EqualTo(90L));
         }
 
         [Test]
-        public void ResetAndPointOnlyAttackDoNotBridgeCursorPath()
+        public void UnsampledTickExpiresAndPauseFreezesPendingImpact()
         {
-            GameObject combatObject = new GameObject("ResetSweepCombat");
-            GameObject cursorObject = new GameObject("ResetSweepCursor");
-            MonsterCombatTarget target = null;
-            try
+            using var scene = new CursorAttackScene();
+            var combat = scene.Start(out var cursor);
+            var target = scene.CreateTarget("Middle", 0f);
+
+            combat.AdvanceTime(1f); // No cursor sample while UI blocks input.
+            combat.AdvanceTime(0.25f);
+            Assert.That(combat.TryAttack(cursor), Is.False);
+            combat.AdvanceTime(0.75f);
+            Assert.That(combat.TryAttack(cursor), Is.True);
+            combat.AdvanceTime(0.0625f);
+            Assert.That(combat.PauseRun(), Is.True);
+            combat.AdvanceTime(3f);
+            Assert.That(target.CurrentHealth, Is.EqualTo(100L));
+            Assert.That(combat.ResumeRun(), Is.True);
+            combat.AdvanceTime(0.0625f);
+            Assert.That(target.CurrentHealth, Is.EqualTo(90L));
+            Assert.That(combat.TryAttack(cursor), Is.False);
+        }
+
+        [Test]
+        public void LiveIntervalChangePreservesTheFractionUntilTheNextTick()
+        {
+            using var scene = new CursorAttackScene();
+            var combat = scene.Start(out var cursor);
+            var target = scene.CreateTarget("Middle", 0f);
+
+            combat.AdvanceTime(0.5f);
+            bool applied = combat.TryApplyLiveBalance(CreateAttackTestSnapshot(0.5f),
+                30f, combat.CaptureSkillBalanceSettings(), out string error);
+            Assert.That(applied, Is.True, error);
+
+            // Half of the new 0.5s interval remains.
+            combat.AdvanceTime(0.125f);
+            Assert.That(combat.TryAttack(cursor), Is.False);
+            combat.AdvanceTime(0.125f);
+            Assert.That(combat.TryAttack(cursor), Is.True);
+            combat.AdvanceTime(0.125f);
+            Assert.That(target.CurrentHealth, Is.EqualTo(90L));
+            combat.AdvanceTime(0.375f);
+            Assert.That(combat.TryAttack(cursor), Is.True);
+        }
+
+        [Test]
+        public void ShortIntervalResolvesEachImpactByTheNextTick()
+        {
+            const float interval = 0.0625f;
+            using var scene = new CursorAttackScene();
+            var combat = scene.Start(out var cursor, interval);
+            var target = scene.CreateTarget("Middle", 0f);
+
+            combat.AdvanceTime(interval);
+            Assert.That(combat.TryAttack(cursor), Is.True);
+            Assert.That(target.CurrentHealth, Is.EqualTo(100L));
+            combat.AdvanceTime(interval);
+            Assert.That(target.CurrentHealth, Is.EqualTo(90L));
+            Assert.That(combat.TryAttack(cursor), Is.True);
+            combat.AdvanceTime(interval);
+            Assert.That(target.CurrentHealth, Is.EqualTo(80L));
+        }
+
+        private static CombatSnapshot CreateAttackTestSnapshot(float interval)
+        {
+            return new CombatSnapshot(10L, 1f, interval, 1, 0f, 1f, true, interval);
+        }
+
+        private sealed class CursorAttackScene : IDisposable
+        {
+            private readonly GameObject _root = new GameObject("TimedCursorCombat");
+            private readonly RunRequest _request = CreateRequest("run-timed-cursor", 30f);
+
+            public CombatRunController Start(out CircleCollider2D cursor, float interval = 1f)
             {
-                RunRequest request = CreateRequest("run-reset-sweep");
-                CombatRunController combat =
-                    combatObject.AddComponent<CombatRunController>();
-                CircleCollider2D cursor = cursorObject.AddComponent<CircleCollider2D>();
+                var combat = _root.AddComponent<CombatRunController>();
+                var cursorObject = new GameObject("Cursor");
+                cursorObject.transform.SetParent(_root.transform, false);
+                cursor = cursorObject.AddComponent<CircleCollider2D>();
                 cursor.isTrigger = true;
                 cursor.radius = 0.15f;
-                cursorObject.transform.position = new Vector3(-3f, 0f, 0f);
-                target = CreateAttackTestTarget("Middle", 0f, request.RunId);
-
-                Assert.That(combat.StartRun(request, CreateAttackTestSnapshot()), Is.True);
-                combat.TryAttack(cursor);
-                combat.ResetAttackPath();
-
-                cursorObject.transform.position = new Vector3(3f, 0f, 0f);
-                combat.TryAttack(cursor);
-                Assert.That(target.CurrentHealth, Is.EqualTo(100L));
-
-                cursorObject.transform.position = new Vector3(-3f, 0f, 0f);
-                combat.TryAttack(cursor, false);
-                Assert.That(target.CurrentHealth, Is.EqualTo(100L));
-
-                cursorObject.transform.position = new Vector3(3f, 0f, 0f);
-                combat.TryAttack(cursor);
-                Assert.That(target.CurrentHealth, Is.EqualTo(100L));
-
-                cursorObject.transform.position = new Vector3(-3f, 0f, 0f);
-                combat.TryAttack(cursor);
-                Assert.That(target.CurrentHealth, Is.EqualTo(90L));
+                Assert.That(combat.StartRun(_request, CreateAttackTestSnapshot(interval)), Is.True);
+                return combat;
             }
-            finally
+
+            public MonsterCombatTarget CreateTarget(string name, float x)
             {
-                if (target != null) UnityEngine.Object.DestroyImmediate(target.gameObject);
-                UnityEngine.Object.DestroyImmediate(cursorObject);
-                UnityEngine.Object.DestroyImmediate(combatObject);
+                var targetObject = new GameObject(name);
+                targetObject.transform.SetParent(_root.transform, false);
+                targetObject.transform.position = new Vector3(x, 0f, 0f);
+                var hitArea = targetObject.AddComponent<BoxCollider2D>();
+                hitArea.isTrigger = true;
+                hitArea.size = new Vector2(0.4f, 0.4f);
+                var target = targetObject.AddComponent<MonsterCombatTarget>();
+                target.Initialize(new SpawnSnapshot(name, "test-prefab", 100L, 1f, 1, 1, 0L),
+                    _request.RunId);
+                return target;
             }
-        }
 
-        private static CombatSnapshot CreateAttackTestSnapshot()
-        {
-            return new CombatSnapshot(10L, 1f, 1f, 1, 0f, 1f, true, 1f);
-        }
-
-        private static MonsterCombatTarget CreateAttackTestTarget(
-            string name,
-            float x,
-            RunId runId)
-        {
-            GameObject targetObject = new GameObject(name);
-            targetObject.transform.position = new Vector3(x, 0f, 0f);
-            BoxCollider2D hitArea = targetObject.AddComponent<BoxCollider2D>();
-            hitArea.isTrigger = true;
-            hitArea.size = new Vector2(0.4f, 0.4f);
-            MonsterCombatTarget target = targetObject.AddComponent<MonsterCombatTarget>();
-            target.Initialize(
-                new SpawnSnapshot(name, "test-prefab", 100L, 1f, 1, 1, 0L),
-                runId);
-            return target;
+            public void Dispose() => UnityEngine.Object.DestroyImmediate(_root);
         }
 
         private static RunSession StartRunning(string runId)

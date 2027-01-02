@@ -109,6 +109,7 @@ namespace CursorHunter.Combat
         internal MonsterSpawner SpawnOwner { private get; set; }
         public bool IsDead => _isDead;
         public bool IsVulnerable => _isVulnerable;
+        internal bool CursorAttackPending { get; private set; }
         public bool CanBeAttackedByPets { get; private set; }
         public bool IsShielded => _isShielded;
         public RunId RunId => _runId;
@@ -325,6 +326,7 @@ namespace CursorHunter.Combat
             RunId runId)
         {
             DetachFromSpawner();
+            SetCursorAttackPending(false);
             if (!runId.IsValid || !snapshot.IsValid)
             {
                 Unregister();
@@ -541,6 +543,7 @@ namespace CursorHunter.Combat
         public void Unregister()
         {
             DetachFromSpawner();
+            CursorAttackPending = false;
             _isRegistered = false;
             _isVulnerable = false;
             _destroyScheduled = false;
@@ -755,6 +758,7 @@ namespace CursorHunter.Combat
                 }
                 if (SpawnOwner != null) SpawnOwner.ReleaseLivingMonster(_runId, _monsterId);
                 _isDead = true;
+                CursorAttackPending = false;
                 _isRegistered = false;
                 _isVulnerable = false;
                 if (_carriedRelicIcon != null) _carriedRelicIcon.gameObject.SetActive(false);
@@ -885,8 +889,18 @@ namespace CursorHunter.Combat
             ApplyStatusTint();
         }
 
+        internal void SetCursorAttackPending(bool pending)
+        {
+            if (CursorAttackPending == pending) return;
+            CursorAttackPending = pending;
+            ApplyStatusTint();
+        }
+
         private void ApplyStatusTint()
         {
+            // Keep the amber cue on the chosen monster, even after the cursor moves.
+            Color cursorTint = CursorAttackPending ? new Color(1f, 0.78f, 0.45f, 1f) : Color.white;
+            if (_dragonRaidVisual != null) _dragonRaidVisual.SetCursorTint(cursorTint);
             for (int index = 0; index < _visualRenderers.Length; index++)
             {
                 SpriteRenderer renderer = _visualRenderers[index];
@@ -895,7 +909,9 @@ namespace CursorHunter.Combat
                     continue;
                 }
 
-                Color original = _originalVisualColors[index];
+                Color original = _originalVisualColors[index] * cursorTint;
+                // Bomb and treasure chest hit flashes animate the overlay alpha independently.
+                if (IsTraitObject) original.a = renderer.color.a;
                 if (_isShielded)
                 {
                     renderer.color = Color.Lerp(

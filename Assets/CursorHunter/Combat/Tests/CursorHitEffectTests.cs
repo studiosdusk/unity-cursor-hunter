@@ -394,7 +394,7 @@ namespace CursorHunter.Combat.Tests
         }
 
         [Test]
-        public void SweepAndDuplicateCollidersEmitOncePerTargetCooldown()
+        public void DuplicateCollidersEmitOnceAtImpactAndTimeoutCancelsWindup()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(MonsterPath);
             var target = Object.Instantiate(prefab, _root.transform).GetComponent<MonsterCombatTarget>();
@@ -405,20 +405,66 @@ namespace CursorHunter.Combat.Tests
             cursorObject.transform.SetParent(_root.transform);
             var cursor = cursorObject.AddComponent<CircleCollider2D>();
             cursor.radius = 0.25f;
-            cursor.transform.position = new Vector3(-5f, 0.5f, 0f);
-            _combat.TryAttack(cursor);
-            cursor.transform.position = new Vector3(5f, 0.5f, 0f);
-            _combat.TryAttack(cursor);
-            Assert.That(_manager.EmittedCount, Is.EqualTo(1), "Sweep hits the target between endpoints.");
             cursor.transform.position = new Vector3(0f, 0.5f, 0f);
-            _combat.TryAttack(cursor);
+            _combat.AdvanceTime(0.1f);
+            Assert.That(_combat.TryAttack(cursor), Is.True);
+            Assert.That(_manager.EmittedCount, Is.Zero);
+            Assert.That(target.CursorAttackPending, Is.True);
+            _combat.AdvanceTime(_combat.CursorAttackWindupSeconds);
             Assert.That(_manager.EmittedCount, Is.EqualTo(1));
-            _combat.AdvanceTime(0.11f);
-            _combat.TryAttack(cursor);
-            Assert.That(_manager.EmittedCount, Is.EqualTo(2));
+            Assert.That(target.CursorAttackPending, Is.False);
+            _combat.AdvanceTime(0.1f);
+            Assert.That(_combat.TryAttack(cursor), Is.True);
             _combat.AdvanceTime(30f);
-            _combat.TryAttack(cursor);
-            Assert.That(_manager.EmittedCount, Is.EqualTo(2), "No hit at the run timeout boundary.");
+            Assert.That(target.CursorAttackPending, Is.False);
+            Assert.That(_manager.EmittedCount, Is.EqualTo(1), "No hit at the run timeout boundary.");
+        }
+
+        [Test]
+        public void CursorMarksAllTargetsButSkipsReusedAndRemovedInstancesOnImpact()
+        {
+            var cursor = _root.AddComponent<CircleCollider2D>();
+            cursor.radius = 2f;
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(MonsterPath);
+            var snapshot = new SpawnSnapshot("test", "body", 100L, 1f, 1, 80, 0L);
+            var sprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0f, 0f, 1f, 1f),
+                new Vector2(0.5f, 0.5f), 1f);
+            MonsterCombatTarget CreateTarget(float x)
+            {
+                var monster = Object.Instantiate(prefab, _root.transform).GetComponent<MonsterCombatTarget>();
+                monster.transform.position = Vector3.right * x;
+                var body = new GameObject("Body").AddComponent<SpriteRenderer>();
+                body.transform.SetParent(monster.transform.Find("VisualRoot"), false);
+                body.sprite = sprite;
+                monster.Initialize(snapshot, _combat.CurrentRunId);
+                return monster;
+            }
+
+            try
+            {
+                var first = CreateTarget(-1f);
+                var second = CreateTarget(1f);
+                var reused = CreateTarget(-0.5f);
+                var removed = CreateTarget(0.5f);
+                var renderer = first.transform.Find("VisualRoot/Body").GetComponent<SpriteRenderer>();
+                Color original = renderer.color;
+                _combat.AdvanceTime(0.1f);
+                Assert.That(_combat.TryAttack(cursor), Is.True);
+                Assert.That(first.CursorAttackPending && second.CursorAttackPending, Is.True);
+                Assert.That(reused.CursorAttackPending && removed.CursorAttackPending, Is.True);
+                Assert.That(renderer.color, Is.Not.EqualTo(original));
+                reused.Initialize(snapshot, _combat.CurrentRunId);
+                removed.Unregister();
+                first.transform.position = Vector3.right * 10f;
+                _combat.AdvanceTime(_combat.CursorAttackWindupSeconds);
+                Assert.That(first.CurrentHealth, Is.LessThan(100L));
+                Assert.That(second.CurrentHealth, Is.LessThan(100L));
+                Assert.That(reused.CurrentHealth, Is.EqualTo(100L));
+                Assert.That(removed.CurrentHealth, Is.EqualTo(100L));
+                Assert.That(renderer.color, Is.EqualTo(original));
+                Assert.That(_manager.EmittedCount, Is.EqualTo(2));
+            }
+            finally { Object.DestroyImmediate(sprite); }
         }
 
         [Test]

@@ -42,7 +42,7 @@ namespace CursorHunter.App
                 AttackRadiusWorldUnits < GameInformation.BaseAttackRadiusWorldUnits * 0.01f)
                 error = "공격 반경은 기본 반경의 0.01배 이상이어야 합니다.";
             else if (!Finite(AttackCooldownSeconds) || AttackCooldownSeconds < 0.05f)
-                error = "커서 재타격 간격은 0.05초 이상이어야 합니다.";
+                error = "커서 공통 공격 간격은 0.05초 이상이어야 합니다.";
             else if (!Finite(CriticalChancePercent) || CriticalChancePercent < 0f || CriticalChancePercent > 100f)
                 error = "치명타 확률은 0~100%여야 합니다.";
             else if (!Finite(CriticalDamageMultiplier) || CriticalDamageMultiplier < 1f)

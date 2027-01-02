@@ -686,8 +686,11 @@ namespace CursorHunter.App.Tests
                 cursor.isTrigger = true;
                 for (int i = 0; i < 4; i++)
                 {
-                    if (i > 0) combat.AdvanceTime(combat.PlayerCombatStatsRuntime.AutoAttackIntervalSeconds + .01f);
-                    Assert.That(combat.TryAttack(cursor, false), Is.True);
+                    combat.AdvanceTime(combat.PlayerCombatStatsRuntime.AutoAttackIntervalSeconds);
+                    Assert.That(combat.TryAttack(cursor), Is.True);
+                    Assert.That(first.CurrentHealth, Is.EqualTo(health - i * combat.PlayerCombatStatsRuntime.AttackPower));
+                    Assert.That(feedback.IsFuseLit, Is.False);
+                    combat.AdvanceTime(combat.CursorAttackWindupSeconds);
                     Assert.That(first.CurrentHealth, Is.EqualTo(health - (i + 1) * combat.PlayerCombatStatsRuntime.AttackPower));
                     Assert.That(feedback.IsFuseLit, Is.EqualTo(i == 3));
                 }

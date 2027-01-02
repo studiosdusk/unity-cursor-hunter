@@ -290,7 +290,10 @@ namespace CursorHunter.Combat.Tests
             cursor.transform.SetParent(_combatRoot.transform, false);
             cursor.transform.position = ignored.transform.position;
             cursor.radius = .1f;
-            Assert.That(_combat.TryAttack(cursor, false), Is.True);
+            _combat.AdvanceTime(_combat.PlayerCombatStatsRuntime.AutoAttackIntervalSeconds);
+            Assert.That(_combat.TryAttack(cursor), Is.True);
+            Assert.That(ignored.CurrentHealth, Is.EqualTo(ignored.MaxHealth));
+            _combat.AdvanceTime(_combat.CursorAttackWindupSeconds);
             Assert.That(ignored.CurrentHealth, Is.LessThan(ignored.MaxHealth));
         }
 

@@ -548,7 +548,7 @@ namespace CursorHunter.App.Editor
             DrawingDraft.AttackRadiusWorldUnits = FloatRow("커서 공격 반경", DrawingDraft.AttackRadiusWorldUnits,
                 DrawingActual?.AttackRadiusWorldUnits, GameInformation.BaseAttackRadiusWorldUnits * 0.01f, step: 0.1f);
             EditorGUILayout.LabelField("월드 단위 · 기본 반경 1.7 · − / + 버튼으로 0.1씩 조절", EditorStyles.wordWrappedMiniLabel);
-            DrawingDraft.AttackCooldownSeconds = FloatRow("같은 대상 재타격 간격 (초)", DrawingDraft.AttackCooldownSeconds, DrawingActual?.AttackCooldownSeconds, 0.05f);
+            DrawingDraft.AttackCooldownSeconds = FloatRow("커서 공통 공격 간격 (초)", DrawingDraft.AttackCooldownSeconds, DrawingActual?.AttackCooldownSeconds, 0.05f);
             DrawingDraft.AutoAttackEnabled = BoolRow("자동 공격 사용", DrawingDraft.AutoAttackEnabled, DrawingActual?.AutoAttackEnabled);
         }
 

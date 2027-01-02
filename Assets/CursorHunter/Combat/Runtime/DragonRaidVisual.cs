@@ -12,6 +12,7 @@ namespace CursorHunter.Combat
         private static readonly Color BossTint = new Color(.53f, .52f, .72f);
         private const float HitSeconds = .22f;
         private Spine.Skeleton skeleton;
+        private Color cursorTint = Color.white;
         private Transform body;
         private Vector3 restScale;
         private CombatRunController hitClock;
@@ -41,12 +42,18 @@ namespace CursorHunter.Combat
             SetRecoil(1f);
         }
 
+        internal void SetCursorTint(Color tint)
+        {
+            cursorTint = tint;
+            if (skeleton != null && hitClock == null) skeleton.SetColor(BossTint * cursorTint);
+        }
+
         private void SetRecoil(float strength)
         {
             body.localRotation = Quaternion.Euler(0f, 0f, -9f * strength);
             body.localScale = Vector3.Scale(restScale,
                 new Vector3(1f + .09f * strength, 1f - .14f * strength, 1f));
-            skeleton.SetColor(Color.Lerp(BossTint, Color.white, .55f * strength));
+            skeleton.SetColor(Color.Lerp(BossTint * cursorTint, Color.white, .55f * strength));
         }
 
         public const float DeathSeconds = .72f;

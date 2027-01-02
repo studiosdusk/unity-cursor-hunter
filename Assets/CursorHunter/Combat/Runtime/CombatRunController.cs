@@ -7,7 +7,7 @@ using UnityEngine;
 namespace CursorHunter.Combat
 {
     /// <summary>
-    /// Owns one normal-field run's combat clock, per-target attack cooldowns,
+    /// Owns one normal-field run's combat clock, shared cursor attack cadence,
     /// collider resolution, damage accounting, and result creation. Cross-module
     /// lifecycle transitions are coordinated by App.RunCoordinator.
     /// </summary>
@@ -19,6 +19,8 @@ namespace CursorHunter.Combat
 
         [SerializeField] private LayerMask enemyLayers = -1;
         [SerializeField, Min(32)] private int overlapBufferCapacity = 256;
+        [Tooltip("커서가 대상을 확정한 뒤 피해를 주기까지의 시간입니다. 공격 간격의 절반을 넘지 않습니다.")]
+        [SerializeField, Min(0f)] private float cursorAttackWindupSeconds = 0.12f;
         [SerializeField] private PlayerCombatStatsRuntime playerCombatStatsRuntime;
         [SerializeField] private BattlefieldArea battlefield;
 
@@ -32,17 +34,11 @@ namespace CursorHunter.Combat
         public float SpatialSkillScale => battlefield != null ? battlefield.SkillScale : 1f;
         public float SpatialMotionScale => battlefield != null ? battlefield.MotionScale : 1f;
 
-        private Collider2D[] _overlapBuffer;
-        private readonly HashSet<ICombatTarget> _uniqueTargets =
-            new HashSet<ICombatTarget>();
-        private readonly Dictionary<ICombatTarget, float> _lastBasicHitAt =
-            new Dictionary<ICombatTarget, float>();
-        private readonly List<RaycastHit2D> _sweepHits =
-            new List<RaycastHit2D>(128);
-        private readonly List<Collider2D> _attackOverlaps =
-            new List<Collider2D>(128);
-        private readonly List<ICombatTarget> _attackTargets =
-            new List<ICombatTarget>(128);
+        private readonly List<Collider2D> _attackOverlaps = new List<Collider2D>();
+        private readonly List<MonsterCombatTarget> _lockedTargets = new List<MonsterCombatTarget>(128);
+        private double _cursorAttackProgress;
+        private bool _cursorAttackDue;
+        private float _windupRemaining;
         private readonly Dictionary<string, long> _resourceRewards =
             new Dictionary<string, long>(StringComparer.Ordinal);
         private readonly Dictionary<string, decimal> _fractionalRewardRemainders =
@@ -73,9 +69,6 @@ namespace CursorHunter.Combat
         private SeededRandom _chestRewardRandom;
         private float _elapsedSeconds;
         private float _durationSeconds;
-        private Vector2 _previousAttackCenter;
-        private float _previousAttackRadius;
-        private bool _hasPreviousAttackCenter;
         private int _defeatedCount;
         private long _garnetEarned;
         private long _experienceEarned;
@@ -165,8 +158,7 @@ namespace CursorHunter.Combat
 
         private void Awake()
         {
-            overlapBufferCapacity = Mathf.Max(512, overlapBufferCapacity);
-            _overlapBuffer = new Collider2D[overlapBufferCapacity];
+            _attackOverlaps.Capacity = Mathf.Max(512, overlapBufferCapacity);
             ResolvePlayerCombatStatsRuntime();
             RefreshSkillControllers();
         }
@@ -231,6 +223,7 @@ namespace CursorHunter.Combat
         /// </summary>
         public void AdvanceTime(float deltaSeconds)
         {
+            _cursorAttackDue = false;
             if (!_isRunning || IsPaused || _completionRequested || _abortRequested ||
                 deltaSeconds <= 0f || float.IsNaN(deltaSeconds) ||
                 float.IsInfinity(deltaSeconds))
@@ -248,6 +241,7 @@ namespace CursorHunter.Combat
             {
                 _elapsedSeconds = Mathf.Max(_elapsedSeconds - deltaSeconds, _durationSeconds);
                 _completionRequested = true;
+                ResetCursorAttack();
                 CompletionRequested?.Invoke(RunEndReason.TimeExpired);
                 return;
             }
@@ -257,6 +251,7 @@ namespace CursorHunter.Combat
             TickBombMarks();
             TickTraitFlameZones();
             TickTraitCircleBalls();
+            if (IsRunning) AdvanceCursorAttack(deltaSeconds);
         }
 
         public bool StartRun(
@@ -329,8 +324,7 @@ namespace CursorHunter.Combat
             _cloverRandom = new SeededRandom(request.Seed ^ 0x434C4F564552UL);
             _chestRewardRandom = new SeededRandom(request.Seed ^ 0x434845535452UL);
             _elapsedSeconds = 0f;
-            _lastBasicHitAt.Clear();
-            ResetAttackPath();
+            ResetCursorAttack();
             _defeatedCount = 0;
             _garnetEarned = 0;
             _experienceEarned = 0;
@@ -386,7 +380,6 @@ namespace CursorHunter.Combat
         {
             if (!IsEntering || _completionRequested || _abortRequested) return false;
             _isEntering = false;
-            ResetAttackPath();
             return true;
         }
 
@@ -405,8 +398,7 @@ namespace CursorHunter.Combat
             _isEntering = false;
             _completionRequested = false;
             _abortRequested = false;
-            _lastBasicHitAt.Clear();
-            ResetAttackPath();
+            ResetCursorAttack();
             _relicSnapshots = Array.Empty<RelicCombatSnapshot>();
             _relicSnapshotView = Array.AsReadOnly(_relicSnapshots);
             _relicDropRules = default;
@@ -435,7 +427,7 @@ namespace CursorHunter.Combat
             _isPaused = true;
             SoundEffects.PauseOwner(this, true);
             HideTraitCircleBallsForPause();
-            ResetAttackPath();
+            _cursorAttackDue = false;
             return true;
         }
 
@@ -451,161 +443,112 @@ namespace CursorHunter.Combat
             return true;
         }
 
-        /// <summary>
-        /// Drops the cursor's previous position when input cannot attack. The
-        /// next valid sample then checks its endpoint without bridging the gap.
-        /// </summary>
-        public void ResetAttackPath()
+        private float CursorAttackInterval => Mathf.Max(CursorCombatStatLimits.MinimumAttackCooldownSeconds,
+            PlayerCombatStatsRuntime.AutoAttackIntervalSeconds);
+
+        public float CursorAttackWindupSeconds => Mathf.Clamp(cursorAttackWindupSeconds, 0f, CursorAttackInterval * 0.5f);
+
+        private void AdvanceCursorAttack(float deltaSeconds)
         {
-            _hasPreviousAttackCenter = false;
+            // Store fractions of a cycle so live speed changes preserve the current progress.
+            // Only this frame's cursor can consume a tick, even after a long frame or a UI interruption.
+            _cursorAttackProgress += (double)deltaSeconds / CursorAttackInterval;
+            double cycles = Math.Floor(_cursorAttackProgress + 1e-7);
+            _cursorAttackDue = cycles >= 1d;
+            _cursorAttackProgress = Math.Max(0d, _cursorAttackProgress - cycles);
+
+            if (_lockedTargets.Count == 0) return;
+            _windupRemaining -= deltaSeconds;
+            // Finish the previous swing before selecting again if the interval suddenly shrinks.
+            if (_windupRemaining <= 1e-6f || _cursorAttackDue) ResolveCursorAttack();
         }
 
-        /// <summary>
-        /// Resolves basic attacks along the cursor's movement since its last
-        /// valid sample. Each target uses its own last successful hit time.
-        /// </summary>
-        public bool TryAttack(Collider2D attackCollider, bool includeMovementPath = true)
+        /// <summary>Samples the current area once on an attack tick, even when the area is empty.</summary>
+        public bool TryAttack(Collider2D attackCollider)
         {
-            if (!IsRunning || attackCollider == null || !attackCollider.enabled ||
-                !attackCollider.gameObject.activeInHierarchy)
-            {
-                ResetAttackPath();
-                return false;
-            }
+            if (!_cursorAttackDue) return false;
+            return BeginCursorAttack(attackCollider);
+        }
 
-            if (_elapsedSeconds >= _durationSeconds)
-            {
-                ResetAttackPath();
-                return false;
-            }
+        /// <summary>The prototype and sandbox buttons can trigger one swing between ticks.</summary>
+        public bool TryTestAttack(Collider2D attackCollider) => BeginCursorAttack(attackCollider);
+
+        private bool BeginCursorAttack(Collider2D attackCollider)
+        {
+            _cursorAttackDue = false;
+            if (!IsRunning || _elapsedSeconds >= _durationSeconds || _lockedTargets.Count != 0 || attackCollider == null ||
+                !attackCollider.isActiveAndEnabled) return false;
 
             Physics2D.SyncTransforms();
-
-            if (battlefield != null && !battlefield.Contains(attackCollider.bounds.center))
-            {
-                ResetAttackPath();
-                if (_runRequest.IsDragonEggRun || attackCollider is not CircleCollider2D)
-                    return false;
-
-                // The cursor can reach a monster across the edge. Check this circle only,
-                // without sweeping to it or using it as the origin of the next sweep.
-                includeMovementPath = false;
-            }
-
-            ContactFilter2D contactFilter = new ContactFilter2D
-            {
-                useLayerMask = true,
-                useTriggers = true
-            };
-            contactFilter.SetLayerMask(enemyLayers);
-
-            _uniqueTargets.Clear();
-            _attackTargets.Clear();
+            Bounds bounds = attackCollider.bounds;
+            bool circle = attackCollider is CircleCollider2D;
+            // A circle may reach across the field edge. Egg runs always require the center on the shell.
+            if ((_runRequest.IsDragonEggRun || !circle) && battlefield != null &&
+                !battlefield.Contains(bounds.center)) return false;
 
             if (_runRequest.IsDragonEggRun)
             {
-                // Holding the cursor on the shell is required, even for a fully upgraded attack radius.
-                ResetAttackPath();
-                if (DragonEgg != null && eggShell.OverlapPoint(attackCollider.bounds.center))
-                    _attackTargets.Add(DragonEgg);
-            }
-            else if (attackCollider is CircleCollider2D)
-            {
-                Bounds bounds = attackCollider.bounds;
-                Vector2 center = bounds.center;
-                float radius = Mathf.Max(bounds.extents.x, bounds.extents.y);
-                if (radius <= 0f)
-                {
-                    ResetAttackPath();
-                    return false;
-                }
-
-                _sweepHits.Clear();
-                Vector2 movement = center - _previousAttackCenter;
-                if (includeMovementPath && _hasPreviousAttackCenter &&
-                    Mathf.Approximately(radius, _previousAttackRadius) &&
-                    movement.sqrMagnitude > 0f)
-                {
-                    float distance = movement.magnitude;
-                    Physics2D.CircleCast(
-                        _previousAttackCenter,
-                        radius,
-                        movement / distance,
-                        contactFilter,
-                        _sweepHits,
-                        distance);
-                    for (int index = 0; index < _sweepHits.Count; index++)
-                    {
-                        AddAttackTarget(_sweepHits[index].collider);
-                    }
-                }
-
-                _attackOverlaps.Clear();
-                Physics2D.OverlapCircle(center, radius, contactFilter, _attackOverlaps);
-                for (int index = 0; index < _attackOverlaps.Count; index++)
-                {
-                    AddAttackTarget(_attackOverlaps[index]);
-                }
-
-                _previousAttackCenter = center;
-                _previousAttackRadius = radius;
-                _hasPreviousAttackCenter = includeMovementPath;
+                if (DragonEgg != null && eggShell.OverlapPoint(bounds.center))
+                    LockCursorTarget(DragonEgg);
             }
             else
             {
-                // Other collider shapes retain point-only overlap behavior.
-                ResetAttackPath();
-                int overlapCount = attackCollider.Overlap(contactFilter, _overlapBuffer);
-                for (int index = 0; index < overlapCount; index++)
+                var filter = new ContactFilter2D { useTriggers = true };
+                filter.SetLayerMask(enemyLayers);
+                if (circle)
                 {
-                    AddAttackTarget(_overlapBuffer[index]);
+                    float radius = Mathf.Max(bounds.extents.x, bounds.extents.y);
+                    if (radius <= 0f) return false;
+                    Physics2D.OverlapCircle(bounds.center, radius, filter, _attackOverlaps);
                 }
+                else
+                {
+                    attackCollider.Overlap(filter, _attackOverlaps);
+                }
+
+                for (int i = 0; i < _attackOverlaps.Count; i++)
+                    LockCursorTarget(_attackOverlaps[i].GetComponentInParent<MonsterCombatTarget>());
+                _attackOverlaps.Clear();
             }
 
-            float cooldown = playerCombatStatsRuntime.AutoAttackIntervalSeconds;
-            for (int index = 0; index < _attackTargets.Count; index++)
-            {
-                if (!IsRunning)
-                {
-                    break;
-                }
-
-                ICombatTarget target = _attackTargets[index];
-                if (!target.IsActive || !target.IsRegistered ||
-                    target.RunId != _runRequest.RunId ||
-                    (_lastBasicHitAt.TryGetValue(target, out float lastHitAt) &&
-                     _elapsedSeconds - lastHitAt < cooldown))
-                {
-                    continue;
-                }
-
-                if (ApplyBundle(target) && target.IsActive && IsRunning)
-                {
-                    _lastBasicHitAt[target] = _elapsedSeconds;
-                }
-            }
-
+            _windupRemaining = CursorAttackWindupSeconds;
+            if (_windupRemaining <= 0f) ResolveCursorAttack();
             return true;
         }
 
-        private void AddAttackTarget(Collider2D collider)
+        private void LockCursorTarget(MonsterCombatTarget target)
         {
-            if (collider == null)
-            {
-                return;
-            }
+            if (target == null || target.CursorAttackPending || target.RunId != _runRequest.RunId ||
+                !target.IsActive || !target.IsVulnerable || !target.gameObject.activeInHierarchy) return;
 
-            MonsterCombatTarget targetAdapter =
-                collider.GetComponentInParent<MonsterCombatTarget>();
-            if (targetAdapter != null &&
-                targetAdapter is ICombatTarget target &&
-                target.RunId == _runRequest.RunId &&
-                target.IsActive &&
-                target.IsRegistered &&
-                _uniqueTargets.Add(target))
+            // The marker also deduplicates monsters with multiple colliders.
+            target.SetCursorAttackPending(true);
+            _lockedTargets.Add(target);
+        }
+
+        private void ResolveCursorAttack()
+        {
+            // A lethal hit can synchronously end the run and clear the remaining targets.
+            for (int i = 0; i < _lockedTargets.Count; i++)
             {
-                _attackTargets.Add(target);
+                MonsterCombatTarget target = _lockedTargets[i];
+                if (target == null || !target.CursorAttackPending) continue;
+                target.SetCursorAttackPending(false);
+                if (IsRunning && target.RunId == _runRequest.RunId && target.IsActive &&
+                    target.IsVulnerable && target.gameObject.activeInHierarchy)
+                    ApplyBundle(target);
             }
+            _lockedTargets.Clear();
+        }
+
+        private void ResetCursorAttack()
+        {
+            _cursorAttackProgress = 0d;
+            _cursorAttackDue = false;
+            _windupRemaining = 0f;
+            foreach (MonsterCombatTarget target in _lockedTargets)
+                if (target != null) target.SetCursorAttackPending(false);
+            _lockedTargets.Clear();
         }
 
         public bool ConfigureSkills(IReadOnlyList<SkillCombatSnapshot> skills)
@@ -946,8 +889,7 @@ namespace CursorHunter.Combat
             _isEntering = false;
             _completionRequested = false;
             _abortRequested = false;
-            _lastBasicHitAt.Clear();
-            ResetAttackPath();
+            ResetCursorAttack();
             playerCombatStatsRuntime.SetRunActive(false);
             StopAllSkills();
             ClearTraitExplosions();
@@ -978,8 +920,7 @@ namespace CursorHunter.Combat
             _isEntering = false;
             _completionRequested = false;
             _abortRequested = false;
-            _lastBasicHitAt.Clear();
-            ResetAttackPath();
+            ResetCursorAttack();
             playerCombatStatsRuntime.SetRunActive(false);
             StopAllSkills();
             ClearTraitExplosions();
@@ -1138,11 +1079,6 @@ namespace CursorHunter.Combat
                 return false;
             }
 
-            if (killed)
-            {
-                _lastBasicHitAt.Remove(target);
-            }
-
             if (!TryAddNonNegative(
                     _effectiveDamage,
                     effectiveDamage,
@@ -1181,6 +1117,7 @@ namespace CursorHunter.Combat
             if (DragonEgg != null && ReferenceEquals(target, DragonEgg))
             {
                 _completionRequested = true;
+                ResetCursorAttack();
                 CompletionRequested?.Invoke(RunEndReason.DragonEggHatched);
                 return true;
             }
@@ -1385,6 +1322,7 @@ namespace CursorHunter.Combat
             if (_runRequest.Mode == RunMode.Boss && !_abortRequested && !_completionRequested)
             {
                 _completionRequested = true;
+                ResetCursorAttack();
                 CompletionRequested?.Invoke(RunEndReason.BossDefeated);
             }
         }
@@ -1724,6 +1662,7 @@ namespace CursorHunter.Combat
             }
 
             _abortRequested = true;
+            ResetCursorAttack();
             AbortRequested?.Invoke(reason);
         }
 

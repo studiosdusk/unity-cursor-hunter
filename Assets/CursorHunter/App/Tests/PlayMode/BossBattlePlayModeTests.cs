@@ -456,6 +456,11 @@ namespace CursorHunter.App.Tests
         [UnityTest]
         public IEnumerator FinalBossRecoilsWithoutMovingItsHitboxAndTeleportsOnCooldown()
         {
+            // Keep the manually stepped clock and cursor independent of the Editor window.
+#if UNITY_EDITOR
+            Set(_hunt, "_ignoreFocusPauseForAutomatedPlayModeTest", true);
+#endif
+            Object.FindFirstObjectByType<CursorAttackController>().enabled = false;
             var settings = _hunt.CaptureCombatBalanceSettings();
             settings.UsePlayerProgression = false;
             foreach (var skill in settings.Skills) skill.Enabled = false;
@@ -475,6 +480,25 @@ namespace CursorHunter.App.Tests
             yield return null;
             yield return null;
             Assert.That(boss.transform.position, Is.Not.EqualTo(origin));
+
+            // The final boss uses a Spine rig instead of SpriteRenderers.
+            var skeleton = body.GetComponent<Spine.Unity.SkeletonRenderer>().Skeleton;
+            var idleColor = skeleton.GetColor();
+            var cursor = new GameObject("Boss test cursor").AddComponent<CircleCollider2D>();
+            cursor.transform.SetParent(_combat.transform);
+            Physics2D.SyncTransforms();
+            cursor.transform.position = boss.transform.Find("HitArea").GetComponent<Collider2D>().bounds.center;
+            long before = boss.CurrentHealth;
+            _combat.AdvanceTime(_combat.PlayerCombatStatsRuntime.AutoAttackIntervalSeconds);
+            Assert.That(_combat.TryAttack(cursor), Is.True);
+            Assert.That(boss.CurrentHealth, Is.EqualTo(before));
+            Assert.That(skeleton.GetColor(), Is.Not.EqualTo(idleColor));
+            cursor.transform.position += Vector3.right * 100f;
+            _combat.AdvanceTime(_combat.CursorAttackWindupSeconds);
+            Assert.That(boss.CurrentHealth, Is.LessThan(before));
+            _combat.AdvanceTime(.3f);
+            yield return null;
+            Assert.That(skeleton.GetColor(), Is.EqualTo(idleColor));
         }
 
         [UnityTest]

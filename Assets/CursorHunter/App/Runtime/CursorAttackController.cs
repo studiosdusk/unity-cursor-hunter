@@ -23,7 +23,6 @@ namespace CursorHunter.App
         // Set while the cursor is able to attack this frame; circle balls follow it.
         private bool _circleBallsWanted;
         private bool _pressedOnUi;
-        private Vector2Int _lastRenderSize;
 
         private void Awake()
         {
@@ -79,7 +78,7 @@ namespace CursorHunter.App
             }
         }
 
-        // Sample after monster movement in Update so the sweep sees current hit areas.
+        // Sample after monster movement in Update so each tick sees the current hit areas.
         private void LateUpdate()
         {
             _circleBallsWanted = false;
@@ -91,7 +90,6 @@ namespace CursorHunter.App
         private void OnDisable()
         {
             _pressedOnUi = false;
-            ResetAttackPath();
         }
 
         private bool IsUiBlockingAttack()
@@ -123,14 +121,6 @@ namespace CursorHunter.App
             if (hit == null) return false;
             return scrolled || !hit.TryGetComponent<CursorAttackPassthrough>(out var passthrough) ||
                 !passthrough.enabled;
-        }
-
-        private void ResetAttackPath()
-        {
-            if (combatRunController != null)
-            {
-                combatRunController.ResetAttackPath();
-            }
         }
 
         private void SyncCursorAttackRange()
@@ -170,47 +160,23 @@ namespace CursorHunter.App
             ResolveReferences();
             SyncCursorAttackRange();
 
-            if (cursorController == null || !cursorController.IsCustomCursorActive)
-            {
-                ResetAttackPath();
-                return;
-            }
-
-            // A display switch can move the pointer in game space without mouse movement.
-            var renderSize = new Vector2Int(Screen.width, Screen.height);
-            if (_lastRenderSize != renderSize)
-            {
-                _lastRenderSize = renderSize;
-                ResetAttackPath();
-            }
+            if (cursorController == null || !cursorController.IsCustomCursorActive) return;
 
             bool inside = Application.isFocused && cursorController.RefreshCursorPosition();
             cursorController.SetWindowCursorVisible(inside);
             if (!inside || combatRunController == null || !combatRunController.IsRunning ||
                 combatRunController.PlayerCombatStatsRuntime == null || hitBox == null)
-            {
-                ResetAttackPath();
                 return;
-            }
 
             if (!allowUiPointer && IsUiBlockingAttack())
-            {
-                ResetAttackPath();
                 return;
-            }
 
             _circleBallsWanted = true;
 
-            // The cursor may reach across the field edge from anywhere in the rendered image.
-            if (allowUiPointer ||
-                combatRunController.PlayerCombatStatsRuntime.AutoAttackEnabled)
-            {
-                combatRunController.TryAttack(hitBox, !allowUiPointer);
-            }
-            else
-            {
-                ResetAttackPath();
-            }
+            if (allowUiPointer)
+                combatRunController.TryTestAttack(hitBox);
+            else if (combatRunController.PlayerCombatStatsRuntime.AutoAttackEnabled)
+                combatRunController.TryAttack(hitBox);
         }
     }
 }

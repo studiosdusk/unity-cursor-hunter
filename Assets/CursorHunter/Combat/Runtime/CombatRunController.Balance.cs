@@ -97,19 +97,6 @@ namespace CursorHunter.Combat
                 return false;
             }
 
-            // Keep every target's remaining cooldown fraction, including readiness.
-            float oldInterval = previous.AttackCooldownSeconds;
-            float nextInterval = snapshot.AttackCooldownSeconds;
-            var targets = new List<ICombatTarget>(_lastBasicHitAt.Keys);
-            foreach (ICombatTarget target in targets)
-            {
-                float elapsed = Mathf.Max(0f, _elapsedSeconds - _lastBasicHitAt[target]);
-                float remaining = oldInterval > 0f
-                    ? Mathf.Clamp01(1f - elapsed / oldInterval) * nextInterval : 0f;
-                _lastBasicHitAt[target] = _elapsedSeconds - nextInterval + remaining;
-            }
-            if (!Mathf.Approximately(previous.RangeMultiplier, snapshot.RangeMultiplier) ||
-                previous.AutoAttackEnabled != snapshot.AutoAttackEnabled) ResetAttackPath();
             _durationSeconds = duration;
             _skillBalanceOverrides = CopySkills(skills);
             return true;

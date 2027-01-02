@@ -98,7 +98,11 @@ namespace CursorHunter.App.Tests
                 cursor.radius = .02f;
                 cursorObject.transform.position = visualBounds.center + Vector3.down * visualBounds.extents.y * .65f;
                 long healthBefore = chest.CurrentHealth;
-                Assert.That(combat.TryAttack(cursor, false), Is.True);
+                combat.AdvanceTime(combat.PlayerCombatStatsRuntime.AutoAttackIntervalSeconds);
+                Assert.That(combat.TryAttack(cursor), Is.True);
+                Assert.That(chest.CurrentHealth, Is.EqualTo(healthBefore));
+                Assert.That(flash.color.a, Is.Zero.Within(.001f), "The flash must wait for impact.");
+                combat.AdvanceTime(combat.CursorAttackWindupSeconds);
                 Assert.That(chest.CurrentHealth, Is.LessThan(healthBefore), "A cursor at the visible lower edge must hit.");
                 Assert.That(chest.IsActive, Is.True);
                 Assert.That(flash.color.a, Is.GreaterThan(.5f));

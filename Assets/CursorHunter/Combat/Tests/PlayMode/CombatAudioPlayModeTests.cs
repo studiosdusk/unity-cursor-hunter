@@ -97,7 +97,7 @@ namespace CursorHunter.Combat.Tests
             lethal.gameObject.AddComponent<BoxCollider2D>().isTrigger = true;
             var cursor = CreateCursor();
 
-            Assert.That(combat.TryAttack(cursor, false), Is.True);
+            AdvanceCursorHit(combat, cursor);
             Assert.That(first.CurrentHealth, Is.LessThan(first.MaxHealth));
             Assert.That(first.IsDead, Is.False);
             Assert.That(Playing(SoundCue.CursorHit), Is.EqualTo(1));
@@ -106,7 +106,7 @@ namespace CursorHunter.Combat.Tests
             Assert.That(Clip(SoundCue.CursorHit).name, Is.EqualTo("CursorHit_Claw02"));
 
             cursor.transform.position = Vector3.right * 5f;
-            Assert.That(combat.TryAttack(cursor, false), Is.True);
+            AdvanceCursorHit(combat, cursor);
             Assert.That(lethal.IsDead, Is.True);
             Assert.That(Playing(SoundCue.CursorHit), Is.EqualTo(Mathf.Min(2, _catalog.cursorHitMaxVoices)));
             Assert.That(Playing(SoundCue.CombatHit), Is.Zero);
@@ -128,7 +128,7 @@ namespace CursorHunter.Combat.Tests
                 targets[i].gameObject.AddComponent<BoxCollider2D>().isTrigger = true;
             }
 
-            Assert.That(combat.TryAttack(CreateCursor(), false), Is.True);
+            AdvanceCursorHit(combat, CreateCursor());
             Assert.That(targets.All(target => target.CurrentHealth < target.MaxHealth), Is.True);
             Assert.That(Playing(SoundCue.CursorHit), Is.EqualTo(limit));
             Assert.That(Playing(SoundCue.CombatHit), Is.Zero);
@@ -142,7 +142,7 @@ namespace CursorHunter.Combat.Tests
             var boss = Target(request.RunId, "boss.20", 1L);
             boss.gameObject.AddComponent<BoxCollider2D>().isTrigger = true;
 
-            Assert.That(combat.TryAttack(CreateCursor(), false), Is.True);
+            AdvanceCursorHit(combat, CreateCursor());
             Assert.That(boss.IsDead, Is.True);
             Assert.That(Playing(SoundCue.CursorHit), Is.EqualTo(1));
             Assert.That(Playing(SoundCue.CombatHit), Is.Zero);
@@ -236,6 +236,15 @@ namespace CursorHunter.Combat.Tests
             var stats = new CombatSnapshot(10L, 1f, 1f, 1, critical, 1f, false, 0f);
             Assert.That(combat.StartRun(request, stats), Is.True);
             return combat;
+        }
+
+        private void AdvanceCursorHit(CombatRunController combat, CircleCollider2D cursor)
+        {
+            int playingBefore = Playing(SoundCue.CursorHit);
+            combat.AdvanceTime(combat.PlayerCombatStatsRuntime.AutoAttackIntervalSeconds);
+            Assert.That(combat.TryAttack(cursor), Is.True);
+            Assert.That(Playing(SoundCue.CursorHit), Is.EqualTo(playingBefore), "A swing must be silent until impact.");
+            combat.AdvanceTime(combat.CursorAttackWindupSeconds);
         }
 
         private CircleCollider2D CreateCursor()

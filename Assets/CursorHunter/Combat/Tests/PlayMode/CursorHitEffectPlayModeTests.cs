@@ -87,17 +87,19 @@ namespace CursorHunter.Combat.Tests
             AssertVariants();
             Assert.That(combat.ResumeRun(), Is.True);
             combat.AdvanceTime(0.81f);
-            yield return null;
+            yield return null; // The sandbox samples in LateUpdate.
+            combat.AdvanceTime(combat.CursorAttackWindupSeconds);
             Assert.That(manager.EmittedCount, Is.Zero);
 
             Configure(2);
             yield return null;
             yield return null;
             AssertVariants(2);
-            // Advance the target cooldown after Update has rebuilt the list. The edit itself
+            // Advance the shared attack clock after Update has rebuilt the list. The edit itself
             // occurs between Update and LateUpdate, where this sandbox performs its attacks.
             combat.AdvanceTime(0.81f);
-            yield return null;
+            yield return null; // The sandbox samples in LateUpdate.
+            combat.AdvanceTime(combat.CursorAttackWindupSeconds);
             Assert.That(manager.EmittedCount, Is.EqualTo(8), "Restoring a list must subscribe exactly once.");
             Assert.That(manager.ActiveCount, Is.EqualTo(8));
 
@@ -123,12 +125,14 @@ namespace CursorHunter.Combat.Tests
                 "Assets/CursorHunter/Combat/Scenes/CombatSandbox.unity",
                 new LoadSceneParameters(LoadSceneMode.Additive));
             yield return null;
-            yield return new WaitForSeconds(0.15f);
+            yield return null;
             var sandbox = Object.FindFirstObjectByType<CursorHitEffectSandbox>();
             Assert.That(sandbox, Is.Not.Null);
             var combat = sandbox.GetComponent<CombatRunController>();
             var manager = sandbox.GetComponentInChildren<CursorHitEffectManager>();
             Assert.That(manager.EmitterCount, Is.EqualTo(4));
+            float deadline = Time.realtimeSinceStartup + 4f;
+            while (manager.EmittedCount == 0 && Time.realtimeSinceStartup < deadline) yield return null;
             Assert.That(manager.EmittedCount, Is.EqualTo(8));
             Assert.That(manager.ActiveCount, Is.EqualTo(8));
             Assert.That(combat.PauseRun(), Is.True);
@@ -177,7 +181,8 @@ namespace CursorHunter.Combat.Tests
             Assert.That(manager.ActiveCount, Is.Zero);
             manager.enabled = true;
             combat.ResumeRun();
-            yield return new WaitForSeconds(0.9f);
+            deadline = Time.realtimeSinceStartup + 4f;
+            while (manager.EmittedCount == 0 && Time.realtimeSinceStartup < deadline) yield return null;
             Assert.That(manager.EmittedCount, Is.EqualTo(8), "Reenable must subscribe exactly once.");
             Assert.That(manager.ActiveCount, Is.GreaterThan(0));
             combat.TryAbortRun(RunEndReason.UserExit, default, out _);

@@ -52,12 +52,20 @@ Bool과 Idle↔Walk, Any State→Hit/Dead, Hit→Idle 전이를 공유한다. �
 Idle/Walk/Hit/Dead/Attack 클립과 재생 속도는 유지하며, 50개 시각 프리팹은 각 종의
 컨트롤러를 계속 참조한다.
 
-커서 기본 공격의 주기는 `PlayerCombatStatsRuntime.AutoAttackIntervalSeconds`에서
-공통으로 읽지만, 마지막 성공 타격 시각은 `CombatRunController`가 몬스터 인스턴스별로
-저장한다. 빈 공간은 쿨타임을 소비하지 않는다. 원형 커서의 이전 위치와 현재 위치
-사이를 CircleCast하고 현재 위치를 OverlapCircle로 검사해, 한 프레임의 빠른 이동에서
-지나간 몬스터를 모두 후보로 모은다. 중복 콜라이더는 몬스터당 한 번만 처리하고,
-사망·런 종료 때 해당 타격 기록을 정리한다. App의 `CursorAttackController`는
-몬스터 이동 후 LateUpdate에서 커서를 샘플링하며, UI 위·화면 밖·포커스 상실·일시정지·
-자동 공격 해제 시 이동 경로를 끊는다. 테스트 버튼의 공격은 현재 위치만 판정한다.
-스킬은 기존의 독립 쿨타임과 현재 위치 판정을 사용한다.
+## 커서 기본 공격
+
+전투 시작 후 `PlayerCombatStatsRuntime.AutoAttackIntervalSeconds`가 지날 때마다
+`CombatRunController`가 한 번의 공격 기회를 연다. 첫 주기 전에는 공격하지 않는다.
+공격 간격이 바뀌면 진행 중인 주기의 비율을 유지한다. 일시정지와 입장 연출 중에는
+주기와 선딜레이가 모두 멈춘다.
+
+`CursorAttackController`는 몬스터 이동이 끝난 `LateUpdate`에서 해당 프레임의
+커서 원과 겹치는 대상을 한 번씩 확정한다. 이동 중 스친 몬스터는 제외한다.
+빈 공간, 입력을 차단하는 UI, 화면 밖에서 지나간 공격 기회는 이월하지 않는다.
+용의 알은 커서 중심이 껍질 안에 있어야 한다.
+
+확정한 대상은 잠시 황금빛을 띤다. `CombatManager`의 `CombatRunController`에서
+`Cursor Attack Windup Seconds`를 조절하며 기본값은 0.12초, 상한은 공격 간격의 절반이다.
+커서나 대상이 움직여도 확정된 타격은 유지한다. 사망·등록 해제·재초기화된 대상이나
+타격 시점에 무적인 대상은 건너뛴다. 전투가 끝나면 남은 공격을 취소한다.
+스킬과 펫은 각자의 공격 주기를 유지한다.

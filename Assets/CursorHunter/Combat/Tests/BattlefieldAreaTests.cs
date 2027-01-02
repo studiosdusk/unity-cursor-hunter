@@ -130,31 +130,29 @@ namespace CursorHunter.Combat.Tests
             Assert.That(_field.Contains(target.transform.position), Is.True);
             Assert.That(_field.Contains(cursor.transform.position), Is.False);
 
-            combat.TryAttack(cursor);
+            combat.AdvanceTime(0.1f);
+            Assert.That(combat.TryAttack(cursor), Is.True);
+            combat.AdvanceTime(combat.CursorAttackWindupSeconds);
             Assert.That(target.CurrentHealth, Is.EqualTo(1000L));
             cursor.radius = 1.12f;
+            combat.AdvanceTime(0.1f);
             Assert.That(combat.TryAttack(cursor), Is.True);
-            Assert.That(target.CurrentHealth, Is.LessThan(1000L));
+            combat.AdvanceTime(combat.CursorAttackWindupSeconds);
+            Assert.That(target.CurrentHealth, Is.EqualTo(990L));
         }
 
         [Test]
-        public void CursorLeavingMapClearsSweepBeforeReentry()
+        public void CursorSamplesOnlyItsCurrentPositionInsideAndOutsideMap()
         {
             var (combat, target, cursor) = CreateCursorEncounter();
-            cursor.transform.position = new Vector3(-5f, 0.5f);
-            combat.TryAttack(cursor);
-            cursor.transform.position = new Vector3(20f, 0.5f);
-            combat.TryAttack(cursor);
-            Assert.That(target.CurrentHealth, Is.EqualTo(1000L), "Leaving cannot sweep across the target.");
-            cursor.transform.position = new Vector3(-20f, 0.5f);
-            combat.TryAttack(cursor);
-            Assert.That(target.CurrentHealth, Is.EqualTo(1000L), "Two outside points cannot sweep across the map.");
-            cursor.transform.position = new Vector3(5f, 0.5f);
-            combat.TryAttack(cursor);
-            Assert.That(target.CurrentHealth, Is.EqualTo(1000L), "Reentry cannot sweep across the target.");
-            cursor.transform.position = new Vector3(-5f, 0.5f);
-            combat.TryAttack(cursor);
-            Assert.That(target.CurrentHealth, Is.LessThan(1000L), "A continuous path inside the map still hits.");
+            foreach (float x in new[] { -5f, 20f, -20f, 5f, -5f, 0f })
+            {
+                cursor.transform.position = new Vector3(x, 0.5f);
+                combat.AdvanceTime(0.1f);
+                Assert.That(combat.TryAttack(cursor), Is.True);
+                combat.AdvanceTime(combat.CursorAttackWindupSeconds);
+                Assert.That(target.CurrentHealth, Is.EqualTo(x == 0f ? 990L : 1000L), $"Cursor x={x}");
+            }
         }
     }
 }
