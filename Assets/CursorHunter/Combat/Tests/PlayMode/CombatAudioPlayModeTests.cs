@@ -67,27 +67,29 @@ namespace CursorHunter.Combat.Tests
         }
 
         [UnityTest]
-        public IEnumerator SameFrameHitsOverlapAndPauseWithRun()
+        public IEnumerator SameFrameHitsDamageBothTargetsAndShareOnePausableSound()
         {
             var combat = Start(RunMode.NormalField, "", 0f, out var request);
             var first = Target(request.RunId, "monster.01");
             var second = Target(request.RunId, "monster.02");
             Assert.That(combat.TryApplySkillDamage(request.RunId, first, 1), Is.True);
             Assert.That(combat.TryApplySkillDamage(request.RunId, second, 1), Is.True);
-            Assert.That(Playing(SoundCue.CombatHit), Is.EqualTo(2));
+            Assert.That(first.CurrentHealth, Is.LessThan(first.MaxHealth));
+            Assert.That(second.CurrentHealth, Is.LessThan(second.MaxHealth));
+            Assert.That(Playing(SoundCue.CombatHit), Is.EqualTo(1));
             Assert.That(Playing(SoundCue.CursorHit), Is.Zero);
             Assert.That(Playing(SoundCue.CombatCritical), Is.Zero);
             Assert.That(combat.PauseRun(), Is.True);
             Assert.That(Playing(SoundCue.CombatHit), Is.Zero);
             Assert.That(combat.ResumeRun(), Is.True);
-            Assert.That(Playing(SoundCue.CombatHit), Is.EqualTo(2));
+            Assert.That(Playing(SoundCue.CombatHit), Is.EqualTo(1));
             Assert.That(combat.TryAbortRun(RunEndReason.UserExit, default, out _), Is.True);
             Assert.That(Playing(SoundCue.CombatHit), Is.Zero);
             yield return null;
         }
 
         [UnityTest]
-        public IEnumerator CursorCriticalAndLethalHitsUseTheSameHitClip()
+        public IEnumerator SameFrameCursorCriticalAndLethalHitsShareOneSound()
         {
             var combat = Start(RunMode.NormalField, "", 100f, out var request);
             var first = Target(request.RunId, "monster.01");
@@ -108,7 +110,7 @@ namespace CursorHunter.Combat.Tests
             cursor.transform.position = Vector3.right * 5f;
             AdvanceCursorHit(combat, cursor);
             Assert.That(lethal.IsDead, Is.True);
-            Assert.That(Playing(SoundCue.CursorHit), Is.EqualTo(Mathf.Min(2, _catalog.cursorHitMaxVoices)));
+            Assert.That(Playing(SoundCue.CursorHit), Is.EqualTo(1));
             Assert.That(Playing(SoundCue.CombatHit), Is.Zero);
             Assert.That(Playing(SoundCue.CombatCritical), Is.Zero);
             Assert.That(Playing(SoundCue.CombatDeath), Is.Zero);
@@ -119,7 +121,8 @@ namespace CursorHunter.Combat.Tests
         public IEnumerator CursorHitsDamageEveryTargetBeyondTheConfiguredSoundLimit()
         {
             var combat = Start(RunMode.NormalField, "", 0f, out var request);
-            int limit = _catalog.cursorHitMaxVoices;
+            var entry = _catalog.entries.Single(e => e.cue == SoundCue.CursorHit);
+            int limit = entry.maxConcurrentVoices;
             Assert.That(limit, Is.InRange(1, 24));
             var targets = new MonsterCombatTarget[limit + 1];
             for (int i = 0; i < targets.Length; i++)
@@ -128,10 +131,17 @@ namespace CursorHunter.Combat.Tests
                 targets[i].gameObject.AddComponent<BoxCollider2D>().isTrigger = true;
             }
 
-            AdvanceCursorHit(combat, CreateCursor());
-            Assert.That(targets.All(target => target.CurrentHealth < target.MaxHealth), Is.True);
-            Assert.That(Playing(SoundCue.CursorHit), Is.EqualTo(limit));
-            Assert.That(Playing(SoundCue.CombatHit), Is.Zero);
+            // Isolate the concurrency cap from the interval that normally combines a whole swing.
+            float interval = entry.minPlayInterval;
+            try
+            {
+                entry.minPlayInterval = 0f;
+                AdvanceCursorHit(combat, CreateCursor());
+                Assert.That(targets.All(target => target.CurrentHealth < target.MaxHealth), Is.True);
+                Assert.That(Playing(SoundCue.CursorHit), Is.EqualTo(limit));
+                Assert.That(Playing(SoundCue.CombatHit), Is.Zero);
+            }
+            finally { entry.minPlayInterval = interval; }
             yield return null;
         }
 
@@ -160,16 +170,18 @@ namespace CursorHunter.Combat.Tests
             Assert.That(combat.TryApplySkillDamage(request.RunId, first, 1), Is.True);
             Assert.That(Playing(SoundCue.CombatCritical), Is.Zero);
             Assert.That(Playing(SoundCue.CombatHit), Is.EqualTo(1));
+            SoundEffects.StopOwner(combat);
+            yield return new WaitForSecondsRealtime(_catalog.entries.Single(e => e.cue == SoundCue.CombatHit).minPlayInterval + .01f);
             Assert.That(combat.TryApplySkillDamage(request.RunId, second, 10000), Is.True);
             Assert.That(second.IsDead, Is.True);
             Assert.That(Playing(SoundCue.CombatDeath), Is.Zero);
             Assert.That(Playing(SoundCue.CombatBossDeath), Is.Zero);
-            Assert.That(Playing(SoundCue.CombatHit), Is.EqualTo(2));
+            Assert.That(Playing(SoundCue.CombatHit), Is.EqualTo(1), "A later lethal critical hit plays its own sound.");
             yield return null;
         }
 
         [UnityTest]
-        public IEnumerator CriticalSkillWithDedicatedImpactAlsoPlaysTheNormalHitClip()
+        public IEnumerator SameFrameCriticalSkillHitsPlayOneDedicatedAndOneCommonImpact()
         {
             var combat = Start(RunMode.NormalField, "", 100f, out var request);
             var target = Target(request.RunId, "monster.01");
@@ -177,8 +189,8 @@ namespace CursorHunter.Combat.Tests
                 BindingFlags.Instance | BindingFlags.NonPublic);
             for (int i = 0; i < 2; i++)
                 Assert.That(method.Invoke(combat, new object[] { request.RunId, target, 1L, SoundCue.MagicBall }), Is.True);
-            Assert.That(Playing(SoundCue.MagicBall), Is.EqualTo(2));
-            Assert.That(Playing(SoundCue.CombatHit), Is.EqualTo(2));
+            Assert.That(Playing(SoundCue.MagicBall), Is.EqualTo(1));
+            Assert.That(Playing(SoundCue.CombatHit), Is.EqualTo(1));
             Assert.That(Playing(SoundCue.CursorHit), Is.Zero);
             Assert.That(Playing(SoundCue.CombatCritical), Is.Zero);
             yield return null;

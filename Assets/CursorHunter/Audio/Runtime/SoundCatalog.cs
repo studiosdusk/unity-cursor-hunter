@@ -28,13 +28,24 @@ namespace CursorHunter.Audio
             public SoundCue cue;
             public AudioClip clip;
             [Range(0f, 1f)] public float volume = 1f;
+            [Tooltip("숫자가 작을수록 중요합니다. 풀이 가득 차면 더 낮은 우선순위의 단발음만 교체합니다.")]
             [Range(0, 256)] public int priority = 128;
-        }
 
-        [Header("커서 타격음")]
-        [InspectorName("최대 동시 재생 수"), Range(1, SoundEffects.VoiceCount)]
-        [Tooltip("커서 타격음이 이 개수만큼 재생 중이면 새 타격음만 생략합니다. 공격 판정과 다른 효과음에는 영향을 주지 않습니다.")]
-        public int cursorHitMaxVoices = 8;
+            [InspectorName("최대 동시 재생 수"), Range(1, SoundEffects.VoiceCount)]
+            public int maxConcurrentVoices = SoundEffects.VoiceCount;
+            [InspectorName("최소 재생 간격 (초)"), Min(0f)]
+            [Tooltip("0이면 같은 프레임에도 여러 번 재생할 수 있습니다.")]
+            public float minPlayInterval;
+            [InspectorName("동시 재생 그룹")]
+            [Tooltip("그룹을 지정하면 개별 한도와 간격 대신 그룹 에셋의 두 설정을 함께 사용합니다.")]
+            public SoundConcurrencyGroup concurrencyGroup;
+
+            internal int Limit => Mathf.Clamp(concurrencyGroup != null
+                ? concurrencyGroup.maxConcurrentVoices : maxConcurrentVoices, 1, SoundEffects.VoiceCount);
+            internal float Interval => Mathf.Max(0f, concurrencyGroup != null
+                ? concurrencyGroup.minPlayInterval : minPlayInterval);
+            internal object WindowKey => concurrencyGroup != null ? (object)concurrencyGroup : this;
+        }
 
         [Header("효과음 목록")]
         public Entry[] entries = Array.Empty<Entry>();

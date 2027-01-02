@@ -25,7 +25,7 @@ namespace CursorHunter.Combat.Tests
         }
 
         [UnityTest]
-        public IEnumerator MainHudTracksCurrentRunDropsAndClearsWhenReturningToMenu()
+        public IEnumerator MainHudCountsEveryGemWithSharedArrivalAudioAndClearsOnReturn()
         {
 #if UNITY_EDITOR
             _scene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
@@ -86,8 +86,9 @@ namespace CursorHunter.Combat.Tests
             AssertAmountsMatch(list, combat);
             Assert.That(combat.GetResourceEarned("gem.dragon"), Is.EqualTo(3L));
             Assert.That(collection.ArrivedObjects, Is.EqualTo(5));
-            // Both gem types use the same clip. All five arrivals occur in one Unity frame.
-            Assert.That(SkillAudioTestUtil.PlayingCount(SoundCue.GemCommon), Is.EqualTo(5));
+            // Advancing the presentation manually delivers all five objects in one Unity frame.
+            Assert.That(SkillAudioTestUtil.PlayingCount(SoundCue.GemCommon), Is.EqualTo(1),
+                "Common and bonus gems share a single arrival sound during a burst.");
             foreach (var binding in collection.Bindings)
             {
                 var rect = binding.amountText.rectTransform;
@@ -95,15 +96,18 @@ namespace CursorHunter.Combat.Tests
             }
 
             _hunt.ReturnToMainMenu();
+            Assert.That(SkillAudioTestUtil.PlayingCount(SoundCue.GemCommon), Is.Zero);
             Assert.That(list.GetComponentsInChildren<GemstoneIconView>(), Is.Empty);
             Assert.That(list.GetComponentsInChildren<TMP_Text>(true).All(text => text.text == "0"), Is.True);
             Assert.That(PlayerPrefs.GetString("cursor_hunter.progression.v1", "missing"), Is.EqualTo(savedProfile));
+            yield return new WaitForSecondsRealtime(.06f);
             Assert.That(collection.Preview(48), Is.True);
             Assert.That(Object.FindFirstObjectByType<AppUiRootController>().CurrentScreen, Is.EqualTo(UiScreenId.Combat));
             for (int frame = 0; frame < 90; frame++) collection.AdvancePresentation(1f / 60f);
             Assert.That(collection.Shown("gem.garnet"), Is.EqualTo(48));
             Assert.That((collection.EmittedLarge, collection.EmittedMedium, collection.EmittedSmall), Is.EqualTo((4L,1L,3L)));
-            Assert.That(SkillAudioTestUtil.PlayingCount(SoundCue.GemCommon), Is.EqualTo(8));
+            Assert.That(collection.ArrivedObjects, Is.EqualTo(8));
+            Assert.That(SkillAudioTestUtil.PlayingCount(SoundCue.GemCommon), Is.EqualTo(1));
             collection.CancelPresentation(false);
             Assert.That(SkillAudioTestUtil.PlayingCount(SoundCue.GemCommon), Is.Zero);
             Assert.That(Object.FindFirstObjectByType<AppUiRootController>().CurrentScreen, Is.EqualTo(UiScreenId.Trait));

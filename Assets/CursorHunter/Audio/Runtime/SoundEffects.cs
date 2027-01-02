@@ -4,10 +4,17 @@ using UnityEngine;
 namespace CursorHunter.Audio
 {
     /// <summary>Bounded, shared 2D voices. Missing catalog clips are always silent.</summary>
-    public static class SoundEffects
+    public static partial class SoundEffects
     {
-        internal const int VoiceCount = 24;
+        public const int VoiceCount = 24;
         private const string CatalogPath = "Audio/SoundCatalog";
+        // Timing belongs to a cue or its shared group, never to a recyclable AudioSource.
+        private sealed class PlayWindow
+        {
+            public double lastStart = double.NegativeInfinity;
+            public Object lastOwner;
+        }
+
         private sealed class Voice
         {
             public AudioSource source;
@@ -18,7 +25,7 @@ namespace CursorHunter.Audio
             public float requestedVolume;
             public bool IsBusy => token != 0 && (paused || source.isPlaying);
         }
-        private static SoundCatalog _catalog;
+        private static readonly Dictionary<object, PlayWindow> Windows = new Dictionary<object, PlayWindow>();
         private static Dictionary<SoundCue, SoundCatalog.Entry> _cues;
         private static Voice[] _voices;
         private static GameObject _root;
@@ -28,7 +35,12 @@ namespace CursorHunter.Audio
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
-            _catalog = null; _cues = null; _voices = null; _root = null; _nextToken = 0; _masterVolume = 1f;
+            Windows.Clear();
+#if UNITY_EDITOR
+            Counters.Clear();
+            PeakVoices = 0;
+#endif
+            _cues = null; _voices = null; _root = null; _nextToken = 0; _masterVolume = 1f;
         }
 
         public static void SetMasterVolume(float volume)
@@ -44,11 +56,16 @@ namespace CursorHunter.Audio
         {
             if (_cues != null) return;
             _cues = new Dictionary<SoundCue, SoundCatalog.Entry>();
-            _catalog = Resources.Load<SoundCatalog>(CatalogPath);
-            if (_catalog == null || _catalog.entries == null) return;
-            foreach (SoundCatalog.Entry entry in _catalog.entries)
-                if (entry != null && !_cues.ContainsKey(entry.cue))
-                    _cues.Add(entry.cue, entry);
+            var catalog = Resources.Load<SoundCatalog>(CatalogPath);
+            if (catalog == null || catalog.entries == null) return;
+            foreach (SoundCatalog.Entry entry in catalog.entries)
+            {
+                if (entry == null || !_cues.TryAdd(entry.cue, entry)) continue;
+                GetWindow(entry.WindowKey);
+#if UNITY_EDITOR
+                Counters.Add(entry.cue, new CueCounters());
+#endif
+            }
         }
 
         private static void CreatePool()
@@ -73,15 +90,11 @@ namespace CursorHunter.Audio
             return _cues.TryGetValue(cue, out var entry) && entry.clip != null && entry.volume > 0f;
         }
 
-        private static bool AtCursorHitLimit(SoundCatalog.Entry entry)
+        private static PlayWindow GetWindow(object key)
         {
-            int limit = Mathf.Clamp(_catalog.cursorHitMaxVoices, 1, VoiceCount);
-            int active = 0;
-            foreach (Voice voice in _voices)
-            {
-                if (voice.entry == entry && voice.IsBusy && ++active >= limit) return true;
-            }
-            return false;
+            if (!Windows.TryGetValue(key, out var window))
+                Windows.Add(key, window = new PlayWindow());
+            return window;
         }
 
         public static int Play(SoundCue cue, float volume = 1f, float pitch = 1f,
@@ -90,19 +103,66 @@ namespace CursorHunter.Audio
             if (!Application.isPlaying || volume <= 0f) return 0;
             LoadCatalog();
             if (!_cues.TryGetValue(cue, out var entry) || entry.clip == null || entry.volume <= 0f) return 0;
+
+            object key = entry.WindowKey;
+            var window = GetWindow(key);
+            // A frame has one timestamp, even when a large number of hits take time to resolve.
+            double now = Time.unscaledTimeAsDouble;
+#if UNITY_EDITOR
+            var counters = Counters[cue];
+            counters.requests++;
+#endif
+            if (now - window.lastStart < entry.Interval)
+            {
+#if UNITY_EDITOR
+                counters.intervalDrops++;
+#endif
+                return 0;
+            }
+
             CreatePool();
-            if (cue == SoundCue.CursorHit && AtCursorHitLimit(entry)) return 0;
+            int limit = entry.Limit;
+            int matching = 0;
             Voice free = null;
             Voice victim = null;
+#if UNITY_EDITOR
+            int busy = 0;
+#endif
+            // Keep scanning after a free slot: matching voices may occupy later slots.
             foreach (Voice voice in _voices)
             {
-                if (!voice.IsBusy) { free = voice; break; }
+                if (!voice.IsBusy)
+                {
+                    free ??= voice;
+                    continue;
+                }
+#if UNITY_EDITOR
+                busy++;
+#endif
+                if (ReferenceEquals(voice.entry.WindowKey, key) && ++matching >= limit)
+                {
+#if UNITY_EDITOR
+                    counters.limitDrops++;
+#endif
+                    return 0;
+                }
                 // A less important one-shot may be displaced, never an active loop.
-                if (!voice.source.loop && voice.source.priority > entry.priority &&
+                if (free == null && !voice.source.loop && voice.source.priority > entry.priority &&
                     (victim == null || voice.source.priority > victim.source.priority)) victim = voice;
             }
             Voice selected = free ?? victim;
-            if (selected == null) return 0;
+            if (selected == null)
+            {
+#if UNITY_EDITOR
+                counters.poolDrops++;
+#endif
+                return 0;
+            }
+#if UNITY_EDITOR
+            if (free == null) Counters[selected.entry.cue].displaced++;
+            PeakVoices = Mathf.Max(PeakVoices, free == null ? busy : busy + 1);
+            counters.played++;
+#endif
             AudioSource source = selected.source;
             source.Stop();
             source.clip = entry.clip;
@@ -115,6 +175,8 @@ namespace CursorHunter.Audio
             if (++_nextToken <= 0) _nextToken = 1;
             selected.token = _nextToken;
             source.Play();
+            window.lastStart = now;
+            window.lastOwner = owner;
             return selected.token;
         }
 
@@ -144,6 +206,13 @@ namespace CursorHunter.Audio
         public static void StopOwner(Object owner)
         {
             if (owner == null || _voices == null) return;
+            // Ending a run must not throttle the first hit of an immediate replay.
+            foreach (var window in Windows.Values)
+            {
+                if (window.lastOwner != owner) continue;
+                window.lastOwner = null;
+                window.lastStart = double.NegativeInfinity;
+            }
             foreach (Voice voice in _voices)
                 if (voice.owner == owner) { voice.source.Stop(); voice.paused = false; voice.token = 0; voice.owner = null; voice.requestedVolume = 0f; }
         }

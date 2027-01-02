@@ -20,8 +20,10 @@ namespace CursorHunter.Combat.Tests
                 yield return SceneManager.UnloadSceneAsync(_sandboxScene);
         }
 
+        private static readonly bool[] CriticalCases = { false, true };
+
         [UnityTest]
-        public IEnumerator OneBallSweepsTargetsBouncesAndStopsWithRun()
+        public IEnumerator OneBallSweepsTargetsBouncesAndStopsWithRun([ValueSource(nameof(CriticalCases))] bool critical)
         {
 #if UNITY_EDITOR
             SkillAudioTestUtil.Reset();
@@ -37,6 +39,8 @@ namespace CursorHunter.Combat.Tests
                 sandbox.GetComponentInChildren<MagicBallSkillController>(true);
             Assert.That(controller, Is.Not.Null);
             SetField(sandbox, "_autoHit", false);
+            // The sandbox normally rolls 25% critical hits. Exercise both sound paths deterministically.
+            SetField(combat.PlayerCombatStatsRuntime, "criticalChancePercent", critical ? 100f : 0f);
             var directions = new Vector2[8];
             for (int i = 0; i < directions.Length; i++) directions[i] = Vector2.right;
             SetField(controller, "startingDirections", directions);
@@ -55,10 +59,15 @@ namespace CursorHunter.Combat.Tests
             }), Is.True);
 
             int hits = 0;
+            bool? wasCritical = null;
             combat.DamageApplied += applied =>
             {
                 if (applied.Source == CombatDamageSource.Skill &&
-                    ReferenceEquals(applied.Target, targets[0])) hits++;
+                    ReferenceEquals(applied.Target, targets[0]))
+                {
+                    hits++;
+                    wasCritical = applied.IsCritical;
+                }
             };
             combat.AdvanceTime(0.01f);
             yield return null;
@@ -104,10 +113,11 @@ namespace CursorHunter.Combat.Tests
             combat.AdvanceTime(0.35f);
             yield return null;
             Assert.That(hits, Is.EqualTo(1));
+            Assert.That(wasCritical, Is.EqualTo(critical));
             Assert.That(SkillAudioTestUtil.WasAssigned(SoundCue.MagicBall), Is.True,
                 "A successful orb hit should request its own sound.");
-            Assert.That(SkillAudioTestUtil.WasAssigned(SoundCue.CombatHit), Is.False,
-                "The orb's sound replaces the ordinary noncritical hit sound.");
+            Assert.That(SkillAudioTestUtil.WasAssigned(SoundCue.CombatHit), Is.EqualTo(critical),
+                "Only a critical orb hit should also play the common hit sound.");
             combat.AdvanceTime(0.01f);
             yield return null;
             Assert.That(hits, Is.EqualTo(1));

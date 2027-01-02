@@ -124,7 +124,7 @@ namespace CursorHunter.Combat.Tests
         }
 
         [UnityTest]
-        public IEnumerator IndependentTornadoesStackHitsPauseAndReturnToPool()
+        public IEnumerator OverlappingTornadoesStackDamageShareImpactAudioAndReturnToPool()
         {
 #if UNITY_EDITOR
             _sandboxScene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
@@ -204,8 +204,8 @@ namespace CursorHunter.Combat.Tests
             yield return null;
             Assert.That(skillHits, Is.EqualTo(3),
                 "Each overlapping tornado should hit after 0.5 seconds.");
-            Assert.That(simultaneousImpacts, Is.GreaterThanOrEqualTo(activeCount),
-                "Each overlapping tornado must play its own impact on the same frame.");
+            Assert.That(simultaneousImpacts, Is.EqualTo(1),
+                "All three tornadoes deal damage, sharing one impact sound on the same frame.");
             combat.AdvanceTime(0.25f);
             yield return null;
             Assert.That(skillHits, Is.EqualTo(3));

@@ -1,0 +1,8 @@
+{
+  "name": "CursorHunter.Audio.Editor",
+  "rootNamespace": "CursorHunter.Audio.Editor",
+  "references": ["CursorHunter.Audio"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": false,
+  "noEngineReferences": false
+}
