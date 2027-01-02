@@ -569,13 +569,19 @@ namespace CursorHunter.App.Editor
             foreach (SkillBalanceValue value in selected.Values)
             {
                 SkillBalanceValue applied = actual?.Values?.Find(candidate => candidate.Id == value.Id);
-                string label = SkillValueName(value.Id);
+                string label = selected.SkillId == TornadoSkillController.SkillId && value.Id == "damageMultiplier"
+                    ? "초당 기본 피해" : SkillValueName(value.Id);
                 if (value.WholeNumber)
                     value.Value = IntRow(label, Mathf.RoundToInt(value.Value),
                         applied == null ? (int?)null : Mathf.RoundToInt(applied.Value),
                         Mathf.CeilToInt(value.Minimum), value.Maximum >= int.MaxValue ? int.MaxValue : Mathf.FloorToInt(value.Maximum));
                 else
                     value.Value = FloatRow(label, value.Value, applied?.Value, value.Minimum, value.Maximum);
+            }
+            if (selected.SkillId == TornadoSkillController.SkillId)
+            {
+                EditorGUILayout.LabelField("접촉 즉시 공격하고, 초당 피해를 타격 간격에 맞춰 나눕니다. 치명타와 보스 배율은 매 타격에 적용됩니다.", EditorStyles.wordWrappedMiniLabel);
+                return;
             }
             if (selected.SkillId == HeadshotSkillController.SkillId)
             {
@@ -878,9 +884,9 @@ namespace CursorHunter.App.Editor
                 case "firstCastDelaySeconds": return "첫 발동 대기 (초)";
                 case "hitIntervalSeconds": return "타격 간격 (초)";
                 case "moveSpeedWorldUnitsPerSecond": return "이동 속도 (월드 단위/초)";
-                case "directionChangeSeconds": return "방향 전환 간격 (초)";
-                case "stopChanceOnDirectionChange": return "방향 전환 시 정지 확률 (0~1)";
-                case "stopDurationSeconds": return "정지 시간 (초)";
+                case "directionChangeSeconds": return "자유 이동 방향 전환 주기 (초)";
+                case "targetSearchIntervalSeconds": return "표적 탐색 주기 (초)";
+                case "turnSpeedDegreesPerSecond": return "초당 최대 회전 각도";
                 case "shrinkOutSeconds": return "소멸 축소 시간 (초)";
                 case "explosionDelaySeconds": return "폭발 대기 (초)";
                 case "effectDurationSeconds": return "효과 지속 시간 (초)";

@@ -136,8 +136,10 @@ namespace CursorHunter.Combat.Tests
             CursorHitEffectSandbox sandbox = Object.FindFirstObjectByType<CursorHitEffectSandbox>();
             Assert.That(sandbox, Is.Not.Null);
             CombatRunController combat = sandbox.GetComponent<CombatRunController>();
-            typeof(CursorHitEffectSandbox).GetField("_autoHit",
-                BindingFlags.NonPublic | BindingFlags.Instance).SetValue(sandbox, false);
+            sandbox.enabled = false;
+            combat.enabled = false;
+            MonsterCombatTarget[] targets = sandbox.GetComponentsInChildren<MonsterCombatTarget>();
+            foreach (var enemy in targets) enemy.gameObject.SetActive(false);
             TornadoSkillController controller =
                 sandbox.GetComponentInChildren<TornadoSkillController>(true);
             Assert.That(controller, Is.Not.Null,
@@ -155,19 +157,17 @@ namespace CursorHunter.Combat.Tests
             yield return null;
             Assert.That(controller.ActiveObjectCount, Is.EqualTo(3));
             TornadoObject[] objects = controller.GetComponentsInChildren<TornadoObject>(true);
-            MonsterCombatTarget target = sandbox.GetComponentInChildren<MonsterCombatTarget>();
-            Assert.That(target, Is.Not.Null);
+            MonsterCombatTarget target = targets[0];
+            target.gameObject.SetActive(true);
             target.enabled = false;
             BoxCollider2D targetHitbox = target.transform.Find("HitArea").GetComponent<BoxCollider2D>();
             targetHitbox.size = new Vector2(0.1f, 0.1f);
             Physics2D.SyncTransforms();
             int activeCount = 0;
-            BoxCollider2D firstTornadoHitbox = null;
             foreach (TornadoObject tornado in objects)
             {
                 if (!tornado.IsActive) continue;
                 BoxCollider2D hitbox = tornado.transform.Find("HitArea").GetComponent<BoxCollider2D>();
-                if (firstTornadoHitbox == null) firstTornadoHitbox = hitbox;
                 Assert.That(hitbox.isTrigger, Is.True);
                 Assert.That(hitbox.size, Is.EqualTo(new Vector2(3f, 3f)));
                 // Inside the square corner, outside the former radius 1.5 circle.
@@ -179,12 +179,13 @@ namespace CursorHunter.Combat.Tests
             Physics2D.SyncTransforms();
 
             SkillAudioTestUtil.Reset();
-            var hitAt = typeof(TornadoSkillController).GetMethod("HitAt",
+            var vulnerability = typeof(MonsterCombatTarget).GetMethod("SetVulnerable",
                 BindingFlags.Instance | BindingFlags.NonPublic);
-            Assert.That(hitAt, Is.Not.Null);
-            hitAt.Invoke(controller, new object[] { combat.CurrentRunId, firstTornadoHitbox, 0L });
+            vulnerability.Invoke(target, new object[] { false });
+            yield return null;
             Assert.That(SkillAudioTestUtil.WasAssigned(SoundCue.TornadoHit), Is.False,
                 "A hit that applies no damage must not request an impact sound.");
+            vulnerability.Invoke(target, new object[] { true });
 
             int skillHits = 0;
             int simultaneousImpacts = 0;
@@ -197,13 +198,10 @@ namespace CursorHunter.Combat.Tests
                         simultaneousImpacts = SkillAudioTestUtil.PlayingCount(SoundCue.TornadoHit);
                 }
             };
-            combat.AdvanceTime(0.25f);
-            yield return null;
-            Assert.That(skillHits, Is.Zero, "The next hit should wait for the 0.5 second interval.");
-            combat.AdvanceTime(0.3f);
+            combat.AdvanceTime(0.01f);
             yield return null;
             Assert.That(skillHits, Is.EqualTo(3),
-                "Each overlapping tornado should hit after 0.5 seconds.");
+                "Each tornado should hit immediately on the first vulnerable frame.");
             Assert.That(simultaneousImpacts, Is.EqualTo(1),
                 "All three tornadoes deal damage, sharing one impact sound on the same frame.");
             combat.AdvanceTime(0.25f);
@@ -232,6 +230,197 @@ namespace CursorHunter.Combat.Tests
             yield break;
 #endif
         }
+
+#if UNITY_EDITOR
+        private const BindingFlags InstanceFields = BindingFlags.Instance | BindingFlags.NonPublic;
+
+        private IEnumerator LoadManualSandbox()
+        {
+            _sandboxScene = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
+                "Assets/CursorHunter/Combat/Scenes/CombatSandbox.unity",
+                new LoadSceneParameters(LoadSceneMode.Additive));
+            yield return null;
+            yield return null;
+            var sandbox = Object.FindFirstObjectByType<CursorHitEffectSandbox>();
+            sandbox.enabled = false;
+            sandbox.GetComponent<CombatRunController>().enabled = false;
+        }
+
+        private static MonsterCombatTarget Target(TornadoObject tornado) =>
+            (MonsterCombatTarget)typeof(TornadoObject).GetField("_target", InstanceFields).GetValue(tornado);
+
+        private static void SetCourse(TornadoObject tornado, Vector2 position, Vector2 direction)
+        {
+            tornado.transform.position = position;
+            typeof(TornadoObject).GetField("_direction", InstanceFields).SetValue(tornado, direction);
+        }
+
+        [UnityTest]
+        public IEnumerator ContinuousContactTracksEachEnemyAndNeverPaysMissedTicks()
+        {
+            yield return LoadManualSandbox();
+            var sandbox = Object.FindFirstObjectByType<CursorHitEffectSandbox>();
+            var combat = sandbox.GetComponent<CombatRunController>();
+            var skill = sandbox.GetComponentInChildren<TornadoSkillController>();
+            var targets = sandbox.GetComponentsInChildren<MonsterCombatTarget>();
+            foreach (var target in targets) target.gameObject.SetActive(false);
+            SetBaseStat(skill, "FirstCastDelaySeconds", 0f);
+            SetBaseStat(skill, "MoveSpeedWorldUnitsPerSecond", 0f);
+            Assert.IsTrue(combat.ConfigureSkills(new[] { new SkillCombatSnapshot(TornadoSkillController.SkillId, true) }));
+            var tick = typeof(TornadoSkillController).GetMethod("LateUpdate", InstanceFields);
+            void Step(float seconds)
+            {
+                combat.AdvanceTime(seconds);
+                Physics2D.SyncTransforms();
+                tick.Invoke(skill, null);
+            }
+            Step(0f);
+            var tornado = skill.GetComponentInChildren<TornadoObject>();
+            tornado.transform.position = Vector3.zero;
+            var hits = new int[2];
+            combat.DamageApplied += hit =>
+            {
+                if (hit.Source != CombatDamageSource.Skill) return;
+                for (int i = 0; i < 2; i++)
+                    if (ReferenceEquals(hit.Target, targets[i])) hits[i]++;
+            };
+            foreach (var target in targets) target.transform.position = Vector3.zero;
+            targets[0].gameObject.SetActive(true);
+            targets[0].transform.Find("HitArea").gameObject.AddComponent<CircleCollider2D>().isTrigger = true;
+            Step(.02f);
+            targets[1].gameObject.SetActive(true);
+            Step(.05f);
+            CollectionAssert.AreEqual(new[] { 1, 1 }, hits);
+            Step(.05f);
+            CollectionAssert.AreEqual(new[] { 2, 1 }, hits);
+            targets[0].transform.position = Vector3.right * 20f;
+            Step(.05f);
+            CollectionAssert.AreEqual(new[] { 2, 2 }, hits);
+            Assert.IsTrue(combat.PauseRun());
+            Step(1f);
+            Assert.IsTrue(combat.ResumeRun());
+            Step(.6f);
+            CollectionAssert.AreEqual(new[] { 2, 3 }, hits);
+            targets[0].transform.position = Vector3.zero;
+            Step(.01f);
+            CollectionAssert.AreEqual(new[] { 3, 3 }, hits);
+            targets[0].transform.position = Vector3.right * 20f;
+            Step(.11f);
+            targets[0].transform.position = Vector3.zero;
+            Step(.08f);
+            Assert.That(hits[0], Is.EqualTo(4));
+            Step(.02f);
+            Assert.That(hits[0], Is.EqualTo(4), "Re-entry starts a fresh interval.");
+            Step(.08f);
+            Assert.That(hits[0], Is.EqualTo(5));
+            Assert.IsTrue(combat.TryAbortRun(RunEndReason.UserExit, default, out _));
+            Assert.That((IDictionary)typeof(TornadoObject).GetField("_hits", InstanceFields)
+                .GetValue(tornado), Is.Empty);
+        }
+
+        [UnityTest]
+        public IEnumerator SearchSpreadsAcrossEligibleEnemiesAndResumesAfterLosingTargets()
+        {
+            yield return LoadManualSandbox();
+            var sandbox = Object.FindFirstObjectByType<CursorHitEffectSandbox>();
+            var combat = sandbox.GetComponent<CombatRunController>();
+            var skill = sandbox.GetComponentInChildren<TornadoSkillController>();
+            var targets = sandbox.GetComponentsInChildren<MonsterCombatTarget>();
+            foreach (var target in targets) target.gameObject.SetActive(false);
+            SetBaseStat(skill, "Count", 2);
+            SetBaseStat(skill, "FirstCastDelaySeconds", 0f);
+            Assert.IsTrue(combat.ConfigureSkills(new[] { new SkillCombatSnapshot(TornadoSkillController.SkillId, true) }));
+            var tick = typeof(TornadoSkillController).GetMethod("LateUpdate", InstanceFields);
+            void Step(float delta)
+            {
+                combat.AdvanceTime(delta);
+                tick.Invoke(skill, null);
+            }
+            Step(0f);
+            var tornadoes = skill.GetComponentsInChildren<TornadoObject>();
+            Assert.That(tornadoes.Length, Is.EqualTo(2));
+            foreach (var tornado in tornadoes) SetCourse(tornado, Vector2.zero, Vector2.up);
+            for (int i = 0; i < 5; i++)
+            {
+                targets[i].gameObject.SetActive(true);
+                targets[i].transform.position = new Vector3(i + 0.5f, -0.5f);
+            }
+            typeof(MonsterCombatTarget).GetMethod("MarkAsTraitBomb", InstanceFields).Invoke(targets[0], null);
+            typeof(MonsterCombatTarget).GetMethod("SetVulnerable", InstanceFields).Invoke(targets[1], new object[] { false });
+            Step(0.29f);
+            foreach (var tornado in tornadoes)
+            {
+                Assert.IsNull(Target(tornado));
+                Assert.That(tornado.transform.position.y, Is.GreaterThan(0f));
+            }
+            Step(0.02f);
+            CollectionAssert.AreEquivalent(new[] { targets[2], targets[3] },
+                new[] { Target(tornadoes[0]), Target(tornadoes[1]) });
+            targets[2].Unregister();
+            targets[3].gameObject.SetActive(false);
+            Step(0.05f);
+            foreach (var tornado in tornadoes) Assert.IsNull(Target(tornado));
+            Step(0.26f);
+            foreach (var tornado in tornadoes) Assert.That(Target(tornado), Is.SameAs(targets[4]));
+            targets[4].gameObject.SetActive(false);
+            foreach (var tornado in tornadoes) SetCourse(tornado, Vector2.zero, Vector2.right);
+            Step(2.95f);
+            Vector2 beforeTurn = tornadoes[0].transform.position;
+            Step(0.1f);
+            Vector2 drift = (Vector2)tornadoes[0].transform.position - beforeTurn;
+            Assert.That(drift.magnitude, Is.EqualTo(0.1f).Within(0.001f));
+            Assert.That(Vector2.Angle(Vector2.right, drift), Is.LessThanOrEqualTo(24.01f));
+            targets[4].gameObject.SetActive(true);
+            Step(0.21f);
+            foreach (var tornado in tornadoes) Assert.That(Target(tornado), Is.SameAs(targets[4]));
+            Assert.IsTrue(combat.TryAbortRun(RunEndReason.UserExit, default, out _));
+            foreach (var tornado in tornadoes) Assert.IsNull(Target(tornado));
+        }
+
+        [UnityTest]
+        public IEnumerator SteeringLimitsTheTurnAndCarriesMomentumThroughTheTarget()
+        {
+            yield return LoadManualSandbox();
+            var sandbox = Object.FindFirstObjectByType<CursorHitEffectSandbox>();
+            var combat = sandbox.GetComponent<CombatRunController>();
+            var skill = sandbox.GetComponentInChildren<TornadoSkillController>();
+            var targets = sandbox.GetComponentsInChildren<MonsterCombatTarget>();
+            for (int i = 1; i < targets.Length; i++) targets[i].gameObject.SetActive(false);
+            targets[0].transform.position = new Vector3(0f, 2.5f);
+            SetBaseStat(skill, "FirstCastDelaySeconds", 0f);
+            SetBaseStat(skill, "MoveSpeedWorldUnitsPerSecond", 4f);
+            Assert.IsTrue(combat.ConfigureSkills(new[] { new SkillCombatSnapshot(TornadoSkillController.SkillId, true) }));
+            var tick = typeof(TornadoSkillController).GetMethod("LateUpdate", InstanceFields);
+            void Step(float delta)
+            {
+                combat.AdvanceTime(delta);
+                tick.Invoke(skill, null);
+            }
+            Step(0f);
+            var tornado = skill.GetComponentInChildren<TornadoObject>();
+            Assert.That(Target(tornado), Is.SameAs(targets[0]));
+            SetCourse(tornado, Vector2.zero, Vector2.right);
+            Step(0.1f);
+            Vector2 movement = tornado.transform.position;
+            Assert.That(movement.magnitude, Is.EqualTo(0.4f).Within(0.001f));
+            Assert.That(Vector2.SignedAngle(Vector2.right, movement), Is.EqualTo(24f).Within(0.01f));
+
+            targets[0].transform.position = new Vector3(0f, -0.5f);
+            SetCourse(tornado, Vector2.left * 0.6f, Vector2.right);
+            Step(0.1f);
+            Assert.IsTrue(combat.PauseRun());
+            Vector3 pausedAt = tornado.transform.position;
+            Step(1f);
+            Assert.That(tornado.transform.position, Is.EqualTo(pausedAt));
+            Assert.IsTrue(combat.ResumeRun());
+            for (int i = 0; i < 4; i++) Step(0.1f);
+            Assert.That(tornado.transform.position.x, Is.EqualTo(1.4f).Within(0.001f));
+            Assert.That(tornado.transform.position.y, Is.Zero.Within(0.001f));
+            Assert.IsTrue(combat.TryAbortRun(RunEndReason.UserExit, default, out _));
+            Assert.That(typeof(TornadoObject).GetField("_coastRemaining", InstanceFields)
+                .GetValue(tornado), Is.EqualTo(0f));
+        }
+#endif
 
         private static float CapturedMoveSpeed(TornadoSkillController controller)
         {

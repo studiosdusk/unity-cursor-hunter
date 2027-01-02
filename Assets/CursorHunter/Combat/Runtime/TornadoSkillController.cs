@@ -45,11 +45,11 @@ namespace CursorHunter.Combat
             RadiusMultiplier = 1.4f,
             CooldownSeconds = 6f,
             FirstCastDelaySeconds = 1f,
-            HitIntervalSeconds = 1f,
+            HitIntervalSeconds = 0.1f,
             MoveSpeedWorldUnitsPerSecond = 1f,
             DirectionChangeSeconds = 3f,
-            StopChanceOnDirectionChange = 0.25f,
-            StopDurationSeconds = 0.75f,
+            TargetSearchIntervalSeconds = 0.3f,
+            TurnSpeedDegreesPerSecond = 240f,
             ShrinkOutSeconds = 1f
         };
         [SerializeField, Min(0f)] private float fieldEdgePaddingWorldUnits = 1.5f;
@@ -63,6 +63,7 @@ namespace CursorHunter.Combat
 
         private readonly List<TornadoObject> _active = new List<TornadoObject>(16);
         private readonly Stack<TornadoObject> _free = new Stack<TornadoObject>(16);
+        private readonly List<MonsterCombatTarget> _candidates = new List<MonsterCombatTarget>(128);
         private readonly HashSet<MonsterCombatTarget> _uniqueTargets =
             new HashSet<MonsterCombatTarget>(128);
         private Collider2D[] _overlapBuffer;
@@ -76,6 +77,7 @@ namespace CursorHunter.Combat
         private SeededRandom _random;
         private RunId _runId;
         private float _nextCastAt;
+        private float _nextSearchAt;
         private TornadoRuntimeStat _runtime;
         private int _syncedFrame = -1;
         private bool _configured;
@@ -92,6 +94,7 @@ namespace CursorHunter.Combat
         public int PooledObjectCount => _active.Count + _free.Count;
         internal float MoveSpeedWorldUnitsPerSecond =>
             _runtime.MoveSpeedWorldUnitsPerSecond * MotionScale;
+        internal float TurnSpeedRadiansPerSecond => _runtime.TurnSpeedDegreesPerSecond * Mathf.Deg2Rad;
         internal bool IsAcquiredForRun(bool savedAcquired) =>
             _balance != null ? _balance.Enabled :
             savedAcquired || Application.isEditor && editorSkillAcquired;
@@ -195,7 +198,16 @@ namespace CursorHunter.Combat
                     _runtime.CooldownSeconds);
                 _hasCast = true;
                 if (_active.Count > activeBeforeCast)
+                {
+                    _nextSearchAt = now;
                     _audio?.PlayCast(Mathf.Min(castSoundVolume, 0.40f));
+                }
+            }
+
+            if (_active.Count > 0 && now >= _nextSearchAt)
+            {
+                AssignTargets(now);
+                _nextSearchAt = now + _runtime.TargetSearchIntervalSeconds;
             }
 
             for (int i = _active.Count - 1; i >= 0; i--)
@@ -230,13 +242,7 @@ namespace CursorHunter.Combat
                     _random.NextFloat(bounds.yMin, bounds.yMax));
                 if (Battlefield != null)
                     position = Battlefield.Sample(_random.NextFloat(0f, 1f), _random.NextFloat(0f, 1f));
-                instance.Activate(this, _runId, position, now,
-                    _runtime.DurationSeconds, _runtime.DirectionChangeSeconds,
-                    _runtime.HitIntervalSeconds,
-                    _runtime.StopChanceOnDirectionChange,
-                    _runtime.StopDurationSeconds,
-                    _runtime.ShrinkOutSeconds, _runtime.Damage,
-                    EffectiveRadiusMultiplier);
+                instance.Activate(this, _runId, position, now, _runtime);
                 _active.Add(instance);
             }
         }
@@ -271,9 +277,42 @@ namespace CursorHunter.Combat
             return new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
         }
 
-        internal bool RollStop(float chance) => _random.NextFloat(0f, 1f) < chance;
+        private void AssignTargets(float now)
+        {
+            MonsterCombatTarget.CollectActiveForRun(_runId, _candidates);
+            int available = _candidates.Count;
+            foreach (TornadoObject tornado in _active)
+            {
+                if (tornado == null || !tornado.CanSeek(now)) continue;
+                if (_candidates.Count == 0)
+                {
+                    tornado.SetTarget(null);
+                    continue;
+                }
 
-        internal void HitAt(RunId runId, BoxCollider2D hitbox, long damage)
+                // Reserve each choice at the end. Only share targets after all
+                // have been assigned once, including single-boss runs.
+                if (available == 0) available = _candidates.Count;
+                Vector2 origin = tornado.transform.position;
+                float bestDistance = float.PositiveInfinity;
+                int best = 0;
+                for (int i = 0; i < available; i++)
+                {
+                    float distance = (_candidates[i].HitAreaCenter - origin).sqrMagnitude;
+                    if (distance >= bestDistance) continue;
+                    bestDistance = distance;
+                    best = i;
+                }
+                MonsterCombatTarget target = _candidates[best];
+                available--;
+                _candidates[best] = _candidates[available];
+                _candidates[available] = target;
+                tornado.SetTarget(target);
+            }
+            _candidates.Clear();
+        }
+
+        internal void HitAt(RunId runId, BoxCollider2D hitbox, TornadoObject tornado, float now)
         {
             if (!IsCurrentRun(runId) || hitbox == null || !hitbox.enabled) return;
             if (_syncedFrame != Time.frameCount)
@@ -300,13 +339,14 @@ namespace CursorHunter.Combat
                 Collider2D collider = _overlapBuffer[i];
                 MonsterCombatTarget target = collider == null
                     ? null : collider.GetComponentInParent<MonsterCombatTarget>();
-                if (target != null && target.IsActive && target.IsRegistered &&
-                    target.RunId == runId)
-                    _uniqueTargets.Add(target);
+                if (target != null) _uniqueTargets.Add(target);
             }
             foreach (MonsterCombatTarget target in _uniqueTargets)
             {
                 if (!IsCurrentRun(runId)) break;
+                if (target == null || !target.CanBeTargetedInRun(runId)) continue;
+                long damage = tornado.TakeHitDamage(target, now);
+                if (damage == 0L) continue;
                 _combat.TryApplySkillDamageWithHitSound(runId, target, damage, SoundCue.TornadoHit);
             }
         }
@@ -379,6 +419,8 @@ namespace CursorHunter.Combat
             _nextCastAt = SkillBalanceMath.Retime(_nextCastAt, now,
                 _hasCast ? previous.CooldownSeconds : previous.FirstCastDelaySeconds,
                 _hasCast ? _runtime.CooldownSeconds : _runtime.FirstCastDelaySeconds);
+            _nextSearchAt = SkillBalanceMath.Retime(_nextSearchAt, now,
+                previous.TargetSearchIntervalSeconds, _runtime.TargetSearchIntervalSeconds);
             for (int i = 0; i < _active.Count; i++)
                 if (_active[i] != null) _active[i].RefreshBalance(now, previous, _runtime);
             int needed = SkillBalanceMath.PoolNeed(_runtime.DurationSeconds,

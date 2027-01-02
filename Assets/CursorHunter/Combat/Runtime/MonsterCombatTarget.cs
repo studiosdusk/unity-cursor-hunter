@@ -109,6 +109,9 @@ namespace CursorHunter.Combat
         internal MonsterSpawner SpawnOwner { private get; set; }
         public bool IsDead => _isDead;
         public bool IsVulnerable => _isVulnerable;
+        internal Vector2 HitAreaCenter => hitEffectCollider != null
+            ? hitEffectCollider.transform.TransformPoint(hitEffectCollider.offset)
+            : transform.position;
         internal bool CursorAttackPending { get; private set; }
         public bool CanBeAttackedByPets { get; private set; }
         public bool IsShielded => _isShielded;
@@ -187,6 +190,9 @@ namespace CursorHunter.Combat
 
         internal void PlayTraitBombFuse(float seconds) => _traitBombFeedback?.PlayFuse(seconds);
 
+        internal bool CanBeTargetedInRun(RunId runId) =>
+            RunId == runId && IsActive && IsVulnerable && !IsTraitBomb && gameObject.activeInHierarchy;
+
         internal static void CollectActiveForRun(RunId runId, List<MonsterCombatTarget> results,
             bool petTargetsOnly = false)
         {
@@ -194,9 +200,8 @@ namespace CursorHunter.Combat
             for (int i = 0; i < RegisteredInstances.Count; i++)
             {
                 MonsterCombatTarget target = RegisteredInstances[i];
-                if (target != null && !target.IsTraitBomb && (!petTargetsOnly || target.CanBeAttackedByPets) &&
-                    target.gameObject.activeInHierarchy &&
-                    target.RunId == runId && target.IsActive && target.IsVulnerable)
+                if (target != null && target.CanBeTargetedInRun(runId) &&
+                    (!petTargetsOnly || target.CanBeAttackedByPets))
                     results.Add(target);
             }
         }

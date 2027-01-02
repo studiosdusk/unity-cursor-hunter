@@ -191,6 +191,72 @@ namespace CursorHunter.Combat.Tests
             LogAssert.NoUnexpectedReceived();
         }
 
+        [TestCase(30, 0, 125)]
+        [TestCase(60, 60, 425)]
+        [TestCase(144, 0, 125)]
+        public void TornadoHitsTenTimesPerSecondWithoutMultiplyingDamage(int fps, int upgrade, int total)
+        {
+            var skill = _combat.GetComponentInChildren<TornadoSkillController>(true);
+            SetStat(skill, "MoveSpeedWorldUnitsPerSecond", 0f);
+            StartBoss(TornadoSkillController.SkillId, 5000);
+            if (upgrade > 0)
+                Assert.IsTrue(_combat.ConfigureSkills(new[] { new SkillCombatSnapshot(TornadoSkillController.SkillId,
+                    true, new[] { new SkillStatUpgrade("damage", upgrade) }) }));
+            Tick(skill);
+            var tornado = skill.GetComponentInChildren<TornadoObject>();
+            tornado.transform.position = Vector3.zero;
+            PlaceBoss(Vector2.zero);
+            int hits = 0;
+            _combat.DamageApplied += hit =>
+            {
+                if (hit.Source == CombatDamageSource.Skill && ReferenceEquals(hit.Target, _boss)) hits++;
+            };
+            for (int frame = 0; frame < 5 * fps; frame++)
+            {
+                _combat.AdvanceTime(frame / (float)fps - _combat.ElapsedSeconds);
+                Physics2D.SyncTransforms();
+                Tick(skill);
+                if (frame == 0) Assert.That(hits, Is.EqualTo(1));
+                if ((frame + 1) % fps == 0)
+                    Assert.That(hits, Is.EqualTo((frame + 1) / fps * 10));
+            }
+            _combat.AdvanceTime(5f - _combat.ElapsedSeconds);
+            Tick(skill);
+            Assert.That(hits, Is.EqualTo(50));
+            Assert.That(_boss.MaxHealth - _boss.CurrentHealth, Is.EqualTo(total));
+            Assert.That(skill.ActiveObjectCount, Is.Zero);
+        }
+
+        [Test]
+        public void TornadoesShareOneBossAndReturnWhenTheHitEndsTheRun()
+        {
+            var skill = _combat.GetComponentInChildren<TornadoSkillController>(true);
+            SetStat(skill, "MoveSpeedWorldUnitsPerSecond", 4f);
+            StartBoss(TornadoSkillController.SkillId);
+            Assert.IsTrue(_combat.ConfigureSkills(new[] { new SkillCombatSnapshot(TornadoSkillController.SkillId,
+                true, new[] { new SkillStatUpgrade("count", 1f) }) }));
+            Tick(skill);
+            var tornadoes = skill.GetComponentsInChildren<TornadoObject>();
+            Assert.That(tornadoes.Length, Is.EqualTo(2));
+            PlaceBoss(Vector2.zero);
+            foreach (var tornado in tornadoes)
+            {
+                Assert.That(Get<MonsterCombatTarget>(tornado, "_target"), Is.SameAs(_boss));
+                tornado.transform.position = Vector3.left * 4f;
+                Set(tornado, "_direction", Vector2.right);
+            }
+            for (int i = 0; i < 10 && _combat.IsRunActive; i++)
+            {
+                _combat.AdvanceTime(0.101f);
+                Physics2D.SyncTransforms();
+                Tick(skill);
+            }
+            AssertCompleted();
+            Assert.That(skill.ActiveObjectCount, Is.Zero);
+            foreach (var tornado in tornadoes)
+                Assert.That(Get<MonsterCombatTarget>(tornado, "_target"), Is.Null);
+        }
+
         private void StartBoss(string id, long health = 1)
         {
             Skill(id).enabled = true;

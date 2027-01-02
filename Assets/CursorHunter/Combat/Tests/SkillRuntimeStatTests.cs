@@ -13,20 +13,24 @@ namespace CursorHunter.Combat.Tests
                 Count = 1, DurationSeconds = 5f, DamageMultiplier = 2f,
                 CooldownSeconds = 8f, FirstCastDelaySeconds = 1f,
                 HitIntervalSeconds = 0.5f, MoveSpeedWorldUnitsPerSecond = 4f,
-                DirectionChangeSeconds = 3f, StopChanceOnDirectionChange = 0.25f,
-                StopDurationSeconds = 0.75f, ShrinkOutSeconds = 1f
+                DirectionChangeSeconds = 3f, TargetSearchIntervalSeconds = 0.3f,
+                TurnSpeedDegreesPerSecond = 240f, ShrinkOutSeconds = 1f
             };
             var tornado = new TornadoRuntimeStat(tornadoBase,
                 new SkillCombatSnapshot("skill.tornado", true, new[]
                 {
                     new SkillStatUpgrade("count", 2f),
                     new SkillStatUpgrade("cooldownSeconds", -2f),
+                    new SkillStatUpgrade("targetSearchIntervalSeconds", -0.1f),
+                    new SkillStatUpgrade("turnSpeedDegreesPerSecond", 60f),
                     new SkillStatUpgrade("damageMultiplier", 0.5f)
                 }), 16);
             Assert.That(tornado.Count, Is.EqualTo(3));
             Assert.That(tornado.CooldownSeconds, Is.EqualTo(6f));
             Assert.That(tornado.Damage, Is.EqualTo(3L));
             Assert.That(tornado.MoveSpeedWorldUnitsPerSecond, Is.EqualTo(4f));
+            Assert.That(tornado.TargetSearchIntervalSeconds, Is.EqualTo(0.2f).Within(0.001f));
+            Assert.That(tornado.TurnSpeedDegreesPerSecond, Is.EqualTo(300f));
 
             var headshotBase = new HeadshotBaseStat
             {

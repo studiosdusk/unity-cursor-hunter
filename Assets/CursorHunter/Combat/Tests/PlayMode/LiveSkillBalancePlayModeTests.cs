@@ -92,7 +92,11 @@ namespace CursorHunter.Combat.Tests
             yield return LoadSandbox();
             CursorHitEffectSandbox sandbox = Object.FindFirstObjectByType<CursorHitEffectSandbox>();
             CombatRunController combat = sandbox.GetComponent<CombatRunController>();
-            SetField(sandbox, "_autoHit", false);
+            sandbox.enabled = false;
+            combat.enabled = false;
+            MonsterCombatTarget target = sandbox.GetComponentInChildren<MonsterCombatTarget>();
+            target.enabled = false;
+            target.transform.position = Vector3.right * 1000f;
             TornadoSkillController controller =
                 sandbox.GetComponentInChildren<TornadoSkillController>(true);
             SkillBalanceSettings settings = controller.CaptureBalanceSettings();
@@ -100,6 +104,8 @@ namespace CursorHunter.Combat.Tests
             Set(settings, "count", 1f);
             Set(settings, "firstCastDelaySeconds", 0f);
             Set(settings, "moveSpeedWorldUnitsPerSecond", 0f);
+            Set(settings, "hitIntervalSeconds", 0.5f);
+            Set(settings, "targetSearchIntervalSeconds", 1f);
             Set(settings, "cooldownSeconds", 8f);
             Assert.That(controller.ApplyBalanceSettings(combat, combat.CurrentRunId, 21UL,
                 settings), Is.True);
@@ -111,19 +117,21 @@ namespace CursorHunter.Combat.Tests
             Assert.That(active, Is.Not.Null);
             Assert.That(GetField<long>(active, "_damage"), Is.EqualTo(25L));
             Assert.That(active.transform.localScale.x, Is.EqualTo(1.4f).Within(.001f));
-            MonsterCombatTarget target = sandbox.GetComponentInChildren<MonsterCombatTarget>();
-            target.enabled = false;
-            active.transform.position = target.transform.position;
+            target.transform.position = active.transform.position;
+            yield return null;
+            Assert.That(target.CurrentHealth, Is.LessThan(target.MaxHealth));
             combat.AdvanceTime(0.25f);
             yield return null;
             Assert.That(combat.PauseRun(), Is.True);
             float now = combat.ElapsedSeconds;
             float oldCast = GetField<float>(controller, "_nextCastAt");
-            float oldHit = GetField<float>(active, "_nextHitAt");
+            float oldSearch = GetField<float>(controller, "_nextSearchAt");
             Vector3 position = active.transform.position;
             object random = GetField<object>(controller, "_random");
             settings = controller.CaptureBalanceSettings();
             Set(settings, "damageMultiplier", 7f);
+            Set(settings, "targetSearchIntervalSeconds", 0.5f);
+            Set(settings, "turnSpeedDegreesPerSecond", 180f);
             Set(settings, "cooldownSeconds", 4f);
             Set(settings, "hitIntervalSeconds", 1f);
             Assert.That(controller.ApplyBalanceSettings(combat, combat.CurrentRunId, 999UL,
@@ -135,6 +143,10 @@ namespace CursorHunter.Combat.Tests
             Assert.That(GetField<long>(active, "_damage"), Is.EqualTo(7L));
             Assert.That(GetField<float>(controller, "_nextCastAt"),
                 Is.EqualTo(now + (oldCast - now) * 0.5f).Within(0.0001f));
+            Assert.That(GetField<float>(controller, "_nextSearchAt"),
+                Is.EqualTo(now + (oldSearch - now) * 0.5f).Within(0.0001f));
+            Assert.That(controller.CaptureBalanceSettings().Values.Find(
+                value => value.Id == "turnSpeedDegreesPerSecond").Value, Is.EqualTo(180f));
 
             SkillBalanceSettings invalid = settings.Clone();
             Set(invalid, "cooldownSeconds", 0f);
@@ -144,18 +156,23 @@ namespace CursorHunter.Combat.Tests
                 value => value.Id == "cooldownSeconds").Value, Is.EqualTo(4f));
 
             long applied = 0L;
+            bool critical = false;
             combat.DamageApplied += hit =>
             {
                 if (hit.Source == CombatDamageSource.Skill && ReferenceEquals(hit.Target, target))
+                {
                     applied = hit.EffectiveDamage;
+                    critical = hit.IsCritical;
+                }
             };
             Assert.That(combat.ResumeRun(), Is.True);
-            // The spawn hit already started the one-second cooldown before the edit.
-            float nextHit = GetField<float>(active, "_nextHitAt");
-            Assert.That(nextHit, Is.EqualTo(oldHit).Within(.001f));
-            combat.AdvanceTime(nextHit - combat.ElapsedSeconds + .01f);
+            // The target had waited 0.25 of 0.5 s. Half the new interval must remain.
+            combat.AdvanceTime(.49f);
             yield return null;
-            Assert.That(applied, Is.EqualTo(7L).Or.EqualTo(14L),
+            Assert.That(applied, Is.Zero);
+            combat.AdvanceTime(.02f);
+            yield return null;
+            Assert.That(applied, Is.EqualTo(critical ? 11L : 7L),
                 "The existing tornado must use the edited multiplier on its next hit.");
 #else
             Assert.Ignore("The sandbox scene needs the Editor PlayMode runner.");

@@ -95,8 +95,8 @@ namespace CursorHunter.Contracts
                         statId == "count" || statId == "durationSeconds" ||
                         statId == "damageMultiplier" || statId == "firstCastDelaySeconds" ||
                         statId == "hitIntervalSeconds" || statId == "moveSpeedWorldUnitsPerSecond" ||
-                        statId == "directionChangeSeconds" || statId == "stopChanceOnDirectionChange" ||
-                        statId == "stopDurationSeconds" || statId == "shrinkOutSeconds";
+                        statId == "directionChangeSeconds" || statId == "targetSearchIntervalSeconds" ||
+                        statId == "turnSpeedDegreesPerSecond" || statId == "shrinkOutSeconds";
                 case "skill.headshot":
                     return statId == "damage" || statId == "radius" ||
                         statId == "firstCastDelaySeconds" ||

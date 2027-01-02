@@ -60,6 +60,7 @@ namespace CursorHunter.App.Tests
                         {
                             Assert.That(serialized.FindProperty("baseStat.RadiusMultiplier").floatValue, Is.EqualTo(1.4f));
                             Assert.That(serialized.FindProperty("baseStat.CooldownSeconds").floatValue, Is.EqualTo(6f));
+                            Assert.That(serialized.FindProperty("baseStat.HitIntervalSeconds").floatValue, Is.EqualTo(0.1f));
                         }
                         if (id == "skill.headshot")
                             Assert.That(serialized.FindProperty("baseStat.BossDamageMultiplier").floatValue, Is.EqualTo(3));

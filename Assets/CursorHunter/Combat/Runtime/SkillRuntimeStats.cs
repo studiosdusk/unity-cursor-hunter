@@ -47,15 +47,17 @@ namespace CursorHunter.Combat
     {
         [Min(1)] public int Count;
         [Min(0.1f)] public float DurationSeconds;
-        [Min(0.01f)] public float DamageMultiplier;
+        [Min(0.01f), InspectorName("초당 기본 피해")] public float DamageMultiplier;
         [Min(0.1f)] public float RadiusMultiplier;
         [Min(0.1f)] public float CooldownSeconds;
         [Min(0f)] public float FirstCastDelaySeconds;
-        [Min(0.1f)] public float HitIntervalSeconds;
+        [Min(0.1f), InspectorName("같은 적 타격 간격 (초)")]
+        [Tooltip("처음 닿을 때 즉시 공격하고, 겹쳐 있는 동안 초당 피해를 이 간격으로 나눠 적용합니다.")]
+        public float HitIntervalSeconds;
         [Min(0f)] public float MoveSpeedWorldUnitsPerSecond;
-        [Min(0.1f)] public float DirectionChangeSeconds;
-        [Range(0f, 1f)] public float StopChanceOnDirectionChange;
-        [Min(0f)] public float StopDurationSeconds;
+        [Min(0.05f), InspectorName("표적 탐색 주기 (초)")] public float TargetSearchIntervalSeconds;
+        [Range(1f, 720f), InspectorName("초당 최대 회전 각도")] public float TurnSpeedDegreesPerSecond;
+        [Min(0.1f), InspectorName("자유 이동 방향 전환 주기 (초)")] public float DirectionChangeSeconds;
         [Min(0f)] public float ShrinkOutSeconds;
     }
 
@@ -87,11 +89,10 @@ namespace CursorHunter.Combat
                 "moveSpeedWorldUnitsPerSecond", 0f);
             DirectionChangeSeconds = SkillStatMath.Add(
                 basis.DirectionChangeSeconds, upgrades, "directionChangeSeconds", 0.1f);
-            StopChanceOnDirectionChange = SkillStatMath.AddClamped(
-                basis.StopChanceOnDirectionChange, upgrades,
-                "stopChanceOnDirectionChange", 0f, 1f);
-            StopDurationSeconds = SkillStatMath.Add(basis.StopDurationSeconds,
-                upgrades, "stopDurationSeconds", 0f);
+            TargetSearchIntervalSeconds = SkillStatMath.Add(basis.TargetSearchIntervalSeconds,
+                upgrades, "targetSearchIntervalSeconds", 0.05f);
+            TurnSpeedDegreesPerSecond = SkillStatMath.AddClamped(basis.TurnSpeedDegreesPerSecond,
+                upgrades, "turnSpeedDegreesPerSecond", 1f, 720f);
             ShrinkOutSeconds = SkillStatMath.Add(basis.ShrinkOutSeconds,
                 upgrades, "shrinkOutSeconds", 0f);
         }
@@ -106,8 +107,8 @@ namespace CursorHunter.Combat
         internal float HitIntervalSeconds { get; }
         internal float MoveSpeedWorldUnitsPerSecond { get; }
         internal float DirectionChangeSeconds { get; }
-        internal float StopChanceOnDirectionChange { get; }
-        internal float StopDurationSeconds { get; }
+        internal float TargetSearchIntervalSeconds { get; }
+        internal float TurnSpeedDegreesPerSecond { get; }
         internal float ShrinkOutSeconds { get; }
     }
 
