@@ -91,6 +91,18 @@ MonoBehaviour:
     m_Key: ui.result.empty.rewards
     m_Metadata:
       m_Items: []
+  - m_Id: 7165006117330944
+    m_Key: ui.combat.trait.eagle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7165006117330945
+    m_Key: ui.combat.trait.fever
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7165006117330946
+    m_Key: ui.combat.trait.bomb
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

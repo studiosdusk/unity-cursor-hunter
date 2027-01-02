@@ -24,6 +24,7 @@ namespace CursorHunter.App
         private CombatRunController subscribedCombat;
         private RunId runId;
         private long runStartExperience;
+        private int lastFeatherLevel;
         private long displayedExperience = -1;
         private long? resultExperience;
         private bool useProgression = true;
@@ -76,6 +77,7 @@ namespace CursorHunter.App
                 Unsubscribe();
                 runId = source.CurrentRunId;
                 runStartExperience = SavedExperience;
+                lastFeatherLevel = GetLastFeatherLevel(source);
                 displayedExperience = -1;
                 resultExperience = null;
             }
@@ -114,12 +116,35 @@ namespace CursorHunter.App
         public void RefreshAfterTestExperienceChange()
         {
             if (combat != null && combat.IsRunActive && combat.CurrentRunId == runId)
+            {
                 runStartExperience = SavedExperience;
+                lastFeatherLevel = GetLastFeatherLevel(combat);
+            }
             else resultExperience = null;
             Refresh();
         }
 
         private long SavedExperience => useProgression && progression != null ? progression.ExperiencePoints : 0;
+
+        private int GetLastFeatherLevel(CombatRunController source)
+        {
+            // Match settlement's cap using only the ownership and stacks captured at run start.
+            foreach (var relic in source.RelicSnapshots)
+            {
+                if (!relic.Owned || relic.RelicId != RelicInformation.RainbowFeatherId || relic.EffectValue <= 0f)
+                    continue;
+                int level = ProgressionLevelCurve.GetLevel(runStartExperience);
+                int stacks = Math.Max(1, relic.AcquiredLevelCount);
+                while (level < ProgressionLevelCurve.MaximumLevel && stacks < int.MaxValue &&
+                    RelicInformation.RainbowFeatherBonus(relic.EffectValue, relic.EffectValue2, stacks) < relic.EffectValue2)
+                {
+                    level++;
+                    stacks++;
+                }
+                return level;
+            }
+            return 0;
+        }
 
         private void Subscribe()
         {
@@ -151,7 +176,13 @@ namespace CursorHunter.App
             int level = ProgressionLevelCurve.GetLevel(total);
             // Opening the HUD or switching runs establishes a baseline, even mid-level.
             if (live && displayedExperience >= 0 && level > DisplayedLevel && traitPointPopup != null && isActiveAndEnabled)
-                traitPointPopup.Play(level - DisplayedLevel, combat);
+            {
+                int featherLevels = Math.Max(0, Math.Min(level, lastFeatherLevel) - DisplayedLevel);
+                Sprite feather = null;
+                if (featherLevels > 0 && progression != null)
+                    progression.TryGetRelicIcon(RelicInformation.RainbowFeatherId, out feather);
+                traitPointPopup.Play(level - DisplayedLevel, combat, feather, featherLevels);
+            }
             displayedExperience = total;
             bool wasMaximum = DisplayedLevel >= ProgressionLevelCurve.MaximumLevel;
             DisplayedLevel = level;

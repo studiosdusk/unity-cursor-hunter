@@ -81,6 +81,7 @@ namespace CursorHunter.App.Tests
                 var second = Target(created, request.RunId, 15);
                 Assert.That(combat.TryApplySkillDamage(request.RunId, second, 2), Is.True);
                 Assert.That(popup.gameObject.activeInHierarchy, Is.True);
+                Assert.That(popup.GetComponentsInChildren<Image>().Single(), Is.SameAs(book));
                 Assert.That(rect.anchoredPosition, Is.EqualTo(Vector2.zero));
                 Assert.That(amount.text, Is.EqualTo("10 / 320"));
                 Assert.That(level.text, Is.EqualTo("2"));
@@ -110,16 +111,35 @@ namespace CursorHunter.App.Tests
                 Assert.That(presenter.DisplayedExperience, Is.EqualTo(280));
                 Assert.That(popup.gameObject.activeSelf, Is.False, "Settlement must not replay a level-up.");
 
+                // The run snapshot has one feather increase left, even though the profile has no feather.
                 request = Start(combat);
+                var snapshot = progression.CreateCombatSnapshot();
+                var relics = snapshot.Relics.Select(relic => relic.RelicId == RelicInformation.RainbowFeatherId
+                    ? new RelicCombatSnapshot(relic.RelicId, true, relic.DropChancePercent,
+                        relic.EffectId, 1f, 20f, acquiredLevelCount: 19)
+                    : relic).ToArray();
+                Assert.That(combat.ConfigureRelics(relics, snapshot.RelicDropRules), Is.True);
                 hud.ShowRunning(combat, null);
                 var fourth = Target(created, request.RunId, 1000);
                 Assert.That(combat.TryApplySkillDamage(request.RunId, fourth, 2), Is.True);
                 Assert.That(level.text, Is.EqualTo("4"), "One kill may cross multiple levels.");
                 Assert.That(amount.text, Is.EqualTo("320 / 460"));
                 Assert.That(popup.gameObject.activeInHierarchy, Is.True);
+                Assert.That(progression.TryGetRelicIcon(RelicInformation.RainbowFeatherId, out var icon), Is.True);
+                var feather = popup.GetComponentsInChildren<Image>().Single(image => image != book);
+                Assert.That(feather.sprite, Is.SameAs(icon));
+                Assert.That(feather.raycastTarget, Is.False);
+                var plusOne = popup.GetComponentInChildren<TMP_Text>().rectTransform;
+                Assert.That(feather.rectTransform.localPosition.x + feather.rectTransform.rect.xMin,
+                    Is.GreaterThan(plusOne.localPosition.x + plusOne.rect.xMax));
+                Assert.That(combat.PauseRun(), Is.True);
+                yield return null;
                 Assert.That(rect.anchoredPosition, Is.EqualTo(Vector2.zero));
+                Assert.That(feather.gameObject.activeInHierarchy, Is.True);
+                Assert.That(combat.ResumeRun(), Is.True);
                 yield return ObserveOneRise(rect);
                 Assert.That(popup.gameObject.activeSelf, Is.True, "The second +1 must reuse the first popup.");
+                Assert.That(feather.gameObject.activeSelf, Is.False, "Only the first level raised the feather bonus.");
                 Assert.That(slider.GetComponentsInChildren<TraitPointPopup>(true).Single(), Is.SameAs(popup));
                 Assert.That(combat.TryCompleteRun(RunEndReason.UserExit, RunSettlementPolicy.Discard, out result), Is.True);
                 hud.ShowResult(result);

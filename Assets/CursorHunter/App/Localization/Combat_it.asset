@@ -96,6 +96,21 @@ MonoBehaviour:
     m_Localized: Nessuna ricompensa ottenuta.
     m_Metadata:
       m_Items: []
+  - m_Id: 7165006117330944
+    m_Localized: "{chance}% di probabilit\xE0 di aumentare temporaneamente la portata
+      del cursore del {bonus}%."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7165006117330945
+    m_Localized: "Verso la fine della battaglia, ricompense \xD7{multiplier} per
+      i mostri normali sconfitti."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7165006117330946
+    m_Localized: Marchia periodicamente un mostro. Il mostro marchiato esplode quando
+      viene sconfitto.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

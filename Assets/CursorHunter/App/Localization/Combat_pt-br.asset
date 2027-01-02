@@ -96,6 +96,20 @@ MonoBehaviour:
     m_Localized: Nenhuma recompensa obtida.
     m_Metadata:
       m_Items: []
+  - m_Id: 7165006117330944
+    m_Localized: '{chance}% de chance de aumentar temporariamente o alcance do cursor
+      em {bonus}%.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7165006117330945
+    m_Localized: "Na reta final da batalha, recompensas \xD7{multiplier} por derrotar
+      monstros comuns."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7165006117330946
+    m_Localized: Marca um monstro periodicamente. O monstro marcado explode ao morrer.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

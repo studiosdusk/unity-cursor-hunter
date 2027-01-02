@@ -96,6 +96,20 @@ MonoBehaviour:
     m_Localized: No rewards earned.
     m_Metadata:
       m_Items: []
+  - m_Id: 7165006117330944
+    m_Localized: '{chance}% chance to temporarily increase cursor attack range by
+      {bonus}%.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7165006117330945
+    m_Localized: Near the end of battle, normal monsters give {multiplier}x rewards.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7165006117330946
+    m_Localized: Periodically marks one monster. The marked monster explodes when
+      defeated.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -150,16 +150,17 @@ namespace CursorHunter.Combat.Tests
             }
         }
 
-        [TestCase(RunMode.NormalField, 26L, 12L, 132L)]
-        [TestCase(RunMode.Boss, 20L, 10L, 120L)]
-        public void CloverDoublesEveryGemstoneIncludingBossRewardsWithXpAndFieldEffects(
-            RunMode mode, long garnet, long topaz, long experience)
+        [TestCase(RunMode.NormalField, 1, 26L, 12L, 132L, 1)]
+        [TestCase(RunMode.Boss, 1, 20L, 10L, 120L, 1)]
+        [TestCase(RunMode.Boss, RunRequest.FinalBossStage, 10L, 5L, 120L, 0)]
+        public void CloverSignalsOnceForAllDoubledGemsAndSkipsFixedRaidPayout(
+            RunMode mode, int stage, long garnet, long topaz, long experience, int expectedSignals)
         {
             var root = new GameObject("Relic reward test");
             try
             {
                 var combat = root.AddComponent<CombatRunController>();
-                var request = Request(mode);
+                var request = Request(mode, bossStage: stage);
                 var relics = GuaranteedRelics();
                 relics[1] = OwnedRelic("clover", "doubleGemRewardChancePercent", 100f);
                 relics[2] = OwnedRelic("meat", "experienceGainPercent", 20f);
@@ -168,11 +169,91 @@ namespace CursorHunter.Combat.Tests
                 Assert.That(combat.PrepareRun(request, new CombatSnapshot(10L, 1f, 0f, 1)), Is.True);
                 Assert.That(combat.ConfigureRelics(relics, Rules), Is.True);
                 var monster = Spawn(combat, root.transform, request.RunId, "monster.rewards");
+                var signals = new List<Vector3>();
+                combat.CloverTriggered += signals.Add;
+                var position = new Vector3(-3f, 2f, 0f);
+                monster.transform.position = position;
+                combat.DamageApplied += _ => monster.transform.position = Vector3.zero;
                 Assert.That(combat.CommitStart(), Is.True);
                 Assert.That(combat.TryApplySkillDamage(request.RunId, monster, 100L), Is.True);
+                Assert.That(signals.Count, Is.EqualTo(expectedSignals));
+                if (expectedSignals > 0) Assert.That(signals[0], Is.EqualTo(position));
                 Assert.That(combat.GetResourceEarned("gem.garnet"), Is.EqualTo(garnet));
                 Assert.That(combat.GetResourceEarned("gem.topaz"), Is.EqualTo(topaz));
                 Assert.That(combat.ExperienceEarned, Is.EqualTo(experience));
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
+        [TestCase("gem.topaz", 5L, 1)]
+        [TestCase("gem.topaz", 0L, 0)]
+        [TestCase("gem.topaz", long.MaxValue, 0)]
+        [TestCase("other", 5L, 0)]
+        public void CloverRequiresAPositiveCommittedGemReward(string currency, long amount, int expectedSignals)
+        {
+            var root = new GameObject("Clover reward test");
+            try
+            {
+                var combat = root.AddComponent<CombatRunController>();
+                var request = Request(RunMode.NormalField);
+                var relics = GuaranteedRelics();
+                relics[1] = OwnedRelic("clover", "doubleGemRewardChancePercent", 100f);
+                Assert.That(combat.PrepareRun(request, new CombatSnapshot(10, 1f, 0f, 1)), Is.True);
+                Assert.That(combat.ConfigureRelics(relics, Rules), Is.True);
+                Assert.That(combat.CommitStart(), Is.True);
+                var monster = new GameObject("Monster").AddComponent<MonsterCombatTarget>();
+                monster.transform.SetParent(root.transform);
+                monster.Initialize(new SpawnSnapshot("monster.test", "test", 1, 1, 1, 1, 0,
+                    currency, amount, 100f, experienceReward: 10), request.RunId);
+                int signals = 0;
+                RunEndReason? abort = null;
+                combat.CloverTriggered += _ => signals++;
+                combat.AbortRequested += reason => abort = reason;
+                Assert.That(combat.TryApplySkillDamage(request.RunId, monster, 10L), Is.True);
+                Assert.That(signals, Is.EqualTo(expectedSignals));
+                if (amount == long.MaxValue) Assert.That(abort, Is.EqualTo(RunEndReason.NumericOverflow));
+                else Assert.That(abort, Is.Null);
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
+        [Test]
+        public void KrakenTriggersOnEachExecutionButRevivedMonsterCannotPayCloverAgain()
+        {
+            var root = new GameObject("Kraken execution test");
+            try
+            {
+                var combat = root.AddComponent<CombatRunController>();
+                var request = Request(RunMode.NormalField);
+                var relics = GuaranteedRelics();
+                relics[1] = OwnedRelic("kraken", "lowHealthExecuteChancePercent", 100f, 30f);
+                relics[2] = OwnedRelic("clover", "doubleGemRewardChancePercent", 100f);
+                Assert.That(combat.PrepareRun(request, new CombatSnapshot(10, 1f, 0f, 1)), Is.True);
+                Assert.That(combat.ConfigureRelics(relics, Rules), Is.True);
+                Assert.That(combat.CommitStart(), Is.True);
+                var monster = Spawn(combat, root.transform, request.RunId, "monster.test", 100);
+                var position = new Vector3(2f, 3f, 0f);
+                monster.transform.position = position;
+                var executions = new List<Vector3>();
+                var doubles = new List<Vector3>();
+                combat.KrakenEyeTriggered += executions.Add;
+                combat.CloverTriggered += doubles.Add;
+                Assert.That(combat.TryApplySkillDamage(request.RunId, monster, 70), Is.True);
+                Assert.That(executions, Is.Empty);
+                Assert.That(doubles, Is.Empty);
+                Assert.That(combat.TryApplySkillDamage(request.RunId, monster, 1), Is.True);
+                Assert.That(monster.IsDead, Is.True);
+                Assert.That(combat.TryApplySkillDamage(request.RunId, monster, 1), Is.False);
+                CollectionAssert.AreEqual(new[] { position }, executions);
+                CollectionAssert.AreEqual(new[] { position }, doubles);
+
+                var source = Spawn(combat, root.transform, request.RunId, "monster.reviver");
+                MonsterCombatTarget.ReviveNearbyAllies(source, 10f, .25f);
+                Assert.That(monster.IsActive, Is.True);
+                Assert.That(combat.TryApplySkillDamage(request.RunId, monster, 1), Is.True);
+                Assert.That(monster.IsDead, Is.True);
+                CollectionAssert.AreEqual(new[] { position, position }, executions);
+                CollectionAssert.AreEqual(new[] { position }, doubles);
             }
             finally { Object.DestroyImmediate(root); }
         }
@@ -234,11 +315,11 @@ namespace CursorHunter.Combat.Tests
             finally { Object.DestroyImmediate(root); }
         }
 
-        private static RunRequest Request(RunMode mode, ulong seed = 0UL)
+        private static RunRequest Request(RunMode mode, ulong seed = 0UL, int bossStage = 1)
         {
             var rewards = new[] { new ResourceRewardSnapshot("gem.garnet", 10), new ResourceRewardSnapshot("gem.topaz", 5) };
             return new RunRequest(RunId.Create(), 4, 5, mode, mode == RunMode.Boss ? "boss.test" : null, seed, 30f,
-                bossStage: 1, bossClearRewards: mode == RunMode.Boss ? rewards : null, bossExperienceReward: 100);
+                bossStage: bossStage, bossClearRewards: mode == RunMode.Boss ? rewards : null, bossExperienceReward: 100);
         }
 
         private static MonsterCombatTarget Spawn(CombatRunController combat, Transform parent, RunId runId, string monsterId, long hp = 1L)

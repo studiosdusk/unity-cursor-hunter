@@ -8,7 +8,10 @@ using CursorHunter.Contracts;
 using CursorHunter.Data;
 using CursorHunter.Progression;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
@@ -20,6 +23,174 @@ namespace CursorHunter.App.Tests
         private const string Key = "cursor_hunter.progression.v1";
         private static readonly string[] Owned = { "trait_card.lucky_settlement", "trait_card.treasure_chest",
             "trait_card.expanding_focus", "trait_card.hunting_wisdom" };
+
+        [UnityTest]
+        public IEnumerator TraitHudFollowsLiveKillsAndHoverAcrossLanguageChangesAndReplay()
+        {
+#if UNITY_EDITOR
+            string[] keys = { Key, Key + ".before-v6", Key + ".before-v12" };
+            var previous = keys.Select(k => PlayerPrefs.HasKey(k) ? PlayerPrefs.GetString(k) : null).ToArray();
+            var ids = new List<string> { "trait_card.piggy_bank", "trait_card.expanding_focus", "trait_card.fever_time",
+                "trait_card.bomb_mark", "trait_card.triple_seven", "trait_card.farsight", "trait_card.boss_slayer" };
+            string language = LocalizationCatalog.Language;
+            Scene scene = default;
+            HuntManager hunt = null;
+            GameObject victim = null;
+            try
+            {
+                foreach (string key in keys) PlayerPrefs.DeleteKey(key);
+                Assert.That(TraitProgressionStore.Save(25, new long[] { 25 }, Array.Empty<string>(), null, null,
+                    newTraitCards: new TraitCardProgressData { ownedIds = ids }), Is.True);
+                scene = LoadMain(); yield return null; yield return null;
+                var progression = Find<TraitScreenController>(scene);
+                Assert.That(progression.GrantRunRewards(null,
+                    new[] { RelicInformation.AdventurersBagId, RelicInformation.LuckyDiceId }), Is.True);
+                hunt = Find<HuntManager>(scene);
+                SetField(hunt, "playEntranceSequence", false);
+                SetField(hunt, "_ignoreFocusPauseForAutomatedPlayModeTest", true);
+                hunt.BeginPrototypeRun();
+                var combat = Find<CombatRunController>(scene);
+                var hud = Find<PrototypeRunHud>(scene);
+                var timer = ((TMP_Text)Field(hud, "timerText")).transform.parent;
+                var row = timer.Find("RunEffects");
+                Assert.That(row != null && row.gameObject.activeInHierarchy, Is.True);
+                Assert.That(row.Find(ids[6]), Is.Null, "Boss Slayer does not apply in the normal field.");
+                var bank = row.Find(ids[0]);
+                var counter = bank.Find("Badge/Counter").GetComponent<TMP_Text>();
+                var tooltip = (RectTransform)row.Find("EffectTooltip");
+                Assert.That(tooltip.childCount, Is.EqualTo(2), "Only the title and description belong in the tooltip.");
+                var title = tooltip.Find("Title").GetComponent<TMP_Text>();
+                var description = tooltip.Find("Description").GetComponent<TMP_Text>();
+                var threshold = progression.GetTraitCard(ids[0]).gameplay.piggyBank.killThreshold;
+                Assert.That(counter.text, Is.EqualTo(threshold.ToString()));
+                Assert.That(tooltip.gameObject.activeSelf, Is.False);
+                yield return null;
+
+                Canvas.ForceUpdateCanvases();
+                var events = Find<EventSystem>(scene);
+                var canvas = row.GetComponentInParent<Canvas>().rootCanvas;
+                var camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+                var pointer = new PointerEventData(events);
+                var hits = new List<RaycastResult>();
+                foreach (string id in ids.Take(6))
+                {
+                    var icon = row.Find(id);
+                    Assert.That(icon.GetComponent<CursorAttackPassthrough>(), Is.Not.Null);
+                    Assert.That(icon.Find("Icon").GetComponent<Image>().sprite, Is.EqualTo(progression.GetTraitCard(id).presentation.icon));
+                    pointer.position = RectTransformUtility.WorldToScreenPoint(camera, icon.position);
+                    events.RaycastAll(pointer, hits);
+                    Assert.That(hits, Is.Not.Empty, $"{id} at {pointer.position} on {Screen.width}×{Screen.height}");
+                    Assert.That(hits[0].gameObject, Is.SameAs(icon.gameObject), id);
+                }
+                var relic = row.Find("LuckyDice");
+                float gap = timer.InverseTransformPoint(relic.position).x - timer.InverseTransformPoint(row.Find(ids[5]).position).x;
+                Assert.That(gap, Is.EqualTo(68f).Within(.1f));
+                var bag = (RectTransform)row.Find("AdventurersBag");
+                Assert.That(bag.sizeDelta, Is.EqualTo(((RectTransform)bank).sizeDelta));
+                Assert.That(bag.anchoredPosition.x + bag.rect.width / 2, Is.LessThanOrEqualTo(((RectTransform)timer).rect.width));
+                Assert.That(bag.GetComponent<Image>().color, Is.Not.EqualTo(bank.GetComponent<Image>().color));
+
+                ExecuteEvents.Execute(bank.gameObject, pointer, ExecuteEvents.pointerEnterHandler);
+                Assert.That(tooltip.gameObject.activeInHierarchy, Is.True);
+                Assert.That(tooltip.GetComponentsInChildren<Graphic>().Any(graphic => graphic.raycastTarget), Is.False);
+                LocalizationCatalog.SetLanguage("ko");
+                Assert.That(title.text, Is.EqualTo("돼지 저금통"));
+                Assert.That(description.text, Does.Contain(threshold.ToString()).And.Not.Contain("{"));
+
+                victim = new GameObject("HUD test victim");
+                var target = victim.AddComponent<MonsterCombatTarget>();
+                void KillMonster()
+                {
+                    target.Initialize(new SpawnSnapshot("monster.piggy", "test", 1, 1, 1, 1, 1), combat.CurrentRunId);
+                    Assert.That(combat.TryApplySkillDamage(combat.CurrentRunId, target, 100), Is.True);
+                }
+                KillMonster();
+                yield return null;
+                Assert.That(tooltip.gameObject.activeInHierarchy, Is.True);
+                int left = threshold - combat.DefeatedCount;
+                Assert.That(counter.text, Is.EqualTo(left.ToString()));
+
+                foreach (string code in GameLanguages.ReadSupported())
+                {
+                    LocalizationCatalog.SetLanguage(code);
+                    foreach (string id in ids.Take(6).Concat(new[] { "AdventurersBag", "LuckyDice" }))
+                    {
+                        var cell = row.Find(id);
+                        ExecuteEvents.Execute(cell.gameObject, pointer, ExecuteEvents.pointerEnterHandler);
+                        Canvas.ForceUpdateCanvases();
+                        Assert.That(title.text, Is.Not.Empty, $"{code} {id}");
+                        Assert.That(description.text, Is.Not.Empty, $"{code} {id}");
+                        float padding = tooltip.rect.height + description.rectTransform.anchoredPosition.y
+                            - description.rectTransform.rect.height;
+                        Assert.That(padding, Is.InRange(0f, 18f), $"Unexpected space under {code} {id}");
+                        if (id is "trait_card.expanding_focus" or "trait_card.fever_time" or "trait_card.bomb_mark")
+                        {
+                            Assert.That(cell.Find("Badge").gameObject.activeSelf, Is.False, id);
+                            if (code == "ko") Assert.That(description.text, Does.Not.Contain("초"), id);
+                        }
+                        foreach (var text in tooltip.GetComponentsInChildren<TMP_Text>())
+                        {
+                            text.ForceMeshUpdate();
+                            Assert.That(text.isTextOverflowing, Is.False, $"{code} {id} {text.name} {text.text}");
+                            Assert.That(text.text, Does.Not.Contain("{"));
+                        }
+                    }
+                }
+                ExecuteEvents.Execute(bank.gameObject, pointer, ExecuteEvents.pointerEnterHandler);
+                LocalizationCatalog.SetLanguage("en");
+                Assert.That(title.text, Is.EqualTo("Piggy Bank"));
+                Assert.That(counter.text, Is.EqualTo(left.ToString()));
+
+                for (int i = combat.DefeatedCount; i < threshold; i++) KillMonster();
+                yield return null;
+                Assert.That(tooltip.gameObject.activeInHierarchy, Is.True);
+                Assert.That(bank.Find("Completed").gameObject.activeInHierarchy, Is.True);
+                Assert.That(counter.gameObject.activeInHierarchy, Is.False);
+                ExecuteEvents.Execute(bank.gameObject, pointer, ExecuteEvents.pointerExitHandler);
+                Assert.That(tooltip.gameObject.activeSelf, Is.False);
+
+                var fever = row.Find("trait_card.fever_time");
+                ExecuteEvents.Execute(fever.gameObject, pointer, ExecuteEvents.pointerEnterHandler);
+                LocalizationCatalog.SetLanguage("ko");
+                var waitingFrame = fever.GetComponent<Image>().color;
+                string feverDescription = description.text;
+                combat.AdvanceTime(combat.RemainingSeconds - 2.5f);
+                yield return null;
+                LocalizationCatalog.SetLanguage("ko");
+                Assert.That(fever.GetComponent<Image>().color, Is.Not.EqualTo(waitingFrame));
+                Assert.That(description.text, Is.EqualTo(feverDescription));
+                Assert.That(description.text, Does.Contain("배").And.Not.Contain("초"));
+                Assert.That(fever.Find("Badge").gameObject.activeSelf, Is.False);
+                Assert.That(fever.Find("Badge/Counter").GetComponent<TMP_Text>().text, Is.Empty);
+
+                hunt.ResetPrototypeRun();
+                Assert.That(row.gameObject.activeSelf, Is.False);
+                hunt.BeginPrototypeRun();
+                Assert.That(row.gameObject.activeInHierarchy, Is.True);
+                Assert.That(tooltip.gameObject.activeSelf, Is.False);
+                Assert.That(counter.text, Is.EqualTo(threshold.ToString()));
+                Assert.That(bag.Find("Badge").gameObject.activeSelf, Is.False);
+                hunt.ResetPrototypeRun();
+                hunt.BeginBossStage(1);
+                Assert.That(combat.IsBossRun, Is.True);
+                Assert.That(row.Find(ids[6]).gameObject.activeInHierarchy, Is.True);
+                Assert.That(bag.gameObject.activeInHierarchy || relic.gameObject.activeInHierarchy, Is.False);
+                hunt.EndPrototypeRun();
+                Assert.That(row.gameObject.activeSelf, Is.False);
+            }
+            finally
+            {
+                if (hunt != null) hunt.ResetPrototypeRun();
+                if (victim != null) Object.Destroy(victim);
+                if (scene.IsValid() && scene.isLoaded) SceneManager.UnloadSceneAsync(scene);
+                LocalizationCatalog.SetLanguage(language);
+                for (int i = 0; i < keys.Length; i++)
+                    if (previous[i] == null) PlayerPrefs.DeleteKey(keys[i]); else PlayerPrefs.SetString(keys[i], previous[i]);
+                PlayerPrefs.Save();
+            }
+#endif
+            yield return null;
+        }
 
         [UnityTest]
         public IEnumerator FarsightIsCapturedAtRunStartAndStacksWithEagleEye()

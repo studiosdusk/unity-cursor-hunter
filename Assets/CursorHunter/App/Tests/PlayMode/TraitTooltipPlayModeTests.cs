@@ -475,16 +475,23 @@ namespace CursorHunter.App.Tests
             Assert.That(combat.IsRunActive, Is.True);
             var hud = FindInScene<PrototypeRunHud>();
             var timer = Get<TextMeshProUGUI>(hud, "timerText");
-            var relics = timer.transform.Find("RunRelicEffects");
+            var relics = timer.transform.parent.Find("RunEffects");
             Assert.That(relics, Is.Not.Null);
             var bag = relics.Find("AdventurersBag").GetComponent<Image>();
             var dice = relics.Find("LuckyDice").GetComponent<Image>();
             Assert.That(bag.gameObject.activeInHierarchy && dice.gameObject.activeInHierarchy, Is.True);
             Assert.That(bag.GetComponent<CursorAttackPassthrough>(), Is.Not.Null);
             Assert.That(dice.GetComponent<CursorAttackPassthrough>(), Is.Not.Null);
-            Assert.That(bag.sprite, Is.EqualTo(_trait.RelicCatalog.FindById(RelicInformation.AdventurersBagId).Icon));
-            var panel = relics.Find("RelicEffectTooltip");
-            var label = panel.GetComponentInChildren<TextMeshProUGUI>(true);
+            Assert.That(bag.transform.Find("Icon").GetComponent<Image>().sprite,
+                Is.EqualTo(_trait.RelicCatalog.FindById(RelicInformation.AdventurersBagId).Icon));
+            Assert.That(dice.rectTransform.anchoredPosition.x, Is.EqualTo(27f));
+            Assert.That(bag.rectTransform.anchoredPosition.x, Is.EqualTo(87f));
+            var counter = bag.transform.Find("Badge/Counter").GetComponent<TMP_Text>();
+            Assert.That(counter.gameObject.activeInHierarchy, Is.False);
+            var panel = relics.Find("EffectTooltip");
+            Assert.That(panel.childCount, Is.EqualTo(2));
+            var title = panel.Find("Title").GetComponent<TMP_Text>();
+            var label = panel.Find("Description").GetComponent<TMP_Text>();
             Canvas.ForceUpdateCanvases();
             var canvas = bag.GetComponentInParent<Canvas>().rootCanvas;
             var camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
@@ -500,7 +507,11 @@ namespace CursorHunter.App.Tests
             Assert.That(ExecuteEvents.GetEventHandler<IPointerEnterHandler>(hits[0].gameObject), Is.SameAs(bag.gameObject));
             ExecuteEvents.Execute(bag.gameObject, pointer, ExecuteEvents.pointerEnterHandler);
             Assert.That(panel.gameObject.activeInHierarchy, Is.True);
+            string bagTitle = title.text;
+            Assert.That(bagTitle, Is.Not.Empty);
             Assert.That(label.text, Does.Contain("5").And.Contain("1"));
+            yield return null;
+            Assert.That(panel.gameObject.activeInHierarchy, Is.True, "Refreshing the HUD must preserve hover.");
             ExecuteEvents.Execute(bag.gameObject, pointer, ExecuteEvents.pointerExitHandler);
             Assert.That(panel.gameObject.activeSelf, Is.False);
             ExecuteEvents.Execute(dice.gameObject, pointer, ExecuteEvents.pointerEnterHandler);
@@ -511,8 +522,85 @@ namespace CursorHunter.App.Tests
                 _ => throw new System.InvalidOperationException("Dice effect was not rolled.")
             };
             Assert.That(label.text, Does.Contain(value));
+            Assert.That(title.text, Is.Not.Empty.And.Not.EqualTo(bagTitle));
+            yield return new WaitForSeconds(.6f);
+            var badge = dice.transform.Find("Badge").GetComponent<Image>();
+            Assert.That(badge.gameObject.activeInHierarchy, Is.True);
+            bool health = combat.RolledLuckyDiceEffect == LuckyDiceEffect.MonsterHealth;
+            Assert.That(badge.sprite, Is.Not.Null);
+            Assert.That(badge.sprite, Is.EqualTo(Get<Sprite>(hud, health ? "diceHealthSprite" : "diceExperienceSprite")));
+            Assert.That(badge.transform.Find("Down").gameObject.activeInHierarchy, Is.EqualTo(health));
+            Assert.That(badge.transform.Find("Down").GetComponent<Image>().sprite, Is.Not.Null);
+
+            ExecuteEvents.Execute(bag.gameObject, pointer, ExecuteEvents.pointerEnterHandler);
+            var monster = new GameObject("Bag milestone").AddComponent<MonsterCombatTarget>();
+            try
+            {
+                for (int i = 1; i <= 2; i++)
+                {
+                    long xp = ProgressionLevelCurve.TotalExperienceForLevel(i * 5) - combat.ExperienceEarned;
+                    monster.Initialize(new SpawnSnapshot("monster.bag", "test", 1, 1, 1, 1, 0,
+                        string.Empty, 0, 0, experienceReward: xp), combat.CurrentRunId);
+                    Assert.That(combat.TryApplySkillDamage(combat.CurrentRunId, monster, 1), Is.True);
+                    yield return null;
+                    Assert.That(counter.gameObject.activeInHierarchy, Is.True);
+                    Assert.That(counter.text, Is.EqualTo("+" + i));
+                    Assert.That(label.text, Does.Contain("+" + i));
+                    Assert.That(title.text, Is.EqualTo(bagTitle));
+                    Assert.That(_trait.ExperiencePoints, Is.Zero, "HUD previews must never settle a run.");
+                }
+            }
+            finally { Object.Destroy(monster.gameObject); }
             hunt.EndPrototypeRun();
             Assert.That(relics.gameObject.activeSelf, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator RelicKillEffectsAreTransientAndClearOnReplay()
+        {
+            Assert.That(_trait.GrantRunRewards(null, new[] { "relic.kraken_eye", "relic.four_leaf_clover" }), Is.True);
+            var hunt = FindInScene<HuntManager>();
+            Set(hunt, "_ignoreFocusPauseForAutomatedPlayModeTest", true);
+            hunt.BeginPrototypeRun();
+            yield return null;
+            var combat = FindInScene<CombatRunController>();
+            var hud = FindInScene<PrototypeRunHud>();
+            var layer = Get<Canvas>(hud, "canvas").transform.Find("RelicProcFeedback");
+            Assert.That(layer, Is.Not.Null);
+            var monster = new GameObject("Clover and Kraken").AddComponent<MonsterCombatTarget>();
+            try
+            {
+                void ExecuteMonster()
+                {
+                    Set(combat, "_relicModifiers", RelicCombatModifiers.From(new[]
+                    {
+                        new RelicCombatSnapshot("relic.kraken_eye", true, .01f, "lowHealthExecuteChancePercent", 100, 30),
+                        new RelicCombatSnapshot("relic.four_leaf_clover", true, .01f, "doubleGemRewardChancePercent", 100, 0)
+                    }));
+                    monster.Initialize(new SpawnSnapshot("monster.test", "test", 100, 1, 1, 1, 1), combat.CurrentRunId);
+                    Assert.That(combat.TryApplySkillDamage(combat.CurrentRunId, monster, 70), Is.True);
+                    Assert.That(combat.TryApplySkillDamage(combat.CurrentRunId, monster, 1), Is.True);
+                    Assert.That(monster.IsDead, Is.True);
+                }
+                ExecuteMonster();
+                Assert.That(layer.Find("CloverProc/Badge/Multiplier").GetComponent<TMP_Text>().text, Is.EqualTo("×2"));
+                Assert.That(layer.Find("KrakenProc/Badge/Icon").gameObject.activeInHierarchy, Is.True);
+                Assert.That(layer.GetComponentsInChildren<Graphic>().Any(g => g.raycastTarget), Is.False);
+                yield return new WaitForSeconds(.8f);
+                Assert.That(layer.GetComponentsInChildren<Graphic>(), Is.Empty);
+                ExecuteMonster();
+                Assert.That(layer.childCount, Is.EqualTo(2));
+                hunt.ResetPrototypeRun();
+                Assert.That(layer.GetComponentsInChildren<Graphic>(), Is.Empty);
+                hunt.BeginPrototypeRun();
+                ExecuteMonster();
+                Assert.That(layer.childCount, Is.EqualTo(2), "Each proc must have just one subscriber after replay.");
+            }
+            finally
+            {
+                Object.Destroy(monster.gameObject);
+                hunt.ResetPrototypeRun();
+            }
         }
 
         [UnityTest]

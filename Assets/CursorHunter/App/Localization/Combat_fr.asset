@@ -94,6 +94,21 @@ MonoBehaviour:
     m_Localized: Aucun gain.
     m_Metadata:
       m_Items: []
+  - m_Id: 7165006117330944
+    m_Localized: "{chance} % de chances d\u2019augmenter temporairement la port\xE9e
+      du curseur de {bonus} %."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7165006117330945
+    m_Localized: "En fin de combat, les r\xE9compenses des monstres normaux sont
+      multipli\xE9es par {multiplier}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7165006117330946
+    m_Localized: "Marque r\xE9guli\xE8rement un monstre. Le monstre marqu\xE9 explose
+      \xE0 sa mort."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

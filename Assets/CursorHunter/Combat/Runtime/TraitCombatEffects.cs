@@ -24,6 +24,8 @@ namespace CursorHunter.Combat
         public IReadOnlyList<BombFieldTraitEffect> BombFields => bombFields;
         private readonly List<CircleBallTraitSnapshot> circleBalls = new List<CircleBallTraitSnapshot>();
         public IReadOnlyList<CircleBallTraitSnapshot> CircleBalls => circleBalls;
+        private readonly List<TraitHudSource> hudSources = new List<TraitHudSource>();
+        public IReadOnlyList<TraitHudSource> HudSources => hudSources;
         public PiggyBankTraitSnapshot? PiggyBank { get; private set; }
         public int KillExplosionCount => explosions.Count;
         public KillExplosionTraitSnapshot KillExplosionAt(int index) => explosions[index].Snapshot;
@@ -81,6 +83,7 @@ namespace CursorHunter.Combat
                         if (!normalField) break;
                         if (effects.PiggyBank.HasValue) return false;
                         effects.PiggyBank = piggy;
+                        effects.hudSources.Add(new TraitHudSource(snapshot));
                         break;
                     case BattleRewardTraitSnapshot reward:
                         if (effects.rewards.Count > 0) return false;
@@ -90,10 +93,13 @@ namespace CursorHunter.Combat
                         if (new TreasureChestTraitEffect(chest, effectSeed).ShouldSpawn()) effects.chests.Add(chest);
                         break;
                     case CursorRangeTraitSnapshot range:
-                        effects.ranges.Add(new CursorRangeTraitEffect(range, effectSeed));
+                        var rangeEffect = new CursorRangeTraitEffect(range, effectSeed);
+                        effects.ranges.Add(rangeEffect);
+                        effects.hudSources.Add(new TraitHudSource(snapshot, rangeEffect));
                         break;
                     case PermanentCursorRangeTraitSnapshot range:
                         effects.permanentCursorRangeBonus += range.IncreasePercent;
+                        effects.hudSources.Add(new TraitHudSource(snapshot));
                         break;
                     case NormalExperienceTraitSnapshot xp:
                         effects.experience.Add(new NormalExperienceTraitEffect(xp));
@@ -103,21 +109,26 @@ namespace CursorHunter.Combat
                         break;
                     case BombMarkTraitSnapshot bomb:
                         effects.bombMarks.Add(bomb);
+                        if (normalField) effects.hudSources.Add(new TraitHudSource(snapshot));
                         break;
                     case CriticalBurstTraitSnapshot burst:
                         effects.criticalBursts.Add(new CriticalBurstTraitEffect(burst, effectSeed));
                         break;
                     case BossCriticalBonusTraitSnapshot bossBonus:
                         effects.BossCriticalMultiplierBonus += bossBonus.CriticalMultiplierBonus;
+                        if (!normalField) effects.hudSources.Add(new TraitHudSource(snapshot));
                         break;
                     case CriticalGuaranteeTraitSnapshot guarantee:
                         if (!normalField) break;
-                        if (TraitEffectRoll.Pass(new SeededRandom(effectSeed), guarantee.ChancePercent))
+                        bool triggered = TraitEffectRoll.Pass(new SeededRandom(effectSeed), guarantee.ChancePercent);
+                        if (triggered)
                             effects.GuaranteedCriticalChancePercent = Math.Max(
                                 effects.GuaranteedCriticalChancePercent, guarantee.CriticalChancePercent);
+                        effects.hudSources.Add(new TraitHudSource(snapshot, triggered: triggered));
                         break;
                     case FeverTimeTraitSnapshot fever:
                         effects.fevers.Add(fever);
+                        if (normalField) effects.hudSources.Add(new TraitHudSource(snapshot));
                         break;
                     case FlameZoneTraitSnapshot flame:
                         effects.flameZones.Add(flame);
@@ -256,6 +267,13 @@ namespace CursorHunter.Combat
         { this.snapshot = snapshot; random = new SeededRandom(seed); nextRoll = snapshot.IntervalSeconds; }
         public bool IsActive { get; private set; }
         public float IncreasePercent => snapshot.IncreasePercent;
+        public TraitHudPhase GetHudPhase(float runDuration)
+        {
+            if (IsActive) return TraitHudPhase.Active;
+            if (snapshot.ChancePercent <= 0f) return TraitHudPhase.Inactive;
+            return nextRoll >= runDuration ? TraitHudPhase.NoMoreTriggers : TraitHudPhase.Waiting;
+        }
+
         public void Advance(float elapsed, float runDuration)
         {
             if (snapshot.ChancePercent <= 0f) return;

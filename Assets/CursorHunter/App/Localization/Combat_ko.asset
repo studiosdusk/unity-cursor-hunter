@@ -96,6 +96,22 @@ MonoBehaviour:
     m_Localized: "\uD68D\uB4DD\uD55C \uC7AC\uD654\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
+  - m_Id: 7165006117330944
+    m_Localized: "{chance}% \uD655\uB960\uB85C \uCEE4\uC11C\uC758 \uACF5\uACA9 \uBC94\uC704\uAC00
+      \uC77C\uC2DC\uC801\uC73C\uB85C {bonus}% \uC99D\uAC00\uD569\uB2C8\uB2E4."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7165006117330945
+    m_Localized: "\uC804\uD22C \uB9C9\uBC14\uC9C0\uC5D0 \uC77C\uBC18 \uBAAC\uC2A4\uD130
+      \uCC98\uCE58 \uBCF4\uC0C1\uC774 {multiplier}\uBC30\uB85C \uC99D\uAC00\uD569\uB2C8\uB2E4."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7165006117330946
+    m_Localized: "\uBAAC\uC2A4\uD130 \uD55C \uB9C8\uB9AC\uC5D0 \uC8FC\uAE30\uC801\uC73C\uB85C
+      \uD45C\uC2DD\uC744 \uB0A8\uAE41\uB2C8\uB2E4. \uD45C\uC2DD\uC774 \uC788\uB294
+      \uBAAC\uC2A4\uD130\uB97C \uCC98\uCE58\uD558\uBA74 \uD3ED\uBC1C\uD569\uB2C8\uB2E4."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

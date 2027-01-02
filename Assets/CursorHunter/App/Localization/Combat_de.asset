@@ -96,6 +96,20 @@ MonoBehaviour:
     m_Localized: Keine Belohnungen erhalten.
     m_Metadata:
       m_Items: []
+  - m_Id: 7165006117330944
+    m_Localized: Mit {chance} % Chance steigt die Cursorreichweite kurzzeitig um
+      {bonus} %.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7165006117330945
+    m_Localized: Gegen Kampfende geben normale Monster {multiplier}-fache Belohnungen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7165006117330946
+    m_Localized: "Markiert regelm\xE4\xDFig ein Monster. Das markierte Monster explodiert
+      beim Tod."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

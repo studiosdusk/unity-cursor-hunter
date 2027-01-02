@@ -91,6 +91,8 @@ namespace CursorHunter.Combat
         public event Action<long> CriticalHit;
         public event Action<CombatDamageApplied> DamageApplied;
         public event Action<CombatRewardResolved> RewardResolved;
+        public event Action<Vector3> KrakenEyeTriggered;
+        public event Action<Vector3> CloverTriggered;
         public event Action PresentationReset;
 
         public RunId CurrentRunId => _isRunning ? _runRequest.RunId : default;
@@ -1033,7 +1035,9 @@ namespace CursorHunter.Combat
                 hitAnchor.TryGetHitEffectBounds(out hitBounds);
             Vector3 rewardPosition = default;
             bool hasRewardPosition = false;
-            if (RewardResolved != null)
+            // Capture the same world anchor before a lethal hit can hide or recycle the target.
+            if (RewardResolved != null || (execute && KrakenEyeTriggered != null) ||
+                (CloverTriggered != null && _relicModifiers.DoubleGemRewardChancePercent > 0f))
             {
                 if (hasHitBounds)
                 {
@@ -1121,6 +1125,10 @@ namespace CursorHunter.Combat
                 CompletionRequested?.Invoke(RunEndReason.DragonEggHatched);
                 return true;
             }
+
+            // An actual execution can occur again after revival, even without a second payout.
+            if (execute && effectiveDamage > 0L && hasRewardPosition)
+                NotifyRelicTriggered(KrakenEyeTriggered, rewardPosition);
 
             // Marked monsters explode even when they cannot be settled again.
             var monsterTarget = target as MonsterCombatTarget;
@@ -1228,6 +1236,8 @@ namespace CursorHunter.Combat
             }
             if (payout != null || garnetReward > 0L || bonusAmount > 0L || !string.IsNullOrEmpty(carriedRelic) || experienceReward > 0L)
                 NotifyKillReward(rewardPosition, hasRewardPosition, garnetReward, bonusId, bonusAmount, carriedRelic, experienceReward, payout);
+            if (doubleGems && hasRewardPosition && (garnetReward > 0L || IsGemReward(bonusId, bonusAmount)))
+                NotifyRelicTriggered(CloverTriggered, rewardPosition);
             if (normalMonsterKill && canTriggerKillExplosion)
                 QueueTraitExplosions(explosionPosition);
             RequestBossCompletion();
@@ -1237,6 +1247,7 @@ namespace CursorHunter.Combat
         private void CommitBossClearRewards(Vector3 position, bool hasPosition, string relic, bool doubleGems)
         {
             long garnet = 0;
+            bool cloverApplied = false;
             var amounts = new long[_runRequest.BossClearRewards.Count];
             int i = 0;
             foreach (ResourceRewardSnapshot reward in _runRequest.BossClearRewards)
@@ -1251,6 +1262,8 @@ namespace CursorHunter.Combat
                     return;
                 }
                 if (reward.CurrencyId == "gem.garnet") garnet = amount;
+                if (doubleGems && !HasFixedRaidPayout && IsGemReward(reward.CurrencyId, amount))
+                    cloverApplied = true;
                 amounts[i++] = amount;
             }
             if (_defeatedCount == int.MaxValue ||
@@ -1270,6 +1283,8 @@ namespace CursorHunter.Combat
                 TryRecordReward(reward.CurrencyId, amounts[i++]);
             if (!string.IsNullOrEmpty(relic)) _relicAwards.Add(relic);
             NotifyKillReward(position, hasPosition, garnet, string.Empty, 0, relic, experienceReward);
+            if (cloverApplied && hasPosition)
+                NotifyRelicTriggered(CloverTriggered, position);
             RequestBossCompletion();
         }
 
@@ -1299,6 +1314,12 @@ namespace CursorHunter.Combat
             TryRecordReward(bonusId, bonus);
             if (garnet > 0L || bonus > 0L || experience > 0L)
                 NotifyKillReward(position, hasPosition, garnet, bonusId, bonus, experience: experience);
+        }
+
+        private void NotifyRelicTriggered(Action<Vector3> triggered, Vector3 position)
+        {
+            try { triggered?.Invoke(position); }
+            catch (Exception exception) { Debug.LogException(exception, this); }
         }
 
         private void NotifyKillReward(Vector3 position, bool hasPosition, long garnet, string bonusId,
@@ -1518,11 +1539,14 @@ namespace CursorHunter.Combat
                        _relicModifiers.LowHealthExecuteChancePercent, 0f, 100f);
         }
 
+        private static bool IsGemReward(string currencyId, long amount) =>
+            amount > 0L && currencyId != null && currencyId.StartsWith("gem.", StringComparison.Ordinal);
+
         private bool TryResolveGemReward(string currencyId, long amount,
             bool normalMonsterKill, bool doubleGems, out long resolvedAmount, string species = null)
         {
             resolvedAmount = amount;
-            if (amount <= 0L || currencyId == null || !currencyId.StartsWith("gem.", StringComparison.Ordinal))
+            if (!IsGemReward(currencyId, amount))
                 return true;
             try
             {
